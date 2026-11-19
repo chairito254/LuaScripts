@@ -23,10 +23,10 @@ SettingModel.testData = {
 		label = "游戏设置",
 		items = {
 			{
-				tab = "game",
-				label = "界面设置",
 				tIndex = 0,
+				tab = "game",
 				cate = "ui",
+				label = "界面设置",
 				settingList = {
 					{
 						tIndex = 2,
@@ -47,10 +47,10 @@ SettingModel.testData = {
 				}
 			},
 			{
-				tab = "game",
-				label = "功能设置",
 				tIndex = 0,
+				tab = "game",
 				cate = "function",
+				label = "功能设置",
 				settingList = {
 					{
 						tIndex = 2,
@@ -68,10 +68,10 @@ SettingModel.testData = {
 		label = "显示设置",
 		items = {
 			{
-				tab = "video",
-				label = "显示设置",
 				tIndex = 0,
+				tab = "video",
 				cate = "video",
+				label = "显示设置",
 				settingList = {
 					{
 						tIndex = 7,
@@ -94,10 +94,10 @@ SettingModel.testData = {
 		label = "音频",
 		items = {
 			{
-				tab = "audio",
-				label = "主音量",
 				tIndex = 0,
+				tab = "audio",
 				cate = "mainVol",
+				label = "主音量",
 				settingList = {
 					{
 						tIndex = 6,
@@ -113,10 +113,10 @@ SettingModel.testData = {
 				}
 			},
 			{
-				tab = "audio",
-				label = "音量平衡",
 				tIndex = 0,
+				tab = "audio",
 				cate = "volBalance",
+				label = "音量平衡",
 				settingList = {
 					{
 						tIndex = 6,
@@ -160,10 +160,10 @@ SettingModel.testData = {
 		label = "语言",
 		items = {
 			{
-				tab = "language",
-				label = "语言",
 				tIndex = 0,
+				tab = "language",
 				cate = "language",
+				label = "语言",
 				settingList = {
 					{
 						tIndex = 4,
@@ -193,10 +193,10 @@ function SettingModel:addTestData()
 		label = "按键设置",
 		items = {
 			{
-				tab = "key",
-				label = "按键替换",
 				tIndex = 0,
+				tab = "key",
 				cate = "keyReplace",
+				label = "按键替换",
 				settingList = {
 					{
 						tIndex = 6,
@@ -648,8 +648,22 @@ function SettingModel:checkShowLogin(setting)
 end
 
 function SettingModel:checkSettingCanOpen(settingInfo)
-	if settingInfo.channels and table.contains(settingInfo.channels, pg.global.sdkManager:getPkgChannel()) then
+	local pkgChannel = pg.global.sdkManager:getPkgChannel()
+
+	if settingInfo.channels and table.contains(settingInfo.channels, pkgChannel) then
 		return false
+	end
+
+	if settingInfo.channel_display and not table.contains(settingInfo.channel_display, pkgChannel) then
+		return false
+	end
+
+	if settingInfo.funcType == ClientConst.SettingFuncType.AccountUnbind then
+		local unbindType = settingInfo.funcParam and settingInfo.funcParam[1]
+
+		if not pg.global.sdkManager:isAccountUnbindTypeSupported(unbindType) then
+			return false
+		end
 	end
 
 	if ClientConfigAppCountry == "cn" and (settingInfo.funcType == ClientConst.SettingFuncType.Language or settingInfo.funcType == ClientConst.SettingFuncType.LanguageLogin) then
@@ -692,6 +706,10 @@ function SettingModel:checkSettingCanOpen(settingInfo)
 end
 
 function SettingModel:checkSettingPlatformOpen(settingInfo)
+	if settingInfo.funcType == "openHudDistanceSetting" then
+		return pg.global.ui:runPlatformByMobile()
+	end
+
 	if settingInfo.funcType == ClientConst.SettingFuncType.MobileGamepadLayout then
 		return IS_MOBILE or ClientConfigInputPlatform == "Mobile"
 	end

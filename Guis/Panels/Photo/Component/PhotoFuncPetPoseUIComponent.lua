@@ -41,9 +41,9 @@ PhotoFuncPetPoseUIComponent.CameraPoseTabs = {
 	}
 }
 PhotoFuncPetPoseUIComponent.ViewMode = {
+	Player = 3,
 	Pet = 2,
-	Camera = 1,
-	Player = 3
+	Camera = 1
 }
 PhotoFuncPetPoseUIComponent.ViewModeConfig = {
 	{
@@ -1584,20 +1584,20 @@ function PhotoFuncPetPoseUIComponent:resetPetAction(ent)
 
 	local hasPhotoPose = self.curPlayPetPoseAni[ent.id] ~= nil or self.curPlayPetPoseId[ent.id] ~= nil
 	local isPetBeingCarried = self:isPetBeingCarried(ent)
+	local animLayer = self:getAnimLayer(ent.id)
 
 	self:resumePetBehavior(ent)
 
-	if hasPhotoPose then
-		if isPetBeingCarried then
-			ent:stopLayerAnimation(self:getAnimLayer(ent.id))
-		else
-			ent:stopAllAnimation()
-		end
-	end
+	if hasPhotoPose or not isPetBeingCarried and ent.characterState == CharacterStateConst.IDLE then
+		ent:stopLayerAnimation(animLayer)
 
-	if not isPetBeingCarried and (hasPhotoPose or ent.characterState == CharacterStateConst.IDLE) then
-		ent:stopCfgAnimation()
-		ent:playAnimation(defaultAnim, nil, nil, nil, self:getAnimLayer(ent.id))
+		if not isPetBeingCarried then
+			ent:stopCfgAnimation()
+
+			if animLayer == PlayableConst.AnimationLayer.HUMAN_LAYER_BASE then
+				ent:playAnimation(defaultAnim, nil, nil, nil, animLayer)
+			end
+		end
 	end
 
 	self:clearCurPlayingPetAni(ent, true)

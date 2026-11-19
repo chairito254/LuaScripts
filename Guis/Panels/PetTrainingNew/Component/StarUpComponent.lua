@@ -820,7 +820,7 @@ function StarUpComponent:m_tryOpenUniversalCostConvertTip(checkRet)
 		planCovered = true
 	end
 
-	if planCovered and state.hasSeasonalCrystalRow and not state.hasOtherReplaceRow then
+	if planCovered and state.hasSeasonalCrystalRow then
 		self:m_reqUpgradeResonance(excludeItemList)
 
 		return true

@@ -96,9 +96,9 @@ function AvatarUtils.clampPetJewelryScale(scale)
 end
 
 AvatarUtils.APPEARANCE_ICON_ID = {
-	HAIR = 1,
 	HAIRCUT = 3,
-	DYE = 2
+	DYE = 2,
+	HAIR = 1
 }
 
 function AvatarUtils.normalizeValue(minValue, maxValue, curValue)
@@ -1706,10 +1706,10 @@ local function restoreHairFromAutoSave(entity, autoSaveData)
 end
 
 local PART_ASSET_ID_FIELDS = {
-	hair = "hairPartAssetId",
+	body = "bodyPartAssetId",
 	face = "facePartAssetId",
 	makeup = "makeupPartAssetId",
-	body = "bodyPartAssetId"
+	hair = "hairPartAssetId"
 }
 local avatarConfigParsedCache = {}
 local appearanceResToConfigIdCache
@@ -2143,11 +2143,179 @@ function AvatarUtils.showAvatarImportConfirm(id, customDataStr)
 	getAvatarShareService().previewImport(id, customDataStr)
 end
 
-function AvatarUtils.openWorkShop(avatarType, designType)
-	if avatarType == AvatarUtils.AVATAR_TYPE.FACE and designType == AvatarUtils.DESIGN_TYPE.FACE then
-		getAvatarShareService().openFaceWorkShop()
+local pendingFacePresetEditor
 
-		return
+function AvatarUtils.openFacePresetEditor(info, openCb, closeCb, isCurrent)
+	local player = pg.me
+	local scene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
+
+	if not player or not scene or scene.expire or not info or info.isFeedTrial or info.isDesignMode ~= true or info.avatarType ~= AvatarUtils.AVATAR_TYPE.FACE then
+		return false, "invalid_preset_context"
+	end
+
+	if pendingFacePresetEditor then
+		if pendingFacePresetEditor.isCurrent() then
+			return false, "open_in_progress"
+		end
+
+		pendingFacePresetEditor.cancel()
+	end
+
+	local previousCtrl = pg.global.ui.avatar
+	local previousOpenData = previousCtrl and previousCtrl.openData
+	local request = {
+		info = info
+	}
+
+	local function ownerIsCurrent()
+		return pg.me == player and not scene.expire and pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE) == scene and (not isCurrent or isCurrent())
+	end
+
+	function request.isCurrent()
+		if not ownerIsCurrent() then
+			return false
+		end
+
+		if request.opening then
+			return true
+		end
+
+		return pg.global.ui.avatar == previousCtrl and (not previousCtrl or previousCtrl.openData == previousOpenData)
+	end
+
+	function request.cancel()
+		if request.timer then
+			TimerManager.removeTimer(request.timer)
+
+			request.timer = nil
+		end
+
+		if request.timeout then
+			TimerManager.removeTimer(request.timeout)
+
+			request.timeout = nil
+		end
+
+		if pendingFacePresetEditor == request then
+			pendingFacePresetEditor = nil
+		end
+	end
+
+	if not ownerIsCurrent() then
+		return false, "invalid_preset_context"
+	end
+
+	pendingFacePresetEditor = request
+
+	local presetKey = info.presetKey or pg.game.avatar:getPresetKey(player)
+
+	info.presetKey = presetKey
+
+	local function entityIsCurrent()
+		return ownerIsCurrent() and scene:getCurEntityId() == presetKey and request.entity ~= nil and scene:getCurEntity() == request.entity
+	end
+
+	request.timeout = TimerManager.addTimer(10, function()
+		local showFailure = pendingFacePresetEditor == request and request.isCurrent() and not request.opening
+
+		request.cancel()
+
+		if showFailure then
+			pg.global.showBubbleMessageRaw(pg.getGameString("FAILED"), 3)
+		end
+	end)
+
+	scene:showAvatar(presetKey, function()
+		if pendingFacePresetEditor ~= request or not request.isCurrent() then
+			return
+		end
+
+		request.entity = scene:getCurEntity()
+		request.loaded = true
+	end)
+
+	local function waitForModel()
+		request.timer = nil
+
+		if pendingFacePresetEditor ~= request or not request.isCurrent() or scene:getCurEntityId() ~= presetKey or request.entity and scene:getCurEntity() ~= request.entity then
+			request.cancel()
+
+			return
+		end
+
+		local entity = request.entity
+		local modelView = entity and entity.eModel and entity.eModel.modelModelView
+
+		if not request.loaded or not modelView or not modelView.firstLoaded then
+			request.timer = TimerManager.addTimer(0.1, waitForModel)
+
+			return
+		end
+
+		local PresetService = require("Guis.Utils.AppearanceFacePresetService")
+		local baseline = PresetService.capture({
+			avatarScene = scene
+		}, 1)
+
+		if not baseline then
+			request.cancel()
+			pg.global.showBubbleMessageRaw(pg.getGameString("FAILED"), 3)
+
+			return
+		end
+
+		if request.timeout then
+			TimerManager.removeTimer(request.timeout)
+
+			request.timeout = nil
+		end
+
+		info.appearancePresetInitialAvatarConfig = baseline
+		request.opening = true
+
+		pg.global.ui:open(UIConst.UI_ID_AVATAR, info, function()
+			if pendingFacePresetEditor ~= request then
+				return
+			end
+
+			request.cancel()
+
+			local ctrl = pg.global.ui.avatar
+
+			if not entityIsCurrent() or not ctrl or ctrl.openData ~= info or not ctrl:checkUIOpen() then
+				return
+			end
+
+			request.openedCtrl = ctrl
+
+			scene:setAvatarCameraModeCloseHead()
+
+			if openCb then
+				openCb()
+			end
+		end, function()
+			request.cancel()
+
+			local ctrl = pg.global.ui.avatar
+
+			if entityIsCurrent() and ctrl and ctrl == request.openedCtrl and ctrl._openInfo == info and closeCb then
+				closeCb()
+			end
+		end)
+	end
+
+	waitForModel()
+
+	return true
+end
+
+function AvatarUtils.openWorkShop(avatarType, designType)
+	if avatarType == AvatarUtils.AVATAR_TYPE.FACE then
+		return AvatarUtils.openFacePresetEditor({
+			isDesignMode = true,
+			avatarType = avatarType,
+			designType = designType
+		})
 	end
 
 	local avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
@@ -2543,8 +2711,6 @@ function AvatarUtils.refreshNPCModelData(configData)
 end
 
 AvatarUtils.OP_NAME = {
-	scaleY = 10,
-	scaleX = 9,
 	scale = 8,
 	rotationZ = 7,
 	rotationY = 6,
@@ -2554,15 +2720,15 @@ AvatarUtils.OP_NAME = {
 	positionY = 2,
 	positionX = 1,
 	position = 0,
-	dye2 = 23,
+	gradient = 24,
 	reflectance = 30,
 	opacity = 29,
 	seqRotSpeed = 28,
 	seqSpeed = 27,
 	irisRotSpeed = 26,
 	emission = 25,
-	gradient = 24,
 	color = 12,
+	dye2 = 23,
 	dye1 = 22,
 	baseColor = 21,
 	irisFocus = 20,
@@ -2573,33 +2739,35 @@ AvatarUtils.OP_NAME = {
 	metallic = 15,
 	emissiveColor = 14,
 	color2 = 13,
-	scaleZ = 11
+	scaleZ = 11,
+	scaleY = 10,
+	scaleX = 9
 }
 AvatarUtils.AVATAR_TYPE = {
-	HAIR = "hair",
 	CLOTHES = "clothes",
 	BODY = "body",
 	MAKEUP = "makeup",
-	FACE = "face"
+	FACE = "face",
+	HAIR = "hair"
 }
 AvatarUtils.HAIR_DESIGN_TYPE = {
 	SETTING = "setting",
-	COLOR = "color",
-	PRESET = "preset"
+	PRESET = "preset",
+	COLOR = "color"
 }
 AvatarUtils.DESIGN_TYPE = {
-	HAIR = 4,
+	COSTUME = 3,
 	FACE = 1,
-	COSTUME = 3
+	HAIR = 4
 }
 AvatarUtils.PRESET_STATE = {
-	NORMAL = "Normal",
 	LOCKED = "Locked",
+	NORMAL = "Normal",
 	EMPTY = "Empty"
 }
 AvatarUtils.PROPERTY = {
-	CUSTOM_HAIR = "customHair",
-	REFRESH_MODELS = "refreshModels"
+	REFRESH_MODELS = "refreshModels",
+	CUSTOM_HAIR = "customHair"
 }
 AvatarUtils.COLOR_PANEL = {
 	CLOTH_NORMAL_COLOR = 1,

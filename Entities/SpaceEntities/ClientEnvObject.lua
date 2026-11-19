@@ -9,6 +9,7 @@ local ClientConst = require("Const.ClientConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local InteractData = require("Data.interact_data")
 local Const = require("Common.Const.Const")
+local ECSConst = require("Common.Const.ECSConst")
 local InteractionConst = require("Common.Const.InteractionConst")
 local ConflictTypes = require("Common.ConflictTypes")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
@@ -329,6 +330,12 @@ function ClientEnvObject:breakDestroy(reason, delay)
 end
 
 function ClientEnvObject:destroyEntity(reason, delay)
+	if reason == ECSConst.ECS_DESTROY_REASON.Impulse and not self.isMainAuthority then
+		self:setVisible(ClientConst.MODEL_VISIBLE_KEY.DESTROYING, false, false)
+
+		return
+	end
+
 	self:setVisible(ClientConst.MODEL_VISIBLE_KEY.DESTROYING, true, false)
 	pg.game.envObj:destroyEnvObject(self, delay or 0, reason)
 end

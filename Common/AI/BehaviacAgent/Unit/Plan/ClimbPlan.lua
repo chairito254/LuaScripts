@@ -141,7 +141,7 @@ function ClimbPlan:tryRunPlan()
 end
 
 function ClimbPlan:isActive()
-	return not self.climbPlanFsm:checkIsCurState(CLIMB_STATE.ClimbDisable)
+	return self.targetEnt ~= nil and not self.climbPlanFsm:checkIsCurState(CLIMB_STATE.ClimbDisable)
 end
 
 function ClimbPlan:breakPlan()
@@ -154,6 +154,10 @@ function ClimbPlan:breakPlan()
 
 	if eModel and AIControllerUtils.isClimbing(ent) then
 		eModel:CancelClimb(CommonConst.COMPONENT_AI_CONTROLLER)
+	end
+
+	if self.climbPlanFsm then
+		self.climbPlanFsm:onExit()
 	end
 
 	self.targetEnt = nil

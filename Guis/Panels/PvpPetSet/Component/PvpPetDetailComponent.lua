@@ -75,6 +75,10 @@ function PvpPetDetailComponent:findPanelAbilityUContainerObjects()
 	self.petElementUList = self.titleObjectReference:GetRefValue("petElementUList")
 	self.numCPUText = self.titleObjectReference:GetRefValue("numCPUText")
 	self.btnRenameUButton = self.titleObjectReference:GetRefValue("btnRenameUButton")
+	self.btnRenameUButton.luaClick = nil
+
+	self.btnRenameUButton:SetActive(false)
+
 	self.btnFavoriteUButton = self.titleObjectReference:GetRefValue("btnFavoriteUButton")
 	self.numLevelUText = self.titleObjectReference:GetRefValue("numLevelUText")
 	self.expSlider = self.titleObjectReference:GetRefValue("expSlider")
@@ -697,8 +701,8 @@ end
 
 function PvpPetDetailComponent:onSkillClick(petId)
 	LuaUIUtils.tryOpenPetCultivateUI({
-		notPetManagement = true,
 		onlyShowSkillPage = true,
+		notPetManagement = true,
 		petId = petId,
 		pvpFailMode = not self.ctrl.context.isRogue and pg.game.pvp:isFairMode(),
 		toPage = Const.PetCulPageIndex2Name[Const.PetCulPages.SKILL]

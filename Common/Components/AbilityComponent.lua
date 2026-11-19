@@ -58,9 +58,9 @@ function AbilityComponent:ctor()
 	self.rangeLevelCache = {}
 	self.frameFreezeMap = {}
 	self.combatTimelineRef = {
+		cnt = 0,
 		abilityId = 0,
-		isNormalAttack = false,
-		cnt = 0
+		isNormalAttack = false
 	}
 	self.jumpingTimelineRefCnt = 0
 	self.abilityTimerMap = {}
@@ -742,7 +742,7 @@ function AbilityComponent:checkCanCastAbility(abilityId, targetActorId, castSour
 		end
 	end
 
-	if castSource == AbilityConst.CAST_SOURCE.CALL_FRIENDS and abilityData.canCastByCallFriends == false then
+	if castSource == AbilityConst.CAST_SOURCE.CALL_FRIENDS and pg.component == "game" then
 		return false, AbilityConst.ABILITY_CAST_FAILED_CALL_FRIENDS
 	end
 

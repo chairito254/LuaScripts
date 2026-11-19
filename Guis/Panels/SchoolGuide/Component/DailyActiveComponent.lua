@@ -18,6 +18,8 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local GameEventData = require("Data.game_event_data")
 local EventTaskData = require("Data.event_task_data")
+local DropData = require("Data.drop_data")
+local ItemData = require("Data.item_data")
 local MessageName = require("Const.MessageName")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local SegmentProgressListComponent = require("Guis.Helper.SegmentProgressListComponent")
@@ -627,7 +629,10 @@ function DailyActiveComponent:refreshRewardProgress()
 	local playerActivityDailyActive = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.DailyActive)
 	local curProgress = playerActivityDailyActive and playerActivityDailyActive.dailyActiveScore or 0
 
-	self.dailyActiveProgressComponent:refresh(rewardList, curProgress)
+	if self.dailyActiveProgressComponent then
+		self.dailyActiveProgressComponent:refresh(rewardList, curProgress)
+	end
+
 	self:refreshTotalReward()
 end
 
@@ -831,6 +836,38 @@ function DailyActiveComponent:getAllExp()
 	return self:getReceivedAndTotalRewardCount(ItemConst.ITEM_SPECIAL_EXP_PLAYER)
 end
 
+function DailyActiveComponent:getTotalRewardItems(dropId)
+	local dropData = DropData[dropId]
+	local displayRewards = dropData and dropData.displayReward
+
+	if not displayRewards or not next(displayRewards) then
+		return LuaUIUtils.getRewardFixedItemsByDropId(dropId)
+	end
+
+	local rewardItems = {}
+
+	for _, displayReward in ipairs(displayRewards) do
+		local itemId = displayReward[1]
+		local itemData = ItemData[itemId]
+		local itemCount = displayReward[2] or 1
+
+		if itemData and itemData.rewardShow then
+			local fixedItems = LuaUIUtils.getRewardFixedItemsByDropId(itemData.rewardShow, itemCount)
+
+			for _, rewardItem in ipairs(fixedItems) do
+				rewardItems[#rewardItems + 1] = rewardItem
+			end
+		else
+			rewardItems[#rewardItems + 1] = {
+				id = itemId,
+				num = itemCount
+			}
+		end
+	end
+
+	return rewardItems
+end
+
 function DailyActiveComponent:getReceivedAndTotalRewardCount(itemId)
 	local receivedCount = 0
 	local totalCount = 0
@@ -838,7 +875,7 @@ function DailyActiveComponent:getReceivedAndTotalRewardCount(itemId)
 	local rewardList = self.model:getDailyActiveRewardDataList()
 
 	for _, rewardData in ipairs(rewardList) do
-		local rewardItems = LuaUIUtils.getRewardFixedItemsByDropId(rewardData.dropId)
+		local rewardItems = self:getTotalRewardItems(rewardData.dropId)
 
 		for _, rewardItem in ipairs(rewardItems) do
 			local sourceItemId = tonumber(rewardItem.sourceItemId or rewardItem.id)

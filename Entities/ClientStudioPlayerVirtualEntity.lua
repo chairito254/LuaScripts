@@ -51,6 +51,7 @@ end
 function ClientStudioPlayerVirtualEntity:init(dict)
 	ClientStudioPlayerVirtualEntity.super.init(self, dict)
 
+	self.isAppearancePreview = true
 	self.actorId = VirtualEntUtils.getNewVirtualEntActorId()
 
 	if dict then

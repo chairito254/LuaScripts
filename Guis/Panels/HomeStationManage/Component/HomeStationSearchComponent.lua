@@ -17,10 +17,11 @@ local NoticeDef = require("Common.NoticeDef")
 local HomeCampConst = require("Common.Const.HomeCampConst")
 local GlobalData = require("Core.Client.GlobalData")
 local TimerManager = require("Core.Timer.TimerManager")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeStationSearchComponent = Class.LightClass("HomeStationSearchComponent", UIComponent)
 local TabType = {
-	All = 1,
-	Friend = 0
+	Friend = 0,
+	All = 1
 }
 local DefaultCampNum = 20
 
@@ -283,14 +284,14 @@ function HomeStationSearchComponent:getTabList()
 	local tabList = {}
 
 	table.insert(tabList, {
+		clickFunc = "clickFriendStation",
 		name = "HOMECAR_FRIEND_STATION",
-		icon = "$UI_Img_Home_PostStation_TabIcon_FriendStations.png",
-		clickFunc = "clickFriendStation"
+		icon = "$UI_Img_Home_PostStation_TabIcon_FriendStations.png"
 	})
 	table.insert(tabList, {
+		clickFunc = "clickAllStation",
 		name = "HOMECAR_ALL_STATION",
-		icon = "$UI_Img_Home_PostStation_TabIcon_AllStations.png",
-		clickFunc = "clickAllStation"
+		icon = "$UI_Img_Home_PostStation_TabIcon_AllStations.png"
 	})
 
 	return tabList
@@ -703,11 +704,23 @@ function HomeStationSearchComponent:refreshEmptyState()
 end
 
 function HomeStationSearchComponent:onJoinCamp(campId, lineUid)
-	pg.me:changeCamp(campId, lineUid, function()
-		if self.ctrl then
-			self.ctrl:close()
-		end
-	end)
+	local confirmText = HomeSeasonUtils.getStationChangeConfirmText(pg.me)
+
+	if confirmText then
+		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), confirmText, function()
+			pg.me:changeCamp(campId, lineUid, function()
+				if self.ctrl then
+					self.ctrl:close()
+				end
+			end)
+		end)
+	else
+		pg.me:changeCamp(campId, lineUid, function()
+			if self.ctrl then
+				self.ctrl:close()
+			end
+		end)
+	end
 end
 
 function HomeStationSearchComponent:onVisitCamp(homeCampKey, uid)

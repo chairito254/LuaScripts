@@ -28,6 +28,7 @@ local MinimapGrabEggAreaComponent = require("Guis.Panels.HudV2.BaseComponent.Min
 local MinimapDynamicMarkComponent = require("Guis.Panels.HudV2.BaseComponent.Minimap.MinimapDynamicMarkComponent")
 local MapMarkPrefabPoolManager = require("Guis.Utils.MapMarkPrefabPoolManager")
 local MapHelper = require("GameApp.Map.MapHelper")
+local MapAirWallHelper = require("GameApp.Map.MapAirWallHelper")
 local LeylineFlowerConst = require("Const.LeylineFlowerConst")
 local DEFAULT_MINIMAP_SCALE_FACTOR = 1
 local FACTOR_IN_SCALE_AREA = 5
@@ -526,7 +527,15 @@ function MiniMapV2UIComponent:initView()
 	self:onSceneLoaded()
 end
 
+function MiniMapV2UIComponent:clearMapAirWalls()
+	MapAirWallHelper.clear(self._mapAirWallNodes)
+
+	self._mapAirWallNodes = nil
+end
+
 function MiniMapV2UIComponent:initViewInner()
+	self:clearMapAirWalls()
+
 	self.sceneId = pg.game.map:convertSceneId(pg.me.space.sceneId)
 	self._lastAnchorX = nil
 	self.markMap = pg.me.getSpaceOwnerMapMarkStatusMap and pg.me:getSpaceOwnerMapMarkStatusMap() and pg.me:getSpaceOwnerMapMarkStatusMap() or pg.me.mapMarkStatusMap
@@ -587,6 +596,12 @@ function MiniMapV2UIComponent:initViewInner()
 		self.updateDataFrame = 0
 		self._isOK = true
 		self._offsetX, self._offsetZ = MapHelper.GetSceneOffset(self.sceneId)
+
+		local mapAreaTransform = self.miniMapContainerUContainerReference:GetRefValue("mapAreaTransform")
+
+		if mapAreaTransform then
+			self._mapAirWallNodes = MapAirWallHelper.mount(mapAreaTransform, self.sceneId, true)
+		end
 	else
 		self._offsetX = 0
 		self._offsetZ = 0
@@ -1142,19 +1157,10 @@ function MiniMapV2UIComponent:removeMarkArray(pool)
 	end
 end
 
-function MiniMapV2UIComponent:addTrackMark(markType, spawnerId, successCallback, hidePath, duplicateCall)
-	local markInfo = pg.game.map:getMarkInfo(spawnerId)
+function MiniMapV2UIComponent:addTrackMark(markType, spawnerId, successCallback, hidePath, duplicateCall, markInfo)
+	markInfo = pg.game.map:getMarkInfo(spawnerId) or markInfo
 
-	if markType ~= MAP_MARK_QUEST then
-		local pos = markInfo and markInfo.markPosition or nil
-		local replaceIcon = markInfo and markInfo.replaceIcon or nil
-
-		pg.game.map:storeTrackMarks(spawnerId, self.sceneId, markType, pos, replaceIcon)
-	end
-
-	self:judgeTrackMarks(spawnerId, markType)
-
-	if not self._isOK then
+	if not self:canShowQuestMarkInCurrentScene(markInfo) then
 		return
 	end
 
@@ -1162,7 +1168,19 @@ function MiniMapV2UIComponent:addTrackMark(markType, spawnerId, successCallback,
 		return
 	end
 
+	if markType ~= MAP_MARK_QUEST then
+		local trackSceneId = pg.game.map:convertSceneId(markInfo.sceneId or markInfo.realSceneId or self.sceneId)
+
+		pg.game.map:storeTrackMarks(spawnerId, trackSceneId, markType, markInfo.markPosition, markInfo.replaceIcon)
+	end
+
+	if not self._isOK then
+		return
+	end
+
 	local pool = self:generateMarkPool(spawnerId, markInfo, false)
+
+	self:judgeTrackMarks(spawnerId, markType)
 
 	if pool.trackMode then
 		return
@@ -1191,7 +1209,7 @@ function MiniMapV2UIComponent:addTrackMark(markType, spawnerId, successCallback,
 		end
 	end
 
-	pg.global.eventEmitter:emit(EventConst.ON_MAP_MARK_TRACE_ADD, markType, spawnerId, pg.game.map:getMarkInfo(spawnerId))
+	pg.global.eventEmitter:emit(EventConst.ON_MAP_MARK_TRACE_ADD, markType, spawnerId, markInfo)
 	pg.game.map:refreshMapFilterOnTrackChange(self.sceneId)
 
 	if pg.space and pg.space.isRacingDungeon and pg.space:isRacingDungeon() then
@@ -1221,50 +1239,44 @@ function MiniMapV2UIComponent:addTrackMark(markType, spawnerId, successCallback,
 end
 
 function MiniMapV2UIComponent:deleteTrackMark(spawnerId, successCallback, skipTeamMarkRpc)
+	local pool = self._markerPoolMap and self._markerPoolMap[spawnerId]
+	local markInfo = pool and pool.spawnerTable or pg.game.map:getMarkInfo(spawnerId)
+	local trackRecord = pg.game.map.trackMarksRecord[spawnerId]
+	local wasTracking = trackRecord ~= nil or pool and pool.trackMode
+
 	pg.game.map:unStoreTrackMarks(spawnerId)
 	pg.game.map:removeTempMarkFromWhiteList(spawnerId)
+	pg.game.map:removeTraceTypeMark(spawnerId)
 
-	if not self._isOK then
-		return
+	if self._isOK then
+		if pool and pool.trackMode then
+			pool:SetTrackMode(false)
+			self:removeTrackMarkArray(pool)
+		end
+
+		if markInfo and markInfo.showOntrail == 1 then
+			self:refreshSpawner(self.sceneId, spawnerId)
+		end
+
+		self:refreshQuestTagSpawner(spawnerId)
 	end
 
-	local pool = self._markerPoolMap[spawnerId]
-
-	if not pool then
-		return
-	end
-
-	if not pool.trackMode then
-		return
-	end
-
-	pool:SetTrackMode(false)
-	self:removeTrackMarkArray(pool)
-
-	local markInfo = pool.spawnerTable
-
-	if markInfo.showOntrail == 1 then
-		pg.game.map:removeTraceTypeMark(spawnerId)
-		self:refreshSpawner(self.sceneId, spawnerId)
-	end
-
-	self:refreshQuestTagSpawner(spawnerId)
-	pg.game.map:refreshMapFilterOnTrackChange(self.sceneId)
+	pg.game.map:refreshMapFilterOnTrackChange(trackRecord and trackRecord.sceneId or self.sceneId)
 	pg.global.eventEmitter:emit(EventConst.ON_MAP_MARK_TRACE_REMOVE, spawnerId)
 
-	if not skipTeamMarkRpc and LuaUIUtils.useTeamMapMark() then
-		local isFastMark = markInfo.markType == Const.MAP_MARK_FAST_TARGET
+	local markType = markInfo and markInfo.markType or trackRecord and trackRecord.markType
+
+	if self._isOK and wasTracking and markType and not skipTeamMarkRpc and LuaUIUtils.useTeamMapMark() then
+		local isFastMark = markType == Const.MAP_MARK_FAST_TARGET
 
 		pg.me:unTrackTeamMapMark(self.sceneId, isFastMark and spawnerId or 0, isFastMark and 0 or spawnerId)
 	end
 
+	pg.game.navEffect:unPath(spawnerId)
+
 	if successCallback ~= nil then
 		successCallback()
 	end
-
-	pg.game.navEffect:unPath(spawnerId, function()
-		return
-	end)
 end
 
 function MiniMapV2UIComponent:refreshQuestTagSpawner(spawnerId)
@@ -1387,7 +1399,19 @@ local _validMarkTypes = {
 	[Const.MAP_MARK_ENEMY] = true
 }
 
+function MiniMapV2UIComponent:canShowQuestMarkInCurrentScene(markInfo)
+	if not pg.space or not pg.space.isRacingDungeon or not pg.space:isRacingDungeon() then
+		return true
+	end
+
+	return not markInfo or markInfo.markType ~= MAP_MARK_QUEST or pg.game.map:isMarkInCurMainScene(markInfo)
+end
+
 function MiniMapV2UIComponent:checkMarkCondition(spawnerId, spawnerTable)
+	if not self:canShowQuestMarkInCurrentScene(spawnerTable) then
+		return false
+	end
+
 	local affiliatedCamp = spawnerTable.affiliatedCamp
 
 	if pg.me.tempCamp and affiliatedCamp and next(affiliatedCamp) and not LuaUIUtils.tableContains(affiliatedCamp, 0) and not LuaUIUtils.tableContains(affiliatedCamp, pg.me.tempCamp) then
@@ -1616,6 +1640,10 @@ function MiniMapV2UIComponent:refreshSpawner(sceneId, staticId)
 	local spawnerData = pg.game.map:getMarkInfo(staticId)
 
 	if not spawnerData or spawnerData.ShoworNot ~= 1 or not spawnerData.markPosition then
+		return
+	end
+
+	if not self:canShowQuestMarkInCurrentScene(spawnerData) then
 		return
 	end
 
@@ -2203,6 +2231,7 @@ function MiniMapV2UIComponent:adjustScale(currentZoom)
 end
 
 function MiniMapV2UIComponent:onDestroy()
+	self:clearMapAirWalls()
 	self:clearWeatherIcons()
 	self:_unregisterNpcDuelSpawnerListeners()
 	MapMarkPrefabPoolManager:UnregisterReclaimProvider(self)

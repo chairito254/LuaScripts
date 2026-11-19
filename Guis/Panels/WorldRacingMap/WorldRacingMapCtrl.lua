@@ -12,6 +12,7 @@ local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local Utils = require("Common.Utils.Utils")
 local WorldRacingMapPointUtils = require("Common.Utils.WorldRacingMapPointUtils")
 local MatchConst = require("Common.Const.MatchConst")
+local TriggerConst = require("Common.Const.TriggerConst")
 local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 local RankConst = require("Common.Const.RankConst")
 local AbilityConst = require("Common.Const.AbilityConst")
@@ -22,14 +23,17 @@ local ClientConst = require("Const.ClientConst")
 local MessageName = require("Const.MessageName")
 local RedDotConst = require("Const.RedDotConst")
 local AddressDataConst = require("Const.AddressDataConst")
+local AudioConst = require("Const.AudioConst")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local EventWorldRacingData = require("Data.event_world_racing_data")
 local PetData = require("Data.pet_data")
 local LevelData = require("Data.level_data")
 local WorldRacingTrackData = require("Data.world_racing_track_data")
+local GuidenceItemData = require("Data.guidence_item_data")
 local RankBaseData = require("Data.rank_base_data")
 local CustomTriggerData = require("Data.custom_trigger_data")
 local WorldRacingTeamComponent = require("Guis.Panels.WorldRacingMap.Component.WorldRacingTeamComponent")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local DoTweenAnimMgr = DoTweenAnimMgr
 local WorldRacingMapCtrl = Class.LightClass("WorldRacingMapCtrl", UICtrl)
 local SINGLE_MODE_TEXT_KEY = "OPEN_WORLD_RACING_SINGLE_MODE"
@@ -61,8 +65,8 @@ local MATCH_COUNT_DOWN_TOTAL_SECOND = 3600
 local MARK_SCALE_DURATION = 0.2
 local MAP_PAN_DURATION = 0.32
 local DOT_STATE_PAGE = {
-	UNREVEALED_EVENT = 0,
-	SUPER = 1
+	SUPER = 1,
+	UNREVEALED_EVENT = 0
 }
 local SPECIAL_EVENT_REQUIRED_FIELDS = {
 	"eventCondition",
@@ -71,8 +75,8 @@ local SPECIAL_EVENT_REQUIRED_FIELDS = {
 	"eventCompleteIcon"
 }
 local TRACK_STATE = {
-	COMPETING = 1,
-	NOT_OPEN = 2
+	NOT_OPEN = 2,
+	COMPETING = 1
 }
 
 WorldRacingMapCtrl.messages = {
@@ -133,10 +137,15 @@ WorldRacingMapCtrl.messages = {
 function WorldRacingMapCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
+	self.teamRoomMapTriggerPending = false
 	self.is_rank_block = true
 	self.eventId = info and info.eventId
 	self.eventPhase = info and info.eventPhase
 	self.mode = info and info.mode
+
+	local teamMatchTip = pg.global.ui.tips.teamMatchTip
+
+	self.matchEntryHidden = teamMatchTip and (teamMatchTip.isCountDownPlaying or teamMatchTip.worldRacingWaitingEnterSceneId ~= nil) or false
 
 	if not self.eventId or not self.eventPhase or self.mode ~= WorldRaceDungeonConst.MODE.SINGLE and self.mode ~= WorldRaceDungeonConst.MODE.MULTI then
 		logger:error("onOpen: invalid open info, eventId=%s, eventPhase=%s, mode=%s", tostring(self.eventId), tostring(self.eventPhase), tostring(self.mode))
@@ -154,6 +163,21 @@ function WorldRacingMapCtrl:onOpen(info)
 		return
 	end
 
+	local animation = self.view.widget.anim
+
+	if IsNil(animation) or IsNil(animation.clip) then
+		logger:error("onOpen: prefab=UI_Pb_Map_Multiplayer_Racing, field=rootUWidget.anim, " .. "root Animation/default clip is missing")
+		self:dismiss()
+
+		return
+	end
+
+	animation.playAutomatically = false
+
+	if not self.view.enterAnimationPlayed then
+		animation:Stop()
+	end
+
 	self:refreshStaticText()
 	self:refreshRedDotState()
 
@@ -164,9 +188,9 @@ function WorldRacingMapCtrl:onOpen(info)
 	end
 
 	self:initMap()
-	self:refreshMapMarks(false)
 	self:refreshBuffPanel()
 	self:initTeamComponent()
+	self:refreshFunctionWidgets()
 
 	if self.trackOpenStateTimerId then
 		self:killTimer(self.trackOpenStateTimerId)
@@ -175,6 +199,7 @@ function WorldRacingMapCtrl:onOpen(info)
 	self.trackOpenStateTimerId = self:startTimer(function()
 		self:refreshTrackOpenState()
 	end, 1, true)
+	self.teamRoomMapTriggerPending = info.fromTeamRoom == true
 end
 
 function WorldRacingMapCtrl:onShow()
@@ -191,7 +216,19 @@ function WorldRacingMapCtrl:onVisibleChange(visible)
 	UICtrl.onVisibleChange(self, visible)
 
 	if visible then
+		if not self.view.enterAnimationPlayed then
+			UIUtils.PlayAnimation(self.view.widget.anim)
+
+			self.view.enterAnimationPlayed = true
+		end
+
 		self:refreshMapMarks(false)
+
+		if self.teamRoomMapTriggerPending then
+			self.teamRoomMapTriggerPending = false
+
+			pg.me:tryClientTriggerAll(TriggerConst.TRIGGER_TARGET_PLAYER_BEHAVIOR, 1, WorldRaceDungeonConst.TEAM_ROOM_MAP_OPENED_BEHAVIOR)
+		end
 	end
 end
 
@@ -205,11 +242,21 @@ function WorldRacingMapCtrl:refreshRedDotState()
 	pg.global.setPreViewRedDot(treePath, self.view.btnRewardUButton, function()
 		return ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId)
 	end)
+
+	for _, trackEntry in ipairs(self.trackEntries or {}) do
+		pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_TRACK_NEW, self.eventId, self.mode, trackEntry.trackId))
+	end
 end
 
 function WorldRacingMapCtrl:addListener()
 	function self.view.btnBackUButton.luaClick()
 		self:dismiss()
+	end
+
+	self.view.btnInfoUButton.enabledTooltip = false
+
+	function self.view.btnInfoUButton.luaClick()
+		self:openHelp()
 	end
 
 	function self.view.btnRewardUButton.luaClick()
@@ -219,7 +266,9 @@ function WorldRacingMapCtrl:addListener()
 	end
 
 	function self.view.btnDescriptionUButton.luaClick()
-		pg.global.ui:open(UIConst.UI_ID_WORLD_RACING_PROP_DETAILS)
+		pg.global.ui:open(UIConst.UI_ID_WORLD_RACING_PROP_DETAILS, {
+			mode = self.mode
+		})
 	end
 
 	function self.view.btnRankUButton.luaClick()
@@ -261,6 +310,8 @@ function WorldRacingMapCtrl:addListener()
 			self:cancelMatch()
 		end
 	end
+
+	self:addNavFocusListener(CallbackHandler(self, "onNavFocusChange"))
 end
 
 function WorldRacingMapCtrl:refreshStaticText()
@@ -270,7 +321,8 @@ function WorldRacingMapCtrl:refreshStaticText()
 	ClientTextUtils.setText(self.view.btnDescriptionTxtNameUBaseText, pg.getGameString(ITEM_DESCRIPTION_TEXT_KEY))
 	ClientTextUtils.setText(self.view.btnRankTxtNameUBaseText, pg.getGameString(RANKING_TEXT_KEY))
 	ClientTextUtils.setText(self.view.btnRewardTxtNameUBaseText, pg.getGameString(LIMITED_REWARD_TEXT_KEY))
-	self.view.btnDescriptionUButton.gameObject:SetActiveEx(isMulti)
+	self.view.btnDescriptionUButton.gameObject:SetActiveEx(true)
+	self.view.btnInfoUButton.gameObject:SetActiveEx(true)
 	self.view.btnRankUButton.gameObject:SetActiveEx(not self.is_rank_block and not isMulti)
 	ClientTextUtils.setText(self.view.chooseMapUBaseText, pg.getGameString(CHOOSE_TRACK_TEXT_KEY))
 	ClientTextUtils.setText(self.view.textTeamUBaseText, pg.getGameString(TEAM_TEXT_KEY))
@@ -282,6 +334,47 @@ function WorldRacingMapCtrl:refreshStaticText()
 	self.view.textNumUBaseText.gameObject:SetActiveEx(true)
 	self.view.infoLayoutUWidget.gameObject:SetActiveEx(true)
 	self.view.chatRootRectTransform.gameObject:SetActiveEx(isMulti)
+end
+
+function WorldRacingMapCtrl:openHelp()
+	local activity = pg.me and pg.me.activityOpenWorldRacing
+
+	if not activity or not self.trackEntries then
+		pg.global.showBubbleMessage(NoticeDef.ERROR_ACTIVITY_NOT_OPEN)
+
+		return
+	end
+
+	for _, trackEntry in ipairs(self.trackEntries) do
+		if trackEntry.trackId == self.selectedTrackId and activity:checkTrackOpenTime(trackEntry.trackId) == NoticeDef.SUCCESS then
+			local sceneId = trackEntry.config.sceneId
+
+			if not sceneId or sceneId == 0 or not LevelData[sceneId] then
+				logger:error("openHelp: table=world_racing_track_data, id=%s, field=sceneId, level_data[%s] not found", tostring(trackEntry.trackId), tostring(sceneId))
+
+				return
+			end
+
+			for _, helpConfig in pairs(GuidenceItemData) do
+				if helpConfig.type == sceneId then
+					pg.global.ui:open(UIConst.UI_ID_HELP, {
+						specificScene = sceneId,
+						keepVisibleUIs = {
+							[UIConst.UI_ID_WORLD_RACING_MAP] = true
+						}
+					})
+
+					return
+				end
+			end
+
+			logger:error("openHelp: table=guidence_item_data, sceneId=%s, field=type, " .. "no help entries for world_racing_track_data[%s].sceneId", tostring(sceneId), tostring(trackEntry.trackId))
+
+			return
+		end
+	end
+
+	pg.global.showBubbleMessage(NoticeDef.ERROR_ACTIVITY_NOT_OPEN)
 end
 
 function WorldRacingMapCtrl:getTrackPlayerCountText(trackId)
@@ -521,6 +614,12 @@ function WorldRacingMapCtrl:refreshTrackList(requestedTrackId)
 		return false
 	end
 
+	if self.mode == WorldRaceDungeonConst.MODE.MULTI and pg.me:isInTeam() and not pg.me:isTeamLeader() then
+		local matchingTrackId = self:getMatchingTrackInfo(self:isTrackMatching())
+
+		requestedTrackId = matchingTrackId or requestedTrackId
+	end
+
 	local latestOpenTrackId
 	local trackOpened = {}
 	local requestedTrackFound = requestedTrackId == nil
@@ -700,6 +799,23 @@ function WorldRacingMapCtrl:getTrackStateText(trackEntry)
 end
 
 function WorldRacingMapCtrl:renderTrackItem(button, trackEntry)
+	local animation = button.anim
+
+	if IsNil(animation) or IsNil(animation.clip) then
+		logger:error("renderTrackItem: prefab=UI_Node_Map_Multiplayer_Racing_Item, trackId=%s, " .. "field=rootUButton.anim, root Animation/default clip is missing", tostring(trackEntry.trackId))
+
+		return
+	end
+
+	animation.playAutomatically = false
+	self.view.trackItemEnterAnimations = self.view.trackItemEnterAnimations or {}
+
+	if not self.view.trackItemEnterAnimations[animation] then
+		UIUtils.PlayAnimation(animation)
+
+		self.view.trackItemEnterAnimations[animation] = true
+	end
+
 	local objectReference = button:GetComponent("ObjectReference")
 	local nameUBaseText = objectReference:GetRefValue("txtNameUBaseText")
 	local timeUBaseText = objectReference:GetRefValue("textTimeUBaseText")
@@ -715,7 +831,17 @@ function WorldRacingMapCtrl:renderTrackItem(button, trackEntry)
 
 	button.interactable = self:isTrackSelectable(trackEntry)
 
+	pg.global.setPreViewRedDot(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_TRACK_NEW, self.eventId, self.mode, trackEntry.trackId), button, function()
+		return ClientActivityUtils.getWorldRaceTrackNewRedDotStyle(self.eventId, self.mode, trackEntry.trackId)
+	end)
+
 	function button.luaClick()
+		pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_SELECT_TRACK)
+
+		if self:isTrackSelectable(trackEntry) then
+			ClientActivityUtils.clearWorldRaceTrackNew(self.eventId, self.mode, trackEntry.trackId)
+		end
+
 		self:setSelectedTrack(trackEntry.trackId)
 	end
 
@@ -730,13 +856,13 @@ function WorldRacingMapCtrl:renderTrackItem(button, trackEntry)
 	rankTag.gameObject:SetActiveEx(not self.is_rank_block and trackEntry.isRankOpen)
 end
 
-function WorldRacingMapCtrl:setSelectedTrack(trackId)
+function WorldRacingMapCtrl:setSelectedTrack(trackId, fromMatching)
 	if trackId == self.selectedTrackId then
 		return
 	end
 
 	for index, trackEntry in ipairs(self.trackEntries) do
-		if trackEntry.trackId == trackId and self:isTrackSelectable(trackEntry) then
+		if trackEntry.trackId == trackId and (fromMatching or self:isTrackSelectable(trackEntry)) then
 			self.selectedTrackId = trackId
 
 			self.view.chooseMapListUList:SelectItem(index - 1, false)
@@ -744,6 +870,10 @@ function WorldRacingMapCtrl:setSelectedTrack(trackId)
 
 			return
 		end
+	end
+
+	if fromMatching then
+		logger:error("setSelectedTrack: table=event_world_racing_data, id=%s, field=TrackIds[%s], " .. "matching trackId=%s is not listed for this activity mode", tostring(self.eventPhase), tostring(self.mode), tostring(trackId))
 	end
 end
 
@@ -771,6 +901,7 @@ function WorldRacingMapCtrl:refreshSelectedTrack(animated)
 	self:refreshMapMarks(animated)
 	self:refreshMapPan(animated)
 	self:refreshSingleInfo()
+	self:refreshBuffPanel()
 end
 
 function WorldRacingMapCtrl:initMap()
@@ -874,6 +1005,7 @@ function WorldRacingMapCtrl:refreshMapLayout()
 	self.mapContentWidth, self.mapContentHeight = contentWidth, contentHeight
 
 	self:refreshMapPan(false)
+	self:refreshMapMarks(false)
 end
 
 function WorldRacingMapCtrl.markKey(trackId, pointType)
@@ -918,11 +1050,17 @@ function WorldRacingMapCtrl:refreshMapPan(animated)
 	end
 
 	if u then
+		local targetX, targetY = WorldRacingMapPointUtils.getPointViewTarget(self.selectedTrackId, WorldRacingMapPointUtils.POINT_TYPE.TRACK)
+
+		if not targetX then
+			return
+		end
+
 		local rangeX = math.max(0, (self.mapContentWidth - self.mapViewWidth) * 0.5)
 		local rangeY = math.max(0, (self.mapContentHeight - self.mapViewHeight) * 0.5)
 
-		offsetX = math.clamp((0.5 - u) * self.mapContentWidth, -rangeX, rangeX)
-		offsetY = math.clamp((v - 0.5) * self.mapContentHeight, -rangeY, rangeY)
+		offsetX = math.clamp((0.5 - u) * self.mapContentWidth + (targetX - 0.5) * self.mapViewWidth, -rangeX, rangeX)
+		offsetY = math.clamp((v - 0.5) * self.mapContentHeight + (0.5 - targetY) * self.mapViewHeight, -rangeY, rangeY)
 	end
 
 	local instant = not animated or not self.mapPanPlaced
@@ -1034,6 +1172,7 @@ function WorldRacingMapCtrl:bindMapMark(gameObject)
 	local eventMaskRectTransform = objectReference and objectReference:GetRefValue("eventMaskRectTransform")
 	local eventIconUImage = objectReference and objectReference:GetRefValue("eventIconUImage")
 	local eventFrameUImage = objectReference and objectReference:GetRefValue("eventFrameUImage")
+	local hotkeyContentWidget = objectReference and objectReference:GetRefValue("keyUWidget")
 
 	if IsNil(rootUButton) or IsNil(markUContainer) or IsNil(eventBgUImage) or IsNil(eventMaskRectTransform) or IsNil(eventIconUImage) or IsNil(eventFrameUImage) then
 		logger:error("bindMapMark: ObjectReference keys rootUButton/markUContainer/eventBgUImage/" .. "eventMaskRectTransform/eventIconUImage/eventFrameUImage are missing on %s", AddressDataConst.UI_NODE_MAP_RACING_DOT)
@@ -1049,7 +1188,8 @@ function WorldRacingMapCtrl:bindMapMark(gameObject)
 		eventBg = eventBgUImage,
 		eventMask = eventMaskRectTransform,
 		eventIcon = eventIconUImage,
-		eventFrame = eventFrameUImage
+		eventFrame = eventFrameUImage,
+		hotkeyContentWidget = hotkeyContentWidget
 	}
 end
 
@@ -1073,6 +1213,16 @@ function WorldRacingMapCtrl:renderMapMark(mark, spec, animated)
 		return
 	end
 
+	local mapScale = WorldRacingMapPointUtils.getMapScale(self.mapId, self.mapContentWidth)
+
+	if not mapScale then
+		mark.gameObject:SetActiveEx(false)
+
+		return
+	end
+
+	markScale = markScale * mapScale
+
 	local isRevealed, eventConfig = false
 
 	if not isTrackPoint then
@@ -1088,9 +1238,8 @@ function WorldRacingMapCtrl:renderMapMark(mark, spec, animated)
 	mark.gameObject.name = string.format("RacingMark_%d_%d", trackId, spec.pointType)
 	mark.rectTransform.anchorMin = Vector2(anchorX, anchorY)
 	mark.rectTransform.anchorMax = Vector2(anchorX, anchorY)
-	mark.rectTransform.anchoredPosition = Vector2(0, 0)
 
-	mark.gameObject:SetActiveEx(true)
+	mark.gameObject:SetActiveEx(isTrackPoint or self:isMapEventReady(trackId))
 	mark.button:TryChangePage("State", (isTrackPoint or isRevealed) and DOT_STATE_PAGE.SUPER or DOT_STATE_PAGE.UNREVEALED_EVENT)
 
 	local showEventIcon = not isTrackPoint and isRevealed
@@ -1103,6 +1252,30 @@ function WorldRacingMapCtrl:renderMapMark(mark, spec, animated)
 
 	mark.markContainer.gameObject:SetActiveEx(isTrackPoint)
 
+	local animation = mark.button.anim
+
+	if IsNil(animation) or IsNil(animation.clip) then
+		logger:error("renderMapMark: prefab=%s, trackId=%s, field=rootUButton.anim, " .. "root Animation/default clip is missing", AddressDataConst.UI_NODE_MAP_RACING_DOT, tostring(trackId))
+		mark.gameObject:SetActiveEx(false)
+
+		return
+	end
+
+	if isTrackPoint or not mark.positionOffset then
+		animation.playAutomatically = false
+
+		animation:Stop()
+		UIUtils.SampleAnimation(animation, animation.clip.length, animation.clip.name)
+
+		if not mark.positionOffset then
+			local position = mark.rectTransform:InverseTransformPoint(mark.markContainer.rectTransform.position)
+
+			mark.positionOffset = Vector2(position.x, position.y)
+		end
+	end
+
+	mark.rectTransform.anchoredPosition = Vector2(-mark.positionOffset.x * markScale, -mark.positionOffset.y * markScale)
+
 	if isTrackPoint then
 		local markPrefab = WorldRacingMapPointUtils.getMarkPrefab(trackId, spec.pointType)
 
@@ -1113,21 +1286,30 @@ function WorldRacingMapCtrl:renderMapMark(mark, spec, animated)
 		end
 
 		if mark.markContainer:CheckURLLoaded(markPrefab) then
-			self:refreshTrackMarkAnimation(mark, trackId, mark.markContainer.content)
+			self:refreshTrackMarkAnimation(mark, trackId, mark.markContainer.content, isTrackPoint)
 		elseif not mark.trackMarkLoading then
 			mark.trackMarkLoading = true
 
 			mark.markContainer:SetUrlWithCallback(markPrefab, function(content)
 				mark.trackMarkLoading = false
 
-				self:refreshTrackMarkAnimation(mark, trackId, content)
+				self:refreshTrackMarkAnimation(mark, trackId, content, isTrackPoint)
 			end)
 		end
+	else
+		self:refreshTrackMarkAnimation(mark, trackId, mark.button, isTrackPoint)
 	end
 
 	local enableEventTooltip = not isTrackPoint and not self:isMatchConfirming()
 
 	mark.button.enableAutoTransition = not isTrackPoint
+
+	mark.button:SetHotkeyForceHidden(isTrackPoint)
+
+	if mark.hotkeyContentWidget then
+		mark.hotkeyContentWidget:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, isTrackPoint)
+	end
+
 	mark.button.enabledTooltip = enableEventTooltip
 
 	if isTrackPoint then
@@ -1135,6 +1317,7 @@ function WorldRacingMapCtrl:renderMapMark(mark, spec, animated)
 		mark.button.tooltipId = ""
 
 		function mark.button.luaClick()
+			pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_SELECT_TRACK)
 			self:setSelectedTrack(trackId)
 		end
 	else
@@ -1145,12 +1328,21 @@ function WorldRacingMapCtrl:renderMapMark(mark, spec, animated)
 
 	self:initMapTweenIds()
 	DoTweenAnimMgr.Kill(mark.gameObject, self.markScaleTweenId)
-	DoTweenAnimMgr.Scale(mark.rectTransform, self.markScaleTweenId, Vector3(markScale, markScale, 1), MARK_SCALE_DURATION, 0, CS.DG.Tweening.Ease.__CastFrom(Const.DoTweenEaseType.OutCubic), nil, not animated)
+	DoTweenAnimMgr.Scale(mark.rectTransform, self.markScaleTweenId, Vector3(markScale, markScale, 1), MARK_SCALE_DURATION, 0, CS.DG.Tweening.Ease.__CastFrom(Const.DoTweenEaseType.OutCubic), function()
+		mark.button:ResetOriginCache()
+	end, not animated)
 end
 
-function WorldRacingMapCtrl:refreshTrackMarkAnimation(mark, trackId, content)
+function WorldRacingMapCtrl:refreshTrackMarkAnimation(mark, trackId, content, isTrackPoint)
 	if IsNil(content) or IsNil(content.anim) or IsNil(content.anim.clip) then
 		logger:error("refreshTrackMarkAnimation: table=world_racing_map_point_data, trackId=%s, " .. "field=points.markPrefab, loaded prefab or root Animation/default clip is missing", tostring(trackId))
+
+		return
+	end
+
+	if isTrackPoint and not content:CheckHasEvent(CS.XGUI.EInvokeTime.Custom2) then
+		logger:error("refreshTrackMarkAnimation: table=world_racing_map_point_data, trackId=%s, " .. "field=points.markPrefab.Custom2, hide animation event is missing", tostring(trackId))
+		mark.gameObject:SetActiveEx(false)
 
 		return
 	end
@@ -1158,7 +1350,14 @@ function WorldRacingMapCtrl:refreshTrackMarkAnimation(mark, trackId, content)
 	local animation = content.anim
 	local selected = trackId == self.selectedTrackId
 
-	if mark.trackMarkContent == content and mark.trackMarkSelected == selected and (not selected or animation.isPlaying) then
+	if not isTrackPoint then
+		selected = self:isMapEventReady(trackId)
+	end
+
+	local sameContent = mark.trackMarkContent == content
+	local sameSelection = sameContent and mark.trackMarkSelected == selected
+
+	if sameSelection and (not selected or animation.isPlaying) then
 		return
 	end
 
@@ -1166,11 +1365,96 @@ function WorldRacingMapCtrl:refreshTrackMarkAnimation(mark, trackId, content)
 	mark.trackMarkSelected = selected
 
 	if selected then
-		content:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
+		if isTrackPoint then
+			content.gameObject:SetActiveEx(true)
+		end
+
+		content:InvokeCallback(CS.XGUI.EInvokeTime.Custom1, sameSelection)
+
+		if isTrackPoint then
+			self:startMapEventReveal(mark, trackId, content, sameSelection)
+		end
 	else
 		animation:Stop()
-		UIUtils.SampleAnimation(animation, animation.clip.length, animation.clip.name)
+
+		if isTrackPoint then
+			self:clearMapEventRevealTimer(mark)
+
+			mark.eventRevealReady = false
+
+			if sameContent then
+				content:InvokeCallback(CS.XGUI.EInvokeTime.Custom2)
+			else
+				content.gameObject:SetActiveEx(false)
+			end
+		else
+			UIUtils.SampleAnimation(animation, animation.clip.length, animation.clip.name)
+		end
 	end
+end
+
+function WorldRacingMapCtrl:isMapEventReady(trackId)
+	local trackMark = self.mapMarks and self.mapMarks[WorldRacingMapCtrl.markKey(trackId, WorldRacingMapPointUtils.POINT_TYPE.TRACK)]
+
+	return trackId == self.selectedTrackId and trackMark ~= nil and trackMark.eventRevealReady == true
+end
+
+function WorldRacingMapCtrl:clearMapEventRevealTimer(mark)
+	if mark.eventRevealTimerId then
+		self:killTimer(mark.eventRevealTimerId)
+
+		mark.eventRevealTimerId = nil
+	end
+end
+
+function WorldRacingMapCtrl:startMapEventReveal(mark, trackId, content, instant)
+	self:clearMapEventRevealTimer(mark)
+
+	mark.eventRevealReady = false
+
+	if WorldRacingTrackData[trackId].isHaceSpecialEvent ~= 1 then
+		return
+	end
+
+	local animation = content.anim
+	local clip = animation.clip
+	local revealTime = WorldRacingMapPointUtils.getEventRevealTime(trackId, clip.length)
+
+	if not revealTime then
+		return
+	end
+
+	local state = animation:get_Item(clip.name)
+
+	if IsNil(state) or revealTime > clip.length then
+		logger:error("startMapEventReveal: table=world_racing_map_point_data, trackId=%s, " .. "field=points.markPrefab, clip=%s, revealTime=%s, animation state is missing or time exceeds clip length=%s", tostring(trackId), tostring(clip.name), tostring(revealTime), tostring(clip.length))
+
+		return
+	end
+
+	if instant or revealTime <= state.time then
+		mark.eventRevealReady = true
+
+		return
+	end
+
+	mark.eventRevealTimerId = self:startTimer(function()
+		if trackId ~= self.selectedTrackId or not mark.trackMarkSelected or mark.trackMarkContent ~= content or IsNil(content) then
+			self:clearMapEventRevealTimer(mark)
+
+			return
+		end
+
+		if state.time < revealTime and animation:IsPlaying(clip.name) then
+			return
+		end
+
+		self:clearMapEventRevealTimer(mark)
+
+		mark.eventRevealReady = true
+
+		self:refreshMapMarks(false)
+	end, 0.016666666666666666, true)
 end
 
 function WorldRacingMapCtrl:refreshTeamPanel()
@@ -1234,9 +1518,10 @@ function WorldRacingMapCtrl:refreshStartEntry(teamReady)
 
 	local inMatching = self:isTrackMatching()
 	local hideEntry = self:isMatchConfirming()
+	local matchingTrackId = self:refreshMatchingMapName(inMatching)
 
 	self.view.btnStartUComponent.gameObject:SetActiveEx(not hideEntry)
-	self.view.btnStartUComponent:TryChangePage("MatchState", inMatching and 1 or 0)
+	self.view.btnStartUComponent:TryChangePage("MatchState", (inMatching or hideEntry) and 1 or 0)
 	self.view.btnStartUComponent:TryChangePage("MatchLock", inMatching and 1 or 0)
 	self:setMatchStateWidgetsVisible(inMatching)
 	self:refreshMatchCountDown()
@@ -1245,7 +1530,7 @@ function WorldRacingMapCtrl:refreshStartEntry(teamReady)
 		self.view.btnStartUComponent:TryChangePage("Colour", 0)
 		self.view.btnStartTipsUBaseText.gameObject:SetActiveEx(false)
 
-		return
+		return matchingTrackId
 	end
 
 	self:refreshStartButtonText()
@@ -1304,6 +1589,8 @@ function WorldRacingMapCtrl:refreshMatchCountDown()
 
 	local startTime = pg.me and pg.me.matchStartTime or 0
 
+	countDown.gameObject:SetActiveEx(startTime > 0 and self:isTrackMatching())
+
 	if startTime <= 0 then
 		countDown:Reset(0, MATCH_COUNT_DOWN_TOTAL_SECOND)
 
@@ -1313,12 +1600,75 @@ function WorldRacingMapCtrl:refreshMatchCountDown()
 	countDown:Play(math.max(0, Time.secondCache - startTime), MATCH_COUNT_DOWN_TOTAL_SECOND)
 end
 
+function WorldRacingMapCtrl:getMatchingTrackInfo(inMatching)
+	if not inMatching or string.isNilOrEmpty(pg.me.matchDungeonPlayId) then
+		return
+	end
+
+	local sceneId, trackId = Utils.getDungeonSceneIdAndHardLv(pg.me.matchDungeonPlayId)
+	local trackConfig = WorldRacingTrackData[trackId]
+
+	if not trackConfig then
+		logger:error("getMatchingTrackInfo: table=world_racing_track_data, id=%s, field=trackId, config not found, matchDungeonPlayId=%s", tostring(trackId), tostring(pg.me.matchDungeonPlayId))
+
+		return
+	end
+
+	if trackConfig.sceneId ~= sceneId then
+		logger:error("getMatchingTrackInfo: table=world_racing_track_data, id=%s, field=sceneId, " .. "config value=%s does not match sceneId=%s", tostring(trackId), tostring(trackConfig.sceneId), tostring(sceneId))
+
+		return
+	end
+
+	return trackId, trackConfig
+end
+
+function WorldRacingMapCtrl:refreshMatchingMapName(inMatching)
+	if self:isMatchConfirming() and (not inMatching or string.isNilOrEmpty(pg.me.matchDungeonPlayId)) then
+		return
+	end
+
+	ClientTextUtils.setText(self.view.mapNameUSDFText, "")
+	self.view.matchingMapUImage.gameObject:SetActiveEx(false)
+
+	local trackId, trackConfig = self:getMatchingTrackInfo(inMatching)
+
+	if not trackId then
+		return
+	end
+
+	if not trackConfig.name or trackConfig.name == 0 or trackConfig.name == "" then
+		logger:error("refreshMatchingMapName: table=world_racing_track_data, id=%s, field=name, required name is missing", tostring(trackId))
+
+		return
+	end
+
+	local trackMatchingImage = trackConfig.trackMatchingImage
+
+	if not trackMatchingImage or trackMatchingImage == "" then
+		logger:error("refreshMatchingMapName: table=world_racing_track_data, id=%s, field=trackMatchingImage, required image is missing", tostring(trackId))
+
+		return
+	end
+
+	self.view.matchingMapUImage.url = trackMatchingImage
+
+	self.view.matchingMapUImage.gameObject:SetActiveEx(true)
+	ClientTextUtils.setText(self.view.mapNameUSDFText, pg.getLocalizationText(trackConfig.name))
+
+	return trackId
+end
+
 function WorldRacingMapCtrl:onTeamInfoChanged()
-	self:refreshStartEntry()
+	self:onTeamMatchedStatusChange()
 end
 
 function WorldRacingMapCtrl:onTeamMatchedStatusChange()
-	self:refreshStartEntry()
+	local matchingTrackId = self:refreshStartEntry()
+
+	if matchingTrackId and pg.me:isInTeam() and not pg.me:isTeamLeader() then
+		self:setSelectedTrack(matchingTrackId, true)
+	end
 end
 
 function WorldRacingMapCtrl:onMatchEntryInteractableChange(interactable)
@@ -1336,7 +1686,8 @@ function WorldRacingMapCtrl:refreshFunctionWidgets()
 		self.view.btnRewardUButton,
 		self.view.btnSwitchTeamUButton,
 		self.view.btnSwitchBuffUButton,
-		self.view.buffUButton
+		self.view.buffUButton,
+		self.view.btnInfoUButton
 	}
 
 	for _, button in ipairs(buttons) do
@@ -1368,6 +1719,7 @@ function WorldRacingMapCtrl:cancelMatch()
 		return
 	end
 
+	pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_CANCEL_MATCH)
 	pg.me:cancelTeamMatching()
 end
 
@@ -1496,7 +1848,7 @@ function WorldRacingMapCtrl:renderAbilityItem(button, data)
 	button.interactable = not self:isMatchConfirming()
 
 	function button.luaClick()
-		self:openPetManagement(petInfo and petInfo.id, UIConst.PetMgrTabType.EXPLORE + 1)
+		self:openPetManagement(petInfo and petInfo.id, UIConst.PetMgrTabType.EXPLORE + 1, data.abilityIndex)
 	end
 
 	if not petInfo then
@@ -1528,7 +1880,7 @@ function WorldRacingMapCtrl:renderAbilityItem(button, data)
 	iconUImage.url = LuaUIUtils.getPetIcon(petConfig.iconName, LuaUIUtils.PET_ICON, petInfo.label, petInfo.gender)
 end
 
-function WorldRacingMapCtrl:openPetManagement(petId, tab)
+function WorldRacingMapCtrl:openPetManagement(petId, tab, exploreSlotIndex)
 	local _, _, teamReady = pg.me:getWorldRaceTrackPetLists(self.selectedTrackId)
 
 	if not teamReady then
@@ -1542,6 +1894,7 @@ function WorldRacingMapCtrl:openPetManagement(petId, tab)
 		trackId = self.selectedTrackId,
 		petId = petId,
 		tab = tab,
+		exploreSlotIndex = exploreSlotIndex,
 		autoFilter = tab ~= UIConst.PetMgrTabType.EXPLORE + 1
 	})
 end
@@ -1566,7 +1919,7 @@ function WorldRacingMapCtrl:refreshBuffPanel()
 	end
 
 	local buffIds = self.activityConfig.originalBuffIds
-	local hasBuffs = buffIds ~= nil and #buffIds > 0
+	local hasBuffs = self.selectedTrackId ~= nil and buffIds ~= nil and #buffIds > 0
 
 	self.view.panelBuffUWidget.gameObject:SetActiveEx(hasBuffs)
 
@@ -1574,7 +1927,7 @@ function WorldRacingMapCtrl:refreshBuffPanel()
 		return
 	end
 
-	local buffId = pg.me.racingSelectedBuffId
+	local buffId = ClientActivityUtils.getWorldRaceSelectedBuffId(self.selectedTrackId)
 
 	self.view.buffTemplateRectTransform.gameObject:SetActiveEx(true)
 
@@ -1600,7 +1953,8 @@ end
 
 function WorldRacingMapCtrl:openBuffChoose()
 	pg.global.ui:open(UIConst.UI_ID_WORLD_RACING_BUFF_CHOOSE, {
-		eventPhase = self.eventPhase
+		eventPhase = self.eventPhase,
+		trackId = self.selectedTrackId
 	})
 end
 
@@ -1613,7 +1967,7 @@ function WorldRacingMapCtrl:isMultiDailyOpen()
 end
 
 function WorldRacingMapCtrl:startSelectedTrack()
-	if self:isTrackMatching() then
+	if self:isMatchConfirming() or self:isTrackMatching() then
 		return
 	end
 
@@ -1656,6 +2010,7 @@ function WorldRacingMapCtrl:startSelectedTrack()
 
 	local matchType = self.mode == WorldRaceDungeonConst.MODE.MULTI and MatchConst.MATCH_TEAM_MEMBER_TYPE.MATCH_MEMBER_ENTER or MatchConst.MATCH_TEAM_MEMBER_TYPE.DIRECTLY_ENTER
 
+	pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_START_MATCH)
 	pg.me:startMatch(trackConfig.sceneId, self.selectedTrackId, matchType)
 end
 
@@ -1667,6 +2022,8 @@ function WorldRacingMapCtrl:onDestroy()
 	self:initMapTweenIds()
 
 	for _, mark in pairs(self.mapMarks or {}) do
+		self:clearMapEventRevealTimer(mark)
+
 		if NotNil(mark.gameObject) then
 			DoTweenAnimMgr.Kill(mark.gameObject, self.markScaleTweenId)
 		end
@@ -1682,8 +2039,50 @@ function WorldRacingMapCtrl:onDestroy()
 	end
 
 	self.mapPanPlaced = false
+	self.matchEntryHidden = nil
+	self.teamRoomMapTriggerPending = nil
 
 	UICtrl.onDestroy(self)
+end
+
+function WorldRacingMapCtrl:refreshConsoleBarState()
+	self:onNavFocusChange()
+end
+
+function WorldRacingMapCtrl:onNavFocusChange()
+	if not pg.game.input:isUsingGamepad() then
+		return
+	end
+
+	local focusCheck = false
+	local focusEdit = false
+	local focusChange = false
+	local focusedContent = pg.global.navMgr.CurrentFocusedUContent
+
+	if NotNil(focusedContent) then
+		focusEdit = self:isTransformInRoot(focusedContent.transform, self.view.panelTeamUWidget.transform)
+		focusChange = self:isTransformInRoot(focusedContent.transform, self.view.panelBuffUWidget.transform)
+	end
+
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("UI_WorldRacingMapCtrl_Check", focusCheck)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("UI_WorldRacingMapCtrl_Edit", focusEdit)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("UI_WorldRacingMapCtrl_Change", focusChange)
+end
+
+function WorldRacingMapCtrl:isTransformInRoot(transform, root)
+	if not transform or not root then
+		return false
+	end
+
+	while transform do
+		if transform == root then
+			return true
+		end
+
+		transform = transform.parent
+	end
+
+	return false
 end
 
 return WorldRacingMapCtrl

@@ -666,7 +666,7 @@ function BossTitleItemV2:m_bindNpcDuelBuffNotify(target)
 
 	self:m_unbindNpcDuelBuffNotify()
 
-	if not self:m_isNpcDuelTarget(target) or not target.eventEmitter then
+	if not self:m_isNpcDuelTarget(target) and not self:m_isPlayerDuelTarget(target) or not target.eventEmitter then
 		return
 	end
 

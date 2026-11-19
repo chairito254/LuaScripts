@@ -104,7 +104,7 @@ function FriendInviteListCtrl:initInviteList()
 			self:refreshInviteList()
 		end
 
-		local playerName = LuaUIUtils.getPlayerDisplayName(data.playerId, data.playerInfo.playerName, true)
+		local playerName = LuaUIUtils.getPlayerDisplayName(data.playerId, data.playerInfo.playerName)
 		local _h = FriendInviteListCtrl._platformHooks
 
 		playerName = _h and _h.renderInvitePlayerName and _h.renderInvitePlayerName(self, button, data, playerName) or playerName

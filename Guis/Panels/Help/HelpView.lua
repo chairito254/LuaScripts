@@ -4,6 +4,8 @@ local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ClientConst = require("Const.ClientConst")
+local Utils = require("Common.Utils.Utils")
 local HelpView = Class.LightClass("HelpView", UIView)
 
 function HelpView:findObjects()
@@ -60,13 +62,28 @@ function HelpView:setHelpInfo(info)
 
 	local picCdn = info.picCDN
 	local videoCdn = info.videoCDN
+	local cdnHost = Utils.isOverseas() and ClientConst.SERVER_LIST.GLOBAL_HOST or ClientConst.SERVER_LIST.CN_HOST
+
+	if not string.isNilOrEmpty(picCdn) and not string.match(picCdn, "^https?://") then
+		local imagePath = "/public/img/"
+
+		picCdn = "https://" .. cdnHost .. imagePath .. picCdn
+	end
+
+	if not string.isNilOrEmpty(videoCdn) and not string.match(videoCdn, "^https?://") then
+		local videoPath = IS_MOBILE and "/public/video/m/" or "/public/video/"
+
+		videoCdn = "https://" .. cdnHost .. videoPath .. videoCdn
+	end
 
 	if not string.isNilOrEmpty(picCdn) then
 		self.contextImgCdnUrl = picCdn
 
 		LuaUIUtils.setUIViewVisible(self.contextImg, false)
 		LuaUIUtils.setUIViewVisible(self.videoPlayer, false)
-		self.videoPlayer:CloseVideo()
+
+		self.videoPlayer.url = ""
+
 		UIUtils.SetTextureByUrl(picCdn, function(sprite)
 			if self.contextImgCdnUrl ~= picCdn or IsNil(self.contextImg) or not sprite or IsNil(sprite) or IsNil(sprite.texture) then
 				if sprite and not IsNil(sprite) and not IsNil(sprite.texture) then
@@ -114,7 +131,8 @@ function HelpView:setHelpInfo(info)
 
 		LuaUIUtils.setUIViewVisible(self.contextImg, false)
 		LuaUIUtils.setUIViewVisible(self.videoPlayer, false)
-		self.videoPlayer:CloseVideo()
+
+		self.videoPlayer.url = ""
 	end
 
 	if info.text then

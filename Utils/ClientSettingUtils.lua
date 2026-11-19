@@ -28,11 +28,11 @@ local ClientSettingUtils = {
 	},
 	logCache = {},
 	SettingTabName = {
-		Video = "video",
+		Audio = "audio",
 		Language = "language",
+		Video = "video",
 		Operate = "operate",
-		Game = "game",
-		Audio = "audio"
+		Game = "game"
 	}
 }
 local LARGE_SCREEN_MODE_KEY = "largeScreenMode"
@@ -565,16 +565,16 @@ end
 function ClientSettingUtils.getGamepadPlanList()
 	return {
 		{
-			value = 1,
-			label = "1"
+			label = "1",
+			value = 1
 		},
 		{
-			value = 2,
-			label = "2"
+			label = "2",
+			value = 2
 		},
 		{
-			value = 3,
-			label = "3"
+			label = "3",
+			value = 3
 		}
 	}
 end
@@ -835,17 +835,17 @@ ClientSettingUtils.keyboardList = {
 	}
 }
 ClientSettingUtils.key2Index = {
-	rightCtrl = 1,
 	backspace = 1,
 	space = 2,
+	tab = 1,
+	leftShift = 1,
+	enter = 2,
+	empty = 1,
+	rightCtrl = 1,
 	capsLock = 1,
 	backslash = 1,
 	ctrl = 1,
-	rightShift = 2,
-	empty = 1,
-	tab = 1,
-	leftShift = 1,
-	enter = 2
+	rightShift = 2
 }
 ClientSettingUtils.keyListColorSort = {
 	White = 4,
@@ -922,6 +922,12 @@ function ClientSettingUtils.getKeyboardKeyList()
 	return keyList, allKeys
 end
 
+function ClientSettingUtils.openHudDistanceSetting()
+	if pg.global.ui:runPlatformByMobile() then
+		pg.global.ui:open(UIConst.UI_ID_HUD_DISTANCE_SETTING)
+	end
+end
+
 function ClientSettingUtils.openKeyReplace()
 	pg.global.ui:open(UIConst.UI_ID_SETTING_KEY_REPLACE)
 end
@@ -945,13 +951,13 @@ function ClientSettingUtils.tryAddOption(optionData, value)
 end
 
 local FrameGenerationOptionMode = {
+	Four = 4,
 	Three = 3,
 	Two = 2,
 	One = 1,
 	None = 0,
 	Dynamic = 6,
-	Five = 5,
-	Four = 4
+	Five = 5
 }
 
 local function isDynamicFrameGenerationSupported()
@@ -1022,9 +1028,9 @@ function ClientSettingUtils.getOptionsData(data)
 
 		if insertIndex then
 			table.insert(optionData, insertIndex, {
-				tIndex = 0,
 				label = 45,
-				value = 45
+				value = 45,
+				tIndex = 0
 			})
 		end
 	end
@@ -2567,11 +2573,11 @@ function ClientSettingUtils.openExchangeCodeUI()
 			return true
 		end,
 		extraConfig = {
-			placeHolderUText = "EXCHANGE_CODE_INPUT",
 			characterLimit = 0,
 			hideInputTitle = true,
 			confirmBtnText = "EXCHANGE_CODE_CONFIRM",
-			noSensitiveWordsCheck = true
+			noSensitiveWordsCheck = true,
+			placeHolderUText = "EXCHANGE_CODE_INPUT"
 		}
 	})
 end

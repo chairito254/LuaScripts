@@ -41,6 +41,11 @@ local RandomMapBatchUtils = require("Common.Utils.RandomMapBatchUtils")
 local ClientGrabEggComponent = class.Component("ClientGrabEggComponent")
 local MessageName = require("Const.MessageName")
 local Time = require("Core.Common.Time")
+local PVP_PROGRESS_AUDIO = {
+	[90] = "SFX_UI_Grabegg_PVP_A1_3",
+	[80] = "SFX_UI_Grabegg_PVP_A1_2",
+	[70] = "SFX_UI_Grabegg_PVP_A1_1"
+}
 
 local function notifyGrabEggRedDotChanged()
 	facade:SendMessageCommand(MessageName.GRAB_EGG_RED_DOT_CHANGED)
@@ -696,8 +701,8 @@ function ClientGrabEggComponent:grabEgg_getEggs()
 		local ent = pg.getEntity(entityId)
 		local itemId = ent and ent:getRewardItemId()
 		local carryEgg = {
-			count = 1,
 			genID = 0,
+			count = 1,
 			id = itemId,
 			itemId = itemId
 		}
@@ -1312,6 +1317,18 @@ function ClientGrabEggComponent:RPC_SC_RobEggControlPointEvent(eventName, params
 		return
 	end
 
+	if eventName == "robEggPvpResult" then
+		local result = params and params.result
+
+		if result == Const.ROB_EGG_RESULT.Success then
+			pg.game.audio:playEvent("SFX_UI_Grabegg_PVP_Victory")
+		elseif result == Const.ROB_EGG_RESULT.Failure then
+			pg.game.audio:playEvent("SFX_UI_Grabegg_PVP_Defeat")
+		end
+
+		return
+	end
+
 	local teamId = params and params.controlEggTeamId
 
 	if not teamId or teamId == "" then
@@ -1319,9 +1336,11 @@ function ClientGrabEggComponent:RPC_SC_RobEggControlPointEvent(eventName, params
 	end
 
 	local teamInfo = space.teamInfo or {}
-	local title, desc
+	local title, desc, audioEvent
 
 	if eventName == "robEggControlPointControlEggTips" then
+		audioEvent = "SFX_UI_Grabegg_PVP_Grabbed"
+
 		local team = teamInfo.teams and teamInfo.teams[teamId]
 		local bornSpawnerId = team and team.bornSpawnerId
 		local bornData = RobEggBornData[space.masterDungeonSceneId or space.sceneId]
@@ -1358,10 +1377,13 @@ function ClientGrabEggComponent:RPC_SC_RobEggControlPointEvent(eventName, params
 
 		title = pg.getLocalizationText(pg.getGameString(prefix .. "1"), percentText)
 		desc = pg.getGameString(prefix .. "2")
+		audioEvent = PVP_PROGRESS_AUDIO[math.floor(percent)]
 	end
 
 	if title then
-		pg.global.ui.tips:showEggTransferTip(4, title, desc)
+		pg.global.ui.tips:showEggTransferTip(4, title, desc, nil, {
+			audioEvent = audioEvent
+		})
 	end
 end
 

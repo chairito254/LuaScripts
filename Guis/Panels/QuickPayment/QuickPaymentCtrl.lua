@@ -100,12 +100,13 @@ function QuickPaymentCtrl:refreshView()
 
 		if self.shopItemInfo.itemId and self.shopItemInfo.itemId > 0 and ItemData[self.shopItemInfo.itemId] then
 			local displayGender = self.shopItemInfo.displayGender or ClientCashShopUtils.getPlayerGender()
-			local displayItemId = ClientCashShopUtils.getGenderConvertedItemId(self.shopItemInfo.itemId, displayGender) or self.shopItemInfo.itemId
+			local displayItemId, genderConverted = ClientCashShopUtils.getGenderConvertedItemId(self.shopItemInfo.itemId, displayGender)
 
 			self.view.itemShow:SetActive(true)
 			LuaUIUtils.renderRewardItem(self.view.itemShow, {
 				num = self.shopItemInfo.itemNum,
-				id = displayItemId
+				id = displayItemId or self.shopItemInfo.itemId,
+				skipConditionConvert = genderConverted == true
 			})
 		else
 			self.view.itemShow:SetActive(false)

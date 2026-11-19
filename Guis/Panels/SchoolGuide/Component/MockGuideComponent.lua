@@ -153,7 +153,15 @@ function MockGuideComponent:addListener()
 		rootComponent:TryChangePage("TaskState", RogueUtils.checkLevelUnlock(levelData.levelId) and 0 or 1)
 		ClientTextUtils.setText(txtNameUSDFText, levelInfo and string.format(pg.getGameString("Rogue_Week_Difficult"), levelInfo.difficultyLabel + 1) or "")
 		ClientTextUtils.setText(txtName1USDFText, levelInfo and pg.getLocalizationText(levelInfo.difficulty) or "")
-		LuaUIUtils.setRewardListByDropIds(listUList, levelData.dropData, 6)
+		LuaUIUtils.setRewardListByDropIds(listUList, levelData.dropData, 6, function(rewardBtn, index, rewardData)
+			local widget = rewardBtn:GetComponent("UWidget")
+
+			if hasGot then
+				widget:TryChangePage("State", "Get")
+			else
+				widget:TryChangePage("State", "Normal")
+			end
+		end)
 
 		function listUList.luaClick(button, data, navItem)
 			LuaUIUtils.onRewardItemClick(button, data, nil, navItem)

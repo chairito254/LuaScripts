@@ -623,9 +623,10 @@ function PetListUIComponent:refreshPetCrown(objectReference, data, forceRefresh)
 		return
 	end
 
+	local petChanged = data.crownPetId ~= data.id
 	local crownState = data.petCrownState
 
-	if forceRefresh or data.crownPetId ~= data.id or crownState == nil then
+	if forceRefresh or petChanged or crownState == nil then
 		crownState = UIConst.PET_CROWN_STATE.NONE
 
 		local petInfo = data.id and pg.me and not pg.me.inTeammateView and pg.me:getPetInfo(data.id) or nil
@@ -646,7 +647,9 @@ function PetListUIComponent:refreshPetCrown(objectReference, data, forceRefresh)
 		return
 	end
 
-	LuaUIUtils.applyPetCrownPage(crownUComponent, crownState)
+	local replayCrown = petChanged == true and crownState ~= UIConst.PET_CROWN_STATE.NONE
+
+	LuaUIUtils.applyPetCrownPage(crownUComponent, crownState, replayCrown)
 end
 
 function PetListUIComponent:refreshPetBtnVisible(button, data, valid)
@@ -1718,7 +1721,6 @@ function PetListUIComponent:consumeLevelUpCmd(petIdx)
 	if not isLevelUp then
 		petLevelUpContent:TryChangePage("Level", 0)
 		petLevelUpContent:TryChangePage("Level", 1)
-		pg.game.audio:triggerEvent("SFX_UI_Battle_GetExp")
 
 		local txtExp = self.petLevelUpObjRefs[petIdx]:GetRefValue("textNumUSDFText")
 
@@ -1896,11 +1898,7 @@ function PetListUIComponent:setQuickSwitchPetTeamList()
 	end
 
 	function self.quickSwitchPetTeamUList.luaClick(button, data)
-		self.lastQuickSwitchSelectIndex = self.curQuickSwitchSelectIndex
-		self.curQuickSwitchSelectIndex = data.index - 1
-
-		self.quickSwitchPetTeamUList:GoToIndexMinCost(self.curQuickSwitchSelectIndex)
-		self:onTriggerCloseQuickSwitchPanel(true)
+		self:onTriggerCloseQuickSwitchPanel(true, data.index)
 	end
 
 	function self.confirmUButton.luaClick()
@@ -1952,7 +1950,7 @@ function PetListUIComponent:setupPetTeamEntry(button, index, data)
 	end
 
 	if string.isNilOrEmpty(data.teamName) then
-		ClientTextUtils.setText(teamNameText, string.format("%s %d", pg.getGameString("DEFAULT_TEAM_NAME"), index + 1))
+		ClientTextUtils.setText(teamNameText, string.format("%s %d", pg.getGameString("DEFAULT_TEAM_NAME"), data.index))
 	else
 		ClientTextUtils.setText(teamNameText, data.teamName)
 	end
@@ -1999,23 +1997,25 @@ function PetListUIComponent:addExitPanelTrigger(name, actionPath, isSelect)
 	end
 end
 
-function PetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect)
+function PetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect, formationIndex)
 	if isSelect and pg.me then
 		if pg.me:isInCombat() then
 			pg.global.showBubbleMessage(NoticeDef.SWITCH_PET_IN_COMBAT)
 		elseif pg.me:isControllingExploreEnt() then
 			pg.global.showBubbleMessage(NoticeDef.CANNOT_SWITCH_PET_IN_STATE)
 		else
-			local curSelectedIndex = self.curQuickSwitchSelectIndex + 1
+			if formationIndex == nil then
+				local formationData = self.curPetTeamFormationData[self.curQuickSwitchSelectIndex + 1]
 
-			if curSelectedIndex <= #self.curPetTeamFormationData then
-				local selectedFormationIndex = self.curPetTeamFormationData[curSelectedIndex].index
+				formationIndex = formationData and formationData.index
+			end
 
-				if selectedFormationIndex ~= pg.me.curPetFormationIndex and pg.pawn and Utils.isPet(pg.pawn) and pg.pawn.stopFly then
+			if formationIndex then
+				if formationIndex ~= pg.me.curPetFormationIndex and pg.pawn and Utils.isPet(pg.pawn) and pg.pawn.stopFly then
 					pg.pawn:stopFly()
 				end
 
-				pg.me:serverMsg("RPC_CS_SelectPrepareFormation", selectedFormationIndex)
+				pg.me:serverMsg("RPC_CS_SelectPrepareFormation", formationIndex)
 			end
 		end
 	end
@@ -2477,7 +2477,7 @@ function PetListUIComponent:onBuffChange(info)
 end
 
 function PetListUIComponent:m_checkBuffMsgRespond(info)
-	if not info then
+	if not info or not pg.me then
 		return nil, false
 	end
 
@@ -2493,7 +2493,7 @@ function PetListUIComponent:m_checkBuffMsgRespond(info)
 		return idx, false
 	end
 
-	if info.isTeamBuff then
+	if info.isTeamBuff and entId == pg.me.id then
 		return nil, true
 	end
 
@@ -2643,12 +2643,11 @@ function PetListUIComponent:m_updateBuffExpiredTimeForPet(petIdx, info)
 end
 
 function PetListUIComponent:onBuffLayerChange(info)
-	local entId = info.entId
-	local ret, idx = ClientUtils.checkPetIsFollowPet(entId)
+	local petIdx, isTeamBuff = self:m_checkBuffMsgRespond(info)
 
-	if ret then
-		self:invokeBuffLayerFx(info, idx)
-	elseif info.isTeamBuff then
+	if petIdx then
+		self:invokeBuffLayerFx(info, petIdx)
+	elseif isTeamBuff then
 		for i = 1, self.curPetMaxCnt do
 			self:invokeBuffLayerFx(info, i)
 		end

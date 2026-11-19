@@ -1,9 +1,9 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91248164.lua
 
 return {
-	dialogueId = 91248164,
 	schema = 1,
 	startNodeId = 2,
+	dialogueId = 91248164,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -28,8 +28,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -39,21 +39,27 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
+					blockCameraZoom = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
 					toplogoComList = {
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
+						petExchange = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
@@ -63,13 +69,7 @@ return {
 						bubble = true,
 						alert = true,
 						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true
+						actionState = true
 					}
 				}
 			},
@@ -79,27 +79,30 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
 		},
 		{
 			kind = 13,
+			inputs = {
+				staticIdVInput = 91252750
+			},
 			fields = {
+				resetOrientation = true,
+				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0,
-				resetOrientation = true,
-				reactPreset = 0
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -107,8 +110,8 @@ return {
 			flowOut = {
 				FOut = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -141,8 +144,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -175,8 +178,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -209,14 +212,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				}
 			}
@@ -232,8 +235,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				}
 			}
@@ -266,8 +269,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				}
 			}
@@ -300,8 +303,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				}
 			}
@@ -317,8 +320,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 1
+						nodeId = 1,
+						portId = "End"
 					}
 				}
 			}
@@ -334,8 +337,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 13
+						nodeId = 13,
+						portId = "In"
 					}
 				}
 			}
@@ -368,8 +371,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 14
+						nodeId = 14,
+						portId = "In"
 					}
 				}
 			}
@@ -402,8 +405,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 15
+						nodeId = 15,
+						portId = "In"
 					}
 				}
 			}
@@ -436,8 +439,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 16
+						nodeId = 16,
+						portId = "In"
 					}
 				}
 			}
@@ -470,8 +473,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 17
+						nodeId = 17,
+						portId = "In"
 					}
 				}
 			}
@@ -504,8 +507,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				}
 			}

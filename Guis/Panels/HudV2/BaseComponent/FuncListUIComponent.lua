@@ -198,6 +198,14 @@ FuncListUIComponent.messages = {
 		"onHomeSeasonRedDotChanged",
 		true
 	},
+	[MessageName.HOME_SEASON_STATION_BUILD_CHANGED] = {
+		"onHomeSeasonRedDotChanged",
+		true
+	},
+	[MessageName.HOME_CUR_CAMP_STATIC_ID_CHANGED] = {
+		"onHomeSeasonRedDotChanged",
+		true
+	},
 	[MessageName.HOME_SEASON_MUTATION_COLLECTION_CHANGE] = {
 		"onHomeSeasonRedDotChanged",
 		true

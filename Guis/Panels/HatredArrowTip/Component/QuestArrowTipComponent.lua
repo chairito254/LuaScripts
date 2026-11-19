@@ -127,13 +127,13 @@ function QuestArrowTipComponent:removeTrackDisplayPosition(id)
 end
 
 function QuestArrowTipComponent:recordDisplayedQuestTarget(id, data, targetPos)
-	local arrowData = self.questArrowPool[id]
-
-	if arrowData == nil or arrowData.taskId or arrowData.isHidden then
+	if not data.showQuestIcon or targetPos == nil then
 		return
 	end
 
-	if not data.showQuestIcon or targetPos == nil then
+	local arrowData = self.questArrowPool[id]
+
+	if arrowData and arrowData.isHidden and not arrowData.taskId then
 		return
 	end
 

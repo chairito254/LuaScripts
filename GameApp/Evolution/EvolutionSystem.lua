@@ -24,8 +24,13 @@ local TaCharParamData = require("Data.ta_char_param_data")
 local EvolutionScene = require("GameApp.Evolution.EvolutionScene")
 local PetData = require("Data.pet_data")
 local PetEvolveData = require("Data.pet_evolve_data")
+local UISceneConst = require("GameApp.UIScene.UISceneConst")
+local Time = require("Core.Common.Time")
 local bit = bit
 local Vector3 = Vector3
+local HANDBOOK_CAMERA_RESTORE_TIMEOUT = 2
+local HANDBOOK_CAMERA_RESTORE_INTERVAL = 0.1
+local HANDBOOK_CAMERA_RESTORE_MAX_TICKS = 20
 local extraInfo = {
 	layer = ClientConst.LayerDefine.LAYER_CUTSCENE
 }
@@ -155,10 +160,10 @@ end
 
 function EvolutionSystem:startShinyPresentation()
 	local context = {
+		active = true,
 		resultReady = false,
 		canClose = false,
 		canSkip = false,
-		active = true,
 		timers = {}
 	}
 
@@ -587,6 +592,238 @@ function EvolutionSystem:finishEvolution(isProcessFinish)
 	self.presentationCloseCallback = nil
 	self.isolateWorldCamera = nil
 	self._isFinishingEvolution = false
+
+	self:_startPendingHandbookCameraRestore()
+end
+
+function EvolutionSystem:markHandbookCameraHidden()
+	self._handbookCameraHidden = true
+	self._handbookCameraHiddenToken = self._evolutionRunToken
+end
+
+function EvolutionSystem:noteHandbookCameraRestored()
+	if self._handbookCameraHiddenToken ~= self._evolutionRunToken then
+		return
+	end
+
+	self._handbookCameraHidden = false
+	self._handbookCameraHiddenToken = nil
+	self._handbookRestorePendingReason = nil
+
+	self:clearHandbookCameraRestore()
+end
+
+function EvolutionSystem:scheduleHandbookCameraRestore(reason)
+	if not self._handbookCameraHidden then
+		return
+	end
+
+	if self._handbookCameraHiddenToken ~= self._evolutionRunToken then
+		return
+	end
+
+	if self:isInEvolution() or self._isFinishingEvolution then
+		self._handbookRestorePendingReason = reason or "pending"
+
+		return
+	end
+
+	if self._handbookRestoreTimer and self._handbookRestoreToken == self._evolutionRunToken then
+		return
+	end
+
+	self._handbookRestorePendingReason = nil
+
+	self:clearHandbookCameraRestore()
+
+	self._handbookRestoreToken = self._evolutionRunToken
+	self._handbookRestoreStart = Time.realtimeSinceStartup or 0
+	self._handbookRestoreTicks = 0
+	self._handbookRestoreLastStage = reason or "retry"
+
+	self:_armHandbookRestoreTimer()
+end
+
+function EvolutionSystem:_startPendingHandbookCameraRestore()
+	local reason = self._handbookRestorePendingReason
+
+	if not reason then
+		return
+	end
+
+	self._handbookRestorePendingReason = nil
+
+	self:scheduleHandbookCameraRestore(reason)
+end
+
+function EvolutionSystem:clearHandbookCameraRestore()
+	if self._handbookRestoreTimer then
+		TimerManager.removeTimer(self._handbookRestoreTimer)
+
+		self._handbookRestoreTimer = nil
+	end
+
+	self._handbookRestoreToken = nil
+end
+
+function EvolutionSystem:_armHandbookRestoreTimer()
+	local runToken = self._handbookRestoreToken
+	local timerId
+
+	timerId = TimerManager.addTimer(HANDBOOK_CAMERA_RESTORE_INTERVAL, function()
+		if self._handbookRestoreTimer == timerId then
+			self._handbookRestoreTimer = nil
+		end
+
+		if runToken ~= self._evolutionRunToken then
+			return
+		end
+
+		self:_tickHandbookCameraRestore()
+	end)
+	self._handbookRestoreTimer = timerId
+end
+
+function EvolutionSystem:_tickHandbookCameraRestore()
+	if self._handbookRestoreToken ~= self._evolutionRunToken then
+		if self._handbookRestoreTimer then
+			TimerManager.removeTimer(self._handbookRestoreTimer)
+
+			self._handbookRestoreTimer = nil
+		end
+
+		self._handbookRestoreToken = nil
+
+		return
+	end
+
+	local restored, stage
+
+	if self:isInEvolution() or self._isFinishingEvolution then
+		restored, stage = false, "still_in_evolution"
+	else
+		restored, stage = self:_tryRestoreHandbookCamera()
+	end
+
+	self._handbookRestoreLastStage = stage
+
+	if restored then
+		self:noteHandbookCameraRestored()
+		self:_flushPetPreviewAfterEvolution()
+
+		return
+	end
+
+	self._handbookRestoreTicks = (self._handbookRestoreTicks or 0) + 1
+
+	local now = Time.realtimeSinceStartup or 0
+	local elapsed = now - (self._handbookRestoreStart or now)
+
+	if self._handbookRestoreTicks < HANDBOOK_CAMERA_RESTORE_MAX_TICKS and elapsed < HANDBOOK_CAMERA_RESTORE_TIMEOUT then
+		self:_armHandbookRestoreTimer()
+
+		return
+	end
+
+	self:_logHandbookCameraRestoreFailure(stage)
+
+	self._handbookCameraHidden = false
+	self._handbookCameraHiddenToken = nil
+	self._handbookRestorePendingReason = nil
+
+	self:clearHandbookCameraRestore()
+
+	if stage ~= "still_in_evolution" then
+		self:_flushPetPreviewAfterEvolution()
+	end
+end
+
+function EvolutionSystem:_tryRestoreHandbookCamera()
+	local uiSceneSystem = pg.game and pg.game.uiScene
+
+	if not uiSceneSystem or not uiSceneSystem.getScene then
+		return false, "no_ui_scene"
+	end
+
+	local sceneName = UISceneConst.PET_MANAGEMENT_TRAINING_SCENE
+	local stack = uiSceneSystem.uiSceneStack
+	local top = stack and stack[#stack]
+
+	if top and top.name ~= sceneName then
+		if top.name == UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE then
+			return true, "yield_preview"
+		end
+
+		return false, "other_top"
+	end
+
+	local evolutionOpen = pg.global.ui and pg.global.ui.checkUIOpen and pg.global.ui:checkUIOpen(UIConst.UI_ID_PET_EVOLUTION)
+
+	if not top and not evolutionOpen then
+		return true, "scene_released"
+	end
+
+	local scene = uiSceneSystem:getScene(sceneName)
+
+	if not scene or scene.expire then
+		return false, "scene_missing"
+	end
+
+	if scene.checkLoaded and (not scene:checkLoaded() or not scene:checkLoadSucceed()) then
+		return false, "scene_not_ready"
+	end
+
+	if scene.enable ~= true and top and top.name == sceneName and uiSceneSystem.switchToScene then
+		uiSceneSystem:switchToScene(sceneName, nil, nil, nil, top.ownerKey)
+	end
+
+	if not scene.setHandBookCameraVisible then
+		return false, "no_camera_api"
+	end
+
+	if scene:setHandBookCameraVisible(true) then
+		return true, "camera_on"
+	end
+
+	return false, "camera_inactive"
+end
+
+function EvolutionSystem:_handbookCameraActiveText(scene)
+	local camera = scene and scene.uiSceneCamera
+	local cameraGo = camera and camera.gameObject
+
+	if cameraGo == nil or IsNil and IsNil(cameraGo) then
+		return "nil"
+	end
+
+	if cameraGo.activeInHierarchy == true then
+		return "true"
+	end
+
+	return "false"
+end
+
+function EvolutionSystem:_logHandbookCameraRestoreFailure(stage)
+	if not LoggerManager.checkLogger(LoggerConst.WARN) then
+		return
+	end
+
+	local uiSceneSystem = pg.game and pg.game.uiScene
+	local stack = uiSceneSystem and uiSceneSystem.uiSceneStack
+	local top = stack and stack[#stack]
+	local scene = uiSceneSystem and uiSceneSystem.getScene and uiSceneSystem:getScene(UISceneConst.PET_MANAGEMENT_TRAINING_SCENE)
+	local adapter = pg.global and pg.global.ui
+
+	logger:warn("Evolution handbook camera restore failed, token=%s, stage=%s, top=%s, owner=%s, cameraActive=%s, blackOpen=%s, sceneBlack=%s", tostring(self._handbookRestoreToken or self._evolutionRunToken), tostring(stage), top and tostring(top.name) or "nil", top and tostring(top.ownerKey) or "nil", self:_handbookCameraActiveText(scene), tostring(adapter and adapter._blackOpenOwnerCount or 0), tostring(adapter and adapter._uiSceneBlackCount or 0))
+end
+
+function EvolutionSystem:_flushPetPreviewAfterEvolution()
+	local ui = pg.global and pg.global.ui
+	local management = ui and ui.petManagement
+
+	if management and management.flushPreviewSceneAfterEvolution then
+		management:flushPreviewSceneAfterEvolution()
+	end
 end
 
 function EvolutionSystem:setEvolveAbsolutelyControlCamera(evolving)

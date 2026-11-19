@@ -18,6 +18,8 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local UIConst = require("Const.UIConst")
+local HotkeyConst = require("Const.HotkeyConst")
+local EventConst = require("Const.EventConst")
 local RedDotConst = require("Const.RedDotConst")
 local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")
 local HomelandConfigData = require("Data.homeland_config_data")
@@ -43,6 +45,18 @@ HomelandSeasonMainPageCtrl.messages = {
 		"onHomeSeasonTaskChanged",
 		true
 	},
+	[MessageName.HOME_SEASON_STATION_BUILD_CHANGED] = {
+		"onHomeSeasonStationRedDotChanged",
+		true
+	},
+	[MessageName.HOME_SEASON_STATION_TASK_CHANGED] = {
+		"onHomeSeasonStationRedDotChanged",
+		true
+	},
+	[MessageName.HOME_CUR_CAMP_STATIC_ID_CHANGED] = {
+		"onHomeSeasonStationRedDotChanged",
+		true
+	},
 	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
 		"onMutationCropItemCountChanged",
 		true
@@ -59,6 +73,14 @@ end
 
 function HomelandSeasonMainPageCtrl:addListener()
 	function self.view.btnCloseUButton.luaClick()
+		if pg.game.input:isUsingGamepad() and LuaUIUtils.isProgressRewardGroupFocused(pg.global.navMgr, self.view.progressUWidget) then
+			for _, button in ipairs(self.funcBtns) do
+				if button.gameObject.activeInHierarchy and pg.global.navMgr:FocusItem(button) then
+					return
+				end
+			end
+		end
+
 		self:close()
 	end
 
@@ -67,7 +89,7 @@ function HomelandSeasonMainPageCtrl:addListener()
 	end
 
 	function self.view.btnInfoUButton.luaClick()
-		self:openSeasonIntro()
+		self:onSeasonRuleClick()
 	end
 
 	self.view.btnInfoUButton:SetHotkeyConsoleBar("CONSOLE_BAR_RULES_DESCRIPTION", 0)
@@ -80,6 +102,7 @@ function HomelandSeasonMainPageCtrl:addListener()
 end
 
 function HomelandSeasonMainPageCtrl:onDestroy()
+	self:clearCollectionObtainWatch()
 	self:clearStageRefreshTimer()
 	UICtrl.onDestroy(self)
 
@@ -90,6 +113,10 @@ function HomelandSeasonMainPageCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
 	self.seasonExpired = false
+
+	self:clearCollectionObtainWatch()
+
+	self.pendingProgressFocusIndex = nil
 
 	self:updateSeasonState(info)
 
@@ -424,15 +451,18 @@ function HomelandSeasonMainPageCtrl:rendererFuncBtn(button, refId)
 		end
 	end
 
+	button:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth)
+	button:SetHotkeyActiveOnlyInCurrentItem(true)
+	button:SetHotkeyConsoleBar("CONSOLE_BAR_SELECT", 0)
 	self:initSeasonModuleRedDot(button, refId, moduleInfo.type)
 end
 
-function HomelandSeasonMainPageCtrl:getSeasonModuleRedDotPath(moduleType)
-	return HomeSeasonUtils.getHomeSeasonModuleRedDotPath(self.seasonId, moduleType)
+function HomelandSeasonMainPageCtrl:getSeasonModuleRedDotPath(moduleType, moduleId)
+	return HomeSeasonUtils.getHomeSeasonModuleRedDotPath(self.seasonId, moduleType, moduleId)
 end
 
 function HomelandSeasonMainPageCtrl:initSeasonModuleRedDot(button, moduleId, moduleType)
-	local redDotPath = self:getSeasonModuleRedDotPath(moduleType)
+	local redDotPath = self:getSeasonModuleRedDotPath(moduleType, moduleId)
 
 	if not redDotPath then
 		return
@@ -455,6 +485,25 @@ function HomelandSeasonMainPageCtrl:onHomeSeasonTaskChanged()
 	local redDotPath = self:getSeasonModuleRedDotPath(Const.HOMELAND_SEASON_MODULE_TYPE.DAILY_QUEST)
 
 	pg.global.refreshRedDotState(redDotPath)
+end
+
+function HomelandSeasonMainPageCtrl:onHomeSeasonStationRedDotChanged()
+	if not self.view then
+		return
+	end
+
+	local moduleId = Const.HOMELAND_SEASON_MODULE_ID.STATION_BUILD
+	local moduleInfo = HomeSeasonModuleData[moduleId]
+
+	if not moduleInfo then
+		return
+	end
+
+	local redDotPath = self:getSeasonModuleRedDotPath(moduleInfo.type, moduleId)
+
+	if redDotPath then
+		pg.global.refreshRedDotState(redDotPath)
+	end
 end
 
 function HomelandSeasonMainPageCtrl:onMutationCropItemCountChanged(data)
@@ -501,10 +550,6 @@ function HomelandSeasonMainPageCtrl:initSeasonProgressListener()
 		self:rendererProgressRewardItem(button, data)
 	end
 
-	function self.view.progressUWidget.luaOnNavGroupFocused()
-		self:focusSeasonRewardNav()
-	end
-
 	local btnArrowUButton = objectReference:GetRefValue("btnArrowUButton")
 
 	function btnArrowUButton.luaClick()
@@ -519,15 +564,59 @@ function HomelandSeasonMainPageCtrl:initSeasonProgressListener()
 end
 
 function HomelandSeasonMainPageCtrl:focusSeasonRewardNav()
-	local list = self.view and self.view.progressObjectRef and self.view.progressObjectRef:GetRefValue("rewardList")
-	local index = self.rewardNavIndex
+	local index = self.pendingProgressFocusIndex
 
-	if not list or index == nil then
+	if index == nil then
+		index = 0
+	else
+		self.pendingProgressFocusIndex = nil
+	end
+
+	self:focusProgressRewardAt(index)
+end
+
+function HomelandSeasonMainPageCtrl:focusProgressRewardAt(index)
+	local list = self.view and self.view.progressObjectRef and self.view.progressObjectRef:GetRefValue("rewardList")
+	local count = self.progressRewardList and #self.progressRewardList or 0
+
+	if not list or count == 0 then
 		return
 	end
 
+	index = math.max(0, math.min(index or 0, count - 1))
+
 	list:GoToIndex(index, true)
 	LuaUIUtils.applyProgressRewardNav(list, index, self.view.progressUWidget, true)
+end
+
+function HomelandSeasonMainPageCtrl:getProgressRewardIndex(rewardRowId)
+	local rewards = self.progressRewardList
+
+	if not rewards then
+		return nil
+	end
+
+	for index, rewardData in ipairs(rewards) do
+		if rewardData.id == rewardRowId then
+			return index - 1
+		end
+	end
+
+	return nil
+end
+
+function HomelandSeasonMainPageCtrl:onSeasonRuleClick()
+	if LuaUIUtils.isProgressRewardGroupFocused(pg.global and pg.global.navMgr, self.view.progressUWidget) then
+		local progressInfo = self.view.progressObjectRef:GetRefValue("btnInfoUButton")
+
+		if progressInfo then
+			progressInfo:OpenTooltip()
+		end
+
+		return
+	end
+
+	self:openSeasonIntro()
 end
 
 function HomelandSeasonMainPageCtrl:refreshSeasonProgress(shouldLocate)
@@ -575,6 +664,7 @@ function HomelandSeasonMainPageCtrl:refreshSeasonProgress(shouldLocate)
 
 	rewardList:SetList(rewardListData)
 
+	self.progressRewardList = rewardListData
 	self.rewardNavIndex = nil
 
 	if #rewardListData > 0 then
@@ -588,10 +678,14 @@ function HomelandSeasonMainPageCtrl:refreshSeasonProgress(shouldLocate)
 	local navMgr = pg.global and pg.global.navMgr
 
 	function self.view.progressUWidget.luaOnNavGroupFocused()
-		self:focusSeasonRewardNav()
+		self:startFrameTimer(function()
+			if self.view and LuaUIUtils.isProgressRewardGroupFocused(pg.global.navMgr, self.view.progressUWidget) then
+				self:focusSeasonRewardNav()
+			end
+		end, 1)
 	end
 
-	LuaUIUtils.applyProgressRewardNav(rewardList, self.rewardNavIndex, self.view.progressUWidget, shouldLocate and LuaUIUtils.isProgressRewardGroupFocused(navMgr, self.view.progressUWidget))
+	LuaUIUtils.applyProgressRewardNav(rewardList, self.rewardNavIndex, self.view.progressUWidget, shouldLocate and self.pendingProgressFocusIndex == nil and LuaUIUtils.isProgressRewardGroupFocused(navMgr, self.view.progressUWidget))
 	pg.global.refreshRedDotState(RedDotConst.RedDotPath.HOME_SEASON_PROGRESS_REWARD)
 end
 
@@ -648,6 +742,19 @@ function HomelandSeasonMainPageCtrl:rendererProgressRewardItem(button, data)
 	end
 
 	LuaUIUtils.renderRewardItem(rewardItemUButton, renderData)
+	rewardItemUButton:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth)
+	rewardItemUButton:SetHotkeyActiveOnlyInCurrentItem(true)
+	rewardItemUButton:SetHotkeyConsoleBar(canReceive and "CONSOLE_BAR_CLAIM" or "CONSOLE_BAR_SELECT", 0)
+
+	local itemClick = rewardItemUButton.luaClick
+
+	if itemClick then
+		function rewardItemUButton.luaClick(navConfirm)
+			if not navConfirm then
+				itemClick(false)
+			end
+		end
+	end
 
 	local rewardRedDotPath = string.format(RedDotConst.RedDotPath.HOME_SEASON_PROGRESS_REWARD_ITEM, self.seasonId, data.id)
 
@@ -741,7 +848,7 @@ function HomelandSeasonMainPageCtrl:onFuncBtnClick(moduleId)
 		end
 	end
 
-	local redDotPath = self:getSeasonModuleRedDotPath(moduleType)
+	local redDotPath = self:getSeasonModuleRedDotPath(moduleType, moduleId)
 
 	if redDotPath then
 		HomeSeasonUtils.markHomeSeasonModuleEntryViewed(pg.me, redDotPath)
@@ -750,7 +857,91 @@ function HomelandSeasonMainPageCtrl:onFuncBtnClick(moduleId)
 end
 
 function HomelandSeasonMainPageCtrl:onSeasonRewardBtnClick(rewardRowId)
+	local index = self:getProgressRewardIndex(rewardRowId)
+	local count = self.progressRewardList and #self.progressRewardList or 0
+
+	if index ~= nil and count > 0 and pg.game.input:isUsingGamepad() then
+		self.pendingProgressFocusIndex = math.min(index + 1, count - 1)
+
+		self:watchCollectionObtainClose()
+	end
+
 	pg.me:serverMsg("RPC_CS_ReceiveHomeSeasonCollectionReward", rewardRowId)
+end
+
+function HomelandSeasonMainPageCtrl:watchCollectionObtainClose()
+	if self.obtainWatchTimer or self.obtainCloseListening then
+		return
+	end
+
+	local waitTicks = 0
+
+	self.obtainWatchTimer = self:startTimer(function()
+		if not self.view then
+			self:clearCollectionObtainWatch()
+
+			return
+		end
+
+		if pg.global.ui:checkUIOpen(UIConst.UI_ID_COMMON_OBTAIN) then
+			self:killTimer(self.obtainWatchTimer)
+
+			self.obtainWatchTimer = nil
+
+			self:listenCollectionObtainClose()
+
+			return
+		end
+
+		waitTicks = waitTicks + 1
+
+		if waitTicks >= 15 then
+			self:clearCollectionObtainWatch()
+
+			self.pendingProgressFocusIndex = nil
+		end
+	end, 0.1, true)
+end
+
+function HomelandSeasonMainPageCtrl:listenCollectionObtainClose()
+	if self.obtainCloseListening then
+		return
+	end
+
+	self.onObtainClose = self.onObtainClose or function()
+		self:onCollectionObtainClosed()
+	end
+	self.obtainCloseListening = true
+
+	pg.global.eventEmitter:addEventListener(EventConst.ON_ITEM_OBTAIN_CLOSE_PANEL, self.onObtainClose)
+end
+
+function HomelandSeasonMainPageCtrl:onCollectionObtainClosed()
+	self:stopCollectionObtainListen()
+
+	if not self.view or self.pendingProgressFocusIndex == nil then
+		return
+	end
+
+	self:focusSeasonRewardNav()
+end
+
+function HomelandSeasonMainPageCtrl:clearCollectionObtainWatch()
+	if self.obtainWatchTimer then
+		self:killTimer(self.obtainWatchTimer)
+
+		self.obtainWatchTimer = nil
+	end
+
+	self:stopCollectionObtainListen()
+end
+
+function HomelandSeasonMainPageCtrl:stopCollectionObtainListen()
+	if self.obtainCloseListening and self.onObtainClose then
+		pg.global.eventEmitter:removeEventListener(EventConst.ON_ITEM_OBTAIN_CLOSE_PANEL, self.onObtainClose)
+	end
+
+	self.obtainCloseListening = nil
 end
 
 return HomelandSeasonMainPageCtrl

@@ -181,4 +181,8 @@ function HomelandPlateInfoCtrl:onHide()
 	return
 end
 
+function HomelandPlateInfoCtrl:checkUIShowVirtualMouseCursor()
+	return false
+end
+
 return HomelandPlateInfoCtrl

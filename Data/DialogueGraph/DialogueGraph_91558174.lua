@@ -2,19 +2,10 @@
 
 return {
 	schema = 1,
-	startNodeId = 2,
+	startNodeId = 1,
 	dialogueId = 91558174,
 	nodes = {
 		[0] = {
-			kind = 6,
-			fields = {
-				retFlag = 0
-			},
-			flowIn = {
-				End = 0
-			}
-		},
-		{
 			kind = 6,
 			fields = {
 				retFlag = 0
@@ -29,7 +20,7 @@ return {
 				Start = {
 					{
 						portId = "In",
-						nodeId = 3
+						nodeId = 2
 					}
 				}
 			}
@@ -37,8 +28,11 @@ return {
 		{
 			kind = 11,
 			fields = {
-				onSkipStartConnected = true,
 				modeInfo = {
+					hideMarkShare = false,
+					hideInteractionSign = false,
+					showHud = false,
+					hideAllUI = false,
 					disableSpaceFollow = false,
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
@@ -48,27 +42,17 @@ return {
 					blockEvent = false,
 					modeType = 0,
 					blockCameraZoom = false,
-					hideTopLogo = false,
-					hideMarkShare = false,
-					hideInteractionSign = false,
-					showHud = false,
-					hideAllUI = false
+					hideTopLogo = false
 				}
 			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
-				OnSkipStart = {
-					{
-						portId = "End",
-						nodeId = 0
-					}
-				},
 				Out = {
 					{
 						portId = "In",
-						nodeId = 4
+						nodeId = 3
 					}
 				}
 			}
@@ -76,8 +60,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 6527088,
 				disablePresetLookAtVInput = true,
+				dialogueIdVInput = 6527088,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -85,16 +69,16 @@ return {
 				}
 			},
 			fields = {
-				chatType = 6,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 2,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 6,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -103,7 +87,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 5
+						nodeId = 4
 					}
 				}
 			}
@@ -120,7 +104,7 @@ return {
 				Out = {
 					{
 						portId = "End",
-						nodeId = 1
+						nodeId = 0
 					}
 				}
 			}

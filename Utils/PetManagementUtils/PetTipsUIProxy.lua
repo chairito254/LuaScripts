@@ -83,7 +83,7 @@ return function(PetManagementUtils)
 					subNumCount = string.format("<style=Hint_BgL>%d</style>", count)
 				end
 
-				txt = txt .. string.format(pg.getGameString("PET_MANAGEMENT_RELEASE_CHECK_2"), subNumCount, description)
+				txt = ClientTextUtils.concatByLanguage(txt, string.format(pg.getGameString("PET_MANAGEMENT_RELEASE_CHECK_2"), subNumCount, description))
 			end
 		end
 
@@ -99,7 +99,7 @@ return function(PetManagementUtils)
 		end
 
 		if cultivationCount > 0 then
-			txt = txt .. pg.getGameString("PET_RELEASE_TIP_IMPORT_USEITEM")
+			txt = ClientTextUtils.concatByLanguage(txt, pg.getGameString("PET_RELEASE_TIP_IMPORT_USEITEM"))
 		end
 
 		txt = txt:gsub("，%s*$", ""):gsub(",%s*$", "")

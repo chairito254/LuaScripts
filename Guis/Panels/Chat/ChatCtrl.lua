@@ -42,9 +42,9 @@ local CommonSwitch = require("Common.CommonSwitch")
 local NoticeDef = require("Common.NoticeDef")
 local PlayerForbidConst = require("Common.Const.PlayerForbidConst")
 local CHAT_MESSAGE_ITEM_NAME_SET = {
+	["UI_Node_ChatPanel_Message(Clone)"] = true,
 	["UI_Node_Chat_Reply_Cell(Clone)"] = true,
-	["UI_Node_ChatPanel_Message_Me(Clone)"] = true,
-	["UI_Node_ChatPanel_Message(Clone)"] = true
+	["UI_Node_ChatPanel_Message_Me(Clone)"] = true
 }
 
 ChatCtrl.messages = {
@@ -58,6 +58,10 @@ ChatCtrl.messages = {
 	},
 	[MessageName.CHAT_MESSAGE_UPDATE] = {
 		"tryUpdateMessageList",
+		true
+	},
+	[MessageName.CHAT_TIP_PLAYER_INFO_UPDATE] = {
+		"refreshPersistentTipMessages",
 		true
 	},
 	[MessageName.CHAT_MESSAGE_UPDATE_ITEM] = {
@@ -331,8 +335,8 @@ function ChatCtrl:renderMemberItem(button, data)
 
 	local function renderPlayerAvatar(playerData)
 		LuaUIUtils.renderPlayerAvatarButton(button, {
-			hideLevel = true,
 			showCaptain = true,
+			hideLevel = true,
 			playerId = playerId,
 			playerInfo = playerData
 		})
@@ -401,6 +405,42 @@ function ChatCtrl:selectInitialTab(shouldFocus)
 	self:refreshChannelTabGamepadDefaultFocus(targetButton)
 end
 
+function ChatCtrl:getLastSelectedChatChannelSelectionKey()
+	local channelId = pg.game.chat:getLastSelectedChatChannelId()
+
+	if channelId == nil then
+		return nil
+	end
+
+	return "id:" .. tostring(channelId)
+end
+
+function ChatCtrl:isChatPrivateChannel(channelData)
+	return channelData ~= nil and channelData.tIndex == 0 and (channelData.type == pg.game.chat.channelType.Player or channelData.type == pg.game.chat.channelType.Group)
+end
+
+function ChatCtrl:getFirstChatChannelSelectionKey()
+	local privateChannelList = pg.game.chat:getPrivateChannelListData()
+
+	for _, channelData in ipairs(privateChannelList) do
+		if self:isChatPrivateChannel(channelData) then
+			return self.model:getChannelSelectionKey(channelData)
+		end
+	end
+
+	return nil
+end
+
+function ChatCtrl:getDefaultChatSelectionKey()
+	local lastSelectedKey = self:getLastSelectedChatChannelSelectionKey()
+
+	if lastSelectedKey then
+		return lastSelectedKey
+	end
+
+	return self:getFirstChatChannelSelectionKey()
+end
+
 function ChatCtrl:refreshChannelTabGamepadDefaultFocus(targetButton)
 	if IsNil(targetButton) then
 		return
@@ -435,7 +475,18 @@ function ChatCtrl:resolveOpenChannelSelection(info, defaultTab, defaultSelection
 
 	local savedTab, savedSelectionKey = self:getSavedChannelSelection()
 	local savedChannelList = self.model:getTabChannelListData(savedTab)
-	local canRestoreSavedChannel = savedTab == initTab and self.model:findChannelIndex(savedChannelList, savedSelectionKey) ~= nil
+	local savedChannelIndex
+
+	if savedTab == initTab then
+		savedChannelIndex = self.model:findChannelIndex(savedChannelList, savedSelectionKey)
+	end
+
+	local savedChannelData = savedChannelIndex and savedChannelList[savedChannelIndex]
+	local canRestoreSavedChannel = savedChannelData ~= nil
+
+	if canRestoreSavedChannel and initTab == pg.game.chat.tabType.Chat then
+		canRestoreSavedChannel = self:isChatPrivateChannel(savedChannelData)
+	end
 
 	if canRestoreSavedChannel then
 		return savedTab, savedSelectionKey
@@ -476,17 +527,22 @@ end
 
 function ChatCtrl:resolveInitialChannelSelection(info)
 	local preferRewardMail = info ~= nil and info.preferRewardMail == true
+	local forceTeamChannel = info ~= nil and info.forceTeamChannel == true
 
-	if info and info.initTab ~= nil and not preferRewardMail then
+	if info and info.initTab ~= nil and not preferRewardMail and not forceTeamChannel then
 		return self:resolveOpenChannelSelection(info, info.initTab, nil)
 	end
 
-	if info and info.subTab == 1 and not preferRewardMail then
+	if info and info.subTab == 1 and not preferRewardMail and not forceTeamChannel then
 		return pg.game.chat.tabType.Chat, "type:" .. pg.game.chat.channelType.System
 	end
 
 	if CommonSwitch.MAIL and pg.game.chat:checkHasRewardMail() then
 		return pg.game.chat.tabType.Mail, nil
+	end
+
+	if forceTeamChannel then
+		return self:resolveOpenChannelSelection(info, pg.game.chat.tabType.Notice, nil)
 	end
 
 	if info and info.initTab ~= nil then
@@ -525,6 +581,22 @@ function ChatCtrl:getInitialSelectedChannel()
 
 	if not CommonSwitch.CHAT then
 		return pg.game.chat.tabType.Mail, nil
+	end
+
+	if initTab == pg.game.chat.tabType.Chat then
+		local savedChatChannelList = self.model:getTabChannelListData(initTab)
+		local savedChatChannelIndex = self.model:findChannelIndex(savedChatChannelList, initSelectionKey)
+		local savedChatChannelData = savedChatChannelIndex and savedChatChannelList[savedChatChannelIndex]
+
+		if self:isChatPrivateChannel(savedChatChannelData) then
+			return initTab, initSelectionKey
+		end
+
+		local firstChatChannelKey = self:getFirstChatChannelSelectionKey()
+
+		if firstChatChannelKey then
+			return initTab, firstChatChannelKey
+		end
 	end
 
 	for _, channelData in ipairs(pg.game.chat:getPrivateChannelListData()) do
@@ -711,7 +783,14 @@ function ChatCtrl:addListener()
 		end
 
 		self.view.panelUComponent:TryChangePage("Tab", 0)
-		self:refreshChannelListInner(pg.game.chat.tabType.Chat, self.initSelectionKey or 1)
+
+		local selectionKey = self:getDefaultChatSelectionKey()
+
+		if self.initTab == pg.game.chat.tabType.Chat and self.initSelectionKey then
+			selectionKey = self.initSelectionKey
+		end
+
+		self:refreshChannelListInner(pg.game.chat.tabType.Chat, selectionKey)
 
 		self.initSelectionKey = nil
 
@@ -1092,7 +1171,7 @@ function ChatCtrl:addNewMessage(info)
 		local selectedItem = self.view.channelListUList.selectedItem
 		local selectionKey = self.model:getChannelSelectionKey(selectedItem)
 
-		self:refreshChannelListInner(pg.game.chat.tabType.Chat, selectionKey)
+		self:refreshChannelListInner(pg.game.chat.tabType.Chat, selectionKey, false)
 	end
 
 	local channelTypeInfo = pg.game.chat.channelTypeInfo[messageData.channelType]
@@ -1108,6 +1187,10 @@ function ChatCtrl:tryUpdateMessageList(info)
 		return
 	end
 
+	self.chatComponent:refreshChatMessageList()
+end
+
+function ChatCtrl:refreshPersistentTipMessages()
 	self.chatComponent:refreshChatMessageList()
 end
 
@@ -1130,11 +1213,17 @@ end
 function ChatCtrl:onTeamInfoUpdate(info)
 	local isCurrentTeamChannel = self.curTabType == pg.game.chat.tabType.Notice and self.view.channelListUList.selectedItem and self.view.channelListUList.selectedItem.type == pg.game.chat.channelType.Team
 
-	if not isCurrentTeamChannel then
+	if not isCurrentTeamChannel and not self.forceTeamChannelOnNextUpdate then
 		return
 	end
 
 	self:refreshChannelListInner(pg.game.chat.tabType.Notice, "type:" .. pg.game.chat.channelType.Team)
+
+	local selectedItem = self.view.channelListUList.selectedItem
+
+	if selectedItem and selectedItem.type == pg.game.chat.channelType.Team then
+		self.forceTeamChannelOnNextUpdate = nil
+	end
 end
 
 function ChatCtrl:refreshChannelList(info)
@@ -1145,9 +1234,58 @@ function ChatCtrl:refreshChannelList(info)
 	end
 
 	local selectedItem = self.view.channelListUList.selectedItem
-	local selectionKey = info and info.selectionKey or self.model:getChannelSelectionKey(selectedItem)
+	local selectionKey = info and info.selectionKey
+
+	if selectionKey == nil then
+		selectionKey = self.model:getChannelSelectionKey(selectedItem)
+
+		if self:isChatSelectionRemoved(selectedItem, selectionKey) then
+			selectionKey = self:getAdjacentChatSelectionKey()
+		end
+	end
 
 	self:refreshChannelListInner(self.curTabType, selectionKey)
+end
+
+function ChatCtrl:isChatSelectionRemoved(selectedItem, selectionKey)
+	if self.curTabType ~= pg.game.chat.tabType.Chat or selectedItem == nil then
+		return false
+	end
+
+	local channelList = self.model:getTabChannelListData(self.curTabType)
+
+	return self.model:findChannelIndex(channelList, selectionKey) == nil
+end
+
+function ChatCtrl:getAdjacentChatSelectionKey()
+	local selectedIndex = self.view.channelListUList.selectedIndex
+
+	if selectedIndex == nil then
+		return nil
+	end
+
+	local channelList = self.chatComponent.channelListData
+	local selectedListIndex = selectedIndex + 1
+
+	for index = selectedListIndex + 1, #channelList do
+		local channelData = channelList[index]
+		local isPrivateChannel = channelData.tIndex == 0 and (channelData.type == pg.game.chat.channelType.Player or channelData.type == pg.game.chat.channelType.Group)
+
+		if isPrivateChannel then
+			return self.model:getChannelSelectionKey(channelData)
+		end
+	end
+
+	for index = selectedListIndex - 1, 1, -1 do
+		local channelData = channelList[index]
+		local isPrivateChannel = channelData.tIndex == 0 and (channelData.type == pg.game.chat.channelType.Player or channelData.type == pg.game.chat.channelType.Group)
+
+		if isPrivateChannel then
+			return self.model:getChannelSelectionKey(channelData)
+		end
+	end
+
+	return nil
 end
 
 function ChatCtrl:onVariantFriendChanged(info)
@@ -1228,7 +1366,7 @@ function ChatCtrl:notifyTabHide(nextTabType)
 	end
 end
 
-function ChatCtrl:refreshChannelListInner(curTab, selection)
+function ChatCtrl:refreshChannelListInner(curTab, selection, shouldLocate)
 	if self.curTabType ~= curTab then
 		self:notifyTabHide(curTab)
 
@@ -1237,7 +1375,7 @@ function ChatCtrl:refreshChannelListInner(curTab, selection)
 	end
 
 	self.chatComponent:resetBottomInputState()
-	self.chatComponent:refreshChannelList(curTab, selection)
+	self.chatComponent:refreshChannelList(curTab, selection, shouldLocate)
 end
 
 function ChatCtrl:removeChannel(playerId)
@@ -1574,6 +1712,7 @@ function ChatCtrl:onOpen(info)
 	end
 
 	self.initTab, self.initSelectionKey = self:resolveInitialChannelSelection(info)
+	self.forceTeamChannelOnNextUpdate = info and info.forceTeamChannel == true and self.initTab == pg.game.chat.tabType.Notice or nil
 
 	if isFirstOpen then
 		self.curTabType = self.initTab
@@ -1583,6 +1722,14 @@ function ChatCtrl:onOpen(info)
 	local shouldAutoFocus = isFirstOpen and not hasOpenSelection
 
 	self:selectInitialTab(shouldAutoFocus)
+
+	if self.forceTeamChannelOnNextUpdate then
+		local selectedItem = self.view.channelListUList.selectedItem
+
+		if selectedItem and selectedItem.type == pg.game.chat.channelType.Team then
+			self.forceTeamChannelOnNextUpdate = nil
+		end
+	end
 
 	if isFirstOpen then
 		self:tryFocusChatInputField()

@@ -16,6 +16,7 @@ local ItemUtils = require("Common.Utils.ItemUtils")
 local PetConfigData = require("Data.pet_config_data")
 local UIConst = require("Const.UIConst")
 local HotkeyConst = require("Const.HotkeyConst")
+local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local NoticeDef = require("Common.NoticeDef")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
@@ -26,23 +27,15 @@ local Utils = require("Common.Utils.Utils")
 local AddressDataConst = require("Const.AddressDataConst")
 local PetWarehouseComponent = Class.LightClass("PetWarehouseComponent", UIComponent)
 
+PetWarehouseComponent.PET_INFO_TIP_SCENE_POSITION_Y = 8000
+
 function PetWarehouseComponent:ctor(ctrl)
 	PetWarehouseComponent.super.ctor(self, ctrl)
 
 	self.manager = pg.game.petManage and pg.game.petManage.petWarehouseManager
 
 	function self._managerListener()
-		self:followMoveInDestination()
-		self:followMoveOutDestination()
-		self.batch:onSnapshot()
-		self:refreshWarehouse()
-
-		if not pg.me or not pg.me.isRecycling then
-			self:refreshBagAfterWarehouseChange()
-		end
-
-		self:tryOpenSelectedPetDetails()
-		self:tryCompletePendingDragRelease()
+		self:onWarehouseSnapshot()
 	end
 
 	self._loaded = false
@@ -67,12 +60,29 @@ function PetWarehouseComponent:ctor(ctrl)
 			return
 		end
 
+		local transferPaint = self:prepareTransferVisualPaint(operation)
+
 		self:followMoveInDestination(operation)
 		self.batch:onOperation(operation)
 		self:onBoxActionCompleted(operation)
+
+		if not transferPaint then
+			return
+		end
+
+		if self.manager and self.manager._applyingSnapshot then
+			return
+		end
+
+		self:onTransferOperationVisual(operation)
 	end
 
-	self.petInfoTipPresenter = PetInfoTipPresenter.new(self, nil, {})
+	local sceneKey = "PetWarehouse.petInfoTip"
+
+	self.petInfoTipPresenter = PetInfoTipPresenter.new(sceneKey, nil, {
+		uiSceneId = sceneKey,
+		positionY = PetWarehouseComponent.PET_INFO_TIP_SCENE_POSITION_Y
+	})
 	self.tips = PetWarehouseTipsComponent.new(self)
 	self.batch = PetWarehouseBatchComponent.new(self)
 	self.filter = PetWarehouseFilterComponent.new(self)
@@ -131,6 +141,14 @@ function PetWarehouseComponent:onUContainerLoaded(isSuccess, content)
 		end
 	end
 
+	self.btnTidyUButton = self.objectReference:GetRefValue("btnTidyUButton")
+
+	if NotNil(self.btnTidyUButton) then
+		function self.btnTidyUButton.luaClick()
+			self:openTidyUp()
+		end
+	end
+
 	self:activeDragReleaseArea(false)
 	self:registerWarehouseListeners()
 	self.batch:bind()
@@ -140,6 +158,10 @@ function PetWarehouseComponent:onUContainerLoaded(isSuccess, content)
 
 	self:refreshWarehouse()
 	self:refreshComponentVisible()
+
+	if self.ctrl and self.ctrl.refreshConsoleBarState then
+		self.ctrl:refreshConsoleBarState()
+	end
 
 	return true
 end
@@ -170,10 +192,10 @@ function PetWarehouseComponent:decorateWarehouseHeadData(data)
 	data.isRainbow = Utils.isRainbowTypeByTemplateId(data.templateId)
 	data.isCatchReportingStatus = Utils.isPetCatchReporting(pg and pg.me, data.id) == true
 
-	if data.crownState == nil then
+	if data.crownState == nil or data.crownState < 0 then
 		local cachedCrownState = self._warehouseCrownStateById and self._warehouseCrownStateById[data.id]
 
-		if cachedCrownState ~= nil then
+		if cachedCrownState ~= nil and cachedCrownState >= 0 then
 			data.crownState = cachedCrownState
 		end
 	end
@@ -575,14 +597,23 @@ function PetWarehouseComponent:getWarehouseLockStatus(data)
 	}
 end
 
+function PetWarehouseComponent:isWarehouseBoxLockBlocked()
+	return self.filter ~= nil and self.filter.active == true and self.batch ~= nil and self.batch.active == true
+end
+
 function PetWarehouseComponent:isWarehousePetInUse(data)
 	if not data or data.isEmpty then
 		return false
 	end
 
 	local lockStatus = self:getWarehouseLockStatus(data)
+	local boxLockCounts = false
 
-	return lockStatus.isValidFavorite or lockStatus.inBattle or lockStatus.inExplore or lockStatus.isSpecial or lockStatus.isInHomeland or lockStatus.isInHomeCamp or lockStatus.isActivityDipatching or lockStatus.inRogue or lockStatus.isSealed or lockStatus.isBoxLocked
+	if self:isWarehouseBoxLockBlocked() and lockStatus.isBoxLocked then
+		boxLockCounts = true
+	end
+
+	return lockStatus.isValidFavorite or lockStatus.inBattle or lockStatus.inExplore or lockStatus.isSpecial or lockStatus.isInHomeland or lockStatus.isInHomeCamp or lockStatus.isActivityDipatching or lockStatus.inRogue or lockStatus.isSealed or boxLockCounts
 end
 
 function PetWarehouseComponent:displayWarehouseUsedState(button, txtUsedUSDFText, data)
@@ -656,6 +687,49 @@ function PetWarehouseComponent:notifyWarehouseManageBlocked(data)
 	end
 end
 
+function PetWarehouseComponent:resolveDragManageData(petId)
+	local data = self._draggingData
+
+	if data and (petId == nil or data.id == petId) then
+		return data
+	end
+
+	local manager = self.manager
+
+	if not manager or not manager.getSnapshot or petId == nil then
+		return nil
+	end
+
+	local snapshot = manager:getSnapshot()
+	local summaries = snapshot and snapshot.summaries
+
+	if not summaries then
+		return nil
+	end
+
+	return summaries[petId]
+end
+
+function PetWarehouseComponent:rejectFilterBatchDrag(data)
+	if self._filterBatchDragRejected == true then
+		return true
+	end
+
+	if not self:isWarehouseBoxLockBlocked() then
+		return false
+	end
+
+	if not data or not self:isWarehousePetInUse(data) then
+		return false
+	end
+
+	self._filterBatchDragRejected = true
+
+	self:notifyWarehouseManageBlocked(data)
+
+	return true
+end
+
 function PetWarehouseComponent:applyWarehousePetSelectedVisual(button, data)
 	if IsNil(button) or not button.TryChangePage then
 		return
@@ -665,6 +739,10 @@ function PetWarehouseComponent:applyWarehousePetSelectedVisual(button, data)
 
 	if data and not data.isEmpty and self._selectedPetDomain == PetWarehouseConst.DOMAIN.WAREHOUSE and self._selectedPetId ~= nil and self._selectedPetId == data.id then
 		selected = true
+	end
+
+	if button.isSelected == selected then
+		return
 	end
 
 	local page = 0
@@ -830,12 +908,24 @@ function PetWarehouseComponent:registerWarehouseListeners()
 		end
 	end
 
-	if self.leftHotKeyContent then
-		self.leftHotKeyContent:SetHotKeyPaths("<Keyboard>/z")
-	end
+	self:refreshWarehousePageHotkeyPaths()
 
-	if self.rightHotKeyContent then
-		self.rightHotKeyContent:SetHotKeyPaths("<Keyboard>/c")
+	if self.listSelectorUSelector and not self._selectorPopupBound then
+		self._selectorPopupBound = true
+
+		function self.listSelectorUSelector.luaOnPopupChanged(isOpen)
+			if isOpen ~= true then
+				if self._suppressSelectorReturnFocus then
+					self._suppressSelectorReturnFocus = false
+				else
+					self:scheduleWarehouseSelectorReturnFocus()
+				end
+			end
+
+			if self.ctrl and self.ctrl.refreshConsoleBarState then
+				self.ctrl:refreshConsoleBarState()
+			end
+		end
 	end
 
 	if self.ctrl and self.ctrl.bindHotKeyPerform then
@@ -876,6 +966,278 @@ function PetWarehouseComponent:getCurrentGamepadPet()
 	local petDomain = petData._warehouseSlot and PetWarehouseConst.DOMAIN.WAREHOUSE or PetWarehouseConst.DOMAIN.BAG
 
 	return petData, petDomain
+end
+
+function PetWarehouseComponent:getNavFocusDomain()
+	local navMgr = pg.global and pg.global.navMgr
+
+	if not navMgr then
+		return nil
+	end
+
+	local groupName = navMgr.CurrentFocusedGroupName
+
+	if groupName == "WarehouseRightPanel" then
+		return PetWarehouseConst.DOMAIN.WAREHOUSE
+	end
+
+	if groupName == "ComPetList" then
+		return PetWarehouseConst.DOMAIN.BAG
+	end
+
+	return nil
+end
+
+function PetWarehouseComponent:isPetTipOpen()
+	if self._tooltipDomain == PetWarehouseConst.DOMAIN.BAG or self._tooltipDomain == PetWarehouseConst.DOMAIN.WAREHOUSE then
+		return true
+	end
+
+	return false
+end
+
+function PetWarehouseComponent:isTipsModal()
+	return self._tipsModal == true
+end
+
+function PetWarehouseComponent:enterTipsModal()
+	if not self:isPetTipOpen() then
+		return
+	end
+
+	self._tipsModal = true
+
+	if self.ctrl and self.ctrl.refreshConsoleBarState then
+		self.ctrl:refreshConsoleBarState()
+	end
+end
+
+function PetWarehouseComponent:exitTipsModal()
+	self._tipsModal = false
+
+	if self.ctrl and self.ctrl.refreshConsoleBarState then
+		self.ctrl:refreshConsoleBarState()
+	end
+end
+
+function PetWarehouseComponent:canSwitchGamepadFocus()
+	if self.ctrl and self.ctrl.isDragging == true then
+		return false
+	end
+
+	if self:isWarehouseSelectorPopupOpen() then
+		return false
+	end
+
+	if self._tipsModal == true then
+		return false
+	end
+
+	if self.batch and self.batch.active then
+		return false
+	end
+
+	if self.ctrl and self.ctrl.inReleaseMode then
+		return false
+	end
+
+	return true
+end
+
+function PetWarehouseComponent:switchGamepadFocusSide()
+	if not self:canSwitchGamepadFocus() then
+		return
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+
+	if not navMgr or not navMgr.FocusGroupByName then
+		return
+	end
+
+	local target = "WarehouseRightPanel"
+
+	if self:getNavFocusDomain() == PetWarehouseConst.DOMAIN.WAREHOUSE then
+		target = "ComPetList"
+	end
+
+	if self:isPetTipOpen() then
+		self:dismissPetSelection()
+	end
+
+	navMgr:FocusGroupByName(target, true)
+
+	if self.ctrl and self.ctrl.refreshConsoleBarState then
+		self.ctrl:refreshConsoleBarState()
+	end
+end
+
+function PetWarehouseComponent:resolveWarehouseGamepad(action)
+	local dragging = self.ctrl and self.ctrl.isDragging == true
+
+	if dragging then
+		if action == "LS" or action == "B" then
+			return "cancelDrag"
+		end
+
+		if action == "X" then
+			return "releaseDrag"
+		end
+
+		if action == "Y" then
+			return "moveDrag"
+		end
+
+		return "block"
+	end
+
+	if self:isWarehouseSelectorPopupOpen() then
+		if action == "B" then
+			return "closeSelector"
+		end
+
+		if action == "LB" or action == "RB" then
+			return "pass"
+		end
+
+		return "block"
+	end
+
+	if self._tipsModal == true then
+		if action == "B" then
+			return "exitTipsModal"
+		end
+
+		return "block"
+	end
+
+	if self:isPetTipOpen() then
+		if action == "RS" then
+			return "enterTipsModal"
+		end
+
+		if action == "Y" then
+			return "tipMove"
+		end
+
+		if action == "X" then
+			return "tipRelease"
+		end
+
+		if action == "B" then
+			return "closeTip"
+		end
+
+		if action == "LS" then
+			return "switchFocus"
+		end
+
+		return "block"
+	end
+
+	if action == "RS" then
+		if self.ctrl and self.ctrl.inReleaseMode then
+			return "pass"
+		end
+
+		if self.batch and self.batch.active then
+			return "pass"
+		end
+
+		local petData = self:getCurrentGamepadPet()
+
+		if petData then
+			return "details"
+		end
+
+		return "pass"
+	end
+
+	local focus = self:getNavFocusDomain()
+
+	if action == "LT" or action == "RT" then
+		if focus == PetWarehouseConst.DOMAIN.WAREHOUSE then
+			return "switchWarehouse"
+		end
+
+		return "switchBag"
+	end
+
+	if action == "LS" then
+		if self:canSwitchGamepadFocus() then
+			return "switchFocus"
+		end
+
+		return "block"
+	end
+
+	if self.batch and self.batch.active then
+		if action == "B" then
+			return "leaveBatch"
+		end
+
+		if focus ~= PetWarehouseConst.DOMAIN.WAREHOUSE then
+			return "block"
+		end
+
+		if action == "Y" then
+			return "batchMove"
+		end
+
+		if action == "X" then
+			return "toggleBatch"
+		end
+
+		return "block"
+	end
+
+	if self.ctrl and self.ctrl.inReleaseMode then
+		if action == "B" then
+			return "leaveBagManage"
+		end
+
+		if focus ~= PetWarehouseConst.DOMAIN.BAG then
+			return "block"
+		end
+
+		if action == "Y" then
+			return "move"
+		end
+
+		if action == "X" then
+			return "toggleBag"
+		end
+
+		return "block"
+	end
+
+	if action == "Y" then
+		return "move"
+	end
+
+	if action == "X" then
+		return "release"
+	end
+
+	if action == "B" then
+		return "close"
+	end
+
+	return "pass"
+end
+
+function PetWarehouseComponent:activateTipMove()
+	if self._selectedPetDomain == PetWarehouseConst.DOMAIN.BAG then
+		self:moveSelectedPetIn(self._selectedPetId, self._selectionVersion)
+
+		return
+	end
+
+	self:moveSelectedPetOut(self._selectedPetId, self._selectionVersion)
+end
+
+function PetWarehouseComponent:activateTipRelease()
+	self:releaseSelectedPet(self._selectedPetId, self._selectionVersion)
 end
 
 function PetWarehouseComponent:canHandleFocusedPetAction()
@@ -924,6 +1286,31 @@ function PetWarehouseComponent:getFocusedMoveInPetIds(petId)
 	return ids
 end
 
+function PetWarehouseComponent:moveDraggingPet()
+	local boxPets = self.ctrl and self.ctrl.boxPets
+	local bagPetId = boxPets and boxPets.draggingPetId
+	local started = false
+
+	if bagPetId ~= nil then
+		started = self:requestMoveIn(self:getDropPetIds(bagPetId))
+	elseif self._draggingPetId ~= nil then
+		self._pendingWarehouseGridSlot = self:captureWarehouseGridSlot()
+		started = self:requestMoveOut({
+			self._draggingPetId
+		}, self:getMoveOutTransferOptions())
+	end
+
+	if started == false then
+		self._pendingWarehouseGridSlot = nil
+
+		return
+	end
+
+	if self.ctrl and self.ctrl.cancelNavDragExplicit then
+		self.ctrl:cancelNavDragExplicit()
+	end
+end
+
 function PetWarehouseComponent:moveFocusedPet()
 	if not self:canHandleFocusedPetAction() then
 		return
@@ -947,9 +1334,355 @@ function PetWarehouseComponent:moveFocusedPet()
 		return
 	end
 
-	self:requestMoveOut({
+	self._pendingWarehouseGridSlot = self:captureWarehouseGridSlot()
+
+	local started = self:requestMoveOut({
 		petId
 	}, self:getMoveOutTransferOptions())
+
+	if started == false then
+		self._pendingWarehouseGridSlot = nil
+	end
+end
+
+function PetWarehouseComponent:toggleFocusedBatchPet()
+	if not self.batch or not self.batch.toggle then
+		return
+	end
+
+	local petData, petDomain = self:getCurrentGamepadPet()
+
+	if not petData or petDomain ~= PetWarehouseConst.DOMAIN.WAREHOUSE then
+		return
+	end
+
+	self.batch:toggle(petData.id)
+end
+
+function PetWarehouseComponent:toggleFocusedBagPet()
+	local petData, petDomain = self:getCurrentGamepadPet()
+
+	if not petData or petDomain ~= PetWarehouseConst.DOMAIN.BAG then
+		return
+	end
+
+	local boxPets = self.ctrl and self.ctrl.boxPets
+
+	if not boxPets or not boxPets.modifyBatchReleasePetIds then
+		return
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+	local button = navMgr and navMgr.CurrentFocusedUContent
+	local petId = petData.id
+	local selected = boxPets.batchReleasePetIds and boxPets.batchReleasePetIds[petId]
+
+	if selected then
+		boxPets:modifyBatchReleasePetIds(petId, nil)
+
+		if NotNil(button) then
+			button:TryChangePage("Batch", 3)
+		end
+	else
+		boxPets:modifyBatchReleasePetIds(petId, 1)
+
+		if NotNil(button) then
+			button:TryChangePage("Batch", 1)
+		end
+	end
+
+	if NotNil(button) and boxPets.refreshEvolveState then
+		boxPets:refreshEvolveState(button, true, petData)
+	end
+end
+
+function PetWarehouseComponent:openFocusedPetDetails()
+	if not self:canHandleFocusedPetAction() then
+		return
+	end
+
+	local petData, petDomain = self:getCurrentGamepadPet()
+
+	if not petData then
+		return
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+	local button = navMgr and navMgr.CurrentFocusedUContent
+
+	if IsNil(button) then
+		return
+	end
+
+	self:selectPet(petData.id, button, petDomain)
+end
+
+function PetWarehouseComponent:rememberWarehouseSelectorReturn()
+	if self:isWarehouseSelectorPopupOpen() then
+		return
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+
+	if not navMgr or navMgr.CurrentFocusedGroupName ~= "WarehouseRightPanel" then
+		return
+	end
+
+	local focused = navMgr.CurrentFocusedUContent
+
+	if IsNil(focused) then
+		return
+	end
+
+	local data = focused.dataFromUList
+	local petId
+
+	if data and data.id ~= nil and data.isEmpty ~= true then
+		petId = data.id
+	end
+
+	local slot = self:captureWarehouseGridSlot()
+
+	if slot == nil and petId == nil then
+		return
+	end
+
+	self._selectorReturnSlot = slot
+	self._selectorReturnPetId = petId
+	self._selectorReturnContent = focused
+end
+
+function PetWarehouseComponent:focusWarehousePetSlot(slot, petId, content)
+	local input = pg.game and pg.game.input
+
+	if not input or not input.isUsingGamepad or not input:isUsingGamepad() then
+		return
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+	local list = self.rightListUList
+
+	if not navMgr or not navMgr.FocusItem or not list or not list.GetAllButtons then
+		return
+	end
+
+	local buttons = list:GetAllButtons()
+
+	if not buttons then
+		return
+	end
+
+	if NotNil(content) then
+		local contentData = content.dataFromUList
+		local samePet = petId == nil or contentData and contentData.id == petId
+
+		if samePet and navMgr:FocusItem(content) then
+			return
+		end
+	end
+
+	local lastIndex = buttons.Length and buttons.Length - 1 or #buttons
+	local target
+
+	if petId ~= nil then
+		for index = 0, lastIndex do
+			local data = buttons[index] and buttons[index].dataFromUList
+
+			if data and data.id == petId and data.isEmpty ~= true then
+				target = buttons[index]
+
+				break
+			end
+		end
+	end
+
+	if IsNil(target) and slot ~= nil then
+		target = buttons[slot]
+	end
+
+	if NotNil(target) then
+		navMgr:FocusItem(target)
+	end
+end
+
+function PetWarehouseComponent:scheduleWarehouseSelectorReturnFocus()
+	local slot = self._selectorReturnSlot
+	local petId = self._selectorReturnPetId
+	local content = self._selectorReturnContent
+
+	if slot == nil and petId == nil and IsNil(content) then
+		return
+	end
+
+	local waits = 0
+
+	local function apply()
+		if self._destroyed or self:isWarehouseSelectorPopupOpen() then
+			return
+		end
+
+		self:focusWarehousePetSlot(slot, petId, content)
+	end
+
+	apply()
+
+	if not self.startFrameTimer then
+		return
+	end
+
+	local function tick()
+		waits = waits + 1
+
+		if self._destroyed then
+			return
+		end
+
+		apply()
+
+		if waits < 2 then
+			self:startFrameTimer(tick, 1)
+		end
+	end
+
+	self:startFrameTimer(tick, 1)
+end
+
+function PetWarehouseComponent:closeWarehouseSelectorSkippingReturnFocus()
+	local selector = self.listSelectorUSelector
+
+	if IsNil(selector) or selector.isPopup ~= true then
+		return
+	end
+
+	self._suppressSelectorReturnFocus = true
+
+	selector:ClosePopup(true)
+end
+
+function PetWarehouseComponent:closeBoxSelectorToPreviousPet()
+	if NotNil(self.listSelectorUSelector) and self.listSelectorUSelector.isPopup then
+		self.listSelectorUSelector:ClosePopup(true)
+
+		return
+	end
+
+	self:scheduleWarehouseSelectorReturnFocus()
+end
+
+function PetWarehouseComponent:captureWarehouseGridSlot()
+	local navMgr = pg.global and pg.global.navMgr
+	local list = self.rightListUList
+
+	if not navMgr or not list or not list.GetAllButtons then
+		return nil
+	end
+
+	if navMgr.CurrentFocusedGroupName ~= "WarehouseRightPanel" then
+		return nil
+	end
+
+	local focused = navMgr.CurrentFocusedUContent
+	local buttons = list:GetAllButtons()
+
+	if not buttons or IsNil(focused) then
+		return nil
+	end
+
+	local lastIndex = buttons.Length and buttons.Length - 1 or #buttons
+
+	for index = 0, lastIndex do
+		if buttons[index] == focused then
+			return index
+		end
+	end
+
+	return nil
+end
+
+function PetWarehouseComponent:findNextGridSlot(fromSlot, count, isOccupied)
+	local total = tonumber(count) or 0
+
+	if total <= 0 then
+		return 0
+	end
+
+	local startSlot = tonumber(fromSlot) or 0
+
+	if startSlot < 0 then
+		startSlot = 0
+	end
+
+	if startSlot > total - 1 then
+		startSlot = total - 1
+	end
+
+	for slot = startSlot + 1, total - 1 do
+		if isOccupied(slot) then
+			return slot
+		end
+	end
+
+	for slot = startSlot, total - 1 do
+		if not isOccupied(slot) then
+			return slot
+		end
+	end
+
+	return startSlot
+end
+
+function PetWarehouseComponent:restoreWarehouseGridFocus()
+	local context = self._warehouseGridFocus
+
+	if not context or not self.rightListUList or not self.rightListUList.GetAllButtons then
+		return
+	end
+
+	local buttons = self.rightListUList:GetAllButtons()
+
+	if not buttons then
+		return
+	end
+
+	local lastIndex = buttons.Length and buttons.Length - 1 or #buttons
+	local count = lastIndex + 1
+
+	for index = 0, lastIndex do
+		local data = buttons[index] and buttons[index].dataFromUList
+
+		if data and data.id == context.petId then
+			return
+		end
+	end
+
+	self._warehouseGridFocus = nil
+
+	local input = pg.game and pg.game.input
+
+	if not input or not input.isUsingGamepad or not input:isUsingGamepad() then
+		return
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+
+	if not navMgr or not navMgr.FocusItem then
+		return
+	end
+
+	local target = self:findNextGridSlot(context.fromSlot, count, function(slot)
+		local data = buttons[slot] and buttons[slot].dataFromUList
+
+		if data and data.id and data.isEmpty ~= true then
+			return true
+		end
+
+		return false
+	end)
+	local button = buttons[target]
+
+	if NotNil(button) then
+		navMgr:FocusItem(button)
+	end
 end
 
 function PetWarehouseComponent:releaseBagManagePets(petId)
@@ -1009,6 +1742,10 @@ function PetWarehouseComponent:releaseFocusedPet()
 		self:trackMoveInBagFocus({
 			petId
 		})
+	end
+
+	if petDomain == PetWarehouseConst.DOMAIN.WAREHOUSE then
+		self._pendingWarehouseGridSlot = self:captureWarehouseGridSlot()
 	end
 
 	self:releasePet(petId, petDomain, player)
@@ -1153,6 +1890,282 @@ function PetWarehouseComponent:isWarehouseSelectorPopupOpen()
 	local selector = self.listSelectorUSelector
 
 	return NotNil(selector) and selector.isPopup == true
+end
+
+function PetWarehouseComponent:setHotkeyHidden(button, hidden)
+	if IsNil(button) or not button.SetHotKeyActive then
+		return
+	end
+
+	button:SetHotKeyActive(hidden ~= true, 1)
+end
+
+function PetWarehouseComponent:refreshWarehousePageHotkeyPaths()
+	local gamepad = false
+	local input = pg.game and pg.game.input
+
+	if input and input.isUsingGamepad and input:isUsingGamepad() then
+		gamepad = true
+	end
+
+	local leftPath = "<Keyboard>/z"
+	local rightPath = "<Keyboard>/c"
+
+	if gamepad then
+		leftPath = "Hud/LeftTriggerPagePrev"
+		rightPath = "Hud/RightTriggerPageNxt"
+	end
+
+	if self.leftHotKeyContent and self.leftHotKeyContent.SetHotKeyPaths then
+		self.leftHotKeyContent:SetHotKeyPaths(leftPath)
+	end
+
+	if self.rightHotKeyContent and self.rightHotKeyContent.SetHotKeyPaths then
+		self.rightHotKeyContent:SetHotKeyPaths(rightPath)
+	end
+end
+
+function PetWarehouseComponent:refreshSideHotkeys()
+	self:rememberWarehouseSelectorReturn()
+	self:refreshBrowseCrossAreaKeys()
+
+	local view = self.ctrl and self.ctrl.view
+	local onWarehousePage = self.ctrl and self.ctrl.currentPage == UIConst.PetMgrTabType.WAREHOUSE
+	local gamepad = false
+	local input = pg.game and pg.game.input
+
+	if input and input.isUsingGamepad and input:isUsingGamepad() then
+		gamepad = true
+	end
+
+	if not onWarehousePage or not gamepad then
+		self:setHotkeyHidden(self.leftHotKeyContent, onWarehousePage ~= true)
+		self:setHotkeyHidden(self.rightHotKeyContent, onWarehousePage ~= true)
+
+		if view then
+			self:setHotkeyHidden(view.leftHotKeyContent, false)
+			self:setHotkeyHidden(view.rightHotKeyContent, false)
+		end
+
+		return
+	end
+
+	local blocked = self:isWarehouseSelectorPopupOpen() or self:isPetTipOpen() or self._tipsModal == true or self.ctrl and self.ctrl.isDragging == true
+	local showWarehouse = false
+
+	if not blocked and self:getNavFocusDomain() == PetWarehouseConst.DOMAIN.WAREHOUSE then
+		showWarehouse = true
+	end
+
+	local showBag = not blocked and not showWarehouse
+
+	self:setHotkeyHidden(self.leftHotKeyContent, not showWarehouse)
+	self:setHotkeyHidden(self.rightHotKeyContent, not showWarehouse)
+
+	if view then
+		self:setHotkeyHidden(view.leftHotKeyContent, not showBag)
+		self:setHotkeyHidden(view.rightHotKeyContent, not showBag)
+	end
+end
+
+function PetWarehouseComponent:refreshBrowseCrossAreaKeys()
+	local ctrl = self.ctrl
+	local view = ctrl and ctrl.view
+	local onWarehousePage = ctrl and ctrl.currentPage == UIConst.PetMgrTabType.WAREHOUSE
+	local gamepad = false
+	local input = pg.game and pg.game.input
+
+	if input and input.isUsingGamepad and input:isUsingGamepad() then
+		gamepad = true
+	end
+
+	local managing = false
+
+	if self.batch and self.batch.active == true then
+		managing = true
+	end
+
+	if ctrl and ctrl.inReleaseMode == true then
+		managing = true
+	end
+
+	local browseHide
+
+	if onWarehousePage and gamepad then
+		browseHide = not managing
+	end
+
+	local focusWarehouse = self:getNavFocusDomain() == PetWarehouseConst.DOMAIN.WAREHOUSE
+
+	self:setBagNoKeyHidden(view, browseHide == true and focusWarehouse)
+	self:setCrossAreaHotkeyStyle(view, browseHide)
+end
+
+function PetWarehouseComponent:setBagNoKeyHidden(view, hidden)
+	local root = view and view.midPanelUComponent
+
+	if IsNil(root) or not root.TryChangePage then
+		return
+	end
+
+	local page = "open"
+
+	if hidden then
+		page = "close"
+	end
+
+	root:TryChangePage("NoKey", page, true)
+end
+
+function PetWarehouseComponent:glyphModeForSide(isWarehouseSide, browseHide)
+	if browseHide == nil then
+		return "show"
+	end
+
+	local domain = self:getNavFocusDomain()
+	local focused = domain == PetWarehouseConst.DOMAIN.BAG
+
+	if isWarehouseSide then
+		focused = domain == PetWarehouseConst.DOMAIN.WAREHOUSE
+	end
+
+	if focused then
+		return "show"
+	end
+
+	if browseHide then
+		return "hide"
+	end
+
+	return "gray"
+end
+
+function PetWarehouseComponent:setButtonGlyphMode(button, mode, grayWidgets)
+	if IsNil(button) or IsNil(button.transform) or not button.transform.GetComponentsInChildren then
+		return
+	end
+
+	local contents = button.transform:GetComponentsInChildren(typeof(CS.FunPlus.WorldX.GUIS.Panels.HotKeyContent), true)
+
+	if not contents then
+		return
+	end
+
+	local lastIndex = contents.Length and contents.Length - 1 or #contents
+
+	if lastIndex < 0 then
+		return
+	end
+
+	if button.SetHotkeyForceHidden then
+		button:SetHotkeyForceHidden(mode ~= "show")
+	end
+
+	local business = CS.XGUI.ForceInactiveSource.Business
+	local external = CS.XGUI.ForceTransparentSource.HotkeyExternal
+
+	for index = 0, lastIndex do
+		local content = contents[index]
+		local widget
+
+		if NotNil(content) and content.GetComponent then
+			widget = content:GetComponent(typeof(CS.XGUI.UWidget))
+		end
+
+		if NotNil(widget) and widget.SetForceInactive then
+			widget:SetForceInactive(business, mode == "hide")
+
+			if widget.SetForceTransparent then
+				widget:SetForceTransparent(external, false)
+			end
+
+			if mode == "gray" then
+				grayWidgets[#grayWidgets + 1] = widget
+			end
+		end
+	end
+end
+
+function PetWarehouseComponent:scheduleGlyphGray()
+	if self._glyphGrayFrame or not self.startFrameTimer then
+		return
+	end
+
+	self._glyphGrayFrame = self:startFrameTimer(function()
+		self._glyphGrayFrame = nil
+
+		if self._destroyed then
+			return
+		end
+
+		local widgets = self._pendingGrayWidgets
+
+		self._pendingGrayWidgets = nil
+
+		if not widgets then
+			return
+		end
+
+		local hiddenBit = CS.XGUI.ForceInactiveSource.HotkeyInactive
+		local external = CS.XGUI.ForceTransparentSource.HotkeyExternal
+
+		for index = 1, #widgets do
+			local widget = widgets[index]
+
+			if NotNil(widget) and widget.SetForceInactive then
+				widget:SetForceInactive(hiddenBit, false)
+
+				if widget.SetForceTransparent then
+					widget:SetForceTransparent(external, true, 0.5)
+				end
+			end
+		end
+	end, 1)
+end
+
+function PetWarehouseComponent:setCrossAreaHotkeyStyle(view, browseHide)
+	local grayWidgets = {}
+
+	local function apply(button, isWarehouseSide)
+		self:setButtonGlyphMode(button, self:glyphModeForSide(isWarehouseSide, browseHide), grayWidgets)
+	end
+
+	if view then
+		apply(view.btnLeftUButton, false)
+		apply(view.btnRightUButton, false)
+		apply(view.btnFilterUButton, false)
+		apply(view.btnFilter1UButton, false)
+		apply(view.btnCleanFilterUButton, false)
+		apply(view.btnReleaseUButton, false)
+		apply(view.boxSelector, false)
+		apply(view.btnBoxUButton, false)
+	end
+
+	apply(self.btnLeftUButton, true)
+	apply(self.btnRightUButton, true)
+	apply(self.listSelectorUSelector, true)
+
+	if #grayWidgets > 0 then
+		self._pendingGrayWidgets = grayWidgets
+
+		self:scheduleGlyphGray()
+	else
+		self._pendingGrayWidgets = nil
+	end
+end
+
+function PetWarehouseComponent:focusDefaultLeftOnGamepad()
+	local input = pg.game and pg.game.input
+
+	if not input or not input.isUsingGamepad or not input:isUsingGamepad() then
+		return
+	end
+
+	local boxPets = self.ctrl and self.ctrl.boxPets
+
+	if boxPets and boxPets.restoreBoxNavFocusSlot then
+		boxPets:restoreBoxNavFocusSlot(0, false)
+	end
 end
 
 function PetWarehouseComponent:getWarehouseAreaRect()
@@ -1425,6 +2438,24 @@ function PetWarehouseComponent:getDefaultWarehouseBoxName(boxId)
 	return pg.getGameString(PetWarehouseConst.PetWarehouseText.TAB_NAME) .. tostring(boxId)
 end
 
+function PetWarehouseComponent:raiseWarehouseLockAboveRowRaycast(button)
+	if IsNil(button) or IsNil(button.transform) then
+		return
+	end
+
+	local rayBox = button.transform:Find("RayBox")
+
+	if IsNil(rayBox) then
+		return
+	end
+
+	if rayBox:GetSiblingIndex() == 0 then
+		return
+	end
+
+	rayBox:SetAsFirstSibling()
+end
+
 function PetWarehouseComponent:refreshBoxSelector(boxes, currentBox)
 	if self.lockUButton then
 		self.lockUButton.interactable = currentBox ~= nil
@@ -1511,6 +2542,7 @@ function PetWarehouseComponent:refreshBoxSelector(boxes, currentBox)
 				ClientTextUtils.setText(nameText, data.customName ~= "" and data.customName or self:getDefaultWarehouseBoxName(data.idx))
 
 				if lockButton then
+					self:raiseWarehouseLockAboveRowRaycast(button)
 					lockButton:TryChangePage("Lock", (data.locked or data.tempLocked) and 1 or 0)
 
 					if data.tempLocked == true then
@@ -1563,6 +2595,10 @@ function PetWarehouseComponent:refreshBoxSelector(boxes, currentBox)
 
 					if isDisplayedBox and usingGamepad then
 						subList:SelectItem(i, false)
+
+						if pg.global.navMgr and pg.global.navMgr.FocusItem then
+							pg.global.navMgr:FocusItem(buttons[i])
+						end
 					end
 				end
 			end
@@ -1716,9 +2752,7 @@ function PetWarehouseComponent:tryUnlockWarehouseBox(boxId)
 		end
 	end
 
-	if self.listSelectorUSelector then
-		self.listSelectorUSelector:ClosePopup(true)
-	end
+	self:closeWarehouseSelectorSkippingReturnFocus()
 
 	local fTitleStr = pg.getGameString(PetWarehouseConst.PetWarehouseText.UNLOCK_CONFIRM)
 
@@ -1749,8 +2783,17 @@ function PetWarehouseComponent:toggleWarehouseBoxLock(boxId)
 	end
 
 	if locked then
-		self.listSelectorUSelector:ClosePopup(true)
-		pg.global.showConfirmMsgRaw(pg.getGameString(PetWarehouseConst.PetWarehouseText.LOCK_TITLE), pg.getGameString(PetWarehouseConst.PetWarehouseText.LOCK_CONFIRM), submit)
+		local function restoreWarehouseFocus()
+			self:scheduleWarehouseSelectorReturnFocus()
+		end
+
+		local function confirmLock()
+			submit()
+			restoreWarehouseFocus()
+		end
+
+		self:closeWarehouseSelectorSkippingReturnFocus()
+		pg.global.showConfirmMsgRaw(pg.getGameString(PetWarehouseConst.PetWarehouseText.LOCK_TITLE), pg.getGameString(PetWarehouseConst.PetWarehouseText.LOCK_CONFIRM), confirmLock, false, restoreWarehouseFocus)
 	else
 		submit()
 	end
@@ -1769,7 +2812,7 @@ function PetWarehouseComponent:renameWarehouseBox(boxId)
 		text = self:getDefaultWarehouseBoxName(boxId)
 	end
 
-	self.listSelectorUSelector:ClosePopup(true)
+	self:closeWarehouseSelectorSkippingReturnFocus()
 	pg.global.ui.tips:showCommonInput(pg.getGameString("RENAME_TIPS_BOX"), function(newName)
 		if not self:isBoxActionContextValid(context) then
 			return
@@ -1896,8 +2939,8 @@ function PetWarehouseComponent:refreshWarehouse()
 
 			for slot = #listData + 1, slotCount do
 				listData[slot] = {
-					isEmpty = true,
 					tIndex = 1,
+					isEmpty = true,
 					_warehouseSlot = true,
 					slot = slot
 				}
@@ -1915,8 +2958,8 @@ function PetWarehouseComponent:refreshWarehouse()
 					listData[#listData + 1] = self:decorateWarehouseHeadData(summary)
 				else
 					listData[#listData + 1] = {
-						isEmpty = true,
 						tIndex = 1,
+						isEmpty = true,
 						_warehouseSlot = true,
 						slot = slot
 					}
@@ -1925,6 +2968,10 @@ function PetWarehouseComponent:refreshWarehouse()
 		end
 
 		function self.rightListUList.luaRenderItem(button, index, data)
+			if self:skipUnchangedWarehouseHead(button, data) then
+				return
+			end
+
 			button.dataFromUList = data
 
 			if data.isEmpty then
@@ -1936,6 +2983,10 @@ function PetWarehouseComponent:refreshWarehouse()
 				self.petInfoTipPresenter:unbind(button)
 				self:applyWarehouseManageVisual(button, data)
 				self:applyWarehousePetSelectedVisual(button, data)
+
+				if button.RemoveLuaGamepadHotkey then
+					button:RemoveLuaGamepadHotkey()
+				end
 
 				return
 			end
@@ -1971,19 +3022,36 @@ function PetWarehouseComponent:refreshWarehouse()
 				end
 			end
 
-			button:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth, nil, function()
-				if button.luaClick then
-					button.luaClick()
-				end
+			if button.RemoveLuaGamepadHotkey then
+				button:RemoveLuaGamepadHotkey()
+			end
 
-				return false
-			end)
-			button:SetHotkeyActiveOnlyInCurrentItem(true)
+			if not self.batch.active and (not self.ctrl or not self.ctrl.isDragging) then
+				button:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickPress, nil, function()
+					if self.ctrl and self.ctrl.isDragging then
+						if self.ctrl.cancelNavDragExplicit then
+							self.ctrl:cancelNavDragExplicit()
+						end
+
+						return false
+					end
+
+					self:switchGamepadFocusSide()
+
+					return false
+				end)
+				button:SetHotkeyActiveOnlyInCurrentItem(true)
+			end
+
 			self:bindWarehousePetDrag(button, data)
 		end
 
-		self.rightListUList:SetList(listData)
-		self:refreshWarehouseListScroll()
+		local paintedWarehouseList = self:paintWarehousePetList(listData)
+
+		if paintedWarehouseList then
+			self:refreshWarehouseListScroll()
+			self:restoreWarehouseGridFocus()
+		end
 
 		if self.rightListUList.GetAllButtons then
 			local buttons = self.rightListUList:GetAllButtons()
@@ -2096,7 +3164,8 @@ function PetWarehouseComponent:applyBottomChromeByPage()
 		"btnClose2UButton",
 		"moveBtn2UButton",
 		"releasingBtn2UButton",
-		"selectNumberUButton"
+		"selectNumberUButton",
+		"btnTidyUButton"
 	}
 
 	local function apply(keys, hidden)
@@ -2133,7 +3202,8 @@ function PetWarehouseComponent:setBottomChromeHidden(hidden)
 		"moveBtn2UButton",
 		"releasingBtn2UButton",
 		"selectNumberUButton",
-		"btnSortBoxUButton"
+		"btnSortBoxUButton",
+		"btnTidyUButton"
 	}
 
 	for _, key in ipairs(keys) do
@@ -2274,9 +3344,13 @@ function PetWarehouseComponent:activeDragReleaseArea(active)
 
 			self:tryReleaseDraggingPet(self._draggingPetId)
 
-			if pg.global.navMgr then
-				pg.global.navMgr:CancelNavDrag()
+			if self.ctrl and self.ctrl.cancelNavDragExplicit then
+				self.ctrl:cancelNavDragExplicit()
 			end
+		end
+
+		if self.ctrl and self.ctrl.bindDragReleaseAreaX then
+			self.ctrl:bindDragReleaseAreaX(area)
 		end
 
 		self:setBottomChromeHidden(true)
@@ -2324,7 +3398,44 @@ function PetWarehouseComponent:canShowWarehouseDragSwapArrow(button)
 	return true
 end
 
+function PetWarehouseComponent.resolveWarehouseDragHint(isDragging, isEmpty, draggable, canDropHere)
+	if isDragging == true then
+		if canDropHere == true then
+			return "drop"
+		end
+
+		return "none"
+	end
+
+	if isEmpty ~= true and draggable == true then
+		return "move"
+	end
+
+	return "none"
+end
+
 function PetWarehouseComponent:onWarehousePetHover(button)
+	if self.ctrl and self.ctrl.CONSOLE_BAR_STATE and self.ctrl.setConsoleBarState then
+		local STATE = self.ctrl.CONSOLE_BAR_STATE
+		local data
+
+		if NotNil(button) then
+			data = button.dataFromUList
+		end
+
+		local isEmpty = true
+
+		if Utils.isTable(data) and data.isEmpty ~= true and data.id ~= nil then
+			isEmpty = false
+		end
+
+		local draggable = NotNil(button) and button.draggable == true
+		local hint = PetWarehouseComponent.resolveWarehouseDragHint(self.ctrl.isDragging == true, isEmpty, draggable, self:canShowWarehouseDragSwapArrow(button))
+
+		self.ctrl:setConsoleBarState(STATE.CAN_START_DRAG, hint == "move")
+		self.ctrl:setConsoleBarState(STATE.CAN_DROP, hint == "drop")
+	end
+
 	if not self:canShowWarehouseDragSwapArrow(button) then
 		return
 	end
@@ -2333,6 +3444,13 @@ function PetWarehouseComponent:onWarehousePetHover(button)
 end
 
 function PetWarehouseComponent:onWarehousePetUnHover(button)
+	if self.ctrl and self.ctrl.CONSOLE_BAR_STATE and self.ctrl.setConsoleBarState then
+		local STATE = self.ctrl.CONSOLE_BAR_STATE
+
+		self.ctrl:setConsoleBarState(STATE.CAN_START_DRAG, false)
+		self.ctrl:setConsoleBarState(STATE.CAN_DROP, false)
+	end
+
 	if not self:canShowWarehouseDragSwapArrow(button) then
 		return
 	end
@@ -2587,6 +3705,9 @@ function PetWarehouseComponent:clearBagPetSelection()
 end
 
 function PetWarehouseComponent:beginDrag(button, data)
+	self._draggingData = nil
+	self._filterBatchDragRejected = false
+
 	if self.ctrl.onMoveDisplay or self.ctrl.isDragging then
 		return
 	end
@@ -2599,6 +3720,7 @@ function PetWarehouseComponent:beginDrag(button, data)
 	self:clearPetSelection()
 
 	self._draggingPetId = data.id
+	self._draggingData = data
 	self._draggingButton = button
 
 	self.ctrl:setIsDragging(true)
@@ -2676,11 +3798,16 @@ function PetWarehouseComponent:endDrag(button, dropWidget, rayBox, data)
 	if droppedOnRelease and petId ~= nil then
 		self:tryReleaseDraggingPet(petId)
 
+		self._draggingData = nil
+
 		return
 	end
 
 	if petId ~= nil and self:isBagDropTarget(dropWidget) then
 		self:handleMoveOutDrop(petId, dropWidget)
+
+		self._draggingData = nil
+
 		self:refreshBatchDimming()
 
 		return
@@ -2691,6 +3818,8 @@ function PetWarehouseComponent:endDrag(button, dropWidget, rayBox, data)
 	if warehouseSlot then
 		self:handleWarehouseSlotDrop(petId, warehouseSlot)
 	end
+
+	self._draggingData = nil
 
 	self:refreshBatchDimming()
 end
@@ -2951,6 +4080,10 @@ function PetWarehouseComponent:handleMoveOutDrop(petId, dropWidget)
 		return
 	end
 
+	if self:rejectFilterBatchDrag(self:resolveDragManageData(petId)) then
+		return
+	end
+
 	local petIds = self:getDragPetIds(petId)
 
 	if #petIds == 0 then
@@ -2972,6 +4105,10 @@ function PetWarehouseComponent:tryReleaseDraggingPet(petId)
 	petId = petId or self._draggingPetId
 
 	if petId == nil or not self:canShowDragReleaseArea() or not self.manager then
+		return
+	end
+
+	if self:rejectFilterBatchDrag(self:resolveDragManageData(petId)) then
 		return
 	end
 
@@ -3390,14 +4527,194 @@ function PetWarehouseComponent:reloadBagPetHeadIcon(petId)
 	LuaUIUtils.reloadPetHeadIcon(iconUImage)
 end
 
-function PetWarehouseComponent:refreshBagAfterWarehouseChange()
-	self:prepareBagFocusAfterMoveIn()
+function PetWarehouseComponent:getTransferVisualToken()
+	local coordinator = self.manager and self.manager.coordinator
 
-	if self.ctrl and self.ctrl.refreshPetBox then
-		self.ctrl:refreshPetBox()
+	if not coordinator then
+		return 0
 	end
 
-	self:restoreBagFocusAfterMoveIn()
+	return coordinator.transferVisualToken or 0
+end
+
+function PetWarehouseComponent:shouldHoldTransferListRefresh()
+	local coordinator = self.manager and self.manager.coordinator
+	local operation = coordinator and coordinator.activeOperation
+
+	if not operation or operation.isTransfer ~= true then
+		return false
+	end
+
+	return self:getTransferVisualToken() == (self._transferVisualTokenSeen or 0)
+end
+
+function PetWarehouseComponent:paintWarehousePetList(listData)
+	local list = self.rightListUList
+
+	if not list or not list.SetList then
+		return false
+	end
+
+	list:SetList(listData)
+
+	return true
+end
+
+function PetWarehouseComponent:paintBagFilterList(list, listData)
+	if not list or not list.SetList then
+		return false
+	end
+
+	list:SetList(listData)
+
+	return true
+end
+
+function PetWarehouseComponent:consumeBagSlotPatch()
+	if self._bagPatchUnchanged then
+		self._bagPatchUnchanged = nil
+
+		return true
+	end
+
+	return false
+end
+
+function PetWarehouseComponent:warehouseHeadKey(data)
+	if data and data.isEmpty ~= true and data.id ~= nil then
+		return data.id
+	end
+
+	return false
+end
+
+function PetWarehouseComponent:warehouseHeadUnchanged(button, data)
+	local shown = self._warehouseHeadKey and self._warehouseHeadKey[button]
+
+	if shown == nil then
+		return false
+	end
+
+	return shown == self:warehouseHeadKey(data)
+end
+
+function PetWarehouseComponent:rememberWarehouseHead(button, data)
+	self._warehouseHeadKey = self._warehouseHeadKey or {}
+	self._warehouseHeadKey[button] = self:warehouseHeadKey(data)
+end
+
+function PetWarehouseComponent:shouldPatchUnchangedHeads()
+	return self._transferHeadPatch == true
+end
+
+function PetWarehouseComponent:skipUnchangedWarehouseHead(button, data)
+	if self:shouldPatchUnchangedHeads() and self:warehouseHeadUnchanged(button, data) then
+		button.dataFromUList = data
+
+		return true
+	end
+
+	self:rememberWarehouseHead(button, data)
+
+	return false
+end
+
+function PetWarehouseComponent:prepareTransferVisualPaint(operation)
+	if not operation or operation.isTransfer ~= true then
+		return false
+	end
+
+	if self:shouldHoldTransferListRefresh() then
+		return false
+	end
+
+	local token = self:getTransferVisualToken()
+
+	if not (token > 0) or token == (self._transferVisualTokenSeen or 0) then
+		return false
+	end
+
+	return true
+end
+
+function PetWarehouseComponent:onTransferOperationVisual(operation)
+	if not operation or operation.isTransfer ~= true then
+		return
+	end
+
+	if self.manager and self.manager._applyingSnapshot then
+		return
+	end
+
+	if self:shouldHoldTransferListRefresh() then
+		return
+	end
+
+	local token = self:getTransferVisualToken()
+
+	if token == (self._transferVisualTokenSeen or 0) then
+		return
+	end
+
+	self:_refreshListsForSnapshot()
+end
+
+function PetWarehouseComponent:onWarehouseSnapshot()
+	self:followMoveInDestination()
+	self:followMoveOutDestination()
+
+	if self.batch and self.batch.onSnapshot then
+		self.batch:onSnapshot()
+	end
+
+	if self:shouldHoldTransferListRefresh() then
+		return
+	end
+
+	self:_refreshListsForSnapshot()
+end
+
+function PetWarehouseComponent:_refreshListsForSnapshot()
+	local token = self:getTransferVisualToken()
+	local transferPaint = false
+
+	if token > 0 and token ~= (self._transferVisualTokenSeen or 0) then
+		transferPaint = true
+	end
+
+	if transferPaint then
+		self._bagPatchUnchanged = true
+		self._transferHeadPatch = true
+	end
+
+	self:refreshWarehouse()
+
+	self._transferHeadPatch = nil
+
+	if not pg.me or not pg.me.isRecycling then
+		if transferPaint then
+			self._bagRefreshBypassHold = true
+		end
+
+		self:refreshBagAfterWarehouseChange()
+	else
+		self._bagPatchUnchanged = nil
+	end
+
+	self._transferVisualTokenSeen = token
+
+	self:tryOpenSelectedPetDetails()
+	self:tryCompletePendingDragRelease()
+end
+
+function PetWarehouseComponent:refreshBagAfterWarehouseChange()
+	if not self.ctrl or not self.ctrl.requestRefreshPetBox then
+		return
+	end
+
+	self._bagRefreshNeedsFocus = true
+
+	self.ctrl:requestRefreshPetBox()
 end
 
 function PetWarehouseComponent:trackMoveInBagFocus(petIds)
@@ -3501,7 +4818,13 @@ function PetWarehouseComponent:restoreBagFocusAfterMoveIn()
 	local petInfo = Utils.isTable(petInfos) and petInfos[slot + 1]
 
 	if petInfo and petInfo.id and petInfo.isEmpty ~= true then
-		if boxPets.refreshPetSelectedStatus then
+		local selectedId
+
+		if boxPets.model then
+			selectedId = boxPets.model.curSelectPetId
+		end
+
+		if petInfo.id ~= selectedId and boxPets.refreshPetSelectedStatus then
 			boxPets:refreshPetSelectedStatus(slot, nil, petInfo)
 		end
 	elseif boxPets.model and boxPets.model.setCurSelectPetId then
@@ -3774,6 +5097,8 @@ function PetWarehouseComponent:_startMoveOut(petIds, options, occupiedNotice)
 	})
 
 	if not operation or operation.status == PetWarehouseConst.STATE.FAILED then
+		self._pendingWarehouseGridSlot = nil
+
 		if operation and operation.failureNoticeShown then
 			return false
 		end
@@ -3794,6 +5119,15 @@ function PetWarehouseComponent:_startMoveOut(petIds, options, occupiedNotice)
 	end
 
 	self:trackMoveOut(operation)
+
+	if self._pendingWarehouseGridSlot ~= nil then
+		self._warehouseGridFocus = {
+			fromSlot = self._pendingWarehouseGridSlot,
+			petId = petIds[1]
+		}
+		self._pendingWarehouseGridSlot = nil
+	end
+
 	self:clearPetSelection()
 
 	if self.batch and self.batch.active then
@@ -3880,6 +5214,9 @@ function PetWarehouseComponent:requestMoveOut(petIds, options)
 			end
 
 			self:_startMoveOut(self:takeFirstPetIds(petIds, count), transferOptions, occupiedNotice)
+		end,
+		onCancel = function()
+			self._pendingWarehouseGridSlot = nil
 		end
 	})
 
@@ -4257,15 +5594,21 @@ function PetWarehouseComponent:selectPet(petId, button, domain)
 
 				self:cancelDetailWaitNotice()
 
-				local data = button.dataFromUList
+				local selectedButton = self._selectedButton
+				local data = not IsNil(selectedButton) and selectedButton.dataFromUList or nil
 
-				if not Utils.isTable(data) or data.id ~= petId then
-					data = {
+				if not IsNil(selectedButton) and Utils.isTable(data) and data.id == petId then
+					self:refreshWarehousePetCrown(selectedButton, data, self._selectedPetInfo)
+				else
+					if not self._warehouseCrownStateById then
+						self._warehouseCrownStateById = {}
+					end
+
+					self._warehouseCrownStateById[petId] = LuaUIUtils.resolvePetCrownState(self._selectedPetInfo, {
 						id = petId
-					}
+					}, nil)
 				end
 
-				self:refreshWarehousePetCrown(button, data, self._selectedPetInfo)
 				self:tryOpenSelectedPetDetails()
 			else
 				self:onDetailWaitTimeout(petId, context.version, self._detailWaitToken)
@@ -4350,12 +5693,184 @@ function PetWarehouseComponent:hidePetTip()
 	self:setCachedPetTipVisible(false)
 
 	self._tooltipDomain = nil
+	self._tipsModal = false
 
 	if self.petInfoTipPresenter and self.petInfoTipPresenter.setPetPreviewTipsOpenCount then
 		self.petInfoTipPresenter:setPetPreviewTipsOpenCount(0)
 	end
 
 	self:refreshBatchDimming()
+
+	if self.ctrl and self.ctrl.refreshConsoleBarState then
+		self.ctrl:refreshConsoleBarState()
+	end
+
+	self:refreshConsoleBarNextFrame()
+end
+
+function PetWarehouseComponent:scheduleTipConsoleBarBright()
+	if not self:isTipsModal() or not self.startFrameTimer then
+		return
+	end
+
+	self._tipBarBrightLeft = 2
+
+	if self._tipBarBrightFrame then
+		return
+	end
+
+	local function tick()
+		self._tipBarBrightFrame = nil
+
+		if self._destroyed or not self:isTipsModal() then
+			self._tipBarBrightLeft = 0
+
+			return
+		end
+
+		self:brightenTipConsoleBar()
+
+		self._tipBarBrightLeft = (self._tipBarBrightLeft or 1) - 1
+
+		if self._tipBarBrightLeft > 0 then
+			self._tipBarBrightFrame = self:startFrameTimer(tick, 1)
+		end
+	end
+
+	self._tipBarBrightFrame = self:startFrameTimer(tick, 1)
+end
+
+function PetWarehouseComponent:brightenTipConsoleBar()
+	local view = self.ctrl and self.ctrl.view
+	local root = view and view.consoleBarTransform
+
+	if IsNil(root) or not root.GetComponentsInChildren then
+		return
+	end
+
+	local refsList = root:GetComponentsInChildren(typeof(CS.XGUI.ObjectReference), false)
+
+	if not refsList then
+		return
+	end
+
+	local lastIndex = refsList.Length and refsList.Length - 1 or #refsList
+
+	for index = 0, lastIndex do
+		local refs = refsList[index]
+
+		if NotNil(refs) and refs.GetRefValue then
+			local binder = refs:GetRefValue("keyHotKeyContent")
+
+			if NotNil(binder) and binder.SetHotKeyActive then
+				binder:SetHotKeyActive(true, 0)
+			end
+
+			local tips = refs:GetRefValue("btnTipsUText")
+
+			if NotNil(tips) then
+				tips.renderOpacity = 1
+			end
+		end
+	end
+end
+
+function PetWarehouseComponent:refreshConsoleBarNextFrame()
+	if self._consoleBarRefreshFrame or not self.startFrameTimer then
+		return
+	end
+
+	self._consoleBarRefreshFrame = self:startFrameTimer(function()
+		self._consoleBarRefreshFrame = nil
+
+		if self._destroyed then
+			return
+		end
+
+		if self.ctrl and self.ctrl.refreshConsoleBarState then
+			self.ctrl:refreshConsoleBarState()
+		end
+	end, 1)
+end
+
+function PetWarehouseComponent:closeFocusedPetTip()
+	local host = self._tooltipButton
+
+	if NotNil(host) and host.CloseTooltip and self:isPetTipOpen() then
+		host:CloseTooltip(true)
+
+		return
+	end
+
+	self:dismissPetSelection()
+end
+
+function PetWarehouseComponent:bindPetTipGamepadClose(popup)
+	if self._petTipCloseHotkeyBound or IsNil(popup) or IsNil(popup.transform) then
+		return
+	end
+
+	local refs = popup.transform:GetComponent("ObjectReference")
+	local host = refs and refs:GetRefValue("detailUContainer")
+
+	if IsNil(host) or IsNil(host.gameObject) then
+		return
+	end
+
+	local bind = KeyBindingPro.GetOrAddKeyBindingByName(host.gameObject, "petWarehouseTipCloseRS")
+
+	if IsNil(bind) then
+		return
+	end
+
+	self._petTipCloseHotkeyBound = true
+	bind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadRightStickPress
+	bind.isVirtual = true
+	bind.priority = 1000
+
+	function bind.luaTrigger(inputInfo)
+		if inputInfo.phase ~= "Performed" then
+			return true
+		end
+
+		if not pg.game or not pg.game.input or not pg.game.input:isUsingGamepad() then
+			return true
+		end
+
+		if self:isTipsModal() then
+			return false
+		end
+
+		self:enterTipsModal()
+
+		return false
+	end
+
+	local backBind = KeyBindingPro.GetOrAddKeyBindingByName(host.gameObject, "petWarehouseTipModalB")
+
+	if IsNil(backBind) then
+		return
+	end
+
+	backBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonEast
+	backBind.isVirtual = true
+	backBind.priority = 1000
+
+	function backBind.luaTrigger(inputInfo)
+		if not pg.game or not pg.game.input or not pg.game.input:isUsingGamepad() then
+			return true
+		end
+
+		if not self:isTipsModal() then
+			return true
+		end
+
+		if inputInfo.phase == "Performed" then
+			self:exitTipsModal()
+		end
+
+		return false
+	end
 end
 
 function PetWarehouseComponent:destroyPetTip()
@@ -4366,7 +5881,9 @@ function PetWarehouseComponent:destroyPetTip()
 	self._warehouseTipBlocker = nil
 	self._tooltipButton = nil
 	self._tooltipDomain = nil
+	self._tipsModal = false
 	self._petTipHostBound = false
+	self._petTipCloseHotkeyBound = false
 	self._petTipOpening = false
 	self._petTipOpen = nil
 
@@ -4387,6 +5904,10 @@ function PetWarehouseComponent:destroyPetTip()
 	end
 
 	self:refreshBatchDimming()
+
+	if self.ctrl and self.ctrl.refreshConsoleBarState then
+		self.ctrl:refreshConsoleBarState()
+	end
 end
 
 function PetWarehouseComponent:tryOpenSelectedPetDetails()
@@ -4486,10 +6007,10 @@ function PetWarehouseComponent:tryOpenSelectedPetDetails()
 
 			return ctx.petInfo
 		end, {
-			enabledAutoClose = true,
 			includePopup = true,
 			tooltipTemplateUrl = "$UI_Node_PetManag_Tips.prefab",
 			hierarchy = 1,
+			enabledAutoClose = true,
 			popupDirection = domain == PetWarehouseConst.DOMAIN.BAG and CS.XGUI.EPopupDirection.Right or CS.XGUI.EPopupDirection.Left,
 			verticalAlignment = CS.XGUI.EVerticalAlignment.Middle,
 			renderPetInfo = function(popup, info, triggerButton)
@@ -4530,6 +6051,7 @@ function PetWarehouseComponent:tryOpenSelectedPetDetails()
 				end
 
 				self.tips:render(popup, info, self.petInfoTipPresenter, triggerButton, ctxIsCurrent, actions)
+				self:bindPetTipGamepadClose(popup)
 			end
 		})
 
@@ -4581,6 +6103,7 @@ function PetWarehouseComponent:tryOpenSelectedPetDetails()
 				end
 
 				self._tooltipDomain = nil
+				self._tipsModal = false
 
 				if self._selectedPetId then
 					self:dismissPetSelection()
@@ -4588,6 +6111,10 @@ function PetWarehouseComponent:tryOpenSelectedPetDetails()
 			end
 
 			self:refreshBatchDimming()
+
+			if self.ctrl and self.ctrl.refreshConsoleBarState then
+				self.ctrl:refreshConsoleBarState()
+			end
 		end
 
 		local renderTooltip = host.luaRenderTooltip
@@ -4777,12 +6304,16 @@ function PetWarehouseComponent:releasePet(petId, domain, player, sourcePetInfo)
 			local cancelled = operation and operation.reason == PetWarehouseConst.REASON.PLAYER_UNAVAILABLE
 
 			if cancelled or self._destroyed or not self._visible or player == nil or player.destroyed or self.manager == nil or self.manager:getPlayer() ~= player or self.manager:getPetDomain(petId) ~= domain then
+				self._pendingWarehouseGridSlot = nil
+
 				return
 			end
 
 			local petInfo = operation and operation.status == PetWarehouseConst.STATE.SUCCEEDED and operation.infos and operation.infos[petId]
 
 			if not petInfo then
+				self._pendingWarehouseGridSlot = nil
+
 				pg.global.showBubbleMessageById(PetWarehouseConst.PetWarehouseNotice.DETAIL_WAIT_TIMEOUT)
 
 				return
@@ -4813,6 +6344,8 @@ function PetWarehouseComponent:releasePet(petId, domain, player, sourcePetInfo)
 			self._moveInBagFocus = nil
 		end
 
+		self._pendingWarehouseGridSlot = nil
+
 		return
 	end
 
@@ -4820,6 +6353,8 @@ function PetWarehouseComponent:releasePet(petId, domain, player, sourcePetInfo)
 		if domain == PetWarehouseConst.DOMAIN.BAG then
 			self._moveInBagFocus = nil
 		end
+
+		self._pendingWarehouseGridSlot = nil
 
 		return
 	end
@@ -4831,6 +6366,8 @@ function PetWarehouseComponent:releasePet(petId, domain, player, sourcePetInfo)
 		if domain == PetWarehouseConst.DOMAIN.BAG then
 			self._moveInBagFocus = nil
 		end
+
+		self._pendingWarehouseGridSlot = nil
 
 		pg.global.showConfirmMsgRaw(title, pg.getGameString(PetWarehouseConst.PetWarehouseText.RELEASE_WARN_TIP), nil, true)
 
@@ -4880,6 +6417,8 @@ function PetWarehouseComponent:releasePet(petId, domain, player, sourcePetInfo)
 			if domain == PetWarehouseConst.DOMAIN.BAG then
 				self._moveInBagFocus = nil
 			end
+
+			self._pendingWarehouseGridSlot = nil
 		end
 	end, true)
 end
@@ -4922,7 +6461,18 @@ function PetWarehouseComponent:confirmReleasePet(confirmation)
 		petId
 	}, batchTimeout)
 
+	if started and confirmation.domain == PetWarehouseConst.DOMAIN.WAREHOUSE and self._pendingWarehouseGridSlot ~= nil then
+		self._warehouseGridFocus = {
+			fromSlot = self._pendingWarehouseGridSlot,
+			petId = petId
+		}
+	end
+
+	self._pendingWarehouseGridSlot = nil
+
 	if not started then
+		self._warehouseGridFocus = nil
+
 		if confirmation.domain == PetWarehouseConst.DOMAIN.BAG then
 			self._moveInBagFocus = nil
 
@@ -5129,6 +6679,12 @@ function PetWarehouseComponent:getFocusDomain()
 		return self._tooltipDomain
 	end
 
+	local navDomain = self:getNavFocusDomain()
+
+	if navDomain then
+		return navDomain
+	end
+
 	if self._draggingPetId then
 		return PetWarehouseConst.DOMAIN.WAREHOUSE
 	end
@@ -5175,6 +6731,7 @@ function PetWarehouseComponent:showWarehouse()
 
 	self:refreshWarehouse()
 	self:refreshBatchDimming()
+	self:focusDefaultLeftOnGamepad()
 end
 
 function PetWarehouseComponent:onHide()
@@ -5202,14 +6759,14 @@ function PetWarehouseComponent:hideWarehouse()
 	self._draggingButton = nil
 
 	self:stopBagSelectionRestore()
-
-	self._visible = false
-
 	self.batch:leave()
 	self:hide()
 
 	self._moveInNavigation = nil
 	self._moveInBagFocus = nil
+	self._warehouseGridFocus = nil
+	self._pendingWarehouseGridSlot = nil
+	self._tipsModal = false
 	self._moveOutNavigation = nil
 	self._boxActionContext = nil
 

@@ -85,6 +85,7 @@ function ClientTeamComponent:ctor()
 	self.applicantInfoMap = {}
 	self.teamMemberCountQueries = {}
 	self._directMatchInviteUids = {}
+	self.speechRoomJoinOptions = nil
 end
 
 function ClientTeamComponent:init(dict)
@@ -140,6 +141,8 @@ function ClientTeamComponent:getCurTeamInfo()
 end
 
 function ClientTeamComponent:destroy()
+	self.speechRoomJoinOptions = nil
+
 	local _h = ClientTeamComponent._platformHooks
 
 	if _h and _h.destroy then
@@ -428,9 +431,68 @@ function ClientTeamComponent:joinSpeechChannel(options)
 
 		if string.isNilOrEmpty(curRoomId) then
 			pg.global.gmeManager:EnterRoom(roomId, 1, onEnterRoomComplete)
-		elseif curRoomId ~= teamInfo.rtcRoomId then
+		elseif curRoomId ~= roomId then
 			pg.global.gmeManager:SwitchRoom(roomId, onEnterRoomComplete)
+		else
+			pg.game.speech:onEnterSpeechRoomResult(0, curRoomId, true)
 		end
+	end
+end
+
+function ClientTeamComponent:operateRtcRoomMember(isEnter, options)
+	local teamInfo = self:getCurTeamInfo()
+
+	if not teamInfo or string.isNilOrEmpty(teamInfo.rtcRoomId) then
+		return
+	end
+
+	self.speechRoomJoinOptions = isEnter and options or nil
+
+	self:serverMsg("RPC_CS_OperateRtcRoomMember", tostring(teamInfo.rtcRoomId), isEnter == true)
+end
+
+function ClientTeamComponent:syncSpeechChannelWithRtcRoomMembers(teamInfo)
+	if not teamInfo or string.isNilOrEmpty(teamInfo.rtcRoomId) then
+		pg.game.speech:clearSpeechRoomState()
+
+		return
+	end
+
+	local roomMembers = teamInfo and teamInfo.rtcRoomMembers or EMPTY_TABLE
+	local speechSystem = pg.game.speech
+	local oldMemberCount = 0
+
+	for uid in pairs(speechSystem:getSpeechRoomMembers()) do
+		if speechSystem:checkMemberInRoom(uid) then
+			oldMemberCount = oldMemberCount + 1
+		end
+	end
+
+	local wasReadyToJoin = speechSystem:checkMemberInRoom(self.uid)
+	local enteredUids, leftUids = speechSystem:updateServerSpeechRoomMembers(roomMembers)
+	local memberCount = 0
+	local hasSelf = false
+
+	for uid in pairs(roomMembers) do
+		memberCount = memberCount + 1
+
+		if tostring(uid) == tostring(self.uid) then
+			hasSelf = true
+		end
+	end
+
+	local readyToJoin = memberCount >= 2 and hasSelf
+
+	speechSystem:dispatchRtcRoomMemberNotice(enteredUids, leftUids, hasSelf and not wasReadyToJoin)
+
+	if readyToJoin then
+		local options = self.speechRoomJoinOptions
+
+		self.speechRoomJoinOptions = nil
+
+		self:joinSpeechChannel(options)
+	elseif pg.global.gmeManager:IsRoomEntered() then
+		self:quitSpeechChannel()
 	end
 end
 
@@ -456,7 +518,7 @@ end
 
 function ClientTeamComponent:tryAutoJoinTeamSpeech()
 	if pg.game.setting:getTeamSpeechAutoEnter() and self:isInTeam() and not self:isInSingleTeam() and not pg.game.speech:checkMemberInRoom(pg.me.uid) then
-		self:joinSpeechChannel()
+		self:operateRtcRoomMember(true)
 	end
 end
 
@@ -830,6 +892,7 @@ function ClientTeamComponent:RPC_SC_SyncTeamInfo(teamInfo)
 
 	self:refreshCurTeamInfo()
 	self:handleSyncTeamInfo()
+	self:syncSpeechChannelWithRtcRoomMembers(self:getCurTeamInfo())
 
 	if not ClientTeamComponent.isValidTeamInfo(teamInfo) then
 		self:clearDirectMatchState()
@@ -906,9 +969,9 @@ function ClientTeamComponent:tryShowLeaderChangePreEquipDungeonTargetNotice(oldT
 	end, function()
 		return
 	end, {
-		type = 0,
 		overrideYesText = "GO_TO_PREPARE",
 		tIndex = 1,
+		type = 0,
 		dungeonSceneId = newDungeonSceneId,
 		hardLv = newHardLv,
 		funcName = Const.FUNCTION_NAME.TEAM,
@@ -970,6 +1033,9 @@ end
 function ClientTeamComponent:handleSyncTeamInfo()
 	self:handleFirstEnterTeam()
 	self:checkTeamSpeechOnMemberCountChanged()
+	pg.game.chat:setTeamId(self:getCurTeamInfo().teamId or "")
+	pg.game.chat:syncTeamMembersInfo(self.teamInfo)
+	pg.game.chat:refreshTeamMiniChatWidget()
 	facade:SendMessageCommand(MessageName.SYNC_TEAM_INFO)
 	self.eventEmitter:emit(EventConst.TOPLOGO_TEAM_STATE)
 
@@ -980,9 +1046,6 @@ function ClientTeamComponent:handleSyncTeamInfo()
 			curCombatPet.eventEmitter:emit(EventConst.TOPLOGO_TEAM_STATE)
 		end
 	end
-
-	pg.game.chat:setTeamId(self:getCurTeamInfo().teamId or "")
-	pg.game.chat:syncTeamMembersInfo(self.teamInfo)
 
 	local _h = ClientTeamComponent._platformHooks
 
@@ -1323,14 +1386,15 @@ function ClientTeamComponent:RPC_SC_SyncDungeonTeamInfo(dungeonTeamInfo)
 	dungeonTeamInfo = self:getSpaceDungeonTeamInfo()
 
 	self:refreshCurTeamInfo()
-	facade:SendMessageCommand(MessageName.SYNC_TEAM_INFO)
+	self:syncSpeechChannelWithRtcRoomMembers(self:getCurTeamInfo())
+	self:handleSyncTeamInfo()
 
 	if dungeonTeamInfo ~= nil then
 		if (pg.game.setting:getTeamSpeechAutoEnter() or pg.global.gmeManager:IsRoomEntered()) and not hasDungeonTeamInfo and self:isInTeam(true) then
-			self:joinSpeechChannel()
+			self:operateRtcRoomMember(true)
 		end
 	elseif (pg.game.setting:getTeamSpeechAutoEnter() or pg.global.gmeManager:IsRoomEntered()) and pg.me:isInTeam(true) then
-		self:joinSpeechChannel()
+		self:operateRtcRoomMember(true)
 	else
 		self:quitSpeechChannel()
 	end
@@ -2285,6 +2349,25 @@ end
 
 function ClientTeamComponent:RPC_SC_SetRtcRoomMemberStatus(rtcRoomId, isEnter, success)
 	return
+end
+
+function ClientTeamComponent:RPC_SC_SyncOperateRtcRoomMemberRet(rtcRoomId, rtcRoomMembers, uid, isEnter, rtcRoomMemberVersion)
+	local teamInfo = self:getCurTeamInfo()
+
+	if not teamInfo or tostring(teamInfo.rtcRoomId) ~= tostring(rtcRoomId) then
+		return
+	end
+
+	local currentVersion = teamInfo.rtcRoomMemberVersion or 0
+
+	if rtcRoomMemberVersion and rtcRoomMemberVersion < currentVersion then
+		return
+	end
+
+	teamInfo.rtcRoomMembers = rtcRoomMembers or {}
+	teamInfo.rtcRoomMemberVersion = rtcRoomMemberVersion or currentVersion
+
+	self:syncSpeechChannelWithRtcRoomMembers(teamInfo)
 end
 
 return ClientTeamComponent

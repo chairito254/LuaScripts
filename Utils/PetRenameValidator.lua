@@ -1,15 +1,30 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetRenameValidator.lua
 
-local NoticeDef = require("Common.NoticeDef")
+local PetIntimacyUtils = require("Common.Utils.PetIntimacyUtils")
+local FunctionEnum = require("Data.function_unlock_enum")
 local PetRenameValidator = {}
 
-function PetRenameValidator.canRenamePet()
-	return false
+function PetRenameValidator.canRenamePet(petId, intimacy)
+	local petInfo = petId and pg.me:getPetInfo(petId)
+
+	if petInfo and intimacy ~= nil then
+		petInfo = {
+			fetter = intimacy
+		}
+	end
+
+	return petInfo ~= nil and PetIntimacyUtils.isFunctionUnlocked(petInfo, FunctionEnum.PETRENAME)
 end
 
-function PetRenameValidator.tryShowRenamePet(showRenameCallback)
-	if not PetRenameValidator.canRenamePet() then
-		pg.global.showBubbleMessage(NoticeDef.FORBID_CHANGE_PET_NAME)
+function PetRenameValidator.showRenameLockedTip()
+	local _, levelData = PetIntimacyUtils.getFunctionUnlockLevelData(FunctionEnum.PETRENAME)
+
+	pg.global.showBubbleMessageRaw(pg.getLocalizationText(levelData.unlockEventTip1))
+end
+
+function PetRenameValidator.tryShowRenamePet(showRenameCallback, petId)
+	if not PetRenameValidator.canRenamePet(petId) then
+		PetRenameValidator.showRenameLockedTip()
 
 		return false
 	end

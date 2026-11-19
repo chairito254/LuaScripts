@@ -90,6 +90,10 @@ function ClientVirtualEntityUtils.copySimpleVirtualPlayerAppearance(targetEntity
 		return
 	end
 
+	if sourceEntity.curShow and sourceEntity.curShow.clothesDesigns then
+		targetEntity.curShow = sourceEntity.curShow
+	end
+
 	local modelView = targetEntity.eModel.modelModelView
 
 	modelView.modelInfo:CopyFrom(sourceEntity.eModel.modelModelViewModelInfo)
@@ -98,6 +102,7 @@ function ClientVirtualEntityUtils.copySimpleVirtualPlayerAppearance(targetEntity
 	modelView.modelInfo.physiqueModelInfo.isAlwaysAnimate = true
 
 	require("Utils.ClientModelUtils").refreshModels(targetEntity, modelView)
+	require("Utils.ClientModelUtils").applyCopiedPlayerClothStain(targetEntity, sourceEntity)
 end
 
 function ClientVirtualEntityUtils.createSimpleVirtualNpc(virtualEntData)

@@ -16,6 +16,7 @@ local NoticeDef = require("Common.NoticeDef")
 local HotkeyConst = require("Const.HotkeyConst")
 local UIConst = require("Const.UIConst")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local MessageName = require("Const.MessageName")
 
 FriendNewComponent.OpenType = {
 	CashShop = 2,
@@ -31,6 +32,11 @@ FriendNewComponent.CashShopSendType = {
 FriendNewComponent.TabType = {
 	Group = 1,
 	Friends = 0
+}
+FriendNewComponent.messages = {
+	[MessageName.CHAT_TIP_PLAYER_INFO_UPDATE] = {
+		"refreshGroupChatList"
+	}
 }
 
 function FriendNewComponent:findObjects()
@@ -304,7 +310,6 @@ function FriendNewComponent:renderFriendBaseInfo(objectReference, button, index,
 		playSparkAnimation = self.ctrl.sparkAnimationPlayerUid == data.playerId
 	})
 	self:bindFriendIntimacyEvents(button, intimacyUButton, data.playerId, playerInfo)
-	avatarUButton:TryChangePage("State", playerInfo.online and 1 or 2)
 
 	return presetData
 end
@@ -462,6 +467,13 @@ function FriendNewComponent:refreshCreateChatFriendList()
 
 	self.listTab3thUList:SetList(tabs)
 	self.listTab3thUList:SelectItem(0)
+	self:refreshGroupChatList()
+end
+
+function FriendNewComponent:refreshGroupChatList()
+	if self.openType ~= self.OpenType.CreateChat or not self.groupChatListUList then
+		return
+	end
 
 	local groups = pg.game.chat:getFriendChatGroupList()
 	local groupExist = {}

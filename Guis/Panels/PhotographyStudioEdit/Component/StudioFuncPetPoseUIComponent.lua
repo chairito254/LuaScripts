@@ -173,6 +173,7 @@ function StudioFuncPetPoseUIComponent:buildReplacePetContext(entityId)
 		ownerUid = ownerUid or self.studioPetOwnerUids[entityId] or pg.me.uid,
 		pos = scene and scene:getStudioPetLocalPos(entityId) or nil,
 		rotY = scene and scene:getStudioPetLocalRotY(entityId) or 0,
+		scale = PhotographyStudioUtils.getStudioEntityScale(entity),
 		petPoseId = entity and self.curPlayPetPoseId[entity.id] or nil,
 		petPoseStop = self:getStudioPetPoseStop(entity)
 	}
@@ -205,6 +206,7 @@ function StudioFuncPetPoseUIComponent:restoreReplacePreviewPet(replaceCtx)
 		end
 
 		scene:setStudioPetLocalRotY(oldEntityId, replaceCtx.rotY or 0)
+		PhotographyStudioUtils.setStudioEntityScale(entity, replaceCtx.scale)
 	end
 
 	self:clearCurPlayingPetAni(entity)
@@ -340,6 +342,7 @@ function StudioFuncPetPoseUIComponent:previewStudioPet(petId, replaceCtx)
 		end
 
 		scene:setStudioPetLocalRotY(previewEntityId, replaceCtx.rotY or 0)
+		PhotographyStudioUtils.setStudioEntityScale(entity, replaceCtx.scale)
 	elseif self.ctrl and self.ctrl.placeStudioPetAtScreenCenter then
 		self.ctrl:placeStudioPetAtScreenCenter(previewEntityId)
 	end
@@ -433,6 +436,7 @@ function StudioFuncPetPoseUIComponent:replaceStudioPet(replaceCtx, newPetId)
 		end
 
 		scene:setStudioPetLocalRotY(newEntityId, replaceCtx.rotY or 0)
+		PhotographyStudioUtils.setStudioEntityScale(entity, replaceCtx.scale)
 	end
 
 	local oldEntity = self.placePetComp:getPetEntity(oldEntityId)
@@ -1267,6 +1271,7 @@ function StudioFuncPetPoseUIComponent:savePets()
 					z = pos.z
 				} or nil,
 				rotY = ry or 0,
+				scale = PhotographyStudioUtils.getStudioEntityScale(entity),
 				petPoseId = entity and self.curPlayPetPoseId[entity.id] or nil,
 				petPoseStop = self:getStudioPetPoseStop(entity)
 			}
@@ -1349,6 +1354,7 @@ function StudioFuncPetPoseUIComponent:applyPets(pets)
 				end
 
 				scene:setStudioPetLocalRotY(entityId, data.rotY or 0)
+				PhotographyStudioUtils.setStudioEntityScale(entity, data.scale)
 			end
 
 			self.curPlayPetPoseId[entity.id] = data.petPoseId

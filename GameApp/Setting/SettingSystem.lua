@@ -28,9 +28,9 @@ local HttpRequest = require("Core.Net.Http.HttpRequest")
 local GlobalData = require("Core.Client.GlobalData")
 local SysConfigData = require("Data.sys_config_data")
 local GM_SPECIAL_VIDEO_SETTING_TYPES = {
-	transparentInOnePass = "bool",
 	postTaa5TapSharpen = "bool",
-	transparentInIndependentPass = "bool"
+	transparentInIndependentPass = "bool",
+	transparentInOnePass = "bool"
 }
 local SettingSystem = Class.LightClass("SettingSystem", SystemBase)
 local CLOUD_GAME_VIDEO_QUALITY = Const.VIDEO_QUALITY.MID
@@ -52,9 +52,9 @@ local PERFORMANCE_QUERY_STAGE_HOST = "worldx-office-api-stage.aniimo.com"
 local PERFORMANCE_QUERY_PATH = "/api/performance/external/score"
 local PERFORMANCE_QUERY_TIMEOUT_MS = 10000
 local PERFORMANCE_QUERY_HEADERS = {
-	Authorization = "Bearer 4d66ede0e5dd0ba50e0ff4a1980fc31dr3kr0ZtpCZp",
+	Accept = "*/*",
 	["Content-Type"] = "application/json",
-	Accept = "*/*"
+	Authorization = "Bearer 4d66ede0e5dd0ba50e0ff4a1980fc31dr3kr0ZtpCZp"
 }
 local LARGE_SCREEN_MODE_KEY = "largeScreenMode"
 local LARGE_SCREEN_MODE_MIN_SHORT_SIDE = 1600
@@ -96,9 +96,9 @@ local PERFORMANCE_QUERY_HOST = "worldx-office-api.aniimo.com"
 local PERFORMANCE_QUERY_PATH = "/api/performance/external/score"
 local PERFORMANCE_QUERY_TIMEOUT_MS = 10000
 local PERFORMANCE_QUERY_HEADERS = {
-	Authorization = "Bearer 4d66ede0e5dd0ba50e0ff4a1980fc31dr3kr0ZtpCZp",
+	Accept = "*/*",
 	["Content-Type"] = "application/json",
-	Accept = "*/*"
+	Authorization = "Bearer 4d66ede0e5dd0ba50e0ff4a1980fc31dr3kr0ZtpCZp"
 }
 
 function SettingSystem:onInit()
@@ -201,6 +201,7 @@ function SettingSystem:resetSetting()
 	self:initTargetFramerate()
 	self:initFrameGeneration()
 	self:initNeuralRendering()
+	self:initSpecialHandle()
 	self:applyCloudGamePerformanceSettings()
 	ClientSettingUtils.applyWorldCameraColorGrading()
 
@@ -216,6 +217,15 @@ function SettingSystem:resetSetting()
 	self.hideSkillType = self:getBool(ClientConst.PrefKey.HideSkillType, false)
 	self.hideAllHudArrowType = self:getBool(ClientConst.PrefKey.HideAllHudArrowType, false)
 	self.bloodTypeCache = nil
+end
+
+function SettingSystem:initSpecialHandle()
+	local openGpu = "Adreno.*TM.*710"
+	local curGpu = CS.UnityEngine.SystemInfo.graphicsDeviceName
+
+	if string.match(curGpu, openGpu) ~= curGpu then
+		CS.FunPlus.WorldX.Setting.VideoSetting.SetXRenderCompatibility("s_ShouldUseMobileCustomPostProcessPingPong", 0)
+	end
 end
 
 function SettingSystem:applyCloudGamePerformanceSettings()
@@ -1487,11 +1497,11 @@ function SettingSystem:tryResetResolution(videoQuality)
 end
 
 local AntialiasingMode = {
-	TAA = 3,
-	FSR = 2,
 	DLSS = 1,
 	NONE = 0,
-	TAAU = 4
+	TAAU = 4,
+	TAA = 3,
+	FSR = 2
 }
 local AntialiasingModeProjection = {
 	None = AntialiasingMode.NONE,
@@ -1596,13 +1606,13 @@ function SettingSystem:setAntialiasing(antialiasing)
 end
 
 local FrameGenerationMode = {
-	GenerateThree = 3,
-	GenerateTwo = 2,
 	GenerateOne = 1,
 	NONE = 0,
 	Dynamic = 6,
 	GenerateFive = 5,
-	GenerateFour = 4
+	GenerateFour = 4,
+	GenerateThree = 3,
+	GenerateTwo = 2
 }
 local FrameGenerationModeString = {
 	"None",
@@ -2147,7 +2157,7 @@ function SettingSystem:setTeamSpeechAutoEnter(autoEnter)
 		})
 
 		if autoEnter and not pg.me:isInSpeechChannel(pg.me.uid) then
-			pg.me:joinSpeechChannel()
+			pg.me:operateRtcRoomMember(true)
 		end
 	end
 end
@@ -3127,8 +3137,8 @@ function SettingSystem:tryShowForbidden()
 			end, false, function()
 				appFacade.QuitGame()
 			end, nil, nil, {
-				needPetIcon = true,
 				blockNextTip = true,
+				needPetIcon = true,
 				okBtnDesc = pg.getGameString("popup_mobile_lowspec_cloud_new"),
 				cancelBtnDesc = pg.getGameString("popup_common_never_new")
 			})
@@ -3136,9 +3146,9 @@ function SettingSystem:tryShowForbidden()
 			pg.global.showConfirmMsgRaw(title, desc, function()
 				appFacade.QuitGame()
 			end, true, nil, nil, nil, {
+				blockNextTip = true,
 				needPetIcon = true,
 				okBtnType = 1,
-				blockNextTip = true,
 				okBtnDesc = pg.getGameString("popup_common_never_new")
 			})
 		end
@@ -3182,9 +3192,9 @@ function SettingSystem:tryShowMobileVideoQualityTip()
 					return
 				end, nil, nil, {
 					hint = true,
+					cancelType = 0,
 					okBtnType = 0,
 					needPetIcon = true,
-					cancelType = 0,
 					hintDesc = pg.getGameString("DISABLE_TIP"),
 					okBtnDesc = pg.getGameString("popup_mobile_lowspec_cloud_new"),
 					cancelBtnDesc = pg.getGameString("popup_common_continue_new"),
@@ -3199,9 +3209,9 @@ function SettingSystem:tryShowMobileVideoQualityTip()
 					appFacade.QuitGame()
 				end, nil, nil, {
 					hint = true,
+					cancelType = 1,
 					okBtnType = 0,
 					needPetIcon = true,
-					cancelType = 1,
 					hintDesc = pg.getGameString("DISABLE_TIP"),
 					okBtnDesc = pg.getGameString("popup_common_continue_new"),
 					cancelBtnDesc = pg.getGameString("popup_common_never_new"),

@@ -3,6 +3,8 @@
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
+local Time = require("Core.Common.Time")
+local Utils = require("Common.Utils.Utils")
 local HomeBookDataUtils = require("Utils.HomeBookDataUtils")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local ComposeFurnitureData = require("Data.compose_furniture_data")
@@ -111,7 +113,7 @@ function HomeBookFurnitureDetailModel:getCategoryEntryIds(entry)
 	local entryIds = {}
 
 	for _, sibling in ipairs(HomeBookDataUtils.getEntriesByThirdType(entry.thirdType)) do
-		if sibling.sourceType == entry.sourceType and (sibling.sourceType == "compose" or sibling.sourceType == "furniture") then
+		if sibling.sourceType == entry.sourceType and (sibling.sourceType == "compose" or sibling.sourceType == "furniture") and HomeBookDataUtils.isEntryReleased(sibling.id, sibling.sourceType) then
 			entryIds[#entryIds + 1] = sibling.id
 		end
 	end
@@ -163,11 +165,11 @@ function HomeBookFurnitureDetailModel:selectEntry(entryId, parentSuitId, navigat
 				entryIds[#entryIds + 1] = siblingId
 			end
 		end
-	elseif entry and (entry.sourceType == "compose" or entry.sourceType == "furniture") then
-		entryIds = self:getCategoryEntryIds(entry)
 	elseif parentSuitId and ComposeFurnitureData[parentSuitId] and HomeBookDataUtils.isEntryAvailable(parentSuitId, "compose") then
 		entryIds = self:getSuitFurnitureIds(parentSuitId)
 		self.navigationParentSuitId = parentSuitId
+	elseif entry and (entry.sourceType == "compose" or entry.sourceType == "furniture") then
+		entryIds = self:getCategoryEntryIds(entry)
 	else
 		entryIds = {
 			entryId
@@ -220,7 +222,7 @@ function HomeBookFurnitureDetailModel:findParentSuitId(furnitureId)
 
 	for suitId, suitConfig in pairs(ComposeFurnitureData) do
 		for _, childId in ipairs(suitConfig.furnitures or EMPTY_TABLE) do
-			if childId == furnitureId and HomeBookDataUtils.isEntryAvailable(suitId, "compose") then
+			if childId == furnitureId and HomeBookDataUtils.isEntryAvailable(suitId, "compose") and HomeBookDataUtils.isEntryReleased(suitId, "compose") then
 				suitIds[#suitIds + 1] = suitId
 
 				break
@@ -299,6 +301,12 @@ function HomeBookFurnitureDetailModel:buildComposeSources(furnitureId, sourceIds
 end
 
 function HomeBookFurnitureDetailModel:buildFurnitureSources(furnitureId, itemConfig, objectConfig)
+	local finishTime = ClientHomelandUtils.getFurnitureReleaseFinishTime(furnitureId)
+
+	if finishTime and finishTime < Time.getSecond() then
+		return self:buildComposeSources(furnitureId, objectConfig.EndSource)
+	end
+
 	local sourceIds = {}
 	local added = {}
 
@@ -367,10 +375,17 @@ function HomeBookFurnitureDetailModel:buildSuitDetailData(suitId)
 	end
 
 	local isCollected = totalCount > 0 and totalCount <= collectedCount
+	local sourceIds = suitConfig.sources
+	local finishTime = Utils.getConfigTimeOfAreaByData(nil, suitConfig.finishTimeRefId)
+
+	if finishTime and finishTime < Time.getSecond() then
+		sourceIds = suitConfig.endSources
+	end
 
 	return {
 		isSuit = true,
 		id = suitId,
+		rewardId = entry and entry.config.reward,
 		name = self:getLocalizedText(suitConfig.name),
 		tag = isCollected and pg.getGameString("HOMELAND_PLOT_UNLOCKED") or pg.getGameString("HOMELAND_ITEM_LOCKED"),
 		desc = self:getLocalizedText(suitConfig.des),
@@ -382,7 +397,7 @@ function HomeBookFurnitureDetailModel:buildSuitDetailData(suitId)
 		infoTitle = pg.getGameString("HOME_BOOK_SET_INFO"),
 		getTitle = pg.getGameString("HOME_BOOK_GET_METHOD"),
 		suitItems = suitItems,
-		sources = self:buildComposeSources(suitId, suitConfig.sources),
+		sources = self:buildComposeSources(suitId, sourceIds),
 		modelData = ClientHomelandUtils.getHomeBookFurniturePreviewDataById(suitId, true),
 		canCycle = #(self.entryIds or {}) > 1
 	}

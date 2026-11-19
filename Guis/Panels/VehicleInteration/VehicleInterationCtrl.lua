@@ -11,6 +11,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local Time = require("Core.Common.Time")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local NoticeDef = require("Common.NoticeDef")
 local SPECIAL_VEHICLE_RIDE_JUMP_ACTION = "special_vehicle_ride_jump"
 
 VehicleInterationCtrl.messages = {
@@ -392,6 +393,8 @@ function VehicleInterationCtrl:renderSelectItem(button, index, data)
 
 				pg.me:exchangeSeatVehicle(pg.pawn.onVehicleActorId, seatiIndex or data.steatIndex - 1, data.steatIndex)
 			end
+		elseif self.model.SEAT_ACT_TYPE.PET_ENTER == data.seat then
+			self:enterPetSeat(vehicleId, data.steatIndex)
 		elseif self.model.SEAT_ACT_TYPE.EXCHANGE == data.seat then
 			if pg.me:getCurPetEntity() and data.seatId == pg.me:getCurPetEntity().seatId then
 				local curVehicle = pg.getEntityByActorId(vehicleId)
@@ -418,6 +421,40 @@ function VehicleInterationCtrl:renderSelectItem(button, index, data)
 
 	keyHotKeyContent:SetHotKeyPaths(gamepadActionPath)
 	self:bindHotKeyPerform(gamepadActionPath, button.luaClick, button.gameObject)
+end
+
+function VehicleInterationCtrl:enterPetSeat(vehicleActorId, seatIndex)
+	local pet = pg.me and pg.me:getCurPetEntity()
+
+	if not pet then
+		pg.global.showBubbleMessage(NoticeDef.VEHICLE_MOUNT_FAIL_PLAYER_NO_PET)
+
+		return
+	end
+
+	if pet.onVehicleActorId == vehicleActorId and (pet.seatId or 0) ~= 0 then
+		local curVehicle = pg.getEntityByActorId(vehicleActorId)
+
+		if not curVehicle then
+			return
+		end
+
+		local _, srcIndex = self.model:setActorIdBySeatId(curVehicle, pet.seatId)
+
+		if srcIndex and srcIndex ~= 0 and srcIndex ~= seatIndex then
+			pet:exchangeSeatVehicle(vehicleActorId, srcIndex, seatIndex)
+		end
+
+		return
+	end
+
+	if pet.checkSummon and not pet:checkSummon() then
+		pg.global.showBubbleMessage(NoticeDef.VEHICLE_MOUNT_FAIL_PLAYER_NO_PET)
+
+		return
+	end
+
+	pet:mountVehicle(vehicleActorId, seatIndex)
 end
 
 function VehicleInterationCtrl:setSeatInfo(button, data, seatState)

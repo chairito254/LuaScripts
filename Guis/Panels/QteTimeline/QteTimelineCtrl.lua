@@ -13,9 +13,11 @@ QteTimelineCtrl.MAX_FEEDBACK_SPEED = 6
 function QteTimelineCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
-	self.callback = info.callback
-	self.clickCount = info.clickCount or 5
+	self.callback = info and info.callback
+	self.clickCount = info and info.clickCount or 10
 	self.curClickCount = 0
+	self.clickInterval = info and (info.clickInterval or info.interval) or QteTimelineCtrl.DEFAULT_CLICK_INTERVAL
+	self.lastClickTime = nil
 end
 
 function QteTimelineCtrl:addListener()
@@ -57,12 +59,17 @@ function QteTimelineCtrl:addListener()
 end
 
 function QteTimelineCtrl:onRapidClickInput()
+	local now = UnityTime.realtimeSinceStartup
+	local gap = self.lastClickTime and now - self.lastClickTime or self.clickInterval
+
+	self.lastClickTime = now
 	self.curClickCount = self.curClickCount + 1
 
 	if self.clickCount ~= 1 then
-		self.view.progress.value = self.curClickCount / self.clickCount or 0
+		local target = math.min(self.curClickCount / self.clickCount, 1)
 
-		self:playClickFeedback()
+		self:refreshProgress(target, math.min(self.clickInterval, gap))
+		self:playClickFeedback(gap)
 	end
 
 	if self.curClickCount == self.clickCount then
@@ -116,6 +123,8 @@ end
 function QteTimelineCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
+	self.curClickCount = 0
+
 	if self.delayTimer ~= nil then
 		self:killTimer(self.delayTimer)
 	end
@@ -138,6 +147,11 @@ function QteTimelineCtrl:onShow()
 	self.curClickCount = 0
 	self.keySimulateClick = nil
 	self.clickClipLength = nil
+
+	if self.view.progress and self.view.progress.KillProcessAnim then
+		self.view.progress:KillProcessAnim()
+	end
+
 	self.view.progress.value = 0
 
 	self.view.widget:SetActive(false)

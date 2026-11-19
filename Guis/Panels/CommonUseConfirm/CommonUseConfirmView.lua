@@ -23,6 +23,7 @@ function CommonUseConfirmView:registerObjects()
 	self.consoleBarUWidget = self.objectReference:GetRefValue("consoleBarUWidget")
 	self.btnTipsUSDFText = self.objectReference:GetRefValue("btnTipsUSDFText")
 	self.layoutBoxUWidget = self.objectReference:GetRefValue("layoutBoxUWidget")
+	self.staticUIBlurEffect = self.objectReference:GetRefValue("staticUIBlurEffect")
 end
 
 function CommonUseConfirmView:initView()

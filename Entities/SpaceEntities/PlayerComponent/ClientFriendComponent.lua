@@ -361,6 +361,23 @@ function ClientFriendComponent:queryBasicPlayerInfoList(uids, cb)
 	return true
 end
 
+function ClientFriendComponent:queryPersistentTipPlayerInfoList(uids, cb)
+	if not uids or #uids == 0 then
+		return false
+	end
+
+	local attributesList = ClientFriendQueryConfig.queryPersistentTipPlayerInfo
+
+	self:callService("UserDataService", "batchGetAttribute", {
+		uids,
+		attributesList
+	}, CallbackHandler(self, "_queryBasicPlayerInfoListCallback", cb), {
+		callerId = self.uid
+	})
+
+	return true
+end
+
 function ClientFriendComponent:_queryBasicPlayerInfoListCallback(cb, result, resp)
 	pg.game.chat:recvBasicPlayerInfoList(result, resp, cb)
 end

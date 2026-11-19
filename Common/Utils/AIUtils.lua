@@ -26,7 +26,7 @@ local layer = require("Common.Const.PhysicsLayerConst")
 local calcUtils = require("Common.Utils.CalcUtils")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local routeDefaultValueData = require("Common.Data.Scene.route_default_value_data")
-local CalcUtils = require("Utils.CalcUtils")
+local CalcUtils = require("Common.Utils.CalcUtils")
 local AutoPathFindUtils = require("Common.Utils.AutoPathFindUtils")
 local VoxelUtils = require("Common.Utils.VoxelUtils")
 local ECSConst = require("Common.Const.ECSConst")
@@ -100,7 +100,7 @@ function AIUtils.checkEntCanBeEnemy(ent)
 end
 
 function AIUtils.checkEntInLowHpPercent(ent)
-	if ent == nil then
+	if ent == nil or ent.actorCombatAttribute == nil then
 		return false
 	end
 
@@ -108,6 +108,10 @@ function AIUtils.checkEntInLowHpPercent(ent)
 end
 
 function AIUtils.checkEntCanBeEnemyInCatchMode(ent)
+	if ent == nil or ent.actorCombatAttribute == nil then
+		return false
+	end
+
 	return AIUtils.checkEntCanBeEnemy(ent) and not AIUtils.checkEntInLowHpPercent(ent)
 end
 
@@ -233,7 +237,9 @@ function AIUtils.resetCombatTargetPlayerToControllingPet(actorId)
 	local targetEnt = pg.getEntityByActorId(actorId)
 
 	if (Utils.isPlayer(targetEnt) or Utils.isBotPlayer(targetEnt)) and targetEnt:isControllingPet() then
-		return targetEnt:getCurPetEntity().actorId or 0
+		local petEnt = targetEnt:getCurPetEntity()
+
+		return petEnt and petEnt.actorId or 0
 	else
 		return actorId
 	end

@@ -330,6 +330,7 @@ function CombatContext.convert(ownerEntity, dynamicInfo)
 	dynamicInfo.abilityId = nil
 	dynamicInfo.BPName = nil
 	dynamicInfo.castingCombatContextId = nil
+	dynamicInfo.overrideAtk = nil
 
 	CombatHitTargetInfo.convert(dynamicInfo.runtimeTargetInfo)
 

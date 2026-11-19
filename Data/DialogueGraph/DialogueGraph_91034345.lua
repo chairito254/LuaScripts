@@ -29,12 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					exitCatchMode = false,
-					resetAllActions = false,
-					blockEvent = false,
-					modeType = 1,
-					blockCameraZoom = false,
-					hideTopLogo = true,
 					hideMarkShare = false,
 					hideInteractionSign = true,
 					showHud = true,
@@ -43,15 +37,13 @@ return {
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = false,
+					exitCatchMode = false,
+					resetAllActions = false,
+					blockEvent = false,
+					modeType = 1,
+					blockCameraZoom = false,
+					hideTopLogo = true,
 					toplogoComList = {
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true,
-						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -59,7 +51,15 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						battleRoom = true,
+						actionState = true
 					}
 				}
 			},
@@ -71,6 +71,23 @@ return {
 					{
 						portId = "In",
 						nodeId = 3
+					}
+				}
+			}
+		},
+		{
+			kind = 24,
+			inputs = {
+				switchToPlayerVInput = true
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				Out = {
+					{
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -99,22 +116,22 @@ return {
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							time = 0,
 							value = 0,
 							weightedMode = 0,
+							time = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0
 						},
 						{
-							inTangent = 1,
-							time = 1,
 							value = 1,
 							weightedMode = 0,
+							time = 1,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1
 						}
 					}
 				}
@@ -126,7 +143,7 @@ return {
 				FinishOut = {
 					{
 						portId = "In",
-						nodeId = 4
+						nodeId = 5
 					}
 				}
 			}
@@ -134,16 +151,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 2,
 				playableStateVInput = "Story_Fetch_Start",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = 2
 			},
 			fields = {
-				templateId = 303,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
+				templateId = 303,
 				aniStateList = {
 					"Story_Fetch_Start",
 					"Story_Fetch_Loop",
@@ -157,7 +174,7 @@ return {
 				Finish = {
 					{
 						portId = "In",
-						nodeId = 5
+						nodeId = 6
 					}
 				}
 			}

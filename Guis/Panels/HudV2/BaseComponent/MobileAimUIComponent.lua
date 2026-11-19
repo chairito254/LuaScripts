@@ -2,6 +2,7 @@
 
 local Class = require("Core.Framework.Class")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
+local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
 local MessageName = require("Const.MessageName")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -11,6 +12,10 @@ local EventConst = require("Const.EventConst")
 local MobileAimUIComponent = Class.LightClass("MobileAimUIComponent", HudBaseComponent)
 
 MobileAimUIComponent.messages = {
+	[MessageName.SCENE_LOADED] = {
+		"refreshAimBtnState",
+		true
+	},
 	[MessageName.LOCKED_TARGET_CHANGE] = {
 		"onLockedTargetChange",
 		true
@@ -146,6 +151,10 @@ function MobileAimUIComponent:refreshAimBtnState()
 	end
 
 	local visible = true
+
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
+		visible = false
+	end
 
 	if not QuestUtils.isQuestFinished(Const.AIM_TARGET_QUEST_ID) then
 		visible = false

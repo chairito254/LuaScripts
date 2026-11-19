@@ -20,6 +20,9 @@ local MapUtils = require("Guis.Utils.MapUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
 local Const = require("Common.Const.Const")
+local MapMarkLeylineTreeLargeAreaIndexData = require("Data.map_mark_leylinetree_large_area_index_data")
+local SIDEBAR_MODE_AREA = "area"
+local SIDEBAR_MODE_LEYLINE_CLUSTER = "leylineCluster"
 local MapPetAreaComponent = Class.LightClass("MapPetAreaComponent", UIComponent)
 
 function MapPetAreaComponent:onCtor(info)
@@ -36,7 +39,7 @@ function MapPetAreaComponent:destroy()
 end
 
 function MapPetAreaComponent:RefreshWeatherTime(muteTime)
-	local currentTime = LuaUIUtils.timeStampToUtcString(Time.secondCache, UIConst.TargetTimeType.Short)
+	local currentTime = LuaUIUtils.timeStampToSystemLocalString(Time.secondCache, UIConst.TargetTimeType.Short)
 
 	if muteTime then
 		currentTime = ""
@@ -206,10 +209,6 @@ function MapPetAreaComponent:RefreshWeather()
 					local iconUrl = WeatherData[data.weatherInfo.weatherId].icon
 					local meteorologyId = MapHelper.getAreaMeteorology(data.smallAreaId)
 
-					if data.index == 1 and meteorologyId > 0 then
-						iconUrl = MeteorologyData[meteorologyId].icon
-					end
-
 					weatherIcon.url = iconUrl
 
 					local headList = itemObjectReference:GetRefValue("listPetHeadUList")
@@ -344,7 +343,24 @@ function MapPetAreaComponent:setAreaHighLight(smallAreaId)
 	end
 end
 
-function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, smallAreaIdParam)
+function MapPetAreaComponent:openFromLeylineCluster(spawnerId, spawnerTable)
+	self.sidebar = {
+		mode = SIDEBAR_MODE_LEYLINE_CLUSTER,
+		smallAreaId = spawnerTable.largeAreaId,
+		spawnerId = spawnerId,
+		mark = spawnerTable
+	}
+
+	return self:setPetAreaProgressTipInfo(nil, false, spawnerTable.largeAreaId, true) == true
+end
+
+function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, smallAreaIdParam, skipReachCheck)
+	if not skipReachCheck then
+		self.sidebar = {
+			mode = SIDEBAR_MODE_AREA
+		}
+	end
+
 	local smallAreaId
 
 	if smallAreaIdParam then
@@ -387,17 +403,19 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 		smallAreaId = pg.game.map.curBlockId
 	end
 
-	if smallAreaId ~= nil and self.smallAreaId == smallAreaId then
-		return
+	if smallAreaId ~= nil and self.smallAreaId == smallAreaId and self.view:isPetAreaFloatActive() then
+		self:applySidebar()
+
+		return true
 	end
 
 	self:closePanel()
 
 	if not smallAreaId or smallAreaId == 0 then
-		return
+		return false
 	end
 
-	if not pg.me:getAreaFirstInData(smallAreaId) then
+	if not skipReachCheck and not pg.me:getAreaFirstInData(smallAreaId) then
 		local now = Time.realSecondCache or 0
 		local isDuplicateTip = self.lastNotReachTipAreaId == smallAreaId and now - (self.lastNotReachTipTime or 0) <= 1
 
@@ -408,7 +426,7 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 			self.lastNotReachTipTime = now
 		end
 
-		return
+		return false
 	end
 
 	pg.game.audio:triggerEvent("SFX_UI_Event_Map_AreaSelect")
@@ -416,17 +434,17 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	local smallAreaCfg = MapBlockConfigData[smallAreaId]
 
 	if not smallAreaCfg then
-		return
+		return false
 	end
 
 	if not smallAreaCfg.desc then
-		return
+		return false
 	end
 
 	local areaCfg = MapAreaConfigData[smallAreaCfg.mapAreaId]
 
 	if not areaCfg then
-		return
+		return false
 	end
 
 	self.smallAreaCfg = smallAreaCfg
@@ -434,6 +452,7 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 
 	self.ctrl.mapMarkFilterComponent:closePanel()
 	self.view:setLocationInfoActive(false)
+	self.view:setTaskPerformanceActive(false)
 	self.ctrl:refreshMapLayerSwitchHotkeyVisible()
 	self.view.sortFilterUComponent.gameObject:SetActiveEx(false)
 
@@ -447,7 +466,7 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	local objectReference = self.view:getPetAreaFloatObjectReference()
 
 	if IsNil(objectReference) then
-		return
+		return false
 	end
 
 	self.objectReference = objectReference
@@ -485,6 +504,17 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	self.iconWeatherRectTransform = objectReference:GetRefValue("iconWeatherRectTransform")
 	self.petListUList = objectReference:GetRefValue("petListUList")
 	self.txtNumUSDFText = objectReference:GetRefValue("txtNumUSDFText")
+	self.txtName2USDFText = objectReference:GetRefValue("txtName2USDFText")
+	self.imageUImage = objectReference:GetRefValue("imageUImage")
+	self.widgetRectTransform = objectReference:GetRefValue("widgetRectTransform")
+	self.txtNameSmallUSDFText = objectReference:GetRefValue("txtNameSmallUSDFText")
+	self.areaTeleportButton = objectReference:GetRefValue("btnConfirmUButton")
+	self.areaTeleportNameText = nil
+
+	if self.areaTeleportButton then
+		self.areaTeleportNameText = self.areaTeleportButton:GetComponent("ObjectReference"):GetRefValue("txtNameUText")
+	end
+
 	self.dadgeProgressUComponent = objectReference:GetRefValue("dadgeProgressUComponent")
 	self.weatherTransform = objectReference:GetRefValue("weatherTransform")
 	self.dadgeListUCentralList = objectReference:GetRefValue("dadgeListUCentralList")
@@ -500,11 +530,8 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	end
 
 	self.lastSmallAreaId = smallAreaId
-	self.weatherText = pg.getLocalizationText(smallAreaCfg.areaName)
 
-	if pg.game.setting:getShowDebugId() then
-		self.weatherText = string.format("%s-%s", pg.getLocalizationText(smallAreaCfg.areaName), tostring(smallAreaId))
-	end
+	self:applySidebar()
 
 	self.weatherTimer = self.ctrl:startTimer(function()
 		local _, page = self.uINodeMapPetAreaFloatUComponent:TryGetCurrentPage("Tab")
@@ -664,6 +691,143 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	end
 
 	self:refreshCollectionView()
+
+	return true
+end
+
+function MapPetAreaComponent:findFirstUnlockedLeylineCluster(smallAreaId)
+	if not smallAreaId or smallAreaId == 0 or not self.ctrl then
+		return nil
+	end
+
+	local sceneId = pg.game.map:convertSceneId(self.ctrl.sceneId)
+	local anchors = MapMarkLeylineTreeLargeAreaIndexData[sceneId]
+
+	if not anchors then
+		return nil
+	end
+
+	local pickedId, pickedMark
+
+	for anchorId in pairs(anchors) do
+		local mark = self.ctrl:getMarkInfo(anchorId)
+
+		if mark and mark.markConfigId == Const.MAP_MARK_LEYLINETREE_TRANSMIT and mark.largeAreaId == smallAreaId and self.ctrl:markTypeProcessed(anchorId, mark.markType) >= Const.MAP_MARK_STATUS_UNLOCKED and (not pickedId or anchorId < pickedId) then
+			pickedId = anchorId
+			pickedMark = mark
+		end
+	end
+
+	return pickedId, pickedMark
+end
+
+function MapPetAreaComponent:applySidebar()
+	if self.sidebar and self.sidebar.mode == SIDEBAR_MODE_LEYLINE_CLUSTER then
+		self:applyLeylineClusterSidebar()
+	else
+		self:applyAreaSidebar()
+	end
+end
+
+function MapPetAreaComponent:refreshTitleTime()
+	if not self.uINodeMapPetAreaFloatUComponent then
+		return
+	end
+
+	local _, page = self.uINodeMapPetAreaFloatUComponent:TryGetCurrentPage("Tab")
+
+	self:RefreshWeatherTime(page == 0)
+end
+
+function MapPetAreaComponent:applyAreaSidebar()
+	local areaName = pg.getLocalizationText(self.smallAreaCfg.areaName)
+
+	self.weatherText = areaName
+
+	if pg.game.setting:getShowDebugId() then
+		self.weatherText = string.format("%s-%s", areaName, tostring(self.smallAreaId))
+	end
+
+	self.txtNameSmallUSDFText.gameObject:SetActiveEx(false)
+	self.widgetRectTransform.gameObject:SetActiveEx(false)
+	self:refreshTitleTime()
+	self.txtName2USDFText.gameObject:SetActiveEx(true)
+	self.imageUImage.gameObject:SetActiveEx(true)
+	self.txtNumUSDFText.gameObject:SetActiveEx(true)
+
+	if self.areaTeleportNameText then
+		self.areaTeleportNameText.gameObject:SetActiveEx(false)
+	end
+
+	local button = self.areaTeleportButton
+
+	if not button then
+		return
+	end
+
+	local spawnerId, mark = self:findFirstUnlockedLeylineCluster(self.smallAreaId)
+
+	if not spawnerId or not mark then
+		button.gameObject:SetActiveEx(false)
+
+		button.luaClick = nil
+
+		self.txtName2USDFText.gameObject:SetActiveEx(false)
+		self.imageUImage.gameObject:SetActiveEx(false)
+
+		return
+	end
+
+	local titleInfo = MapHelper.getMapMarkTitleDisplayInfo(mark, MapHelper.MapMarkTitleDisplayType.Split)
+
+	ClientTextUtils.setText(self.txtName2USDFText, pg.getFormatText(pg.getGameString("MAP_AREA_TELEPORT_TO_LEYLINE_CLUSTER"), titleInfo.normal.displayText))
+
+	self.imageUImage.url = MapUtils.getMarkDefaultResIcon(mark.markConfigId)
+
+	button.gameObject:SetActiveEx(true)
+
+	function button.luaClick()
+		self.ctrl:teleportToMark(spawnerId, mark)
+	end
+end
+
+function MapPetAreaComponent:applyLeylineClusterSidebar()
+	local sidebar = self.sidebar
+	local titleInfo = MapHelper.getMapMarkTitleDisplayInfo(sidebar.mark, MapHelper.MapMarkTitleDisplayType.Split)
+	local titleData = titleInfo.normal
+
+	self.weatherText = titleData.displayText
+
+	if pg.game.setting:getShowDebugId() then
+		self.weatherText = string.format("%s-%s", titleData.displayText, tostring(sidebar.spawnerId))
+	end
+
+	ClientTextUtils.setText(self.txtNameSmallUSDFText, titleData.prefixText)
+	self.txtNameSmallUSDFText.gameObject:SetActiveEx(titleData.withTitleType)
+	self.widgetRectTransform.gameObject:SetActiveEx(true)
+	self:refreshTitleTime()
+	self.txtName2USDFText.gameObject:SetActiveEx(false)
+	self.imageUImage.gameObject:SetActiveEx(false)
+	self.txtNumUSDFText.gameObject:SetActiveEx(true)
+
+	if self.areaTeleportNameText then
+		self.areaTeleportNameText.gameObject:SetActiveEx(true)
+		ClientTextUtils.setTextWithId(self.areaTeleportNameText, 1076339221)
+	end
+
+	local button = self.areaTeleportButton
+
+	if not button then
+		return
+	end
+
+	button.gameObject:SetActiveEx(true)
+
+	local spawnerId, mark = sidebar.spawnerId, sidebar.mark
+
+	function button.luaClick()
+		self.ctrl:teleportToMark(spawnerId, mark)
+	end
 end
 
 function MapPetAreaComponent:refreshCollectionView()

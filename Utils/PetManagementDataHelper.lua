@@ -86,38 +86,39 @@ PetManagementDataHelper.FULL_ROW_SLOT_COUNT = 6
 PetManagementDataHelper.FULL_PAGE_SLOT_COUNT = 30
 PetManagementDataHelper.MAX_EXPLORE_PETS_COUNT = 3
 PetManagementDataHelper.SORT_IDX = {
+	RARITY = 3,
+	BOOK_NUM = 2,
+	TIME = 1,
+	FUNCTION_ID = 10,
 	FAMILY = 9,
 	EXPLORE = 8,
 	FEATURE = 7,
 	TALENT = 6,
 	LEVEL = 5,
-	CP = 4,
-	RARITY = 3,
-	BOOK_NUM = 2,
-	TIME = 1,
-	FUNCTION_ID = 10
+	CP = 4
 }
 PetManagementDataHelper.RACING_EXPLORE_SCORE_TOP = 10000
 PetManagementDataHelper.RACING_EXPLORE_SCORE_NONE = -10000
 PetManagementDataHelper.RACING_SPEED_BURST_ABILITY_TYPE = 1005
 PetManagementDataHelper.RACING_SPEED_BURST_FINAL_STAGE = 3
+PetManagementDataHelper.RACING_CLIMB_WATERFALL_ABILITY_TYPE = 1027
 PetManagementDataHelper.RACING_RARITY_SCORE = {
-	DARK = 1,
-	NORMAL = 2,
 	BOSS = 3,
 	RAINBOW = 4,
-	SHINY = 5
+	SHINY = 5,
+	DARK = 1,
+	NORMAL = 2
 }
 PetManagementDataHelper.RACING_FORM_SORT_FALLBACK = 999
 PetManagementDataHelper.SORT_TIER_FIELD_MAP = {
-	CP = "cp",
 	RARITY = "labelScore",
-	BOOK_NUM = "bookNum",
-	TIME = "reverseTime",
 	FUNCTION_ID = "functionIdScore",
+	TIME = "reverseTime",
+	BOOK_NUM = "bookNum",
 	FEATURE = "hasRareFeature",
 	TALENT = "rating",
-	LEVEL = "level"
+	LEVEL = "level",
+	CP = "cp"
 }
 PetManagementDataHelper.FUNCTION_ID_CP_FILTER_RATE_SAME_SPECIES = {
 	[UIConst.NEW_PET_BATTLE_TYPE.DPS] = SysConfigData.IntelFilterSameSpeciesCpRateBelowHide_DPS,
@@ -147,18 +148,6 @@ PetManagementDataHelper.FILTER_LABEL_TYPE = {
 	[PetManagementDataHelper.SORT_IDX.FUNCTION_ID] = 4
 }
 PetManagementDataHelper.filter = {
-	isBoss = false,
-	isShiny = false,
-	isNormal = false,
-	keyword = "",
-	isNotRareFeature = false,
-	isRareFeature = false,
-	isInHomeland = false,
-	isInExplore = false,
-	isNotInBattle = false,
-	isInBattle = false,
-	isNone = false,
-	isSwim = false,
 	isGlide = false,
 	isClimb = false,
 	isRating4 = false,
@@ -183,6 +172,18 @@ PetManagementDataHelper.filter = {
 	isFavoriteType0 = false,
 	isDark = false,
 	isRainbow = false,
+	isBoss = false,
+	isShiny = false,
+	isNormal = false,
+	keyword = "",
+	isNotRareFeature = false,
+	isRareFeature = false,
+	isInHomeland = false,
+	isInExplore = false,
+	isNotInBattle = false,
+	isInBattle = false,
+	isNone = false,
+	isSwim = false,
 	elements = {}
 }
 PetManagementDataHelper.CUR_PROP = {
@@ -680,8 +681,8 @@ function PetManagementDataHelper.trySyncRename(newName, renameType, id)
 end
 
 function PetManagementDataHelper.showRename(inputId, renameType)
-	if renameType == PetManagementDataHelper.RENAME_FOR_PET and not PetRenameValidator.canRenamePet() then
-		pg.global.showBubbleMessage(NoticeDef.FORBID_CHANGE_PET_NAME)
+	if renameType == PetManagementDataHelper.RENAME_FOR_PET and not PetRenameValidator.canRenamePet(inputId) then
+		PetRenameValidator.showRenameLockedTip()
 
 		return
 	end
@@ -2312,8 +2313,8 @@ function PetManagementDataHelper.getFilteredPetsInfo()
 	if #ret < PetManagementDataHelper.FULL_PAGE_SLOT_COUNT then
 		for _ = #ret, PetManagementDataHelper.FULL_PAGE_SLOT_COUNT - 1 do
 			ret[#ret + 1] = {
-				isEmpty = true,
-				tIndex = 1
+				tIndex = 1,
+				isEmpty = true
 			}
 		end
 	else
@@ -2324,8 +2325,8 @@ function PetManagementDataHelper.getFilteredPetsInfo()
 
 			for _ = 1, (a + 1) * PetManagementDataHelper.FULL_ROW_SLOT_COUNT - #ret do
 				ret[#ret + 1] = {
-					isEmpty = true,
-					tIndex = 1
+					tIndex = 1,
+					isEmpty = true
 				}
 			end
 		end
@@ -2560,8 +2561,8 @@ function PetManagementDataHelper.containsAtLeastOneRarePet(petIds, fullPetInfos)
 end
 
 PetManagementDataHelper.RESONANCE_STATE = {
-	WAIT_MAX_UP = 2,
 	WAIT_MIN_UP = 1,
+	WAIT_MAX_UP = 2,
 	MAXED = 3,
 	NORMAL = 0
 }
@@ -2608,9 +2609,9 @@ function PetManagementDataHelper.getTempLockPetBoxNoticeId(boxId)
 end
 
 PetManagementDataHelper.BoxLockState = {
-	UNLOCKED = 0,
 	TEMP_LOCKED = 2,
-	LOCKED = 1
+	LOCKED = 1,
+	UNLOCKED = 0
 }
 
 local function getItemTipInstance(invId, genID)

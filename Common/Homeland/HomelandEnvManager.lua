@@ -3,6 +3,7 @@
 local Class = require("Core.Framework.Class")
 local HomelandFastFindMap = require("Common.Homeland.HomelandFastFindMap")
 local Utils = require("Common.Utils.Utils")
+local ProduceBuff = require("Common.Homeland.HomelandProduceBuffUtils")
 local HomelandFacilityData = require("Data.homeland_facility_data")
 local Const = require("Common.Const.Const")
 local HomeLinkGroupInfo = require("CustomTypes.HomeLinkGroupInfo")
@@ -1165,7 +1166,7 @@ function HomelandEnvManager:updateOrnamentElectricWorkRatio(ornamentId, ornament
 
 				if envGroupInfo then
 					linkGroupCount = linkGroupCount + 1
-					workRatio = workRatio + math.min(HomelandConfigData.electricMaxWorkRate or 1, envGroupInfo.totalProduce / envGroupInfo.totalCost)
+					workRatio = workRatio + ProduceBuff.getElectricWorkRatio(self.space, envGroupInfo, self.homeEnvMap, HomelandConfigData.electricMaxWorkRate or 1)
 				end
 			end
 		end

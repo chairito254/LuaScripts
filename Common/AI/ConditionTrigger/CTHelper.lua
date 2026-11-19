@@ -299,7 +299,7 @@ function CTHelper.DoPatrolBehavior(flow, patrolType, patrolId, loopTime, leadAct
 	local plan
 
 	if patrolType == AiConst.PatrolType.Normal or patrolType == AiConst.PatrolType.Glide then
-		if patrolId > 0 then
+		if patrolId and patrolId > 0 then
 			plan = PlanPool.getNewPlan(AiConst.ParmonPlanType.PatrolPlan, ent.space.sceneId, patrolId, false, loopTime, flow.__behaviourId, ent.space.id)
 
 			if plan then
@@ -319,7 +319,7 @@ function CTHelper.DoPatrolBehavior(flow, patrolType, patrolId, loopTime, leadAct
 
 		local leadTargetEnt = pg.getEntityByActorId(leadActorId)
 
-		if patrolId > 0 and leadTargetEnt then
+		if patrolId and patrolId > 0 and leadTargetEnt then
 			plan = PlanPool.getNewPlan(AiConst.ParmonPlanType.NPCLeadPlan, ent.space.sceneId, patrolId, flow.__behaviourId, leadActorId, ent.space.id)
 
 			if plan then

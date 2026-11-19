@@ -94,7 +94,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 519008008,
+				dialogueIdVInput = 522009001,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -102,16 +103,16 @@ return {
 				}
 			},
 			fields = {
+				npcId = -1,
 				matchAudioDuration = true,
-				duration = 4.88,
+				duration = 4,
 				disableCamera = false,
-				chatType = 3,
+				chatType = 5,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
-				npcStaticId = -1,
-				npcId = -1
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -128,7 +129,7 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 519008009,
+				dialogueIdVInput = 519008008,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -136,16 +137,16 @@ return {
 				}
 			},
 			fields = {
+				npcId = -1,
 				matchAudioDuration = true,
-				duration = 10.5,
+				duration = 4.88,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
-				npcStaticId = -1,
-				npcId = -1
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -162,7 +163,7 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 519008010,
+				dialogueIdVInput = 519008009,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -170,16 +171,16 @@ return {
 				}
 			},
 			fields = {
+				npcId = -1,
 				matchAudioDuration = true,
-				duration = 8.5,
+				duration = 10.5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
-				npcStaticId = -1,
-				npcId = -1
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -188,6 +189,40 @@ return {
 				["0"] = {
 					{
 						nodeId = 7,
+						portId = "In"
+					}
+				}
+			}
+		},
+		{
+			kind = 1,
+			inputs = {
+				dialogueIdVInput = 519008010,
+				dialogsetCameraMovementAxisVInput = {
+					0,
+					1,
+					0
+				}
+			},
+			fields = {
+				npcId = -1,
+				matchAudioDuration = true,
+				duration = 8.5,
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				portCount = 1,
+				npcStaticId = -1
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						nodeId = 8,
 						portId = "In"
 					}
 				}

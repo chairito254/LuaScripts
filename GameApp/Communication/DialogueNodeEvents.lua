@@ -13,19 +13,20 @@ local NpcDialogueData = require("Data.npc_dialogue_data")
 local UIConst = require("Const.UIConst")
 local PlayableConst = require("Common.Const.PlayableConst")
 local DialogueCamera = require("GameApp.Communication.DialogueCamera")
+local DialogueReviewLog = require("GameApp.Communication.DialogueReviewLog")
 local M = {}
 
 function M:onDialogueStart(param, chatType, isMyAudio)
 	local dialogueInfo = NpcDialogueData[self.curDialogueId][self.curDialogueIndex]
 
-	self.reviewLog[#self.reviewLog + 1] = {
-		dialogId = self.curDialogueId,
-		dialogIndex = self.curDialogueIndex,
-		chatType = chatType
-	}
-
 	DialogueUtils.sendDialogueInfoReport(self.curDialogueId, 1, self.curDialogueIndex, DialogueConst.SEND_REPORT_ACTION_EVENT.BEGIN_SENTENCE, 0)
 	self:onDialoguePlayVoice(isMyAudio)
+	DialogueReviewLog.addChoiceReviewLog({
+		dialogId = self.curDialogueId,
+		dialogIndex = self.curDialogueIndex,
+		chatType = chatType,
+		audioName = self.curDialogVoice
+	})
 
 	if param.isDialogueGraph then
 		return

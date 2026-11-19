@@ -6,9 +6,36 @@ local WorldRacingMapPointUtils = {}
 
 WorldRacingMapPointUtils.UV_SCALE = 1000
 WorldRacingMapPointUtils.POINT_TYPE = {
-	TRACK = 1,
-	EVENT = 2
+	EVENT = 2,
+	TRACK = 1
 }
+WorldRacingMapPointUtils.EVENT_REVEAL_TIME = {
+	["$UI_Node_Map_Multiplayer_Select1.prefab"] = 0.35,
+	["$UI_Node_Map_Multiplayer_Select3.prefab"] = 0.45,
+	["$UI_Node_Map_Multiplayer_Select2.prefab"] = 0.45
+}
+
+function WorldRacingMapPointUtils.getEventRevealTime(trackId, enterDuration)
+	local markPrefab = WorldRacingMapPointUtils.getMarkPrefab(trackId, WorldRacingMapPointUtils.POINT_TYPE.TRACK)
+
+	if not markPrefab then
+		return nil
+	end
+
+	local revealTime = WorldRacingMapPointUtils.EVENT_REVEAL_TIME[markPrefab]
+
+	if revealTime == nil then
+		revealTime = enterDuration
+	end
+
+	if not revealTime or revealTime <= 0 then
+		logger:error("getEventRevealTime: table=world_racing_map_point_data, trackId=%s, " .. "field=points.markPrefab, prefab=%s, event reveal time is missing or invalid", tostring(trackId), tostring(markPrefab))
+
+		return nil
+	end
+
+	return revealTime
+end
 
 function WorldRacingMapPointUtils.getMapIdByTrack(trackId)
 	local trackMaps = WorldRacingMapPointData.trackMaps
@@ -54,6 +81,30 @@ function WorldRacingMapPointUtils.getMapAspect(mapId)
 	return width / height
 end
 
+function WorldRacingMapPointUtils.getMapScale(mapId, displayWidth)
+	local map = WorldRacingMapPointUtils.getMapConfig(mapId)
+
+	if not map then
+		return nil
+	end
+
+	local width = map.width
+
+	if not width or width <= 0 then
+		logger:error("getMapScale: map width not configured, table=world_racing_map_point_data, " .. "field=maps.width, mapId=%s, value=%s", tostring(mapId), tostring(width))
+
+		return nil
+	end
+
+	if not displayWidth or displayWidth <= 0 then
+		logger:error("getMapScale: map display width is invalid, mapId=%s, displayWidth=%s", tostring(mapId), tostring(displayWidth))
+
+		return nil
+	end
+
+	return displayWidth / width
+end
+
 function WorldRacingMapPointUtils.getMapBgUrl(mapId)
 	local map = WorldRacingMapPointUtils.getMapConfig(mapId)
 
@@ -90,6 +141,28 @@ function WorldRacingMapPointUtils.getViewZoom(mapId, isMobile)
 	end
 
 	return value
+end
+
+function WorldRacingMapPointUtils.getPointViewTarget(trackId, pointType)
+	local point = WorldRacingMapPointUtils.getPoint(trackId, pointType)
+
+	if not point then
+		return nil, nil
+	end
+
+	local x, y = point.targetX, point.targetY
+
+	if x == nil and y == nil then
+		return 0.5, 0.5
+	end
+
+	if type(x) ~= "number" or type(y) ~= "number" or x ~= x or y ~= y or x < 0 or x > 1 or y < 0 or y > 1 then
+		logger:error("getPointViewTarget: target position is missing or out of range [0, 1], " .. "table=world_racing_map_point_data, trackId=%s, pointType=%s, " .. "field=points.targetX/targetY, targetX=%s, targetY=%s", tostring(trackId), tostring(pointType), tostring(x), tostring(y))
+
+		return nil, nil
+	end
+
+	return x, y
 end
 
 function WorldRacingMapPointUtils.getPoint(trackId, pointType)

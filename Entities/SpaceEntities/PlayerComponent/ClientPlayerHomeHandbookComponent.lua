@@ -6,12 +6,14 @@ local MessageName = require("Const.MessageName")
 local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local HomeHandbookProductData = require("Data.home_handbook_product_data")
 local HomeBookDataUtils = require("Utils.HomeBookDataUtils")
+local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local ClientPlayerHomeHandbookComponent = class.Component("ClientPlayerHomeHandbookComponent")
 
-local function notifyHomeBookDataChanged(categoryId, itemId)
+local function notifyHomeBookDataChanged(categoryId, itemId, rewardSetId)
 	HomeBookRedDotUtils.refreshTree(categoryId)
 	facade:sendMsgToUI(MessageName.ON_HOME_BOOK_DATA_CHANGED, {
-		itemId = itemId
+		itemId = itemId,
+		rewardSetId = rewardSetId
 	})
 end
 
@@ -88,6 +90,18 @@ function ClientPlayerHomeHandbookComponent:onHomeHandbookReceivedCategoryReward_
 	notifyHomeBookDataChanged(categoryId)
 end
 
+function ClientPlayerHomeHandbookComponent:onOrnamentSetReward_added(setId, isReceived)
+	local entry = HomeBookDataUtils.getEntity(setId)
+
+	notifyHomeBookDataChanged(entry and entry.firstType, nil, setId)
+end
+
+function ClientPlayerHomeHandbookComponent:onOrnamentSetReward_changed(ov, nv, setId)
+	local entry = HomeBookDataUtils.getEntity(setId)
+
+	notifyHomeBookDataChanged(entry and entry.firstType, nil, setId)
+end
+
 function ClientPlayerHomeHandbookComponent:onHomeHandbookLastReceivedGrade_changed(ov, nv)
 	notifyHomeBookDataChanged()
 end
@@ -124,14 +138,39 @@ function ClientPlayerHomeHandbookComponent:getHomeHandbookCategoryCount(category
 	return countMap and countMap[categoryId] or 0
 end
 
+local function isComposeEntryCollected(self, entry)
+	return HomeLandUtils.isComposeSetCollected(entry.composeFurnitureData, function(furnitureId)
+		local itemInfo = self:getHomeHandbookItemInfo(furnitureId)
+
+		return itemInfo and itemInfo.count or 0
+	end)
+end
+
 function ClientPlayerHomeHandbookComponent:getHomeHandbookSeasonCount(seasonId)
 	local countMap = self.homeHandbookMap and self.homeHandbookMap.homeHandbookSeasonCount
+	local count = countMap and countMap[seasonId] or 0
 
-	return countMap and countMap[seasonId] or 0
+	if not seasonId then
+		return count
+	end
+
+	for _, entryId in ipairs(HomeBookDataUtils.getSeasonEntryIds(seasonId)) do
+		local entry = HomeBookDataUtils.getEntity(entryId)
+
+		if entry and entry.sourceType == "compose" and not self:isHomeHandbookItemCollected(entryId) and isComposeEntryCollected(self, entry) then
+			count = count + 1
+		end
+	end
+
+	return count
 end
 
 function ClientPlayerHomeHandbookComponent:getHomeHandbookReceivedCategoryCount(categoryId)
 	return self.receivedCategoryRewards and self.receivedCategoryRewards[categoryId] or 0
+end
+
+function ClientPlayerHomeHandbookComponent:isOrnamentSetRewardReceived(setId)
+	return self.receivedOrnamentSetRewards and self.receivedOrnamentSetRewards[setId] == true
 end
 
 function ClientPlayerHomeHandbookComponent:getHomeHandbookLastReceivedGrade()
@@ -166,6 +205,12 @@ end
 
 function ClientPlayerHomeHandbookComponent:reqReceiveCategoryProgressReward(categoryId, callback)
 	self:serverMsg("RPC_CS_ReceiveCategoryProgressReward", categoryId, function(result)
+		handleResponse(result, callback)
+	end)
+end
+
+function ClientPlayerHomeHandbookComponent:reqReceiveOrnamentSetReward(setId, callback)
+	self:serverMsg("RPC_CS_ReceiveOrnamentSetReward", setId, function(result)
 		handleResponse(result, callback)
 	end)
 end

@@ -218,12 +218,11 @@ function LeylineFlowerUtils.getTributeEthnicGroups(itemId)
 		end
 	end
 
-	for index = 1, 5 do
-		local ethnicGroup = tributeData["ethnicUp" .. index]
+	local index = 1
 
-		if ethnicGroup then
-			ethnicGroups[#ethnicGroups + 1] = ethnicGroup
-		end
+	while tributeData["ethnicUp" .. index] ~= nil do
+		ethnicGroups[#ethnicGroups + 1] = tributeData["ethnicUp" .. index]
+		index = index + 1
 	end
 
 	return ethnicGroups

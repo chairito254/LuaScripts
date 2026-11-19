@@ -6,9 +6,9 @@ local TimerManager = require("Core.Timer.TimerManager")
 local logger = LoggerManager.getLogger("PetJewelryOssCache")
 local RESOURCE_TYPE = "pet_jewelry"
 local STATE = {
+	READY = 2,
 	LOADING = 1,
-	NONE = 0,
-	READY = 2
+	NONE = 0
 }
 local PetJewelryOssCache = {
 	state = STATE.NONE,
@@ -53,8 +53,18 @@ function PetJewelryOssCache.refreshPetModelNextFrame(petId)
 			for id in pairs(pendingPets) do
 				local petEntity = pg.getEntity(id)
 
-				if petEntity and petEntity.reloadAccessory then
+				if petEntity and not petEntity.destroyed and petEntity.reloadAccessory then
 					petEntity:reloadAccessory()
+				end
+			end
+
+			if pg.getEntities then
+				for _, ent in pairs(pg.getEntities() or {}) do
+					local petId = ent.realPetId and tostring(ent.realPetId)
+
+					if petId and pendingPets[petId] and tostring(ent.id) ~= petId and ent.tempJewelryInfo and not ent.useTempJewelrySnapshot and not ent.destroyed and ent.reloadAccessory then
+						ent:reloadAccessory()
+					end
 				end
 			end
 		end)

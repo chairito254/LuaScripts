@@ -39,11 +39,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = false,
 					hideInteractionSign = true,
@@ -53,14 +48,12 @@ return {
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -69,7 +62,14 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						battleRoom = true
 					}
 				}
 			},
@@ -92,23 +92,32 @@ return {
 			}
 		},
 		{
-			kind = 5,
-			inputs = {
-				playStartLoopEndVInput = true,
-				staticIdVInput = 2,
-				playableStateVInput = "Story_TouchMiddle_Start"
-			},
+			kind = 2,
 			fields = {
-				isLooping = false,
-				entityType = 0,
-				processingTime = 0,
-				templateId = 303,
-				playAniType = 1,
-				aniStateList = {
-					"Story_TouchMiddle_Start",
-					"Story_TouchMiddle_Loop",
-					"Story_TouchMiddle_End"
+				portCount = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						nodeId = 5,
+						portId = "In"
+					}
+				},
+				["1"] = {
+					{
+						nodeId = 7,
+						portId = "In"
+					}
 				}
+			}
+		},
+		{
+			kind = 4,
+			fields = {
+				delayTime = 4
 			},
 			flowIn = {
 				In = 0
@@ -116,7 +125,7 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
+						nodeId = 6,
 						portId = "In"
 					}
 				}
@@ -137,6 +146,30 @@ return {
 						portId = "End"
 					}
 				}
+			}
+		},
+		{
+			kind = 5,
+			inputs = {
+				playStartLoopEndVInput = true,
+				speedVInput = 3,
+				staticIdVInput = 2,
+				playableStateVInput = "Story_TouchMiddle_Start"
+			},
+			fields = {
+				templateId = 303,
+				processingTime = 0,
+				playAniType = 1,
+				isLooping = false,
+				entityType = 0,
+				aniStateList = {
+					"Story_TouchMiddle_Start",
+					"Story_TouchMiddle_Loop",
+					"Story_TouchMiddle_End"
+				}
+			},
+			flowIn = {
+				In = 0
 			}
 		}
 	}

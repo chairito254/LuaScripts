@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMultiSelect\\HomelandMultiSelectCtrl.lua
 
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandMultiSelectCtrl")
 local MessageName = require("Const.MessageName")
@@ -72,6 +74,12 @@ function HomelandMultiSelectCtrl:onCreate(info)
 			local objectReference = obj:GetComponent("ObjectReference")
 
 			self.moveJoyStick = objectReference:GetRefValue("joyStickUJoyStick")
+
+			local joystickRoot = objectReference:GetRefValue("joystickRootUWidget")
+
+			self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
+				group = HudDistanceConst.GROUPS[1]
+			})
 
 			local cameraCtrlUWidget = objectReference:GetRefValue("cameraCtrlUWidget")
 
@@ -695,11 +703,11 @@ function HomelandMultiSelectCtrl:onEditBtnClick()
 	end
 
 	GlobalData.BILogger:customeLog("home_build_mode", {
-		is_continuous_buy = 0,
-		is_continuous_place = 0,
 		is_multiple_edit = 0,
 		is_multiple_choice = 1,
-		action_type = "edit_confirm"
+		action_type = "edit_confirm",
+		is_continuous_buy = 0,
+		is_continuous_place = 0
 	})
 end
 

@@ -13,6 +13,8 @@ local GuidenceSubItemData = require("Data.guidence_sub_item_data")
 local FuncMenuUnlockCtrl = Class.LightClass("FuncMenuUnlockCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local UIConst = require("Const.UIConst")
+local ClientConst = require("Const.ClientConst")
+local Utils = require("Common.Utils.Utils")
 
 FuncMenuUnlockCtrl.messages = {}
 FuncMenuUnlockCtrl.FuncMode = {
@@ -247,6 +249,20 @@ function FuncMenuUnlockCtrl:refreshFuncDetail(index)
 
 	local picCdn = helpData.picCDN
 	local videoCdn = helpData.videoCDN
+	local cdnHost = Utils.isOverseas() and ClientConst.SERVER_LIST.GLOBAL_HOST or ClientConst.SERVER_LIST.CN_HOST
+
+	if not string.isNilOrEmpty(picCdn) and not string.match(picCdn, "^https?://") then
+		local imagePath = "/public/img/"
+
+		picCdn = "https://" .. cdnHost .. imagePath .. picCdn
+	end
+
+	if not string.isNilOrEmpty(videoCdn) and not string.match(videoCdn, "^https?://") then
+		local videoPath = IS_MOBILE and "/public/video/m/" or "/public/video/"
+
+		videoCdn = "https://" .. cdnHost .. videoPath .. videoCdn
+	end
+
 	local hasPic = not string.isNilOrEmpty(picCdn)
 	local hasVideo = not string.isNilOrEmpty(videoCdn)
 

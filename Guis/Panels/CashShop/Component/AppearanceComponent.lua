@@ -49,11 +49,6 @@ function AppearanceComponent:retryPage()
 	end
 end
 
-function AppearanceComponent:refreshGroupTabs()
-	CashShopContainerComponent.refreshGroupTabs(self)
-	self:_hideGroupTab()
-end
-
 function AppearanceComponent:_onContentLoaded()
 	CashShopContainerComponent._onContentLoaded(self)
 	self:_hideGroupTab()
@@ -125,10 +120,6 @@ function AppearanceComponent:_consumePendingFashionFocus()
 	local listUList = self.listUList
 
 	self:startFrameTimer(function()
-		if self._groupSwitchEmpty or self.ctrl.curComponent ~= self then
-			return
-		end
-
 		local navMgr = pg.global.navMgr
 
 		if not navMgr then

@@ -30,6 +30,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
@@ -40,11 +44,11 @@ return {
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
 					toplogoComList = {
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
 						petExchange = true,
 						petChat = true,
 						npc = true,
@@ -55,11 +59,7 @@ return {
 						bubble = true,
 						alert = true,
 						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true
+						vlog = true
 					}
 				}
 			},
@@ -92,16 +92,16 @@ return {
 				}
 			},
 			fields = {
+				npcId = 5160007,
+				matchAudioDuration = true,
+				duration = 4,
+				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
-				npcStaticId = -1,
-				npcId = 400062,
-				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -144,16 +144,16 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
+				npcId = 5160000,
+				matchAudioDuration = true,
+				duration = 8.38,
+				disableCamera = false,
+				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
-				npcStaticId = -1,
-				npcId = 400062,
-				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0

@@ -34,6 +34,7 @@ function CashCartCtrl:onCreate(info)
 	self._buyRequestToken = 0
 	self._deleteRequestPending = false
 	self._buyRequestPending = false
+	self._buyConfirmation = nil
 	self._requestLifecycleToken = 0
 	self._countRequestTokenByCommodityId = {}
 	self._syncingAllSelectButton = false
@@ -103,12 +104,15 @@ function CashCartCtrl:addListener()
 end
 
 function CashCartCtrl:onDestroy()
+	self._buyConfirmation = nil
+
 	UICtrl.onDestroy(self)
 end
 
 function CashCartCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
+	self._buyConfirmation = nil
 	self._requestLifecycleToken = self._requestLifecycleToken + 1
 
 	self.model:setCommodityList(CashCartModel.getPlayerCartCommodityList())
@@ -315,7 +319,7 @@ function CashCartCtrl:checkSelectedCommodityCost()
 end
 
 function CashCartCtrl:buySelectedCommodities()
-	if self._isManagementMode or self._buyRequestPending then
+	if self._isManagementMode or self._buyRequestPending or self._buyConfirmation and not self._buyConfirmation.closed or pg.global.ui:checkUIOpen(UIConst.UI_ID_COMMON_USE_CONFIRM) then
 		return
 	end
 
@@ -329,7 +333,71 @@ function CashCartCtrl:buySelectedCommodities()
 		return
 	end
 
+	local confirmation = self.model:getPurchaseConfirmationData()
+
+	if not confirmation then
+		self:refreshList()
+		self:showRequestError(NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+
+		return
+	end
+
 	if not self:checkSelectedCommodityCost() then
+		return
+	end
+
+	local costDescriptions = {}
+	local costItemIds = {}
+
+	for _, cost in ipairs(confirmation.costs) do
+		costDescriptions[#costDescriptions + 1] = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), LuaUIUtils.getItemShowText(cost.itemId), cost.itemCount)
+		costItemIds[#costItemIds + 1] = cost.itemId
+	end
+
+	if #costDescriptions == 0 then
+		costDescriptions[1] = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), "", 0)
+	end
+
+	self._buyConfirmation = confirmation
+
+	pg.global.ui.commonUseConfirm:open({
+		muteCheckEnough = true,
+		type = 1,
+		title = pg.getGameString("SHOP_BUY_READY"),
+		tipTop = table.concat(costDescriptions, "\n"),
+		data = confirmation.items,
+		hideCurrency = #costItemIds == 0 and 1 or nil,
+		extra = {
+			costItemIds = costItemIds
+		},
+		confirmCb = function()
+			self:confirmSelectedCommodities(confirmation)
+		end,
+		cancelCb = function()
+			if self._buyConfirmation == confirmation then
+				self._buyConfirmation = nil
+			end
+		end
+	}, nil, function()
+		confirmation.closed = true
+	end)
+end
+
+function CashCartCtrl:confirmSelectedCommodities(confirmation)
+	if self._buyConfirmation ~= confirmation or self._isManagementMode or self._buyRequestPending or not self:checkUIOpen() or self:checkUIClosing() then
+		return
+	end
+
+	self._buyConfirmation = nil
+
+	if not self.model:isPurchaseConfirmationValid(confirmation) then
+		self:reloadCommodityList()
+		self:showRequestError(NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+
+		return
+	end
+
+	if not self:checkSelectedCommodityGender(confirmation.commodityIds) or not self:checkSelectedCommodityCost() then
 		return
 	end
 
@@ -339,7 +407,7 @@ function CashCartCtrl:buySelectedCommodities()
 
 	self._buyRequestPending = true
 
-	self:requestBuyCommodities(commodityIds, function(success, noticeId)
+	self:requestBuyCommodities(confirmation.commodityIds, function(success, noticeId)
 		if requestToken == self._buyRequestToken then
 			self._buyRequestPending = false
 		end
@@ -879,6 +947,7 @@ function CashCartCtrl:refreshConsoleBarState()
 end
 
 function CashCartCtrl:onHide()
+	self._buyConfirmation = nil
 	self._deleteRequestToken = self._deleteRequestToken + 1
 	self._buyRequestToken = self._buyRequestToken + 1
 	self._deleteRequestPending = false

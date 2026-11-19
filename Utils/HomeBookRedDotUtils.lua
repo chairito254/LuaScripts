@@ -5,6 +5,7 @@ local Const = require("Common.Const.Const")
 local RedDotConst = require("Const.RedDotConst")
 local MessageName = require("Const.MessageName")
 local HomeBookDataUtils = require("Utils.HomeBookDataUtils")
+local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeBookRedDotUtils = {}
 local UNREAD_SNAPSHOT_KEY = "unread_snapshot"
 local SNAPSHOT_VERSION_KEY = "snapshot_version"
@@ -176,7 +177,7 @@ function HomeBookRedDotUtils.hasThirdNew(thirdType)
 	end
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesByThirdType(thirdType)) do
-		if data[entry.id] == true then
+		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
 			return true
 		end
 	end
@@ -192,7 +193,7 @@ function HomeBookRedDotUtils.hasSecondNew(secondType)
 	end
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesBySecondType(secondType)) do
-		if data[entry.id] == true then
+		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
 			return true
 		end
 	end
@@ -208,7 +209,7 @@ function HomeBookRedDotUtils.hasFirstNew(firstType)
 	end
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesByFirstType(firstType)) do
-		if data[entry.id] == true then
+		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
 			return true
 		end
 	end
@@ -228,12 +229,14 @@ function HomeBookRedDotUtils.markSecondRead(secondType)
 	local firstType
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesBySecondType(secondType)) do
-		if snapshot[entry.id] then
-			snapshot[entry.id] = nil
-			changed = true
-		end
+		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+			if snapshot[entry.id] then
+				snapshot[entry.id] = nil
+				changed = true
+			end
 
-		firstType = entry.firstType
+			firstType = entry.firstType
+		end
 	end
 
 	if changed then
@@ -262,6 +265,25 @@ function HomeBookRedDotUtils.isCategoryRewardClaimable(categoryId, reward)
 	return false
 end
 
+function HomeBookRedDotUtils.canReceiveOrnamentSetReward(setId)
+	local player = getPlayer()
+	local entry = HomeBookDataUtils.getEntity(setId)
+
+	if not player or not entry or entry.sourceType ~= "compose" or not entry.config.reward then
+		return false
+	end
+
+	if player:isOrnamentSetRewardReceived(setId) then
+		return false
+	end
+
+	return HomeLandUtils.isComposeSetCollected(entry.composeFurnitureData, function(furnitureId)
+		local itemInfo = player:getHomeHandbookItemInfo(furnitureId)
+
+		return itemInfo and itemInfo.count or 0
+	end)
+end
+
 function HomeBookRedDotUtils.canReceiveCategoryReward(categoryId, isUnlocked)
 	if not isUnlocked then
 		return false
@@ -269,6 +291,12 @@ function HomeBookRedDotUtils.canReceiveCategoryReward(categoryId, isUnlocked)
 
 	for _, reward in ipairs(HomeBookDataUtils.getProgressRewards(categoryId)) do
 		if HomeBookRedDotUtils.isCategoryRewardClaimable(categoryId, reward) then
+			return true
+		end
+	end
+
+	for _, entry in ipairs(HomeBookDataUtils.getEntriesByFirstType(categoryId)) do
+		if HomeBookRedDotUtils.canReceiveOrnamentSetReward(entry.id) and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
 			return true
 		end
 	end
@@ -320,6 +348,12 @@ function HomeBookRedDotUtils.getCategoryRewardPath(categoryId, stage)
 	return string.format(RedDotConst.RedDotPath.HOME_BOOK_CATEGORY_REWARD, categoryId, stage)
 end
 
+function HomeBookRedDotUtils.getOrnamentSetRewardPath(setId)
+	local entry = HomeBookDataUtils.getEntity(setId)
+
+	return string.format(RedDotConst.RedDotPath.HOME_BOOK_ORNAMENT_SET_REWARD, entry.firstType, setId)
+end
+
 function HomeBookRedDotUtils.getScoreRewardPath(rewardId)
 	return string.format(RedDotConst.RedDotPath.HOME_BOOK_SCORE_REWARD_ITEM, rewardId)
 end
@@ -360,13 +394,11 @@ function HomeBookRedDotUtils.getHudStyle()
 end
 
 function HomeBookRedDotUtils.bindHud(widget)
-	if not pg or not pg.global or not pg.global.setRedDot then
+	if not pg or not pg.global or not pg.global.setPreViewRedDot then
 		return
 	end
 
-	local style = HomeBookRedDotUtils.getHudStyle()
-
-	pg.global.setRedDot(RedDotConst.RedDotPath.HOME_BOOK_HUD_REWARD, widget, style ~= RedDotConst.RedDotStyle.NONE, style)
+	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.HOME_BOOK_HUD_REWARD, widget, HomeBookRedDotUtils.getHudStyle)
 end
 
 function HomeBookRedDotUtils.refreshTree(firstType)
@@ -383,6 +415,7 @@ function HomeBookRedDotUtils.refreshTree(firstType)
 	end
 
 	pg.global.refreshRedDotState(RedDotConst.RedDotPath.HOME_BOOK_SCORE)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.HOME_BOOK_HUD_REWARD)
 end
 
 return HomeBookRedDotUtils

@@ -768,7 +768,7 @@ function ClientModelComponent:isPeripheralFootEffectBlocked()
 	local master = self.getMasterEntity and self:getMasterEntity()
 	local isMergedFormLinking = self.checkPetInControl and self:checkPetInControl() and master and master.isInLinkAnim
 
-	return isMergedFormLinking or self.DEAD_ST and self:DEAD_ST() or self.SPECIAL_VEHICLE_RIDE_ST and self:SPECIAL_VEHICLE_RIDE_ST() or self.RIDING_ST and self:RIDING_ST() or self.SWIM_ST and self:SWIM_ST() or self.FLY_ST and self:FLY_ST() or self.BURROW_ST and self:BURROW_ST()
+	return self._peripheralFootEffectAirborne or isMergedFormLinking or self.DEAD_ST and self:DEAD_ST() or self.SPECIAL_VEHICLE_RIDE_ST and self:SPECIAL_VEHICLE_RIDE_ST() or self.RIDING_ST and self:RIDING_ST() or self.SWIM_ST and self:SWIM_ST() or self.FLY_ST and self:FLY_ST()
 end
 
 function ClientModelComponent:refreshFootPrintVisible()

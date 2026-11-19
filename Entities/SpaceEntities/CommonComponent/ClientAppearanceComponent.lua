@@ -950,6 +950,8 @@ function ClientAppearanceComponent:EVENT_OnCharacterStateChange(oldState, newSta
 end
 
 function ClientAppearanceComponent:onPartModelAllLoaded()
+	self._stainInitializedSlots = {}
+
 	local partVisibleList = ClientModelUtils.getPartRendererVisibilityList(self)
 
 	ClientModelUtils.applyPartRendererVisibility(self, partVisibleList)
@@ -1012,7 +1014,7 @@ function ClientAppearanceComponent:applyPlayerClothStain()
 			local appUnit = appearanceInfo and appearanceInfo[clothesId]
 			local designIndex = appUnit and appUnit.designIndex or 0
 
-			if designIndex == 0 and (not self.curShow.clothesDesigns or not self.curShow.clothesDesigns[partId]) then
+			if designIndex == 0 and not ClientModelUtils.getClothesDesignUnit(self.curShow, partId, clothesId) then
 				if modelView.partModel:IsPartModelLoaded(partId) then
 					local pending = self._stainPendingSlots[partId]
 					local revision = self._stainRequestRevision and self._stainRequestRevision[partId] or 0
@@ -1021,7 +1023,7 @@ function ClientAppearanceComponent:applyPlayerClothStain()
 					local shaderView = modelView.shaderView
 
 					local function stillCurrent()
-						if self._stainPendingSlots[partId] ~= pending or self.eModel ~= entityModel or self.curShow ~= show or entityModel.modelModelView ~= modelView or modelView.shaderView ~= shaderView or show.customShow[partId] ~= clothesId or show.clothesDesigns and show.clothesDesigns[partId] or (self._stainRequestRevision and self._stainRequestRevision[partId] or 0) ~= revision then
+						if self._stainPendingSlots[partId] ~= pending or self.eModel ~= entityModel or self.curShow ~= show or entityModel.modelModelView ~= modelView or modelView.shaderView ~= shaderView or show.customShow[partId] ~= clothesId or ClientModelUtils.getClothesDesignUnit(show, partId, clothesId) or (self._stainRequestRevision and self._stainRequestRevision[partId] or 0) ~= revision then
 							return false
 						end
 

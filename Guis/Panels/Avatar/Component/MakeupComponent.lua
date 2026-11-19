@@ -757,6 +757,79 @@ function MakeupComponent:onMakeupSuitClicked(data)
 	end
 end
 
+function MakeupComponent.previewMakeupSuit(avatarScene, presetKey, model, data)
+	local entity = avatarScene and avatarScene:getCurEntity()
+	local modelView = entity and entity.eModel and entity.eModel.modelModelView
+
+	if not avatarScene or avatarScene.expire or not modelView or not modelView.firstLoaded then
+		return false, "avatar_not_ready"
+	end
+
+	local manager = pg.global.avatarMgr
+
+	manager:SetAvatarInstance(entity.eModel)
+
+	local partId = AvatarUtils.getCurrentPartAssetId(avatarScene, presetKey, "makeup")
+	local originConfig = require(string.format("Data.Avatar.makeup.makeup_%s_data", partId))
+	local context = setmetatable({
+		model = model,
+		originConfig = originConfig
+	}, {
+		__index = MakeupComponent
+	})
+	local selections, coveredMultiSlots = {}, {}
+
+	for _, configId in ipairs(data.makeupList or {}) do
+		local groupKey, groupData, reaction, kindKey = context:findReactionEntryByConfigId(configId)
+
+		if not reaction then
+			return false, "invalid_makeup_reaction"
+		end
+
+		if groupData.allowedMultiSelect then
+			local slotKey = context:getMakeupSelectionSlotKey(groupKey, kindKey)
+
+			coveredMultiSlots[slotKey] = {
+				groupKey = groupKey,
+				kindKey = kindKey
+			}
+		end
+
+		for _, key in ipairs(context:getMakeupApplyReactionKeys(groupKey, reaction)) do
+			selections[#selections + 1] = {
+				key = key,
+				ratio = not groupData.allowedMultiSelect
+			}
+		end
+	end
+
+	if #selections == 0 then
+		return false, "empty_makeup_suit"
+	end
+
+	local makeup = manager.avatarMakeup
+
+	for _, slot in pairs(coveredMultiSlots) do
+		makeup:ClearMakeup(slot.groupKey, slot.kindKey)
+	end
+
+	for _, selection in ipairs(selections) do
+		local applied = false
+
+		makeup:SelectMakeup(selection.key, true, selection.ratio, function(success)
+			applied = success
+		end)
+
+		if not applied then
+			return false, "makeup_preview_failed"
+		end
+	end
+
+	makeup:StoreMakeupSuitId(data.id)
+
+	return true
+end
+
 function MakeupComponent:applyMakeupSuit(data)
 	avatarMakeup:BeginMakeupSuitCommand()
 
@@ -893,8 +966,12 @@ function MakeupComponent:isRegularEyeballGroup(groupKey)
 	return self.model:isEyeball(self.originConfig, groupKey) and not self.model:isDynamicEyeball(self.originConfig, groupKey)
 end
 
+function MakeupComponent:isPairedEyeballGroup(groupKey)
+	return self:isRegularEyeballGroup(groupKey) or self.model:isDynamicEyeball(self.originConfig, groupKey)
+end
+
 function MakeupComponent:getMakeupApplyReactionKeys(groupKey, reaction)
-	if self:isRegularEyeballGroup(groupKey) and reaction.key_L and reaction.key_R then
+	if self:isPairedEyeballGroup(groupKey) and reaction.key_L and reaction.key_R then
 		return {
 			reaction.key_L,
 			reaction.key_R
@@ -975,7 +1052,7 @@ function MakeupComponent:getSuitCoveredSlotKeys(makeupList)
 		local groupKey, _, reaction, kindKey = self:findReactionEntryByConfigId(configId)
 
 		if groupKey and reaction then
-			if self:isRegularEyeballGroup(groupKey) then
+			if self:isPairedEyeballGroup(groupKey) then
 				coveredSlotKeys[self:getMakeupSelectionSlotKey(groupKey, self.model.EYE_KIND.L)] = true
 				coveredSlotKeys[self:getMakeupSelectionSlotKey(groupKey, self.model.EYE_KIND.R)] = true
 			else

@@ -125,9 +125,25 @@ function PetInfoTipPresenter:setPetPreviewTipsOpenCount(count)
 
 	local isOpen = self.petPreviewTipsOpenCount > 0
 
+	if wasOpen and not isOpen then
+		self:releaseIsolatedPreviewScene()
+	end
+
 	if wasOpen ~= isOpen and self.onPetPreviewTipsOpenChanged then
 		self.onPetPreviewTipsOpenChanged(isOpen)
 	end
+end
+
+function PetInfoTipPresenter:releaseIsolatedPreviewScene()
+	if self.petPreviewUISceneName == UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE then
+		return
+	end
+
+	if not self.petPreviewUIScene then
+		return
+	end
+
+	pg.game.uiScene:switchOutScene(self.petPreviewUISceneName, true, nil, self.module)
 end
 
 function PetInfoTipPresenter:ensurePetPreviewUIScene(callback)
@@ -181,9 +197,11 @@ function PetInfoTipPresenter:ensurePetPreviewUIScene(callback)
 			return
 		end
 
-		local scene = self:isPetPreviewUISceneReady() and self.petPreviewUIScene or nil
+		local scene
 
-		if scene then
+		if (self.petPreviewTipsOpenCount or 0) > 0 and self:isPetPreviewUISceneReady() then
+			scene = self.petPreviewUIScene
+
 			self:activatePetPreviewUIScene()
 		end
 

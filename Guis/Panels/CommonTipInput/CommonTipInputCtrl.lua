@@ -218,7 +218,7 @@ function CommonTipInputCtrl:showErrorMsg(errorMsg)
 	if Const.CHAT_TEXT_CHECK_ERRORS[errorMsg] then
 		errorKey = errorMsg
 	else
-		errorKey = errorMsg == "request timeout" and "TID_MS_CHAT_SERVICE_CHAT_DIRTYCHECK_TIMEOUT" or errorMsg == "client ms call rate limited" and "TID_MS_CHAT_SERVICE_CHAT_DIRTYCHECK_RATE_LIMIT" or "INPUT_TEXT_CONTAINS_SENSITIVE"
+		errorKey = errorMsg == "request timeout" and "TID_MS_CHAT_SERVICE_CHAT_DIRTYCHECK_TIMEOUT" or errorMsg == "client ms call rate limited" and "TID_MS_CHAT_SERVICE_CHAT_DIRTYCHECK_RATE_LIMIT" or errorMsg == Const.RISK_LEVEL.MUTE and "INPUT_TEXT_CONTAINS_SENSITIVE" or errorMsg
 	end
 
 	ClientTextUtils.setText(self.view.errorTextUText, ClientTextUtils.getGameString(errorKey))

@@ -22,8 +22,8 @@ local AppearanceFacePresetUtils = require("Common.Utils.AppearanceFacePresetUtil
 local AvatarSystem = Class.LightClass("AvatarSystem", SystemBase)
 
 AvatarSystem.BODY = {
-	GIRL = 11,
-	BOY = 21
+	BOY = 21,
+	GIRL = 11
 }
 AvatarSystem.TEMPLATE_ID = {
 	[AvatarSystem.BODY.GIRL] = 3,
@@ -128,9 +128,9 @@ function AvatarSystem:onInit()
 	self.jewelryInfo = {}
 	self.outfitApplyMakeup = false
 	self.ctxPreload = {
-		iEnable = 0,
 		iTimerID = 0,
 		iStatus = 0,
+		iEnable = 0,
 		arrPFBConfig = {},
 		arrPFBResult = {},
 		arrETTConfig = {},
@@ -159,10 +159,19 @@ function AvatarSystem:updateHairSelection(partId, configId, reason)
 end
 
 function AvatarSystem:recordHairCustomData()
+	local avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
+	local entity = avatarScene and avatarScene:getCurEntity()
+	local avatarMgr = AvatarUtils.getAvatarManager(avatarScene)
+	local canEnsureHairData = false
+
+	if entity and entity.eModel then
+		canEnsureHairData = ClientModelUtils.syncAvatarHairAsset(entity, avatarMgr) == true
+	end
+
 	self.hairCustomData = {}
 
 	for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
-		local hairCustomDataStr = pg.global.avatarMgr:GetHairCustomDataString(partId, true)
+		local hairCustomDataStr = avatarMgr:GetHairCustomDataString(partId, canEnsureHairData)
 
 		self.hairCustomData[partId] = compressToStr(hairCustomDataStr)
 	end

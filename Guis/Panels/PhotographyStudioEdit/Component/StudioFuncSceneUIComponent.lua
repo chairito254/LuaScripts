@@ -3,6 +3,7 @@
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local ItemData = require("Data.item_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
@@ -31,7 +32,7 @@ function StudioFuncSceneUIComponent:initView()
 			id = bgId,
 			name = ItemData[bgId] and ItemData[bgId].itemName,
 			res = bgData.bgPrefab,
-			icon = bgData.icon
+			icon = LuaUIUtils.getConditionConvertedImage(bgData.icon)
 		}
 	end
 

@@ -4,7 +4,6 @@ local CharacterStateConst = require("Common.Const.CharacterStateConstImp")
 local PlayableConst = require("Common.Const.PlayableConst")
 local ToBool = ToBool
 local MidStateMap = {
-	SPECIALMOVEOUT = true,
 	SPECIALMOVEIN = true,
 	SNEAKOUTBYHIT = true,
 	SNEAKIN = true,
@@ -20,7 +19,8 @@ local MidStateMap = {
 	GROUNDOUT = true,
 	GROUNDIN = true,
 	FLYCHARGING = true,
-	FLYRISE = true
+	FLYRISE = true,
+	SPECIALMOVEOUT = true
 }
 local NeedResetAIStateMap = {
 	"GLIDING",
@@ -171,6 +171,7 @@ end
 local characterParentStateRPCMap = {
 	[CharacterStateConst.SPEEDBURST] = false,
 	[CharacterStateConst.FLYING] = false,
+	[CharacterStateConst.CLOUD] = false,
 	[CharacterStateConst.TAKEROOT] = false,
 	[CharacterStateConst.SNEAKIN] = false,
 	[CharacterStateConst.SNEAKOUT] = false,
@@ -180,7 +181,21 @@ local characterParentStateRPCMap = {
 	[CharacterStateConst.CLIMBING] = false,
 	[CharacterStateConst.GLIDING] = false,
 	[CharacterStateConst.DASH] = false,
-	[CharacterStateConst.RUN] = false
+	[CharacterStateConst.RUN] = false,
+	[CharacterStateConst.SPRINT] = false,
+	[CharacterStateConst.SPRINTSTOP] = false,
+	[CharacterStateConst.SPRINTTURN] = false,
+	[CharacterStateConst.AIRING] = false,
+	[CharacterStateConst.APPEARDASH] = false,
+	[CharacterStateConst.CLIMBWATERFALL] = false,
+	[CharacterStateConst.LAND] = false,
+	[CharacterStateConst.MOUNTING] = false,
+	[CharacterStateConst.NORMALATTACK] = false,
+	[CharacterStateConst.PATHFINDING] = false,
+	[CharacterStateConst.SKATEBOARD] = false,
+	[CharacterStateConst.SKILL] = false,
+	[CharacterStateConst.SKILLMOTION] = false,
+	[CharacterStateConst.SURF] = false
 }
 
 function CharacterStateConst.getRPCState(ent, state)
@@ -191,6 +206,14 @@ function CharacterStateConst.getRPCState(ent, state)
 	local dynamicRPCState = ent.dynamicRPCStateMap and ent.dynamicRPCStateMap[state]
 
 	if dynamicRPCState then
+		return state
+	end
+
+	if characterParentStateRPCMap[state] ~= nil then
+		return state
+	end
+
+	if ent.dynamicParentRPCStateMap and ent.dynamicParentRPCStateMap[state] then
 		return state
 	end
 

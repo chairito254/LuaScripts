@@ -277,7 +277,7 @@ function TeamRoomDungeonSelectModel:getPlayModeSelectState(dungeonId, difficulty
 end
 
 function TeamRoomDungeonSelectModel:getWorldRacingSelectState(dungeonId, trackId)
-	local lockReason = ClientActivityUtils.getWorldRaceTrackLockReason(trackId, dungeonId)
+	local lockReason = ClientActivityUtils.getWorldRaceTrackLockReason(trackId, dungeonId, false)
 
 	if lockReason == ClientActivityUtils.WORLD_RACE_TRACK_LOCK.NONE then
 		return TeamRoomDungeonSelectModel.SELECT_STATE_CAN_CONFIRM, ""

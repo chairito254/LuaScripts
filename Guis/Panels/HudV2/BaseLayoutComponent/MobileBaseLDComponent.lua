@@ -157,6 +157,17 @@ function MobileBaseLDComponent:bindBtnChatEvents()
 	end)
 end
 
+function MobileBaseLDComponent:isQuickChatVisible()
+	if not self.quickChat then
+		return false
+	end
+
+	local quickChatGameObject = self.quickChat.gameObject
+	local isQuickChatVisible = not IsNil(quickChatGameObject) and quickChatGameObject.activeInHierarchy
+
+	return isQuickChatVisible
+end
+
 function MobileBaseLDComponent:openChat(shouldFocusInput)
 	if self:isInDuel() then
 		return
@@ -366,7 +377,7 @@ function MobileBaseLDComponent:onInteractGestureUnlockChanged()
 	pg.global.refreshRedDotState(RedDotConst.RedDotPath.HUD_INTERACT_GESTURE)
 end
 
-function MobileBaseLDComponent:openPhotoPanel(preset, snapshot)
+function MobileBaseLDComponent:openPhotoPanel(preset, snapshot, photoType)
 	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
 		return
 	end
@@ -398,7 +409,8 @@ function MobileBaseLDComponent:openPhotoPanel(preset, snapshot)
 	photo:open({
 		photoMode = photo.ModeType.NORMAL_MODE,
 		preset = preset,
-		snapshot = snapshot
+		snapshot = snapshot,
+		photoType = photoType
 	})
 end
 
@@ -498,7 +510,37 @@ function MobileBaseLDComponent:setVisible(visible)
 end
 
 function MobileBaseLDComponent:showRecommendGesture(show, data)
-	return
+	local objectReference = self.btnEmoticonUButton:GetComponent("ObjectReference")
+
+	if not objectReference then
+		return
+	end
+
+	local emoRecommendRectTransform = objectReference:GetRefValue("emoRecommendRectTransform")
+	local iconUImage = objectReference:GetRefValue("iconUImage")
+	local btnPoseUButton = objectReference:GetRefValue("btnPoseUButton")
+	local emoRecommendUWidget = emoRecommendRectTransform:GetComponent("UWidget")
+
+	if show then
+		btnPoseUButton.gameObject:SetActiveEx(true)
+
+		iconUImage.url = data.icon
+
+		function btnPoseUButton.luaClick()
+			if data.func then
+				data.func()
+			end
+
+			self:showRecommendGesture(false)
+		end
+
+		emoRecommendRectTransform.gameObject:SetActiveEx(true)
+	else
+		btnPoseUButton.gameObject:SetActiveEx(false)
+		emoRecommendUWidget:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.User1, function()
+			emoRecommendRectTransform.gameObject:SetActiveEx(false)
+		end)
+	end
 end
 
 function MobileBaseLDComponent:onDestroy()

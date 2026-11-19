@@ -71,6 +71,14 @@ function ClientMotionComponent:getMotionAttr(attributeProp)
 		return 1
 	end
 
+	if self == pg.pawn and (attributeProp == "getSprintSpeedRatio" or attributeProp == "getDashSpeedRatio") then
+		local state = self:getCurrentPlayableState(PlayableConst.AnimationLayer.HUMAN_LAYER_BASE)
+
+		if state and state.Key == PlayableConst.SpeedBurst_Start then
+			return 1
+		end
+	end
+
 	return self.actorCombatAttribute[attributeProp](self.actorCombatAttribute)
 end
 
@@ -365,6 +373,18 @@ function ClientMotionComponent:onAbilitySTChanged(value)
 end
 
 function ClientMotionComponent:onKCCMove(velocity)
+	local model = self.eModel
+
+	if model and self.refreshFootPrintVisible and not Utils.isVirtualEntity(self) then
+		local airborne = not model.Stick or not model.IsOnGround
+
+		if airborne or self._peripheralFootEffectAirborne then
+			self._peripheralFootEffectAirborne = airborne
+
+			self:refreshFootPrintVisible()
+		end
+	end
+
 	self.isMoving = velocity > 0
 
 	if self.inWater then
@@ -815,6 +835,12 @@ function ClientMotionComponent:EVENT_BeControlled()
 end
 
 function ClientMotionComponent:EVENT_LoseControlled()
+	if self._peripheralFootEffectAirborne ~= nil then
+		self._peripheralFootEffectAirborne = nil
+
+		self:refreshFootPrintVisible()
+	end
+
 	if self.eModel == nil then
 		return
 	end

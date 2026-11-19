@@ -26,9 +26,9 @@ local HomelandPetBoxComponent = Class.LightClass("HomelandPetBoxComponent", UICo
 
 HomelandPetBoxComponent.DEFAULT_AREA_ID = Const.HOMELAND_AREA_TYPE.PRODUCE
 HomelandPetBoxComponent.BATCH_MODE = {
-	NONE = 0,
 	MOVE_OUT = 2,
-	PUT_IN = 1
+	PUT_IN = 1,
+	NONE = 0
 }
 HomelandPetBoxComponent.APPEARANCE_TYPE = HomeLandUtils.HOME_VOUCHER_APPEARANCE_TYPE
 
@@ -793,7 +793,10 @@ function HomelandPetBoxComponent:showPetInfo(button, data, isRightSide)
 			isForbidPetPropUseBtn = not isRightSide,
 			subDisplayType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland,
 			uiScene = self.ctrl.uiScene,
-			filterType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland
+			filterType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland,
+			closePetInfoPopup = function()
+				self.petTipPopupForm:ClosePopUpForm()
+			end
 		})
 		PetManagementUtils.showPetInfo(data)
 		self.petTipPopupForm:SetActive(true)
@@ -837,7 +840,10 @@ function HomelandPetBoxComponent:showPetInfo(button, data, isRightSide)
 			isForbidPetPropUseBtn = not isRightSide,
 			subDisplayType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland,
 			uiScene = self.ctrl.uiScene,
-			filterType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland
+			filterType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland,
+			closePetInfoPopup = function()
+				button:ClosePopup()
+			end
 		})
 		PetManagementUtils.showPetInfo(data)
 
@@ -1575,8 +1581,8 @@ function HomelandPetBoxComponent:getAppearanceDistributionInfo()
 		elseif appearanceType == HomelandPetBoxComponent.APPEARANCE_TYPE.SHINY then
 			labelUrl = AddressDataConst.UI_NODE_PET_TAG_FLASH
 			tagData = {
-				shinyIndex = 0,
 				tIndex = 1,
+				shinyIndex = 0,
 				label = Const.PET_LABEL_MASK.SHINY,
 				labelMask = Const.PET_LABEL_MASK.SHINY
 			}

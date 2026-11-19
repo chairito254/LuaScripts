@@ -23,6 +23,7 @@ local HpFuseUIComponent = Class.LightClass("HpFuseUIComponent", HudBaseComponent
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local BuffUIUtils = require("Utils.BuffUIUtils")
 local NewbieBuffUIUtils = require("Utils.NewbieBuffUIUtils")
+local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 local pg = pg
 local ClientUtils = require("Utils.ClientUtils")
 local PetData = require("Data.pet_data")
@@ -98,6 +99,10 @@ HpFuseUIComponent.messages = {
 	},
 	[MessageName.BUFF_LAYER_CHANGE] = {
 		"onBuffLayerChange",
+		true
+	},
+	[MessageName.HOME_SEASON_BUFF_CHANGE] = {
+		"onHomeSeasonBuffChange",
 		true
 	},
 	[MessageName.PREPARE_PETS_UPDATE] = {
@@ -300,7 +305,7 @@ function HpFuseUIComponent:initView()
 	end
 
 	function self.ecsBuffUList.luaClick(button, data)
-		if not NewbieBuffUIUtils.isNewbieBuffInfo(data) then
+		if not NewbieBuffUIUtils.isNewbieBuffInfo(data) and not HomeSeasonBuffUIUtils.isHomeSeasonBuffInfo(data) then
 			return
 		end
 
@@ -856,11 +861,16 @@ function HpFuseUIComponent:refreshEpBallData(epBallList, curEp, maxEp, resultLis
 	return maxBallCount
 end
 
+function HpFuseUIComponent:onHomeSeasonBuffChange()
+	self:refreshBuff(self.curBuffPawn)
+end
+
 function HpFuseUIComponent:refreshBuff(pawn)
 	pawn = pawn or pg.pawn
 	self.curBuffPawn = pawn
 
 	NewbieBuffUIUtils.watch(self)
+	HomeSeasonBuffUIUtils.watch(self)
 
 	if pg.me:isControllingPet() then
 		self.ecsBuffUList:SetList({})
@@ -872,6 +882,7 @@ function HpFuseUIComponent:refreshBuff(pawn)
 		local buffList = BuffUIUtils.getUIBuffList(pawn, maxCount)
 
 		NewbieBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
+		HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
 
 		if #buffList > 0 then
 			self.rootComponent:TryChangePage("Buff", "show")
@@ -891,6 +902,7 @@ function HpFuseUIComponent:refreshBuff(pawn)
 		local buffList = BuffUIUtils.getEcsBuffList(pawn, 2)
 
 		NewbieBuffUIUtils.appendBuff(buffList, 2, pg.me)
+		HomeSeasonBuffUIUtils.appendBuff(buffList, 2, pg.me)
 		self.ecsBuffUList:SetList(buffList)
 		LuaUIUtils.setUIVisible(self.ecsBuffUList, #buffList > 0)
 
@@ -910,11 +922,13 @@ function HpFuseUIComponent:refreshEcsBuff()
 	self.curBuffPawn = me
 
 	NewbieBuffUIUtils.watch(self)
+	HomeSeasonBuffUIUtils.watch(self)
 
 	local maxCount = SysConfigData.selfStatusBuffCount or 6
 	local buffList = BuffUIUtils.getUIBuffList(me, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(buffList, maxCount, me)
+	HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, me)
 	LuaUIUtils.setUIVisible(self.ecsBuffUList, true)
 	self.ecsBuffUList:SetList(buffList)
 
@@ -1332,23 +1346,27 @@ function HpFuseUIComponent:onControlEntity(switchInfo)
 end
 
 function HpFuseUIComponent:onBuffChange(info)
-	if not pg.pawn then
-		return
-	end
+	local buffPawn = self.curBuffPawn or pg.pawn
 
-	local entId = info and info.entId
-
-	if entId == pg.pawn.id or info and info.isTeamBuff then
-		self:refreshBuff()
+	if self:m_isAffectedByBuffMsg(info, buffPawn) then
+		self:refreshBuff(buffPawn)
 	end
 end
 
-function HpFuseUIComponent:m_isAffectedByBuffMsg(info)
-	if not info or not self.curBuffPawn then
+function HpFuseUIComponent:m_isAffectedByBuffMsg(info, buffPawn)
+	buffPawn = buffPawn or self.curBuffPawn
+
+	if not info or not buffPawn then
 		return false
 	end
 
-	return info.entId == self.curBuffPawn.id or info.isTeamBuff
+	if info.entId == buffPawn.id then
+		return true
+	end
+
+	local master = info.isTeamBuff and buffPawn.getMasterEntity and buffPawn:getMasterEntity()
+
+	return master and info.entId == master.id or false
 end
 
 function HpFuseUIComponent:m_addBuffToList(uiList, buffList, buffData, pawn, maxCount)
@@ -1479,19 +1497,11 @@ function HpFuseUIComponent:onBuffExpiredTimeChange(info)
 end
 
 function HpFuseUIComponent:onBuffLayerChange(info)
-	if not self.curBuffPawn then
+	if not self:m_isAffectedByBuffMsg(info) or not self.curBuffList then
 		return
 	end
 
-	if not self.curBuffList then
-		return
-	end
-
-	local entId = info.entId
-
-	if entId == self.curBuffPawn.id or info.isTeamBuff then
-		BuffUIUtils.applyLayerChange(self.buffUList, self.curBuffList, info)
-	end
+	BuffUIUtils.applyLayerChange(self.buffUList, self.curBuffList, info)
 end
 
 function HpFuseUIComponent:onQuickEnterControlMode(data)

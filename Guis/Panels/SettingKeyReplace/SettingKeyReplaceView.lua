@@ -11,7 +11,6 @@ function SettingKeyReplaceView:findObjects()
 	self.planUSelector = self.objectReference:GetRefValue("planUSelector")
 	self.keyUList = self.objectReference:GetRefValue("keyUList")
 	self.btnReSetUButton = self.objectReference:GetRefValue("btnReSetUButton")
-	self.consoleKeyUList = self.objectReference:GetRefValue("consoleKeyUList")
 	self.root = self.objectReference:GetRefValue("root")
 end
 

@@ -211,6 +211,7 @@ function ClientPlayerRogueComponent:onRogueSeasonIdChanged(ov, nv)
 		oldV = ov,
 		newV = nv
 	})
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.TOWER)
 end
 
 function ClientPlayerRogueComponent:onRogueSeasonLevelPassInfoChanged(ov, nv)

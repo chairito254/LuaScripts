@@ -67,11 +67,13 @@ function ClientTextUtils.getTextInternal(id, paramList, withoutSuffix, useLight)
 	local hotFixLanguage = ClientTextUtils.getLuaHotFixLanguage(id)
 
 	if hotFixLanguage then
-		if paramList == nil then
-			return ClientTextUtils.fillText(hotFixLanguage, nil)
+		local text = hotFixLanguage
+
+		if string.find(text, "<", 1, true) or string.find(text, "#k", 1, true) then
+			text = pgI18N.LocalizationText.GetFinalTextNoParam(text, useLight == true)
 		end
 
-		id = hotFixLanguage
+		return ClientTextUtils.fillText(text, paramList)
 	end
 
 	return ClientTextUtils.fillText(ClientTextUtils.getRawLocalizationText(id, withoutSuffix, useLight), paramList)
@@ -935,15 +937,11 @@ function ClientTextUtils.containsRichText(text)
 		return true
 	end
 
-	for hexColor in string.gmatch(text, "<#([^>]*)>") do
-		local length = #hexColor
-
-		if not string.find(hexColor, "[^%x]") and (length == 3 or length == 4 or length == 6 or length == 8) then
-			return true
-		end
+	if string.find(text, "<[^<>]*[=#]") then
+		return true
 	end
 
-	return false
+	return string.find(text, "<[bB][rR] ") ~= nil or string.find(text, "<[nN][bB][sS][pP] ") ~= nil or string.find(text, "<[zZ][wW][sS][pP] ") ~= nil or string.find(text, "</[sS][tT][yY][lL][eE] ") ~= nil
 end
 
 return ClientTextUtils

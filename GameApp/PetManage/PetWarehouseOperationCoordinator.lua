@@ -149,10 +149,16 @@ function PetWarehouseOperationCoordinator:_getTransferFinalState(operation)
 	return PetWarehouseConst.STATE.UNKNOWN
 end
 
+function PetWarehouseOperationCoordinator:_bumpTransferVisual()
+	self.transferVisualToken = (self.transferVisualToken or 0) + 1
+end
+
 function PetWarehouseOperationCoordinator:_finishTransfer(operation, reason)
 	if self.transferOperations[operation.operationId] ~= operation then
 		return
 	end
+
+	self:_bumpTransferVisual()
 
 	self.transferOperations[operation.operationId] = nil
 
@@ -165,6 +171,8 @@ function PetWarehouseOperationCoordinator:_finishTransfer(operation, reason)
 end
 
 function PetWarehouseOperationCoordinator:_stopTransfer(operation, now, reason)
+	self:_bumpTransferVisual()
+
 	operation.timedOut = true
 	operation.lateResultUntil = now + PetWarehouseConst.DEFAULT_LATE_RESULT_RETENTION_SECONDS
 
@@ -426,8 +434,8 @@ function PetWarehouseOperationCoordinator:_sendTransferBatch(operation)
 	end
 
 	local batch = {
-		sending = true,
 		resultReceived = false,
+		sending = true,
 		ids = {}
 	}
 

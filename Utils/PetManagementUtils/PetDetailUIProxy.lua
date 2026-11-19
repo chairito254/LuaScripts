@@ -15,7 +15,7 @@ local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local PetResearchContentData = require("Data.pet_research_content_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local NoticeDef = require("Common.NoticeDef")
-local PetRenameValidator = require("Utils.PetRenameValidator")
+local PetIntimacyUtils = require("Common.Utils.PetIntimacyUtils")
 local string_format = string.format
 
 return function(PetManagementUtils)
@@ -62,6 +62,10 @@ return function(PetManagementUtils)
 		PetManagementUtils.petElementUList = PetManagementUtils.titleObjectReference:GetRefValue("petElementUList")
 		PetManagementUtils.numCPUText = PetManagementUtils.titleObjectReference:GetRefValue("numCPUText")
 		PetManagementUtils.btnRenameUButton = PetManagementUtils.titleObjectReference:GetRefValue("btnRenameUButton")
+		PetManagementUtils.btnRenameUButton.luaClick = nil
+
+		PetManagementUtils.btnRenameUButton:SetActive(false)
+
 		PetManagementUtils.btnFavoriteUButton = PetManagementUtils.titleObjectReference:GetRefValue("btnFavoriteUButton")
 		PetManagementUtils.numLevelUText = PetManagementUtils.titleObjectReference:GetRefValue("numLevelUText")
 		PetManagementUtils.expSlider = PetManagementUtils.titleObjectReference:GetRefValue("expSlider")
@@ -164,12 +168,6 @@ return function(PetManagementUtils)
 
 		function PetManagementUtils.btnFavoriteUButton.luaClick()
 			PetManagementUtils._onClickFavoriteBtn()
-		end
-
-		function PetManagementUtils.btnRenameUButton.luaClick()
-			PetRenameValidator.tryShowRenamePet(function()
-				PetManagementDataHelper.showRename(PetManagementUtils.petId, PetManagementDataHelper.RENAME_FOR_PET)
-			end)
 		end
 
 		function PetManagementUtils.btnSwitchMaxUButton.luaClick()
@@ -474,6 +472,8 @@ return function(PetManagementUtils)
 
 			return
 		else
+			PetIntimacyUtils.syncLiveIntimacy(data)
+
 			PetManagementUtils.currentPetInfoData = data
 
 			PetManagementUtils._initPetTagAnimLastLabel(data.id, data.label)
@@ -883,6 +883,7 @@ return function(PetManagementUtils)
 		local petCubeItemId = data and data.cubeItemId
 
 		LuaUIUtils.refreshPetPanelInfoCubeAndBackground(petCubeItemId, PetManagementUtils.panelInfoUContainerObjectReference)
+		LuaUIUtils.refreshPetIntimacy(PetManagementUtils.panelInfoUContainerObjectReference, data, PetManagementUtils.param and PetManagementUtils.param.closePetInfoPopup)
 		PetManagementUtils._refreshPetName(PetManagementUtils.petNameStr)
 
 		if data.isShiny then

@@ -24,6 +24,7 @@ function WorkShopHomeComponent:initView()
 end
 
 function WorkShopHomeComponent:onEnterPage()
+	self.ctrl:notifyUIPageContext("Design")
 	self:addListener()
 	self:refreshHomePage()
 end
@@ -64,20 +65,20 @@ end
 function WorkShopHomeComponent:refreshHomePage()
 	local funcList = {
 		{
-			funcName = "func_OpenFaceDesign",
 			bg = "Big",
+			funcName = "func_OpenFaceDesign",
 			name = pg.getGameString("APPEARANCE_FACE"),
 			type = AvatarUtils.DESIGN_TYPE.FACE
 		},
 		{
-			funcName = "func_OpenHairDesign",
 			bg = "Small",
+			funcName = "func_OpenHairDesign",
 			name = pg.getGameString("APPEARANCE_HAIR"),
 			type = AvatarUtils.DESIGN_TYPE.HAIR
 		},
 		{
-			funcName = "func_openCostumeDesign",
 			bg = "Small",
+			funcName = "func_openCostumeDesign",
 			name = pg.getGameString("APPEARANCE_CLOTHES"),
 			type = AvatarUtils.DESIGN_TYPE.COSTUME
 		}
@@ -126,19 +127,30 @@ function WorkShopHomeComponent:isHairEmpty()
 end
 
 function WorkShopHomeComponent:func_OpenFaceDesign(designType)
-	local info = {
+	local owner, scene = self.ctrl, self.avatarScene
+
+	if not owner or not scene then
+		return
+	end
+
+	local function isCurrent()
+		return self.ctrl == owner and owner.curComponent == self and self.avatarScene == scene and owner:checkUIOpen()
+	end
+
+	if not isCurrent() then
+		return
+	end
+
+	return AvatarUtils.openFacePresetEditor({
 		isDesignMode = true,
 		avatarType = AvatarUtils.AVATAR_TYPE.FACE,
-		presetKey = pg.game.avatar:getPresetKey(pg.me),
+		presetKey = owner.curPresetKey or pg.game.avatar:getPresetKey(pg.me),
 		designType = designType
-	}
-
-	pg.global.ui:open(UIConst.UI_ID_AVATAR, info, function()
-		self:showCurEntity(true)
-		self.avatarScene:setAvatarCameraModeCloseHead()
+	}, function()
+		owner:delayRefreshDecal()
 	end, function()
 		self:showCurEntity(false)
-	end)
+	end, isCurrent)
 end
 
 function WorkShopHomeComponent:func_openCostumeDesign(designType)

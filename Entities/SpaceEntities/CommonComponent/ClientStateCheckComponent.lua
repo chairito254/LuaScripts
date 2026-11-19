@@ -239,6 +239,20 @@ function ClientStateCheckComponent:_cancel_SOCIAL_INTERACT_ACTION_ST()
 	end
 end
 
+function ClientStateCheckComponent:SPACE_FOLLOW_ST()
+	return self.isMainPlayer and not string.isNilOrEmpty(self.followLeaderUid)
+end
+
+function ClientStateCheckComponent:_cancel_SPACE_FOLLOW_ST(event)
+	local masterEnt = Utils.isPet(self) and self.getMasterEntity and self:getMasterEntity() or self
+
+	if not masterEnt.setKeepAwayState then
+		return
+	end
+
+	masterEnt:setKeepAwayState(ClientConst.SpaceFollowKeepAwayReason.StateConflict, true, event)
+end
+
 function ClientStateCheckComponent:DUNGEON_MATCHING_ST()
 	local player = pg.me
 
@@ -744,6 +758,10 @@ function ClientStateCheckComponent:CONTROLLING_PET_ST()
 end
 
 function ClientStateCheckComponent:RIDING_ST()
+	if self.mountRequest ~= nil then
+		return true
+	end
+
 	local characterState = self.characterState
 	local isMounted = CharacterStateConst.isChildOfState(characterState, CharacterStateConst.MOUNTING) or self.seatId ~= nil and self.seatId > 0
 

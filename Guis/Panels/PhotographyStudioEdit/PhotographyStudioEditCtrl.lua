@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\PhotographyStudioEditCtrl.lua
 
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local logger = require("Core.Log.LoggerManager").getLogger("PhotographyStudioEditCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -12,6 +14,7 @@ local StudioPlacePetUIComponent = require("Guis.Panels.PhotographyStudioEdit.Com
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AppearanceVariableData = require("Data.appearance_variable_data")
+local AppearancePointEnum = require("Data.appearance_point_enum")
 local SysConfigData = require("Data.sys_config_data")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
@@ -23,14 +26,14 @@ local ClientUtils = require("Utils.ClientUtils")
 local RedDotConst = require("Const.RedDotConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PhotographyStudioEditBIUtils = require("Utils.PhotographyStudioEditBIUtils")
+local PhotographyStudioSettingService = require("Guis.Panels.PhotographyStudioSetting.PhotographyStudioSettingService")
 local AddressDataConst = require("Const.AddressDataConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local NoticeDef = require("Common.NoticeDef")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local PhotographyStudioEditCtrl = Class.LightClass("PhotographyStudioEditCtrl", UICtrl)
-local EMPTY_TABLE = {}
-local READONLY_EMPTY_TABLE = require("Core.Common.EmptyTable")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local STUDIO_SELECTED_OUTLINE_MATERIALS = {
 	AddressDataConst.UI_SELECT_MODEL_2,
 	AddressDataConst.UI_SELECT_MODEL
@@ -43,8 +46,7 @@ local STUDIO_SELECTED_ORNAMENT_OUTLINE_NC_MATERIALS = {
 	AddressDataConst.HOMELAND_OUTLINE_GREEN_NC,
 	AddressDataConst.HOMELAND_OUTLINE_BASE_NC
 }
-local STUDIO_COVER_MAX_SIZE = 1280
-local STUDIO_COVER_QUALITY = 90
+local STUDIO_COVER_QUALITY = 100
 local STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE = 3
 local LOCAL_LENS_FIELDS = {
 	"photoCameraMode",
@@ -75,8 +77,10 @@ local COMMON_HISTORY_FIELDS = {
 local PLAYER_HISTORY_FIELDS = {
 	"playerPos",
 	"playerRot",
+	"scale",
 	"playerPoseId",
 	"playerPoseStop",
+	"playerExpressionId",
 	"visible",
 	"gazeType",
 	"gazePos",
@@ -89,21 +93,6 @@ local function getUidKey(uid)
 	end
 
 	return tostring(uid)
-end
-
-local function getStudioCoverResolution(texture)
-	local sourceWidth = texture.width
-	local sourceHeight = texture.height
-
-	if sourceHeight <= sourceWidth then
-		local height = math.max(1, math.floor(sourceHeight * STUDIO_COVER_MAX_SIZE / sourceWidth + 0.5))
-
-		return STUDIO_COVER_MAX_SIZE, height
-	end
-
-	local width = math.max(1, math.floor(sourceWidth * STUDIO_COVER_MAX_SIZE / sourceHeight + 0.5))
-
-	return width, STUDIO_COVER_MAX_SIZE
 end
 
 local function destroyStudioCoverTaskSprite(task)
@@ -247,7 +236,7 @@ PhotographyStudioEditCtrl.messages = {
 function PhotographyStudioEditCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
-	info = info or {}
+	info = info or EMPTY_TABLE
 	self.studioUid = info.studioUid
 	self.isMaster = self.studioUid ~= nil and pg.me:isStudioMaster(self.studioUid)
 	self.isMobilePlatform = pg.global.ui:runPlatformByMobile()
@@ -423,7 +412,7 @@ end
 function PhotographyStudioEditCtrl:getStudioSelectableEntities()
 	local scene = self:getAvatarScene()
 
-	return scene and scene:getStudioSelectableEntities() or {}
+	return scene and scene:getStudioSelectableEntities() or EMPTY_TABLE
 end
 
 function PhotographyStudioEditCtrl:isStudioEntityVisible(entity)
@@ -501,8 +490,6 @@ function PhotographyStudioEditCtrl:selectStudioEntity(entity)
 	if self.funcMenu and self.funcMenu.onStudioEntitySelected then
 		self.funcMenu:onStudioEntitySelected(entity)
 	end
-
-	self:refreshOrnamentMakeState(entity)
 end
 
 function PhotographyStudioEditCtrl:clearSelectedStudioCharacterOrPet()
@@ -595,16 +582,6 @@ function PhotographyStudioEditCtrl:refreshSelectedStudioEntityOutline()
 	self.selectedOutlineModelLoaded = isModelLoaded
 end
 
-function PhotographyStudioEditCtrl:refreshOrnamentMakeState(entity)
-	local isOrnament = entity ~= nil and entity.studioOrnamentId ~= nil
-	local ornament = self.funcMenu and self.funcMenu:getOrnamentComponent()
-	local isPreview = isOrnament and ornament and ornament:isPreviewOrnament(entity) or false
-
-	self.view.widget:TryChangePage("Make", isOrnament and 1 or 0)
-	self.view.btnOKUButton:SetActive(isPreview)
-	self.view.btnRecycleUButton:SetActive(isOrnament and not isPreview)
-end
-
 function PhotographyStudioEditCtrl:isOrnamentEditing()
 	return self.ornamentEditing == true
 end
@@ -647,10 +624,6 @@ function PhotographyStudioEditCtrl:exitOrnamentEdit(restoreFocus)
 		self.funcMenu:setOrnamentEditingInputBlocked(false)
 	end
 
-	local entity = self:getSelectedStudioOrnament()
-
-	self:refreshOrnamentMakeState(entity)
-
 	if self.placePetComp and self.placePetComp.refreshSelectedEntityUI then
 		self.placePetComp:refreshSelectedEntityUI()
 	end
@@ -662,6 +635,7 @@ function PhotographyStudioEditCtrl:exitOrnamentEdit(restoreFocus)
 	end
 
 	self:refreshLeftConsoleBarState()
+	self:refreshEditingHotkeyState()
 end
 
 function PhotographyStudioEditCtrl:getSelectedStudioOrnament()
@@ -678,39 +652,33 @@ function PhotographyStudioEditCtrl:getSelectedStudioOrnament()
 	return nil
 end
 
-function PhotographyStudioEditCtrl:onClickConfirmOrnament()
-	local ornament = self.funcMenu and self.funcMenu:getOrnamentComponent()
-
-	if ornament and ornament.commitPreviewOrnament then
-		ornament:commitPreviewOrnament()
-	end
-end
-
 function PhotographyStudioEditCtrl:onClickRecycleOrnament()
-	local ornament = self.funcMenu and self.funcMenu:getOrnamentComponent()
-
-	if ornament and ornament.deleteFocusedOrnament and ornament:deleteFocusedOrnament() then
-		return
-	end
-
 	local entity = self:getSelectedStudioOrnament()
-
-	if not entity then
-		return
-	end
-
-	self:flushPendingHistoryStep()
-
 	local scene = self:getAvatarScene()
 
-	if not scene or not scene:removeStudioOrnament(entity.studioOrnamentId) then
+	if not entity or not scene or not self:canOperateStudioEntity(entity) then
 		return
 	end
 
+	local ornamentId = entity.studioOrnamentId
+	local wasEditing = self:isOrnamentEditing()
+
+	self:flushPendingHistoryStep()
 	self:exitOrnamentEdit(false)
 	self:selectStudioEntity(nil)
+
+	if not scene:removeStudioOrnament(ornamentId) then
+		return
+	end
+
 	self:refreshPlaceHotspots()
 	self:recordStudioHistoryStep("ornament_remove")
+
+	local ornament = self.funcMenu and self.funcMenu:getOrnamentComponent()
+
+	if ornament then
+		ornament:onOrnamentRemoved(ornamentId, wasEditing)
+	end
 end
 
 function PhotographyStudioEditCtrl:placeStudioEntityAtScreenCenter(entityId)
@@ -723,15 +691,7 @@ function PhotographyStudioEditCtrl:placeStudioEntityAtScreenCenter(entityId)
 		return
 	end
 
-	local planeY = 0
-	local selfEntity = self:getStudioSelfEntity()
-
-	if selfEntity and selfEntity.eModel then
-		local _, wy = selfEntity.eModel:GetPositionAgentPosEx()
-
-		planeY = wy or 0
-	end
-
+	local planeY = root.position.y
 	local screenCenter = Vector2(Screen.width * 0.5, Screen.height * 0.5)
 	local valid, worldPos = mode:getPlanePos(camera, screenCenter, planeY)
 	local cameraTransform = camera.transform
@@ -759,7 +719,7 @@ function PhotographyStudioEditCtrl:placeStudioEntityAtScreenCenter(entityId)
 	end
 
 	local localPos = root:InverseTransformPoint(Vector3(targetWorldX, planeY, targetWorldZ))
-	local lx, ly, lz = localPos.x, localPos.y, localPos.z
+	local lx, lz = localPos.x, localPos.z
 	local r = AppearanceVariableData.STUDIO_CHARACTER_ADJUST
 	local distSq = lx * lx + lz * lz
 
@@ -769,7 +729,7 @@ function PhotographyStudioEditCtrl:placeStudioEntityAtScreenCenter(entityId)
 		lx, lz = lx * s, lz * s
 	end
 
-	scene:setStudioEntityLocalPos(entityId, Vector3(lx, ly, lz))
+	scene:setStudioEntityLocalPos(entityId, Vector3(lx, 0, lz))
 end
 
 function PhotographyStudioEditCtrl:placeStudioPetAtScreenCenter(petId)
@@ -1000,10 +960,8 @@ function PhotographyStudioEditCtrl:onStudioContentChanged(data)
 
 	local ok, err = xpcall(function()
 		local applyCommon = type(changedContent) ~= "table" or type(changedContent.common) == "table"
-		local ornament = self.funcMenu and self.funcMenu:getOrnamentComponent()
-		local preserveOrnamentPreview = isSelfSender and ornament and ornament:hasPreviewOrnament() or false
 
-		self:applySyncedStudioContent(data.content, true, applyCommon, changedPlayers, preserveOrnamentPreview)
+		self:applySyncedStudioContent(data.content, true, applyCommon, changedPlayers)
 	end, debug.traceback)
 
 	self.model.isApplyingHistory = false
@@ -1025,7 +983,7 @@ function PhotographyStudioEditCtrl:onStudioContentChanged(data)
 	end
 end
 
-function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLocalCamera, applyCommon, changedPlayers, preserveOrnamentPreview)
+function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLocalCamera, applyCommon, changedPlayers)
 	if type(content) ~= "table" then
 		return
 	end
@@ -1058,6 +1016,20 @@ function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLoc
 	selfData = selfData or players[selfUidKey]
 
 	local selfEntityId = scene:getCurEntityId()
+	local settings = {
+		applyAppearance = PhotographyStudioSettingService.getApplyAppearance(),
+		applyMakeup = PhotographyStudioSettingService.getApplyMakeup(),
+		applyFace = PhotographyStudioSettingService.getApplyFace()
+	}
+	local studioPreviewData
+
+	if settings.applyAppearance or settings.applyMakeup or settings.applyFace then
+		studioPreviewData = PhotographyStudioUtils.buildStudioPreviewPlayerData(content, scene:getEntity(selfEntityId), settings)
+
+		scene:applyPhotographyStudioMainPlayerData(selfEntityId, studioPreviewData)
+	else
+		scene:restorePhotographyStudioMainPlayerPreview()
+	end
 
 	if selfEntityId then
 		if selfData then
@@ -1065,12 +1037,21 @@ function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLoc
 			scene:setStudioEntityLocalRotY(selfEntityId, selfData.playerRot and selfData.playerRot.y)
 		end
 
+		PhotographyStudioUtils.setStudioEntityScale(scene:getEntity(selfEntityId), selfData and selfData.scale)
+
 		local playerPoseId = selfData and selfData.playerPoseId or common.playerPoseId
 		local playerPoseStop = selfData and selfData.playerPoseStop or common.playerPoseStop
+		local playerExpressionId = selfData and selfData.playerExpressionId or common.playerExpressionId
 		local selfEntity = scene:getEntity(selfEntityId)
+
+		if selfEntity then
+			selfEntity.studioPlayerExpressionId = playerExpressionId
+		end
 
 		if not selfEntity or selfEntity.studioPlayerPoseId ~= playerPoseId or playerPoseStop ~= nil then
 			scene:applyStudioPlayerPose(selfEntityId, playerPoseId, playerPoseStop)
+		else
+			scene:applyStudioPlayerExpression(selfEntityId)
 		end
 
 		scene:applyStudioPlayerGaze(selfEntityId, selfData and selfData.gazeType or common.gazeType, selfData and selfData.gazePos or common.gazePos)
@@ -1116,8 +1097,10 @@ function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLoc
 				appearance = playerData.appearance,
 				pos = playerData.playerPos,
 				rot = playerData.playerRot and playerData.playerRot.y,
+				scale = playerData.scale,
 				playerPoseId = playerData.playerPoseId,
 				playerPoseStop = playerData.playerPoseStop,
+				playerExpressionId = playerData.playerExpressionId,
 				gazeType = playerData.gazeType or common.gazeType,
 				gazePos = playerData.gazePos or common.gazePos,
 				visible = playerData.visible
@@ -1154,16 +1137,8 @@ function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLoc
 		scene:applyStudioCameraCommon(common)
 	end
 
-	self:loadFuncMenuFromContent(content, applyCommon, refreshUidSet, preserveOrnamentPreview)
+	self:loadFuncMenuFromContent(content, applyCommon, refreshUidSet)
 	self:refreshPlaceHotspots()
-
-	if preserveOrnamentPreview then
-		local ornament = self.funcMenu and self.funcMenu:getOrnamentComponent()
-
-		if ornament then
-			ornament:selectPreviewOrnament()
-		end
-	end
 end
 
 function PhotographyStudioEditCtrl:onOpen(info)
@@ -1304,30 +1279,14 @@ function PhotographyStudioEditCtrl:addListener()
 
 	if self.view.btnUndoUButton then
 		function self.view.btnUndoUButton.luaClick()
-			if pg.game.input:isUsingGamepad() and self:isOrnamentEditing() then
-				return
-			end
-
 			self:onClickUndo()
 		end
 	end
 
 	if self.view.btnRedoUButton then
 		function self.view.btnRedoUButton.luaClick()
-			if pg.game.input:isUsingGamepad() and self:isOrnamentEditing() then
-				return
-			end
-
 			self:onClickRedo()
 		end
-	end
-
-	function self.view.btnOKUButton.luaClick()
-		self:onClickConfirmOrnament()
-	end
-
-	function self.view.btnRecycleUButton.luaClick()
-		self:onClickRecycleOrnament()
 	end
 
 	self:bindHotKeyPerform(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect, function()
@@ -1544,6 +1503,38 @@ function PhotographyStudioEditCtrl:onInputDeviceChanged(deviceType)
 	end
 
 	self:refreshLeftConsoleBarState()
+	self:refreshEditingHotkeyState()
+end
+
+function PhotographyStudioEditCtrl:refreshEditingHotkeyState(ornamentEditingState)
+	local isGamepadEditing = self:isGamepadInEditingState(ornamentEditingState)
+	local btnMenu = self.funcMenu and self.funcMenu.btnExpandUButton
+
+	if NotNil(btnMenu) then
+		btnMenu:SetHotkeyForceHidden(isGamepadEditing)
+	end
+
+	local btnSave = self.view and self.view.btnSaveUButton
+
+	if NotNil(btnSave) then
+		btnSave.interactable = not isGamepadEditing
+	end
+end
+
+function PhotographyStudioEditCtrl:isGamepadInEditingState(ornamentEditingState)
+	if not pg.game.input:isUsingGamepad() then
+		return false
+	end
+
+	local ornamentEditing = ornamentEditingState == nil and self:isOrnamentEditing() or ornamentEditingState
+
+	return ornamentEditing or self:isGamepadDIYFrameEditing()
+end
+
+function PhotographyStudioEditCtrl:isGamepadDIYFrameEditing()
+	local navMgr = pg.global.navMgr
+
+	return navMgr and navMgr.CurrentFocusedGroupName == "DIYRoot"
 end
 
 function PhotographyStudioEditCtrl:resetStudioEntityGamepadInput(recordHistory)
@@ -1628,6 +1619,7 @@ function PhotographyStudioEditCtrl:onNavFocusChange()
 	end
 
 	self:refreshOrnamentConsoleBarState()
+	self:refreshEditingHotkeyState()
 end
 
 function PhotographyStudioEditCtrl:refreshCanMoveCameraState()
@@ -1640,9 +1632,11 @@ function PhotographyStudioEditCtrl:refreshOrnamentConsoleBarState()
 	local editing = self:isOrnamentEditing()
 	local ornament = self.funcMenu and self.funcMenu:getOrnamentComponent()
 	local focusedPlaced = ornament and ornament:isFocusedOrnamentPlaced() or false
+	local focusedUnplaced = ornament and ornament:isOrnamentItemFocused() and not focusedPlaced or false
 
 	pg.global.navMgr:SetConsoleBarState("CanDeleteOrnament", editing)
 	pg.global.navMgr:SetConsoleBarState("CanEditOrnament", not editing and focusedPlaced)
+	pg.global.navMgr:SetConsoleBarState("CanPlaceOrnament", not editing and focusedUnplaced)
 	pg.global.navMgr:SetConsoleBarState("NotInOrnamentEditing", not editing)
 
 	if editing then
@@ -1665,10 +1659,17 @@ function PhotographyStudioEditCtrl:clearLeftConsoleBarState()
 	pg.global.navMgr:SetConsoleBarState("NotInFollowMode", false)
 	pg.global.navMgr:SetConsoleBarState("CanDeleteOrnament", false)
 	pg.global.navMgr:SetConsoleBarState("CanEditOrnament", false)
+	pg.global.navMgr:SetConsoleBarState("CanPlaceOrnament", false)
 	pg.global.navMgr:SetConsoleBarState("NotInOrnamentEditing", false)
 end
 
 function PhotographyStudioEditCtrl:bindMobileCameraControl()
+	if pg.global.ui:runPlatformByMobile() then
+		self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.view.joystickRootUWidget.transform, {
+			group = HudDistanceConst.GROUPS[1]
+		})
+	end
+
 	function self.view.joyStick.luaValueChangedWhileDragging()
 		self:setJoyStickVisible(true)
 
@@ -1749,7 +1750,9 @@ function PhotographyStudioEditCtrl:onClickBackground()
 end
 
 function PhotographyStudioEditCtrl:refreshUI()
-	self:refreshOrnamentMakeState(nil)
+	self.view.widget:TryChangePage("Make", 0)
+	self.view.btnOKUButton:SetActive(false)
+	self.view.btnRecycleUButton:SetActive(false)
 	self.view.btnUpUButton:SetActive(self.isMobilePlatform)
 	self.view.btnDownUButton:SetActive(self.isMobilePlatform)
 	self.view.keys:SetActive(not self.isMobilePlatform)
@@ -2385,6 +2388,10 @@ function PhotographyStudioEditCtrl:applyStudioWorkingState(snapshot)
 		return false
 	end
 
+	local selectedEntity = self.placePetComp and self.placePetComp:getSelectedEntity()
+	local selectedEntityId = selectedEntity and selectedEntity.id
+	local wasGamepadOrnamentEditing = pg.game.input:isUsingGamepad() and self:isOrnamentEditing()
+
 	self:cancelPendingHistoryStep()
 
 	self.model.isApplyingHistory = true
@@ -2412,6 +2419,20 @@ function PhotographyStudioEditCtrl:applyStudioWorkingState(snapshot)
 		end
 
 		self:refreshPlaceHotspots()
+
+		if wasGamepadOrnamentEditing and selectedEntityId then
+			local restoredEntity = scene:getEntity(selectedEntityId)
+
+			if restoredEntity then
+				self:selectStudioEntity(restoredEntity)
+
+				if restoredEntity.studioOrnamentId and self.placePetComp then
+					self.placePetComp:setOrnamentEditingModalActive(true)
+				end
+			else
+				self:exitOrnamentEdit(true)
+			end
+		end
 	end, debug.traceback)
 
 	self.model.isApplyingHistory = false
@@ -2461,7 +2482,7 @@ function PhotographyStudioEditCtrl:hasUnsavedChanges()
 	return self.model:hasUnsavedChanges(self.model:getCurrentHistorySnapshot())
 end
 
-function PhotographyStudioEditCtrl:loadFuncMenuFromContent(content, applyCommon, refreshUidSet, preserveOrnamentPreview)
+function PhotographyStudioEditCtrl:loadFuncMenuFromContent(content, applyCommon, refreshUidSet)
 	if not self.funcMenu or not self.studioUid then
 		return
 	end
@@ -2493,6 +2514,7 @@ function PhotographyStudioEditCtrl:loadFuncMenuFromContent(content, applyCommon,
 
 	preset.playerPoseId = selfSeg and selfSeg.playerPoseId or preset.playerPoseId
 	preset.playerPoseStop = selfSeg and selfSeg.playerPoseStop or preset.playerPoseStop
+	preset.playerExpressionId = selfSeg and selfSeg.playerExpressionId or preset.playerExpressionId
 	preset.gazeType = selfSeg and selfSeg.gazeType or preset.gazeType
 
 	if selfSeg and selfSeg.gazePos then
@@ -2512,7 +2534,7 @@ function PhotographyStudioEditCtrl:loadFuncMenuFromContent(content, applyCommon,
 	end
 
 	if applyCommon ~= false and (content.common or preset.playerPoseId or preset.gazeType) then
-		self.funcMenu:applyPreset(preset, preserveOrnamentPreview)
+		self.funcMenu:applyPreset(preset)
 	elseif applyCommon == false then
 		self.funcMenu:applyPlayerPreset(preset)
 	end
@@ -2525,7 +2547,7 @@ function PhotographyStudioEditCtrl:loadFuncMenuFromContent(content, applyCommon,
 			memberSet[getUidKey(info.masterUid)] = true
 		end
 
-		for _, member in ipairs(info.members or READONLY_EMPTY_TABLE) do
+		for _, member in ipairs(info.members or EMPTY_TABLE) do
 			if member.uid then
 				memberSet[getUidKey(member.uid)] = true
 			end
@@ -2807,22 +2829,10 @@ function PhotographyStudioEditCtrl:captureStudioCover(task, onAudit)
 			return
 		end
 
-		local coverWidth, coverHeight = getStudioCoverResolution(sprite.texture)
-		local createOk, coverSprite = pcall(pg.global.mobileCameraMgr.GetSpriteCover, pg.global.mobileCameraMgr, sprite, coverWidth, coverHeight)
-
-		pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
-
-		if not createOk or not coverSprite then
-			logger:error("captureStudioCover create cover failed, studioUid=%s", tostring(task.studioUid))
-			failCapture("VERIFY_PIC_UPLOAD_FAIL")
-
-			return
-		end
-
-		task.coverSprite = coverSprite
+		task.coverSprite = sprite
 		task.auditUploading = true
 
-		pg.me:addPhotoImgSprite(coverSprite, function(imageKey, success, imgUrl)
+		pg.me:addPhotoImgSprite(sprite, function(imageKey, success, imgUrl)
 			task.auditUploading = nil
 			task.auditImageKey = imageKey
 
@@ -3016,7 +3026,7 @@ function PhotographyStudioEditCtrl:takePhoto()
 			if success then
 				local storageMode = ClientSettingUtils.getPhotoStorageMode()
 
-				pg.global.showBubbleMessageRaw(ClientSettingUtils.getPhotoSaveSuccessText(storageMode, path))
+				pg.global.showBubbleMessageRaw(ClientSettingUtils.getPhotoSaveFailureText(task.cloudSaveFailureReason, path) or ClientSettingUtils.getPhotoSaveSuccessText(storageMode, path))
 
 				photoInfo.imgKey = task.imageKey
 				photoInfo.imageCheckId = task.imageCheckId
@@ -3100,23 +3110,81 @@ function PhotographyStudioEditCtrl:gatherPlayerSegment(scene, preset, basePlayer
 	end
 
 	local curEntity = curEntityId and scene:getEntity(curEntityId)
+	local studioPreviewData = scene:getPhotographyStudioMainPlayerPreviewData()
 
-	selfSeg.templateId = pg.me.templateId
-	selfSeg.avatarPresetKey = pg.me.avatarPresetKey
-	selfSeg.avatarConfig = pg.me.avatarConfig
-
-	if curEntity and curEntity.getAppearanceConfigId then
-		selfSeg.appearance = PhotographyStudioUtils.serializeUsableAppearance(curEntity)
+	if studioPreviewData then
+		selfSeg.templateId = studioPreviewData.templateId
+		selfSeg.avatarPresetKey = studioPreviewData.avatarPresetKey
+		selfSeg.avatarConfig = studioPreviewData.avatarConfig
+		selfSeg.appearance = Utils.deepCopyTable(studioPreviewData.appearance)
+		selfSeg.curShow = PhotographyStudioUtils.serializeJsonSafeTable(studioPreviewData.curShow)
+		selfSeg.jewelryLastInfos = PhotographyStudioUtils.serializeJsonSafeTable(studioPreviewData.jewelryLastInfos)
 	else
-		local curShow = pg.me.curShow
+		local source = curEntity or pg.me
 
-		selfSeg.appearance = PhotographyStudioUtils.serializeAppearanceFromCustomShow(curShow and curShow.customShow)
+		selfSeg.templateId = source.templateId
+		selfSeg.avatarPresetKey = source.avatarPresetKey
+		selfSeg.avatarConfig = source.avatarConfig
+
+		local curShow = PhotographyStudioUtils.deserializeJsonSafeTable(PhotographyStudioUtils.serializeJsonSafeTable(source.curShow)) or {}
+
+		if curEntity and curEntity.getAppearanceConfigId then
+			selfSeg.appearance = PhotographyStudioUtils.serializeUsableAppearance(curEntity)
+
+			local appearanceMap = PhotographyStudioUtils.appearanceArrayToMap(selfSeg.appearance)
+			local oldCustomShow = curShow.customShow or {}
+			local clothesDesigns = curShow.clothesDesigns or {}
+			local hairInfo = curShow.hairInfo or {}
+			local outfit = curEntity.previewOutfitId and pg.me.appearanceCustom[curEntity.previewOutfitId]
+			local hasPreview = curEntity.customShowPreview and next(curEntity.customShowPreview) ~= nil
+
+			for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+				local configId = appearanceMap[slotId]
+
+				if not configId then
+					clothesDesigns[slotId] = nil
+				elseif outfit and outfit.customShow[slotId] == configId then
+					clothesDesigns[slotId] = PhotographyStudioUtils.serializeJsonSafeTable(outfit.clothesDesigns[slotId])
+				elseif hasPreview or oldCustomShow[slotId] ~= configId then
+					local appearance = pg.me.appearanceInfo[configId]
+					local design = appearance and appearance.designIndex > 0 and appearance.designList[appearance.designIndex]
+
+					clothesDesigns[slotId] = PhotographyStudioUtils.serializeJsonSafeTable(design) or {
+						isChange = false
+					}
+				end
+			end
+
+			local avatarManager = scene:getAvatarManager()
+
+			for slotId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
+				local configId = appearanceMap[slotId]
+
+				if not configId then
+					hairInfo[slotId] = nil
+				elseif configId == curEntity:getAppearanceConfigId(slotId, true, true) then
+					local raw = avatarManager:GetHairCustomDataString(slotId)
+
+					hairInfo[slotId] = not string.isNilOrEmpty(raw) and compressToStr(raw) or nil
+				elseif oldCustomShow[slotId] ~= configId then
+					hairInfo[slotId] = nil
+				end
+			end
+
+			curShow.clothesDesigns, curShow.hairInfo = clothesDesigns, hairInfo
+
+			PhotographyStudioUtils.applyAppearanceMapToCurShow(curShow, appearanceMap)
+		else
+			selfSeg.appearance = PhotographyStudioUtils.serializeAppearanceFromCustomShow(curShow.customShow)
+		end
+
+		selfSeg.curShow = PhotographyStudioUtils.serializeJsonSafeTable(curShow)
+		selfSeg.jewelryLastInfos = PhotographyStudioUtils.serializeJsonSafeTable(source.jewelryLastInfos or source.copyEntity and source.copyEntity.jewelryLastInfos)
 	end
 
-	selfSeg.curShow = PhotographyStudioUtils.serializeJsonSafeTable(pg.me.curShow)
-	selfSeg.jewelryLastInfos = PhotographyStudioUtils.serializeJsonSafeTable(pg.me.jewelryLastInfos)
 	selfSeg.playerPoseId = preset.playerPoseId
 	selfSeg.playerPoseStop = preset.playerPoseStop
+	selfSeg.playerExpressionId = preset.playerExpressionId
 	selfSeg.visible = not curEntityId or scene:isStudioPlayerVisible(curEntityId)
 
 	if preset.gazeType ~= nil then
@@ -3143,6 +3211,8 @@ function PhotographyStudioEditCtrl:gatherPlayerSegment(scene, preset, basePlayer
 	if curEntityId then
 		local p = scene:getStudioEntityLocalPos(curEntityId)
 		local ry = scene:getStudioEntityLocalRotY(curEntityId)
+
+		selfSeg.scale = PhotographyStudioUtils.getStudioEntityScale(curEntity)
 
 		if p then
 			selfSeg.playerPos = {
@@ -3189,6 +3259,7 @@ function PhotographyStudioEditCtrl:refreshPlayerPetsFromScene(scene, ownerUid, p
 
 			petData.pos = copyVector3(pos)
 			petData.rotY = scene:getStudioPetLocalRotY(entityId) or 0
+			petData.scale = PhotographyStudioUtils.getStudioEntityScale(entity)
 			petData.petPoseId = self.funcMenu:getStudioPetPoseId(entity)
 			petData.petPoseStop = self.funcMenu:getStudioPetPoseStop(entity)
 
@@ -3224,6 +3295,7 @@ function PhotographyStudioEditCtrl:refreshOtherPlayerSegments(scene, players)
 				local rotY = scene:getStudioEntityLocalRotY(uid)
 
 				playerData.playerPos = copyVector3(pos)
+				playerData.scale = PhotographyStudioUtils.getStudioEntityScale(entity)
 
 				if rotY ~= nil then
 					playerData.playerRot = {
@@ -3235,6 +3307,7 @@ function PhotographyStudioEditCtrl:refreshOtherPlayerSegments(scene, players)
 
 				playerData.playerPoseId = entity.studioPlayerPoseId
 				playerData.playerPoseStop = scene:getStudioPlayerPoseStop(uid)
+				playerData.playerExpressionId = entity.studioPlayerExpressionId
 				playerData.visible = scene:isStudioPlayerVisible(uid)
 				playerData.gazeType = entity.studioPlayerGazeType
 				playerData.gazePos = copyVector3(entity.studioPlayerGazePos)
@@ -3286,6 +3359,7 @@ function PhotographyStudioEditCtrl:gatherContent(scene)
 
 	common.playerPoseId = nil
 	common.playerPoseStop = nil
+	common.playerExpressionId = nil
 	common.gazeType = nil
 	common.gazePos = nil
 

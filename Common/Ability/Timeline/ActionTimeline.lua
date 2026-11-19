@@ -755,6 +755,7 @@ function ActionTimeline:updateCombatContextTimelineInfo()
 
 	self.combatContext.isDying = false
 	self.combatContext.isDead = false
+	self.combatContext.BPName = self.timeline.BPName
 end
 
 function ActionTimeline:setFrameFreeze(playRate, duration)

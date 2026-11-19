@@ -28,8 +28,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -39,6 +39,9 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -50,10 +53,10 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
 					toplogoComList = {
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
 						quest = true,
 						photo = true,
 						petFertility = true,
@@ -66,10 +69,7 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true
+						battleRoom = true
 					}
 				}
 			},
@@ -79,27 +79,30 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
 		},
 		{
 			kind = 13,
+			inputs = {
+				staticIdVInput = 91252744
+			},
 			fields = {
+				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 0
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -107,8 +110,8 @@ return {
 			flowOut = {
 				FOut = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -141,8 +144,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -175,8 +178,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -192,38 +195,38 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				},
 				["4"] = {
 					{
-						portId = "In",
-						nodeId = 13
+						nodeId = 13,
+						portId = "In"
 					}
 				},
 				["5"] = {
 					{
-						portId = "In",
-						nodeId = 14
+						nodeId = 14,
+						portId = "In"
 					}
 				}
 			}
@@ -231,8 +234,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 6206076,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -257,8 +260,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				}
 			}
@@ -274,8 +277,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 1
+						nodeId = 1,
+						portId = "End"
 					}
 				}
 			}
@@ -296,9 +299,9 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
-				setPosition = true
+				setPosition = true,
+				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -307,7 +310,7 @@ return {
 		{
 			kind = 14,
 			inputs = {
-				staticIdVInput = 91283306,
+				staticIdVInput = 91252738,
 				targetPositionVInput = {
 					-220.94,
 					99.659,
@@ -315,9 +318,9 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
-				setPosition = true
+				setPosition = true,
+				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -326,7 +329,7 @@ return {
 		{
 			kind = 14,
 			inputs = {
-				staticIdVInput = 91283304,
+				staticIdVInput = 91252748,
 				targetPositionVInput = {
 					-223.12,
 					99.825,
@@ -334,9 +337,9 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
-				setPosition = true
+				setPosition = true,
+				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -345,7 +348,7 @@ return {
 		{
 			kind = 14,
 			inputs = {
-				staticIdVInput = 91283310,
+				staticIdVInput = 91252746,
 				targetEulerAngleVInput = {
 					0,
 					315.572,
@@ -358,9 +361,9 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
-				setPosition = true
+				setPosition = true,
+				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -369,7 +372,7 @@ return {
 		{
 			kind = 14,
 			inputs = {
-				staticIdVInput = 91283308,
+				staticIdVInput = 91252742,
 				targetEulerAngleVInput = {
 					0,
 					254.948,
@@ -382,9 +385,9 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
-				setPosition = true
+				setPosition = true,
+				reset = false
 			},
 			flowIn = {
 				In = 0

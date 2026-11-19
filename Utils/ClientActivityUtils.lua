@@ -23,6 +23,7 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local PetConfigData = require("Data.pet_config_data")
 local RedDotConst = require("Const.RedDotConst")
+local MessageName = require("Const.MessageName")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local CustomTriggerData = require("Data.custom_trigger_data")
 local SysEventData = require("Data.sys_event_data")
@@ -65,7 +66,27 @@ local EventWorldRacingData = require("Data.event_world_racing_data")
 local WorldRacingTrackData = require("Data.world_racing_track_data")
 local LevelData = require("Data.level_data")
 local MatchData = require("Data.match_data")
+local EventRainbowPhotoData = require("Data.event_rainbow_photo_data")
 local ClientActivityUtils = {}
+
+function ClientActivityUtils.getRainbowPhotoTargetConfig()
+	local isOpen, eventId = ActivityUtils.isOprActivityOpenByType(ActivityConst.EventType.RainbowPhoto, pg.me)
+
+	if not isOpen or not ClientActivityUtils.isEventOpen(eventId) or not ActivityUtils.getOprActivityUnlockCond(eventId, pg.me) then
+		return
+	end
+
+	local phase = GameEventData[eventId].phase
+	local config = EventRainbowPhotoData[phase]
+	local activity = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.RainbowPhoto)
+	local base = activity and activity.activityBase
+
+	if not config or not base or base.activityId ~= eventId or base.activityPhase ~= phase or pg.me:isRainbowPhotoFinished(eventId) then
+		return
+	end
+
+	return eventId, config.petId, phase
+end
 
 ClientActivityUtils.REUNION_TRAINING_TASK_TYPE = {
 	final = 5002,
@@ -669,6 +690,20 @@ function ClientActivityUtils._getPuppetPhotoRedDotStyle(eventId)
 
 		if canGet and not hasGet then
 			return RedDotConst.RedDotStyle.REWARD
+		end
+	end
+
+	return RedDotConst.RedDotStyle.NONE
+end
+
+function ClientActivityUtils._getRainbowPhotoRedDotStyle(eventId)
+	if pg.me then
+		local taskGroups = ActivityUtils.getForeverTaskGroupIds(eventId) or {}
+
+		for _, taskGroupId in ipairs(taskGroups) do
+			if ClientActivityUtils.getCanGetRewardByTaskGroupId(taskGroupId) then
+				return RedDotConst.RedDotStyle.REWARD
+			end
 		end
 	end
 
@@ -2214,11 +2249,11 @@ function ClientActivityUtils.getFishingCaptureIrisRewardReceived()
 end
 
 ClientActivityUtils.FishingCaptureRedDotName = {
-	IrisStage = "IrisStage",
 	WeeklyItem = "WeeklyItem",
 	Weekly = "Weekly",
 	ShopUnlock = "ShopUnlock",
-	WindkissStage = "WindkissStage"
+	WindkissStage = "WindkissStage",
+	IrisStage = "IrisStage"
 }
 
 function ClientActivityUtils.getFishingCaptureWeeklyRedDotMarker(now)
@@ -2245,12 +2280,12 @@ function ClientActivityUtils.getFishingCaptureRedDotState(eventId)
 	local RedDotStyle = RedDotConst.RedDotStyle
 	local RedDotName = ClientActivityUtils.FishingCaptureRedDotName
 	local state = {
+		weeklyNew = false,
+		shopUnlockNew = false,
 		windkissStageNew = false,
 		irisStageNew = false,
 		canSeek = false,
 		canExchange = false,
-		weeklyNew = false,
-		shopUnlockNew = false,
 		rewardTaskIds = {},
 		style = RedDotStyle.NONE
 	}
@@ -2502,21 +2537,21 @@ function ClientActivityUtils.getFishingCaptureDayHourText(targetTime, formatKey)
 end
 
 ClientActivityUtils.WORLD_RACE_RATING_PAGE = {
+	B = 2,
 	A = 1,
 	S = 0,
-	Node = 3,
-	B = 2
+	Node = 3
 }
 ClientActivityUtils.WORLD_RACE_RESULT_PAGE = {
+	Fail = 1,
 	Win = 0,
-	End = 2,
-	Fail = 1
+	End = 2
 }
 ClientActivityUtils.WORLD_RACE_RATING_DESCRIPTION_KEY = {
+	B = "RACE_EVALUATE_DEMOTE",
 	A = "RACE_EVALUATE_S_KEEP_1",
 	S = "RACE_EVALUATE_S_KEEP_2",
-	Node = "RACE_EVALUATE_DEMOTE",
-	B = "RACE_EVALUATE_DEMOTE"
+	Node = "RACE_EVALUATE_DEMOTE"
 }
 
 function ClientActivityUtils.formatWorldRaceTime(seconds)
@@ -2566,6 +2601,10 @@ function ClientActivityUtils.getWorldRaceResultPage(result)
 	return ClientActivityUtils.WORLD_RACE_RESULT_PAGE.End
 end
 
+function ClientActivityUtils.getWorldRaceSelectedBuffId(trackId)
+	return pg.me.racingSelectedBuffIds and pg.me.racingSelectedBuffIds[trackId] or 0
+end
+
 function ClientActivityUtils.getWorldRaceBuffConfig(buffId)
 	local config = BuffConfigData[buffId]
 
@@ -2613,13 +2652,13 @@ function ClientActivityUtils.getWorldRaceBuffList(activityConfig)
 end
 
 ClientActivityUtils.WORLD_RACE_TRACK_LOCK = {
-	ACTIVITY_CONDITION = 6,
+	ACTIVITY_CLOSED = 1,
 	NONE = 0,
+	ACTIVITY_CONDITION = 6,
+	EXPLORE_NOT_FULL = 5,
 	BATTLE_NOT_FULL = 4,
 	NO_BUFF = 3,
-	MULTI_DAILY_CLOSED = 2,
-	ACTIVITY_CLOSED = 1,
-	EXPLORE_NOT_FULL = 5
+	MULTI_DAILY_CLOSED = 2
 }
 
 local WORLD_RACE_DEFAULT_TEAM_MEMBER_MAX = 4
@@ -2628,11 +2667,6 @@ local WORLD_RACE_TRACK_LOCK_TEXT_KEY = {
 	[ClientActivityUtils.WORLD_RACE_TRACK_LOCK.NO_BUFF] = "OPEN_WORLD_RACING_BUFF_SELECT",
 	[ClientActivityUtils.WORLD_RACE_TRACK_LOCK.BATTLE_NOT_FULL] = "OPEN_WORLD_RACING_EMPTY_TEAM",
 	[ClientActivityUtils.WORLD_RACE_TRACK_LOCK.EXPLORE_NOT_FULL] = "OPEN_WORLD_RACING_MISSING_EXPLORE_PET"
-}
-local WORLD_RACE_TEAM_PREPARE_TIP_TEXT_KEY = {
-	[NoticeDef.ERROR_RACING_NOT_SELECT_BUFF] = "OPEN_WORLD_RACING_TEAM_MEMBER_NO_BUFF",
-	[NoticeDef.ERROR_RACING_PETLIST_BAT_NOTFULL] = "OPEN_WORLD_RACING_TEAM_MEMBER_BATTLE_NOT_FULL",
-	[NoticeDef.ERROR_RACING_PETLIST_EXP_NOTFULL] = "OPEN_WORLD_RACING_TEAM_MEMBER_EXPLORE_NOT_FULL"
 }
 
 local function isWorldRacePetListFull(petList, requiredCount)
@@ -2653,14 +2687,123 @@ function ClientActivityUtils.getWorldRaceActivity()
 	return pg.me and pg.me.activityOpenWorldRacing
 end
 
+ClientActivityUtils.WORLD_RACE_REWARD_TAB = {
+	WEEKLY = 1,
+	ACHIEVEMENT = 2
+}
 ClientActivityUtils.WORLD_RACE_TASK_MODES = {
 	[ActivityConst.ActivityTaskSubType.WordRacingTask_Single] = WorldRaceDungeonConst.MODE.SINGLE,
-	[ActivityConst.ActivityTaskSubType.WordRacingTask_SingleProgess] = WorldRaceDungeonConst.MODE.SINGLE,
-	[ActivityConst.ActivityTaskSubType.WordRacingTask_Multi] = WorldRaceDungeonConst.MODE.MULTI,
-	[ActivityConst.ActivityTaskSubType.WordRacingTask_MultiProgess] = WorldRaceDungeonConst.MODE.MULTI
+	[ActivityConst.ActivityTaskSubType.WordRacingTask_Multi] = WorldRaceDungeonConst.MODE.MULTI
 }
 
-function ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId, mode)
+function ClientActivityUtils.getWorldRaceRewardTaskGroups(eventId)
+	local config = ActivateTasksData[eventId]
+	local weeklyTaskGroupId = config and config.weeklyTaskGroup
+	local foreverTaskGroupIds = config and config.foreverTaskGroup
+
+	if type(weeklyTaskGroupId) ~= "number" or weeklyTaskGroupId <= 0 or weeklyTaskGroupId % 1 ~= 0 then
+		logger:error("activate_tasks_data: id=%s, field=weeklyTaskGroup, positive task group id is required", tostring(eventId))
+
+		return nil
+	end
+
+	if not foreverTaskGroupIds or #foreverTaskGroupIds == 0 then
+		logger:error("activate_tasks_data: id=%s, field=foreverTaskGroup, achievement task groups are required", tostring(eventId))
+
+		return nil
+	end
+
+	local groups = {
+		{
+			taskGroupId = weeklyTaskGroupId,
+			taskType = ActivityConst.ActivityTaskType.Active_WeeklyTask,
+			tab = ClientActivityUtils.WORLD_RACE_REWARD_TAB.WEEKLY
+		}
+	}
+
+	for index, taskGroupId in ipairs(foreverTaskGroupIds) do
+		if type(taskGroupId) ~= "number" or taskGroupId <= 0 or taskGroupId % 1 ~= 0 then
+			logger:error("activate_tasks_data: id=%s, field=foreverTaskGroup[%s], positive task group id is required", tostring(eventId), tostring(index))
+
+			return nil
+		end
+
+		groups[#groups + 1] = {
+			taskGroupId = taskGroupId,
+			taskType = ActivityConst.ActivityTaskType.Active_AchievementTask,
+			tab = ClientActivityUtils.WORLD_RACE_REWARD_TAB.ACHIEVEMENT
+		}
+	end
+
+	return groups
+end
+
+function ClientActivityUtils.getWorldRaceRewardTaskMode(taskId, taskConfig, taskType)
+	if not taskConfig then
+		logger:error("event_task_data: id=%s, field=config, task config is missing", tostring(taskId))
+
+		return nil
+	end
+
+	local subType = taskConfig.actSubTaskType
+
+	if subType == ActivityConst.ActivityTaskSubType.WordRacingTask_SingleProgess or subType == ActivityConst.ActivityTaskSubType.WordRacingTask_MultiProgess then
+		return false
+	end
+
+	if taskConfig.actTaskType ~= taskType then
+		logger:error("event_task_data: id=%s, field=actTaskType, task type=%s does not match group type=%s", tostring(taskId), tostring(taskConfig.actTaskType), tostring(taskType))
+
+		return nil
+	end
+
+	if taskType == ActivityConst.ActivityTaskType.Active_WeeklyTask then
+		return 0
+	end
+
+	local mode = ClientActivityUtils.WORLD_RACE_TASK_MODES[subType]
+
+	if not mode then
+		logger:error("event_task_data: id=%s, field=actSubTaskType, invalid world racing task subtype=%s", tostring(taskId), tostring(subType))
+	end
+
+	return mode
+end
+
+function ClientActivityUtils.getWorldRaceNextWeeklyResetTime()
+	return TimeUtils.getAreaCurOrNextWeekResetTime(Time.secondCache, Utils.getWeekRefreshDayOfWeek(), Utils.getDayRefreshTime(), 0, 0)
+end
+
+function ClientActivityUtils.getWorldRaceWeeklyRedDotRecordKey(eventId)
+	return string.format("WorldRacingWeekly_%s_%s", tostring(eventId), tostring(ClientActivityUtils.getWorldRaceNextWeeklyResetTime()))
+end
+
+function ClientActivityUtils.refreshWorldRaceRewardRedDotState(eventId)
+	pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_REWARD_TAB, eventId, ClientActivityUtils.WORLD_RACE_REWARD_TAB.WEEKLY))
+	pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_REWARD, eventId))
+	pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, eventId))
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.EVENT_TAB1)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.EVENT_TAB2)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU_EVENT)
+end
+
+function ClientActivityUtils.clearWorldRaceWeeklyNew(eventId)
+	local recordKey = ClientActivityUtils.getWorldRaceWeeklyRedDotRecordKey(eventId)
+
+	if pg.me:getRedDotRecord(Const.CLIENT_KEY.EVENT_RED_DOT, recordKey, true) ~= true then
+		return false
+	end
+
+	local success = pg.me:setRedDotRecord(Const.CLIENT_KEY.EVENT_RED_DOT, recordKey, false)
+
+	if success then
+		ClientActivityUtils.refreshWorldRaceRewardRedDotState(eventId)
+	end
+
+	return success
+end
+
+function ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId, mode, rewardTab)
 	local activity = ClientActivityUtils.getWorldRaceActivity()
 	local activityBase = activity and activity.activityBase
 
@@ -2668,41 +2811,40 @@ function ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId, mode)
 		return RedDotConst.RedDotStyle.NONE
 	end
 
-	local taskGroupIds = ActivityUtils.getForeverTaskGroupIds(eventId)
+	local taskGroups = ClientActivityUtils.getWorldRaceRewardTaskGroups(eventId)
 
-	if not taskGroupIds or #taskGroupIds == 0 then
-		logger:error("activate_tasks_data: id=%s, field=foreverTaskGroup, world racing task groups are required", tostring(eventId))
-
+	if not taskGroups then
 		return RedDotConst.RedDotStyle.NONE
 	end
 
-	for _, taskGroupId in ipairs(taskGroupIds) do
-		local taskIds = ActivityUtils.getActTaskIdsByGroupId(taskGroupId)
+	for _, taskGroup in ipairs(taskGroups) do
+		local taskIds = ActivityUtils.getActTaskIdsByGroupId(taskGroup.taskGroupId)
 
 		if #taskIds == 0 then
-			logger:error("event_task_map_group_data: id=%s, field=taskIds, world racing task group is empty, eventId=%s", tostring(taskGroupId), tostring(eventId))
+			logger:error("event_task_map_group_data: id=%s, field=taskIds, world racing task group is empty, eventId=%s", tostring(taskGroup.taskGroupId), tostring(eventId))
 
 			return RedDotConst.RedDotStyle.NONE
 		end
 
 		for _, taskId in ipairs(taskIds) do
 			local taskCfg = ClientActivityUtils._getEventTaskDataWithWarn(taskId, "getWorldRaceRewardRedDotStyle")
+			local taskMode = ClientActivityUtils.getWorldRaceRewardTaskMode(taskId, taskCfg, taskGroup.taskType)
 
-			if not taskCfg then
+			if taskMode == nil then
 				return RedDotConst.RedDotStyle.NONE
 			end
 
-			local taskMode = ClientActivityUtils.WORLD_RACE_TASK_MODES[taskCfg.actSubTaskType]
-
-			if not taskMode then
-				logger:error("event_task_data: id=%s, field=actSubTaskType, invalid world racing task subtype=%s, eventId=%s", tostring(taskId), tostring(taskCfg.actSubTaskType), tostring(eventId))
-
-				return RedDotConst.RedDotStyle.NONE
-			end
-
-			if (not mode or taskMode == mode) and ClientActivityUtils.getCanGetRewardByTaskId(taskId) then
+			if taskMode ~= false and (not rewardTab or taskGroup.tab == rewardTab) and (not mode or taskMode == mode) and ClientActivityUtils.getCanGetRewardByTaskId(taskId) then
 				return RedDotConst.RedDotStyle.REWARD
 			end
+		end
+	end
+
+	if not mode and (not rewardTab or rewardTab == ClientActivityUtils.WORLD_RACE_REWARD_TAB.WEEKLY) then
+		local recordKey = ClientActivityUtils.getWorldRaceWeeklyRedDotRecordKey(eventId)
+
+		if pg.me:getRedDotRecord(Const.CLIENT_KEY.EVENT_RED_DOT, recordKey, true) == true then
+			return RedDotConst.RedDotStyle.NEW
 		end
 	end
 
@@ -2710,7 +2852,13 @@ function ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId, mode)
 end
 
 function ClientActivityUtils._getOpenWorldRacingRedDotStyle(eventId)
-	return ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId)
+	local rewardStyle = ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId)
+
+	if rewardStyle ~= RedDotConst.RedDotStyle.NONE then
+		return rewardStyle
+	end
+
+	return ClientActivityUtils.getWorldRaceTrackNewRedDotStyle(eventId)
 end
 
 function ClientActivityUtils.getWorldRaceActivityConfig(activity)
@@ -2726,6 +2874,153 @@ function ClientActivityUtils.getWorldRaceActivityConfig(activity)
 	local eventData = activityId and GameEventData[activityId]
 
 	return eventData and EventWorldRacingData[eventData.phase], activityId
+end
+
+function ClientActivityUtils.getWorldRaceTrackNewEntries(eventId)
+	local activity = ClientActivityUtils.getWorldRaceActivity()
+	local base = activity and activity.activityBase
+
+	if not base or base.activityId ~= eventId then
+		return nil
+	end
+
+	local eventConfig = GameEventData[eventId]
+	local phase = eventConfig and eventConfig.phase
+	local config = phase and EventWorldRacingData[phase]
+
+	if not config or not config.TrackIds then
+		logger:error("event_world_racing_data: id=%s, field=TrackIds, track groups are missing, eventId=%s", tostring(phase), tostring(eventId))
+
+		return nil
+	end
+
+	local timeRange, dailyOpenTime = ClientActivityUtils.getWorldRaceMultiDailyTimeRange(config)
+
+	if not timeRange then
+		return nil
+	end
+
+	local multiOpenOffset = dailyOpenTime - TimeUtils.getAreaDayBegin(Time.secondCache)
+	local forceOpen = ActivityUtils.getForceOprActivityOpen(eventId) == true
+	local entries = {}
+	local seen = {}
+
+	for mode = WorldRaceDungeonConst.MODE.SINGLE, WorldRaceDungeonConst.MODE.MULTI do
+		local trackIds = config.TrackIds[mode]
+
+		if not trackIds or #trackIds == 0 then
+			logger:error("event_world_racing_data: id=%s, field=TrackIds[%s], track group is missing or empty", tostring(phase), tostring(mode))
+
+			return nil
+		end
+
+		for index, trackId in ipairs(trackIds) do
+			local trackConfig = WorldRacingTrackData[trackId]
+
+			if not trackConfig or trackConfig.trackType ~= mode or seen[trackId] then
+				logger:error("event_world_racing_data: id=%s, field=TrackIds[%s][%s], " .. "world_racing_track_data[%s] is missing, duplicated or has a different trackType", tostring(phase), tostring(mode), tostring(index), tostring(trackId))
+
+				return nil
+			end
+
+			local openTime = Utils.getConfigTimeOfArea(trackConfig, "trackStartTime")
+
+			if not openTime or openTime <= 0 then
+				logger:error("world_racing_track_data: id=%s, field=trackStartTime, area opening time is missing or invalid", tostring(trackId))
+
+				return nil
+			end
+
+			local newTime = openTime
+
+			if mode == WorldRaceDungeonConst.MODE.MULTI then
+				newTime = math.max(openTime, TimeUtils.getAreaDayBegin(openTime) + multiOpenOffset)
+			end
+
+			entries[#entries + 1] = {
+				mode = mode,
+				trackId = trackId,
+				newTime = forceOpen and 0 or newTime,
+				recordKey = string.format("WorldRacingTrackNew_%s_%s_%s_%s", eventId, phase, mode, trackId)
+			}
+			seen[trackId] = true
+		end
+	end
+
+	return entries
+end
+
+function ClientActivityUtils.getWorldRaceTrackNewRedDotStyle(eventId, mode, trackId)
+	local entries = ClientActivityUtils.getWorldRaceTrackNewEntries(eventId)
+
+	if not entries or not ClientActivityUtils.isEventOpen(eventId) or not ActivityUtils.getOprActivityOpenCond(eventId) then
+		return RedDotConst.RedDotStyle.NONE
+	end
+
+	for _, entry in ipairs(entries) do
+		if (not mode or entry.mode == mode) and (not trackId or entry.trackId == trackId) and Time.secondCache >= entry.newTime and pg.me:getRedDotRecord(Const.CLIENT_KEY.EVENT_RED_DOT, entry.recordKey .. "_track", true) == true then
+			return RedDotConst.RedDotStyle.NEW
+		end
+	end
+
+	return RedDotConst.RedDotStyle.NONE
+end
+
+function ClientActivityUtils.refreshWorldRaceTrackNewRedDotState(eventId)
+	pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, eventId))
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.EVENT_TAB1)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.EVENT_TAB2)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU_EVENT)
+	facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)
+end
+
+function ClientActivityUtils.clearWorldRaceTrackNew(eventId, mode, trackId)
+	if not mode or not trackId then
+		logger:error("clearWorldRaceTrackNew: eventId=%s, mode=%s, trackId=%s, a specific track is required", tostring(eventId), tostring(mode), tostring(trackId))
+
+		return false
+	end
+
+	local entries = ClientActivityUtils.getWorldRaceTrackNewEntries(eventId)
+
+	if not entries or not ClientActivityUtils.isEventOpen(eventId) or not ActivityUtils.getOprActivityOpenCond(eventId) then
+		return false
+	end
+
+	local changed = false
+
+	for _, entry in ipairs(entries) do
+		if entry.mode == mode and entry.trackId == trackId and Time.secondCache >= entry.newTime then
+			local key = entry.recordKey .. "_track"
+
+			if pg.me:getRedDotRecord(Const.CLIENT_KEY.EVENT_RED_DOT, key, true) == true then
+				if not pg.me:setRedDotRecord(Const.CLIENT_KEY.EVENT_RED_DOT, key, false) then
+					return false
+				end
+
+				changed = true
+			end
+		end
+	end
+
+	if changed then
+		ClientActivityUtils.refreshWorldRaceTrackNewRedDotState(eventId)
+	end
+
+	return changed
+end
+
+function ClientActivityUtils.getWorldRaceNextTrackNewTime(eventId)
+	local entries = ClientActivityUtils.getWorldRaceTrackNewEntries(eventId)
+	local nextTime
+
+	for _, entry in ipairs(entries or EMPTY_TABLE) do
+		if entry.newTime > Time.secondCache and (not nextTime or nextTime > entry.newTime) then
+			nextTime = entry.newTime
+		end
+	end
+
+	return nextTime
 end
 
 function ClientActivityUtils.getWorldRaceOpenConditionText(conditionId)
@@ -2801,6 +3096,12 @@ function ClientActivityUtils.getWorldRaceMultiDailyTimeRange(activityConfig)
 end
 
 function ClientActivityUtils.isWorldRaceMultiDailyOpen(activityConfig)
+	local _, activityId = ClientActivityUtils.getWorldRaceActivityConfig()
+
+	if ActivityUtils.getForceOprActivityOpen(activityId) == true then
+		return true
+	end
+
 	local timeRange, openTimestamp, closeTimestamp = ClientActivityUtils.getWorldRaceMultiDailyTimeRange(activityConfig)
 
 	return timeRange ~= nil and TimeUtils.isInRangeTimestamp(openTimestamp, closeTimestamp)
@@ -2818,7 +3119,7 @@ function ClientActivityUtils.getWorldRaceMultiDailyOpenTimeTip(activityConfig)
 	return pg.getFormatText(pg.getGameString("OPEN_WORLD_RACING_TRACK_TIME_LIMIT_TIP"), TimeUtils.timeStringToHM(timeRange[1]), endTimeText)
 end
 
-function ClientActivityUtils.getWorldRaceTrackLockReason(trackId, dungeonSceneId)
+function ClientActivityUtils.getWorldRaceTrackLockReason(trackId, dungeonSceneId, checkPreparation)
 	local LOCK = ClientActivityUtils.WORLD_RACE_TRACK_LOCK
 	local trackConfig = trackId and WorldRacingTrackData[trackId]
 
@@ -2858,7 +3159,17 @@ function ClientActivityUtils.getWorldRaceTrackLockReason(trackId, dungeonSceneId
 		return LOCK.MULTI_DAILY_CLOSED
 	end
 
-	if (pg.me.racingSelectedBuffId or 0) == 0 then
+	if checkPreparation == false then
+		return LOCK.NONE
+	end
+
+	return ClientActivityUtils.getWorldRacePlayerPrepareLockReason(trackId)
+end
+
+function ClientActivityUtils.getWorldRacePlayerPrepareLockReason(trackId)
+	local LOCK = ClientActivityUtils.WORLD_RACE_TRACK_LOCK
+
+	if ClientActivityUtils.getWorldRaceSelectedBuffId(trackId) == 0 then
 		return LOCK.NO_BUFF
 	end
 
@@ -2896,53 +3207,37 @@ function ClientActivityUtils.isWorldRaceTeamReady(trackId)
 	end
 
 	local trackKey = tostring(trackId)
-	local teamReady = true
-	local memberTipKeys = {}
+	local notReadyCount = 0
 
 	for uid, memberInfo in pairs(membersInfo) do
 		if uid ~= player.uid then
 			local state = memberInfo.racingPrepareState
 
-			if memberInfo.online ~= true or not state or state.activityId ~= base.activityId or state.activityPhase ~= base.activityPhase or not state.trackResults or state.trackResults[trackKey] == nil then
+			if memberInfo.online ~= true or not state or state.activityId ~= base.activityId or state.activityPhase ~= base.activityPhase then
+				return false
+			end
+
+			if state.openConditionResult == NoticeDef.ERROR_RACING_TEAMER_NOTCOND then
+				return false, pg.getGameString("MATCHING_LEVELRESTRICTION")
+			end
+
+			if state.openConditionResult ~= NoticeDef.SUCCESS or not state.trackResults or state.trackResults[trackKey] == nil then
 				return false
 			end
 
 			local result = state.trackResults[trackKey]
 
 			if result ~= NoticeDef.SUCCESS then
-				teamReady = false
-				memberTipKeys[uid] = WORLD_RACE_TEAM_PREPARE_TIP_TEXT_KEY[result]
+				notReadyCount = notReadyCount + 1
 			end
 		end
 	end
 
-	if teamReady then
+	if notReadyCount == 0 then
 		return true
 	end
 
-	if not teamInfo.sortList then
-		logger:error("isWorldRaceTeamReady: teamInfo.sortList is missing, teamId=%s, trackId=%s", tostring(teamInfo.teamId), tostring(trackId))
-
-		return false
-	end
-
-	for _, uid in ipairs(teamInfo.sortList) do
-		local textKey = memberTipKeys[uid]
-
-		if textKey then
-			local playerName = membersInfo[uid].playerName
-
-			if not playerName or playerName == "" then
-				logger:error("isWorldRaceTeamReady: teamInfo.membersInfo.playerName is missing, " .. "teamId=%s, uid=%s, trackId=%s", tostring(teamInfo.teamId), tostring(uid), tostring(trackId))
-
-				return false
-			end
-
-			return false, pg.getFormatText(pg.getGameString(textKey), playerName)
-		end
-	end
-
-	return false
+	return false, pg.getFormatText(pg.getGameString("OPEN_WORLD_RACING_MEMBER_NOT_READY"), notReadyCount)
 end
 
 function ClientActivityUtils.getWorldRaceTeamMemberMax(dungeonSceneId)
@@ -2954,6 +3249,12 @@ function ClientActivityUtils.getWorldRaceTeamMemberMax(dungeonSceneId)
 end
 
 function ClientActivityUtils.getWorldRaceTrackOpenTimeTip(trackId)
+	local _, activityId = ClientActivityUtils.getWorldRaceActivityConfig()
+
+	if ActivityUtils.getForceOprActivityOpen(activityId) == true then
+		return nil
+	end
+
 	local trackConfig = trackId and WorldRacingTrackData[trackId]
 	local openTime = trackConfig and Utils.getConfigTimeOfArea(trackConfig, "trackStartTime")
 

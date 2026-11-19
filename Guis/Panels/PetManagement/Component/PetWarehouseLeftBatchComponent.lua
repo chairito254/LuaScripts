@@ -153,6 +153,11 @@ function PetWarehouseLeftBatchComponent:onContentLoaded(content)
 	self:bindButton(self.selectButton, function()
 		self:toggleFirst()
 	end)
+
+	if NotNil(self.releaseButton) and self.releaseButton.SetGamepadLongPress then
+		self.releaseButton:SetGamepadLongPress("Raw/GamepadButtonWest", nil, 0, nil)
+	end
+
 	self:bindButton(self.releaseButton, function()
 		local version = self.sessionVersion
 		local selectedIds = {}

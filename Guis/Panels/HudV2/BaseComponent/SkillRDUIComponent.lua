@@ -321,8 +321,8 @@ function SkillRDUIComponent:initSkillListNecessaryTable()
 	qSkillInfo.visible = self:_getCombatSkillVisible("Q")
 	eSkillInfo.visible = self:_getCombatSkillVisible("E")
 	self.finalSkillInfo = {
-		isFinalSkill = true,
-		enableLuaStateCache = true
+		enableLuaStateCache = true,
+		isFinalSkill = true
 	}
 	self.skillIntensityDatas = {}
 	self.skillIntensityTimer = {}
@@ -707,6 +707,13 @@ function SkillRDUIComponent:refreshSkillUIVisible()
 	end
 
 	local combatVisible = visible and not self.exploreSkillOnly
+	local isRacing = pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType)
+
+	self.uWidget:TryChangePage("Line", isRacing and 1 or 0)
+
+	if isRacing then
+		combatVisible = visible
+	end
 
 	if self.combatSkillUIVisible ~= combatVisible then
 		self.combatSkillUIVisible = combatVisible
@@ -731,6 +738,14 @@ function SkillRDUIComponent:getSkillUIVisible()
 	end
 
 	if self.ctrl and self.ctrl:isInExploreMode() and not self.exploreSkillOnly then
+		local exploreBtn = self.ctrl.exploreBtn
+		local isSwimming = exploreBtn and exploreBtn.exploreModeState == exploreBtn.EXPLORE_TYPE.Swim
+		local isRacingDungeon = pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType)
+
+		if isRacingDungeon and isSwimming then
+			return true
+		end
+
 		return false
 	end
 

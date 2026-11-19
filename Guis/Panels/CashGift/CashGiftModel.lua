@@ -146,7 +146,13 @@ function CashGiftModel:getSuitOrGiftItemList()
 	end
 
 	if self:isSuit() then
-		return ClientCashShopUtils.getSuitAppearanceItems(info.itemId, self._receiverGender) or {}
+		local items = ClientCashShopUtils.getSuitAppearanceItems(info.itemId, self._receiverGender) or {}
+
+		for _, item in ipairs(items) do
+			item.skipConditionConvert = true
+		end
+
+		return items
 	elseif self:isGiftBox() then
 		local giftData = ShopmallGiftData[info.itemId]
 
@@ -157,11 +163,12 @@ function CashGiftModel:getSuitOrGiftItemList()
 		local list = {}
 
 		for _, item in ipairs(giftData.FixItems) do
-			local itemId = ClientCashShopUtils.getGenderConvertedItemId(item[1], self._receiverGender) or item[1]
+			local itemId, genderConverted = ClientCashShopUtils.getGenderConvertedItemId(item[1], self._receiverGender)
 
 			list[#list + 1] = {
-				id = itemId,
-				num = item[2]
+				id = itemId or item[1],
+				num = item[2],
+				skipConditionConvert = genderConverted == true
 			}
 		end
 

@@ -17,6 +17,8 @@ local QuestConst = require("Common.Const.QuestConst")
 local HomeSeasonMutationCollectionData = require("Data.home_season_mutation_collection_data")
 local HomeSeasonMutationCollectionRewardData = require("Data.home_season_mutation_collection_reward_data")
 local HomeSeasonDailyTaskData = require("Data.home_season_daily_task_data")
+local HomeSeasonConstructionData = require("Data.home_season_construction_combined_reward_data")
+local HomeSeasonConstructionRewardData = require("Data.home_season_construction_reward_data")
 local ActivityConst = require("Common.Const.ActivityConst")
 local RedDotUtils = require("Utils.RedDotUtils")
 local ItemSourceData = require("Data.item_source_data")
@@ -138,6 +140,245 @@ function HomeSeasonUtils.hasReceivableHomeSeasonDailyTaskReward(player, seasonId
 			if (pendingRewardCount > 0 or isCurrentStage) and (pendingRewardCount > 0 or taskStateMap[taskId] == ActivityConst.TaskState.Finihed_CanRecv) then
 				return true
 			end
+		end
+	end
+
+	return false
+end
+
+function HomeSeasonUtils.isHomeSeasonStationBuildStage(seasonId, stageId)
+	local stageInfo = HomeSeasonStageData[stageId]
+
+	if not stageInfo or stageInfo.seasonId ~= seasonId then
+		return false
+	end
+
+	for _, config in pairs(HomeSeasonConstructionData) do
+		for _, configuredStageId in ipairs(config.stageIds) do
+			if configuredStageId == stageId then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+function HomeSeasonUtils.getHomeSeasonConstructionStage(state, seasonStageId)
+	local totalConstruction = (tonumber(state and state.campConstruction) or 0) + (tonumber(state and state.submitConstruction) or 0)
+	local currentConfig, currentThreshold, finalConfig
+	local finalThreshold = 0
+	local stageIndex = 1
+	local stageCount = 0
+
+	for _, config in pairs(HomeSeasonConstructionData) do
+		for _, configuredStageId in ipairs(config.stageIds) do
+			if configuredStageId == seasonStageId then
+				local threshold = tonumber(config.needCampConstruction) or 0
+
+				stageCount = stageCount + 1
+
+				if threshold <= totalConstruction then
+					stageIndex = stageIndex + 1
+				end
+
+				if finalThreshold < threshold then
+					finalConfig = config
+					finalThreshold = threshold
+				end
+
+				if totalConstruction < threshold and (not currentThreshold or threshold < currentThreshold) then
+					currentConfig = config
+					currentThreshold = threshold
+				end
+
+				break
+			end
+		end
+	end
+
+	return currentConfig or finalConfig, totalConstruction, finalThreshold, math.min(stageIndex, stageCount)
+end
+
+function HomeSeasonUtils.getStationChangeConfirmText(player)
+	if not HomeSeasonUtils.isSeasonAvailable(player) then
+		return nil
+	end
+
+	if not HomeSeasonUtils.isHomeSeasonStationBuildStage(player.homeSeasonId, player.homeSeasonStageId) then
+		return nil
+	end
+
+	return pg.getGameString("HOME_SEASON_STATION_CHANGE_CONFIRM")
+end
+
+function HomeSeasonUtils.copyHomeSeasonMemberConstructionMap(memberMap)
+	if not Utils.isTable(memberMap) then
+		return nil
+	end
+
+	local copied = {}
+
+	for uid, contribution in pairs(memberMap) do
+		copied[tonumber(uid) or uid] = tonumber(contribution) or 0
+	end
+
+	return copied
+end
+
+function HomeSeasonUtils.addStationResidentUid(uids, uid)
+	if uid == nil or uid == "" then
+		return
+	end
+
+	local numberUid = tonumber(uid)
+
+	if numberUid == 0 then
+		return
+	end
+
+	uids[tostring(numberUid or uid)] = numberUid or uid
+end
+
+function HomeSeasonUtils.collectStationResidentUids(player)
+	local uids = {}
+	local space = pg.space
+
+	if player and space and space.isHomeCamp and space:isHomeCamp() and space:isSelfHomeCamp(player) then
+		if Utils.isTable(space.campCarCreatedMap) then
+			for rawUid, entId in pairs(space.campCarCreatedMap) do
+				local carEnt = entId and pg.getEntity(entId)
+				local uid = carEnt and not carEnt.destroyed and carEnt.ownerUid or rawUid
+
+				HomeSeasonUtils.addStationResidentUid(uids, uid)
+			end
+		end
+
+		return uids
+	end
+
+	if player and player.getPlayerHomeCampInfo then
+		local campInfo = player:getPlayerHomeCampInfo()
+		local carList = campInfo and campInfo.carList
+
+		if Utils.isTable(carList) then
+			for _, carInfo in pairs(carList) do
+				if Utils.isTable(carInfo) then
+					HomeSeasonUtils.addStationResidentUid(uids, carInfo.playerUid)
+				end
+			end
+		end
+
+		local loginUids = campInfo and campInfo.lineInfo and campInfo.lineInfo.loginUids
+
+		if Utils.isTable(loginUids) then
+			for _, loginUid in pairs(loginUids) do
+				HomeSeasonUtils.addStationResidentUid(uids, loginUid)
+			end
+		end
+	end
+
+	return uids
+end
+
+function HomeSeasonUtils.mergeStationResidentMembers(player, memberMap)
+	local contributions = HomeSeasonUtils.copyHomeSeasonMemberConstructionMap(memberMap) or {}
+	local residents = HomeSeasonUtils.collectStationResidentUids(player)
+	local merged = {}
+
+	for _, uid in pairs(residents) do
+		merged[uid] = contributions[uid] or contributions[tostring(uid)] or 0
+	end
+
+	return merged
+end
+
+function HomeSeasonUtils.isSameHomeSeasonId(left, right)
+	if left == right then
+		return true
+	end
+
+	local leftNumber = tonumber(left)
+	local rightNumber = tonumber(right)
+
+	return leftNumber ~= nil and leftNumber == rightNumber
+end
+
+function HomeSeasonUtils.getVisibleHomeSeasonConstruction(player, seasonId, stationId)
+	if not player then
+		return nil
+	end
+
+	seasonId = tonumber(seasonId or player.homeSeasonId) or 0
+	stationId = tonumber(stationId or player.curCampStaticId) or 0
+
+	local space = pg.space
+	local state = space and space.homeSeasonConstructionState
+
+	if state and space:isHomeCamp() and space:isSelfHomeCamp(player) and HomeSeasonUtils.isSameHomeSeasonId(state.seasonId, seasonId) and (stationId == 0 or HomeSeasonUtils.isSameHomeSeasonId(space.staticId, stationId)) then
+		return state, space.homeSeasonMemberConstructionMap
+	end
+
+	state = player.homeSeasonConstructionState
+
+	if not state or not HomeSeasonUtils.isSameHomeSeasonId(state.seasonId, seasonId) then
+		return nil
+	end
+
+	local playerStationId = tonumber(player.curCampStaticId) or 0
+
+	if stationId ~= 0 and playerStationId ~= 0 and not HomeSeasonUtils.isSameHomeSeasonId(playerStationId, stationId) then
+		return nil
+	end
+
+	return state, player.homeSeasonMemberConstructionMap
+end
+
+function HomeSeasonUtils.hasReceivableHomeSeasonStationReward(player, seasonId)
+	seasonId = seasonId or player and player.homeSeasonId or 0
+
+	if not HomeSeasonUtils.isSeasonAvailable(player) or player.homeSeasonId ~= seasonId then
+		return false
+	end
+
+	local state = HomeSeasonUtils.getVisibleHomeSeasonConstruction(player, seasonId, player.curCampStaticId)
+	local stageId = player.homeSeasonStageId
+	local stationConstruction = state and (tonumber(state.campConstruction) or 0) + (tonumber(state.submitConstruction) or 0) or 0
+	local personalConstruction = (tonumber(player.homeSeasonSubmitConstruction) or 0) + math.max(0, tonumber(player.homeSeasonCampFurnitureConstruction) or 0)
+	local combinedState = player.homeSeasonCombinedRewardState or EMPTY_TABLE
+
+	for rewardId, config in pairs(HomeSeasonConstructionData) do
+		if HomeSeasonUtils.isConfigInSeasonStage(config, stageId) and combinedState[rewardId] ~= 1 and stationConstruction >= (tonumber(config.needCampConstruction) or 0) and personalConstruction >= (tonumber(config.needPersonalConstruction) or 0) then
+			return true
+		end
+	end
+
+	local personalState = player.homeSeasonConstructionRewardState or EMPTY_TABLE
+	local bigRewardThreshold
+
+	for rewardId, config in pairs(HomeSeasonConstructionRewardData) do
+		if HomeSeasonUtils.isConfigInSeasonStage(config, stageId) and tonumber(config.isBigReward) == 1 and personalState[rewardId] ~= 1 then
+			local threshold = tonumber(config.needPersonalConstruction) or 0
+
+			if not bigRewardThreshold or threshold < bigRewardThreshold then
+				bigRewardThreshold = threshold
+			end
+		end
+	end
+
+	for rewardId, config in pairs(HomeSeasonConstructionRewardData) do
+		if HomeSeasonUtils.isConfigInSeasonStage(config, stageId) and personalState[rewardId] ~= 1 and (not bigRewardThreshold or bigRewardThreshold >= (tonumber(config.needPersonalConstruction) or 0)) and personalConstruction >= (tonumber(config.needPersonalConstruction) or 0) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function HomeSeasonUtils.isConfigInSeasonStage(config, seasonStageId)
+	for _, configuredStageId in ipairs(config.stageIds or EMPTY_TABLE) do
+		if configuredStageId == seasonStageId then
+			return true
 		end
 	end
 
@@ -274,7 +515,7 @@ function HomeSeasonUtils.getTraceableHomeSeasonQuestId(player, questId, visitedQ
 	local questConfig = QuestUtils.getQuestConfig(questId)
 
 	for _, preQuestIds in pairs(questConfig and questConfig.preQuests or {}) do
-		if type(preQuestIds) == "table" then
+		if Utils.isTable(preQuestIds) then
 			for _, preQuestId in ipairs(preQuestIds) do
 				local traceQuestId = HomeSeasonUtils.getTraceableHomeSeasonQuestId(player, preQuestId, visitedQuestIds)
 
@@ -465,8 +706,10 @@ function HomeSeasonUtils.markHomeSeasonModuleEntryViewed(player, redDotPath)
 	return player:setRedDotRecord(Const.CLIENT_KEY.EVENT_RED_DOT, redDotPath, false)
 end
 
-function HomeSeasonUtils.getHomeSeasonModuleRedDotPath(seasonId, moduleType)
-	if moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.DAILY_QUEST then
+function HomeSeasonUtils.getHomeSeasonModuleRedDotPath(seasonId, moduleType, moduleId)
+	if moduleId == Const.HOMELAND_SEASON_MODULE_ID.STATION_BUILD then
+		return string.format(RedDotConst.RedDotPath.HOME_SEASON_STATION_BUILD_ENTRY, seasonId)
+	elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.DAILY_QUEST then
 		return string.format(RedDotConst.RedDotPath.HOME_SEASON_DAILY_QUEST_ENTRY, seasonId)
 	elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.ITEM_COLLECT then
 		return string.format(RedDotConst.RedDotPath.HOME_SEASON_ITEM_COLLECT_ENTRY, seasonId)
@@ -514,7 +757,11 @@ function HomeSeasonUtils.getHomeSeasonModuleRedDotStyle(player, seasonId, module
 		return RedDotConst.RedDotStyle.NONE
 	end
 
-	if moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.DAILY_QUEST then
+	if moduleId == Const.HOMELAND_SEASON_MODULE_ID.STATION_BUILD then
+		if HomeSeasonUtils.hasReceivableHomeSeasonStationReward(player, seasonId) then
+			return RedDotConst.RedDotStyle.REWARD
+		end
+	elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.DAILY_QUEST then
 		if HomeSeasonUtils.hasReceivableHomeSeasonDailyTaskReward(player, seasonId) then
 			return RedDotConst.RedDotStyle.REWARD
 		end
@@ -528,7 +775,7 @@ function HomeSeasonUtils.getHomeSeasonModuleRedDotStyle(player, seasonId, module
 		end
 	end
 
-	redDotPath = redDotPath or HomeSeasonUtils.getHomeSeasonModuleRedDotPath(seasonId, moduleType)
+	redDotPath = redDotPath or HomeSeasonUtils.getHomeSeasonModuleRedDotPath(seasonId, moduleType, moduleId)
 
 	if HomeSeasonUtils.isHomeSeasonModuleEntryNew(player, redDotPath) then
 		return RedDotConst.RedDotStyle.NEW

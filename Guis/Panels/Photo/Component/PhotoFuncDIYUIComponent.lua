@@ -8,6 +8,7 @@ local DIYData = require("Data.photo_diy_data")
 local lume = require("Core.Common.lume")
 local AddressDataConst = require("Const.AddressDataConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local PhotographyAssetRedDotUtils = require("Utils.PhotographyAssetRedDotUtils")
 local RedDotConst = require("Const.RedDotConst")
@@ -166,14 +167,15 @@ function PhotoFuncDIYUIComponent:InitDIY()
 	self.framePrefabResources = {}
 	self.frameInstanceUids = {}
 	self.instanceUidFrames = {}
+	self.consoleFrameKeyLists = {}
+	self.consoleFrameKeyListOffsets = {}
 	self.curSelectFrame = nil
 	self.curSelectRootButton = nil
 	self.curTab = nil
 	self.gamepadStick = Vector2(0, 0)
-	self.gamepadLBHeld = false
-	self.gamepadRBHeld = false
+	self.gamepadDPadLeftHeld = false
+	self.gamepadDPadRightHeld = false
 	self.gamepadLTHeld = false
-	self.gamepadRTHeld = false
 	self.gamepadRotateDir = 0
 	self.gamepadScaleDir = 0
 
@@ -215,7 +217,7 @@ function PhotoFuncDIYUIComponent:InitDIY()
 		local objectReference = button:GetComponent("ObjectReference")
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 
-		iconUImage.url = data.icon or data.res
+		iconUImage.url = LuaUIUtils.getConditionConvertedImage(data.icon or data.res)
 
 		local isUnLock = PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.DIY, data.id)
 		local itemPath = PhotographyAssetRedDotUtils.getItemPath(PhotographyAssetRedDotUtils.AssetType.DIY, data.type, data.id)
@@ -458,7 +460,7 @@ function PhotoFuncDIYUIComponent:setFrameContent(obj, objectReference, res)
 
 		iconUImage:SetActive(true)
 
-		iconUImage.url = res
+		iconUImage.url = LuaUIUtils.getConditionConvertedImage(res)
 	end
 
 	obj:GetComponent("RectTransform").sizeDelta = Vector2(frameSize, frameSize)
@@ -478,6 +480,7 @@ function PhotoFuncDIYUIComponent:createFrame(data, instanceUid, skipSelect)
 	local objInfo = self.view:addPrefabWithPathSync(self.ctrl.dIYRootRectTransform, AddressDataConst.PHOTO_DIY_FRAME)
 	local obj = objInfo.gameObject
 	local rect = obj:GetComponent("RectTransform")
+	local keyList = obj.transform:Find("KeyList")
 	local objectReference = obj:GetComponent("ObjectReference")
 	local btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")
 	local btnZoomUWidget = objectReference:GetRefValue("btnZoomUWidget")
@@ -491,8 +494,11 @@ function PhotoFuncDIYUIComponent:createFrame(data, instanceUid, skipSelect)
 	self.frameInstanceUids[obj] = instanceUid
 	self.instanceUidFrames[instanceUid] = obj
 
+	self:cacheConsoleKeyList(obj, rect, keyList)
+
 	if skipSelect then
 		rootUButton:TryChangePage("Status", 1)
+		rootUButton:TryChangePage("KeyList", 0)
 	else
 		self:onSelectFrame(obj)
 	end
@@ -508,6 +514,7 @@ function PhotoFuncDIYUIComponent:createFrame(data, instanceUid, skipSelect)
 		local localPosition = rect.localPosition
 
 		constrainFramePosition(rect, self.ctrl.dIYRootRectTransform, localPosition.x, localPosition.y)
+		self:refreshConsoleKeyListPos(obj)
 	end
 
 	function rootUButton.luaEndDrag()
@@ -545,6 +552,8 @@ function PhotoFuncDIYUIComponent:createFrame(data, instanceUid, skipSelect)
 			btnZoomUWidget.transform.localScale = btnZoomUWidget.transform.localScale / scaleRatio
 			btnRotateUButton.transform.localScale = btnRotateUButton.transform.localScale / scaleRatio
 		end
+
+		self:refreshConsoleKeyListPos(obj)
 	end
 
 	function btnRotateUButton.luaEndDrag()
@@ -571,6 +580,8 @@ function PhotoFuncDIYUIComponent:createFrame(data, instanceUid, skipSelect)
 			rootUButton.transform.localScale.y = 0.31
 			rootUButton.transform.localScale.z = 0.31
 
+			self:refreshConsoleKeyListPos(obj)
+
 			return
 		end
 
@@ -586,6 +597,8 @@ function PhotoFuncDIYUIComponent:createFrame(data, instanceUid, skipSelect)
 			btnZoomUWidget.transform.localScale = btnZoomUWidget.transform.localScale / fitScale
 			btnRotateUButton.transform.localScale = btnRotateUButton.transform.localScale / fitScale
 		end
+
+		self:refreshConsoleKeyListPos(obj)
 	end
 
 	function btnZoomUWidget.luaEndDrag()
@@ -701,6 +714,9 @@ function PhotoFuncDIYUIComponent:refreshCanFocusStickState()
 		pg.global.navMgr:PopFocusGroup()
 	end
 
+	local isFrameEditing = self:isDIYTabActive() and not IsNil(self.curSelectFrame)
+
+	pg.global.navMgr:SetConsoleBarState("DIYFrameEditing", isFrameEditing)
 	pg.global.navMgr:SetConsoleBarState("CanFocusStick", self:canFocusOnStick())
 end
 
@@ -746,38 +762,38 @@ function PhotoFuncDIYUIComponent:initGamepad()
 		end
 	end
 
-	local lbBind = KeyBindingPro.GetOrAddKeyBindingByName(root, "PhotoDIY_LB")
+	local dpadLeftBind = KeyBindingPro.GetOrAddKeyBindingByName(root, "PhotoDIY_DPadLeft")
 
-	lbBind.isVirtual = true
-	lbBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftShoulder
+	dpadLeftBind.isVirtual = true
+	dpadLeftBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadDPadLeft
 
-	function lbBind.luaTrigger(inputInfo)
+	function dpadLeftBind.luaTrigger(inputInfo)
 		if not self:isDIYFrameFocused() then
-			self.gamepadLBHeld = false
-			self.gamepadRotateDir = (self.gamepadRBHeld and 1 or 0) - (self.gamepadLBHeld and 1 or 0)
+			self.gamepadDPadLeftHeld = false
+			self.gamepadRotateDir = (self.gamepadDPadRightHeld and 1 or 0) - (self.gamepadDPadLeftHeld and 1 or 0)
 
 			return true
 		end
 
-		self.gamepadLBHeld = inputInfo.phase == "Performed" and inputInfo.isPressed == true
-		self.gamepadRotateDir = (self.gamepadRBHeld and 1 or 0) - (self.gamepadLBHeld and 1 or 0)
+		self.gamepadDPadLeftHeld = inputInfo.phase == "Performed" and inputInfo.isPressed == true
+		self.gamepadRotateDir = (self.gamepadDPadRightHeld and 1 or 0) - (self.gamepadDPadLeftHeld and 1 or 0)
 	end
 
-	local rbBind = KeyBindingPro.GetOrAddKeyBindingByName(root, "PhotoDIY_RB")
+	local dpadRightBind = KeyBindingPro.GetOrAddKeyBindingByName(root, "PhotoDIY_DPadRight")
 
-	rbBind.isVirtual = true
-	rbBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadRightShoulder
+	dpadRightBind.isVirtual = true
+	dpadRightBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadDPadRight
 
-	function rbBind.luaTrigger(inputInfo)
+	function dpadRightBind.luaTrigger(inputInfo)
 		if not self:isDIYFrameFocused() then
-			self.gamepadRBHeld = false
-			self.gamepadRotateDir = (self.gamepadRBHeld and 1 or 0) - (self.gamepadLBHeld and 1 or 0)
+			self.gamepadDPadRightHeld = false
+			self.gamepadRotateDir = (self.gamepadDPadRightHeld and 1 or 0) - (self.gamepadDPadLeftHeld and 1 or 0)
 
 			return true
 		end
 
-		self.gamepadRBHeld = inputInfo.phase == "Performed" and inputInfo.isPressed == true
-		self.gamepadRotateDir = (self.gamepadRBHeld and 1 or 0) - (self.gamepadLBHeld and 1 or 0)
+		self.gamepadDPadRightHeld = inputInfo.phase == "Performed" and inputInfo.isPressed == true
+		self.gamepadRotateDir = (self.gamepadDPadRightHeld and 1 or 0) - (self.gamepadDPadLeftHeld and 1 or 0)
 	end
 
 	local ltBind = KeyBindingPro.GetOrAddKeyBindingByName(root, "PhotoDIY_LT")
@@ -788,36 +804,17 @@ function PhotoFuncDIYUIComponent:initGamepad()
 	function ltBind.luaTrigger(inputInfo)
 		if not self:isDIYFrameFocused() then
 			self.gamepadLTHeld = false
-			self.gamepadScaleDir = (self.gamepadRTHeld and 1 or 0) - (self.gamepadLTHeld and 1 or 0)
 
 			return true
 		end
 
 		self.gamepadLTHeld = inputInfo.phase == "Performed" and inputInfo.isPressed == true
-		self.gamepadScaleDir = (self.gamepadRTHeld and 1 or 0) - (self.gamepadLTHeld and 1 or 0)
-	end
-
-	local rtBind = KeyBindingPro.GetOrAddKeyBindingByName(root, "PhotoDIY_RT")
-
-	rtBind.isVirtual = true
-	rtBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadRightTrigger
-
-	function rtBind.luaTrigger(inputInfo)
-		if not self:isDIYFrameFocused() then
-			self.gamepadRTHeld = false
-			self.gamepadScaleDir = (self.gamepadRTHeld and 1 or 0) - (self.gamepadLTHeld and 1 or 0)
-
-			return true
-		end
-
-		self.gamepadRTHeld = inputInfo.phase == "Performed" and inputInfo.isPressed == true
-		self.gamepadScaleDir = (self.gamepadRTHeld and 1 or 0) - (self.gamepadLTHeld and 1 or 0)
 	end
 
 	local focusStickBind = KeyBindingPro.GetOrAddKeyBindingByName(root, "PhotoDIY_FocusStick")
 
 	focusStickBind.isVirtual = true
-	focusStickBind.actionPath = self.ctrl.getDIYFocusStickActionPath and self.ctrl:getDIYFocusStickActionPath() or HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth
+	focusStickBind.actionPath = self.ctrl.getDIYFocusStickActionPath and self.ctrl:getDIYFocusStickActionPath() or HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect
 
 	function focusStickBind.luaTrigger(inputInfo)
 		if inputInfo.phase ~= "Performed" then
@@ -867,7 +864,17 @@ function PhotoFuncDIYUIComponent:gamepadTick()
 	local moved = false
 	local sx, sy = self.gamepadStick.x, self.gamepadStick.y
 
-	if math.abs(sx) > GAMEPAD_STICK_DEADZONE or math.abs(sy) > GAMEPAD_STICK_DEADZONE then
+	self.gamepadScaleDir = 0
+
+	if self.gamepadLTHeld then
+		if sy > GAMEPAD_STICK_DEADZONE then
+			self.gamepadScaleDir = 1
+		elseif sy < -GAMEPAD_STICK_DEADZONE then
+			self.gamepadScaleDir = -1
+		end
+	end
+
+	if not self.gamepadLTHeld and (math.abs(sx) > GAMEPAD_STICK_DEADZONE or math.abs(sy) > GAMEPAD_STICK_DEADZONE) then
 		local cur = rect.localPosition
 
 		rect.localPosition = Vector3(cur.x + sx * GAMEPAD_MOVE_SPEED * dt, cur.y + sy * GAMEPAD_MOVE_SPEED * dt, cur.z)
@@ -909,6 +916,8 @@ function PhotoFuncDIYUIComponent:gamepadTick()
 				constrainFramePosition(rect, self.ctrl.dIYRootRectTransform, cur.x, cur.y)
 			end
 
+			self:refreshConsoleKeyListPos(self.curSelectFrame)
+
 			if self.ctrl.scheduleHistoryStep then
 				self.ctrl:scheduleHistoryStep("diy_transform", 0.2)
 			end
@@ -944,6 +953,10 @@ function PhotoFuncDIYUIComponent:gamepadTick()
 		constrainFramePosition(rect, self.ctrl.dIYRootRectTransform, cur.x, cur.y)
 	end
 
+	if changed then
+		self:refreshConsoleKeyListPos(self.curSelectFrame)
+	end
+
 	if changed and self.ctrl.scheduleHistoryStep then
 		self.ctrl:scheduleHistoryStep("diy_transform", 0.2)
 	end
@@ -959,12 +972,16 @@ function PhotoFuncDIYUIComponent:onSelectFrame(obj)
 		local rootUButton = objectReference:GetRefValue("rootUButton")
 
 		rootUButton:TryChangePage("Status", 1)
+		rootUButton:TryChangePage("KeyList", 0)
+		rootUButton:RemoveLuaGamepadHotkey()
 	end
 
 	self.curSelectFrame = obj
 
 	if obj == nil then
 		self.curSelectRootButton = nil
+
+		self:refreshCanFocusStickState()
 
 		return
 	end
@@ -973,8 +990,22 @@ function PhotoFuncDIYUIComponent:onSelectFrame(obj)
 	local rootUButton = objectReference:GetRefValue("rootUButton")
 
 	rootUButton:TryChangePage("Status", 0)
+	rootUButton:TryChangePage("KeyList", 1)
+	rootUButton:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonEast, nil, function()
+		if not self:isDIYFrameFocused() then
+			return true
+		end
+
+		self:exitFrameEdit()
+
+		return false
+	end)
+	rootUButton:SetHotkeyActiveOnlyInCurrentItem(true)
 
 	self.curSelectRootButton = rootUButton
+
+	self:refreshConsoleKeyListPos(obj)
+	self:refreshCanFocusStickState()
 end
 
 function PhotoFuncDIYUIComponent:destroyFrame(obj)
@@ -998,6 +1029,8 @@ function PhotoFuncDIYUIComponent:destroyFrame(obj)
 	self.framePrefabObjects[obj] = nil
 	self.framePrefabResources[obj] = nil
 	self.frameInstanceUids[obj] = nil
+	self.consoleFrameKeyLists[obj] = nil
+	self.consoleFrameKeyListOffsets[obj] = nil
 
 	if instanceUid then
 		self.instanceUidFrames[instanceUid] = nil
@@ -1009,6 +1042,64 @@ function PhotoFuncDIYUIComponent:destroyFrame(obj)
 
 	ClientTextUtils.setText(self.textLimitUBaseText, string.format("%s/%s", self.curCount, LimitCount))
 	self:refreshCanFocusStickState()
+end
+
+function PhotoFuncDIYUIComponent:exitFrameEdit()
+	if not self:isDIYFrameFocused() then
+		return false
+	end
+
+	if pg.global.navMgr then
+		pg.global.navMgr:PopFocusGroup()
+	end
+
+	self:onSelectFrame(nil)
+
+	return true
+end
+
+function PhotoFuncDIYUIComponent:cacheConsoleKeyList(obj, rect, keyList)
+	self.consoleFrameKeyLists[obj] = keyList
+
+	if IsNil(keyList) then
+		return
+	end
+
+	local keyListRect = keyList:GetComponent("RectTransform")
+
+	if IsNil(keyListRect) then
+		return
+	end
+
+	local anchoredPosition = keyListRect.anchoredPosition
+
+	self.consoleFrameKeyListOffsets[obj] = Vector2(rect.rect.width * 0.5 + anchoredPosition.x, rect.rect.height * 0.5 + anchoredPosition.y)
+end
+
+function PhotoFuncDIYUIComponent:refreshConsoleKeyListPos(obj)
+	local keyList = self.consoleFrameKeyLists[obj]
+	local offset = self.consoleFrameKeyListOffsets[obj]
+
+	if IsNil(keyList) or not offset then
+		return
+	end
+
+	local rect = obj:GetComponent("RectTransform")
+
+	if IsNil(rect) then
+		return
+	end
+
+	local worldScale = rect.lossyScale
+	local localScale = rect.localScale
+
+	keyList.position = rect.position + Vector3(offset.x * math.abs(worldScale.x), offset.y * math.abs(worldScale.y), 0)
+
+	local parent = rect.parent
+	local parentRotation = parent and parent.rotation or Quaternion.identity
+
+	keyList.rotation = parentRotation
+	keyList.localScale = Vector3(1 / math.max(math.abs(localScale.x), 0.0001), 1 / math.max(math.abs(localScale.y), 0.0001), 1 / math.max(math.abs(localScale.z), 0.0001))
 end
 
 function PhotoFuncDIYUIComponent:onBeginPhoto(root)

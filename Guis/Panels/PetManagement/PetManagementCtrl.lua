@@ -32,7 +32,7 @@ local PetRenameValidator = require("Utils.PetRenameValidator")
 
 PetManagementCtrl.messages = {
 	[MessageName.PET_BOX_MAP_UPDATE] = {
-		"refreshPetBox",
+		"requestRefreshPetBox",
 		true
 	},
 	[MessageName.PET_MANAGEMENT_ON_PET_MOVE_FINISHED] = {
@@ -61,6 +61,10 @@ PetManagementCtrl.messages = {
 	},
 	[MessageName.PET_CUSTOM_NAME_CHANGED] = {
 		"onPetCustomNameChanged",
+		true
+	},
+	[MessageName.PET_INTIMACY_CHANGED] = {
+		"onPetIntimacyChanged",
 		true
 	},
 	[MessageName.PET_LEVEL_CHANGED] = {
@@ -105,6 +109,10 @@ PetManagementCtrl.messages = {
 	},
 	[MessageName.ON_RECYCLE_PET] = {
 		"onRecyclePet",
+		true
+	},
+	[MessageName.PET_RECYCLE_INTERRUPTED] = {
+		"onRecyclePetInterrupted",
 		true
 	},
 	[MessageName.ON_PET_BALANCE_RESET] = {
@@ -182,26 +190,30 @@ PetManagementCtrl.BACK_TO_WORLD_SETTLE_FRAMES = 2
 PetManagementCtrl.timedOutSwitchBoxPetsByUid = PetManagementCtrl.timedOutSwitchBoxPetsByUid or {}
 PetManagementCtrl._switchBoxPetRecordSeq = PetManagementCtrl._switchBoxPetRecordSeq or 0
 PetManagementCtrl.DRAGGING_REPLICA_WIDGET = {
+	BOX_LIST_CARD = 4,
 	EXPLORE_GROUP_CARD = 3,
 	FIGHT_GROUP_CARD = 2,
 	PET_BOX_CARD = 1,
-	WAREHOUSE_CARD = 5,
-	BOX_LIST_CARD = 4
+	WAREHOUSE_CARD = 5
 }
 PetManagementCtrl.CONSOLE_BAR_STATE = {
-	WAREHOUSE_IN_BATCH = "PetManagement_inWarehouseBatch",
-	NOT_WAREHOUSE_IN_BATCH = "Not_PetManagement_inWarehouseBatch",
-	IN_WAREHOUSE = "PetManagement_inWarehouse",
-	WAREHOUSE_FOCUS_PET = "PetManagement_inWarehouseFocusPet",
-	IN_EMPTY_SKILL = "PetManagement_inEmptySkill",
-	WAREHOUSE_FOCUS_LEFT_LIST = "PetManagement_inWarehouseFocusLeftList",
-	IN_EMPTY_PET_BOX = "PetManagement_inEmptyPetBox",
-	WAREHOUSE_FOCUS_WAREHOURSE = "PetManagement_inWarehouseFocusWarehouse",
 	CAN_DROP = "PetManagement_canDrop",
-	IN_HOME_PET = "PetManagement_inHomePet",
 	CAN_START_DRAG = "PetManagement_canStartDrag",
 	IN_DRAGGING = "PetManagement_inDragging",
-	NOT_IN_WAREHOUSE = "Not_PetManagement_InWarehouse"
+	IN_HOME_PET = "PetManagement_inHomePet",
+	WAREHOUSE_FOCUS_PET = "PetManagement_inWarehouseFocusPet",
+	IN_BAG_MANAGE = "PetManagement_inBagManage",
+	NOT_WAREHOUSE_IN_BATCH = "Not_PetManagement_inWarehouseBatch",
+	WAREHOUSE_TIPS_MODAL = "PetManagement_warehouseTipsModal",
+	NOT_IN_WAREHOUSE = "Not_PetManagement_InWarehouse",
+	WAREHOUSE_TIPS_OPEN = "PetManagement_warehouseTipsOpen",
+	WAREHOUSE_IN_BATCH = "PetManagement_inWarehouseBatch",
+	WAREHOUSE_SELECTOR_OPEN = "PetManagement_warehouseSelectorOpen",
+	IN_WAREHOUSE = "PetManagement_inWarehouse",
+	WAREHOUSE_FOCUS_WAREHOURSE = "PetManagement_inWarehouseFocusWarehouse",
+	IN_EMPTY_SKILL = "PetManagement_inEmptySkill",
+	WAREHOUSE_FOCUS_LEFT_LIST = "PetManagement_inWarehouseFocusLeftList",
+	IN_EMPTY_PET_BOX = "PetManagement_inEmptyPetBox"
 }
 
 function PetManagementCtrl:onShow()
@@ -210,13 +222,73 @@ function PetManagementCtrl:onShow()
 	self.onMoveDisplay = false
 end
 
-function PetManagementCtrl:setConsoleBarState(stateKey, value)
-	if CS.XGUI.Navigation and CS.XGUI.Navigation.ConsoleBar then
-		CS.XGUI.Navigation.ConsoleBar.SetStateForAll(stateKey, value)
+function PetManagementCtrl:getOwnConsoleBar()
+	local cached = self._ownConsoleBar
 
-		if string.sub(stateKey, 1, 4) ~= "Not_" then
-			CS.XGUI.Navigation.ConsoleBar.SetStateForAll("Not_" .. stateKey, not value)
+	if NotNil(cached) then
+		return cached
+	end
+
+	local root = self.view and self.view.consoleBarTransform
+
+	if IsNil(root) then
+		return nil
+	end
+
+	local barType = typeof(CS.XGUI.Navigation.ConsoleBar)
+	local bar = root:GetComponent(barType)
+
+	if IsNil(bar) and root.GetComponentsInChildren then
+		local list = root:GetComponentsInChildren(barType, true)
+
+		if list and list.Length and list.Length > 0 then
+			bar = list[0]
 		end
+	end
+
+	if NotNil(bar) then
+		self._ownConsoleBar = bar
+	end
+
+	return bar
+end
+
+function PetManagementCtrl:setConsoleBarState(stateKey, value)
+	local consoleBarApi = CS.XGUI.Navigation and CS.XGUI.Navigation.ConsoleBar
+
+	if not consoleBarApi then
+		return
+	end
+
+	local force = false
+	local ownBar
+	local warehouse = self.petWarehouse
+
+	if warehouse and warehouse.isPetTipOpen and warehouse:isPetTipOpen() then
+		force = true
+		ownBar = self:getOwnConsoleBar()
+	end
+
+	local function write(key, keyValue)
+		if force and NotNil(ownBar) and ownBar.SetState then
+			ownBar:SetState(key, keyValue, true)
+
+			return
+		end
+
+		if force then
+			consoleBarApi.SetStateForAll(key, keyValue, true)
+
+			return
+		end
+
+		consoleBarApi.SetStateForAll(key, keyValue)
+	end
+
+	write(stateKey, value)
+
+	if string.sub(stateKey, 1, 4) ~= "Not_" then
+		write("Not_" .. stateKey, not value)
 	end
 end
 
@@ -230,6 +302,8 @@ function PetManagementCtrl:refreshConsoleBarState()
 	if not navMgr then
 		return
 	end
+
+	self:setConsoleBarState(self.CONSOLE_BAR_STATE.IN_DRAGGING, self.isDragging == true)
 
 	local focusGroup = pg.global.navMgr and pg.global.navMgr.CurrentFocusedGroupName or ""
 	local isWarehousePage = self.currentPage == UIConst.PetMgrTabType.WAREHOUSE
@@ -253,6 +327,34 @@ function PetManagementCtrl:refreshConsoleBarState()
 	self:setConsoleBarState(self.CONSOLE_BAR_STATE.WAREHOUSE_FOCUS_LEFT_LIST, isLeftListFocused)
 	self:setConsoleBarState(self.CONSOLE_BAR_STATE.WAREHOUSE_FOCUS_WAREHOURSE, isWarehouseFocused)
 	self:setConsoleBarState(self.CONSOLE_BAR_STATE.IN_HOME_PET, isHomePetMode)
+
+	local selectorOpen = false
+	local tipsModal = false
+
+	if isWarehousePage and self.petWarehouse then
+		selectorOpen = self.petWarehouse:isWarehouseSelectorPopupOpen()
+		tipsModal = self.petWarehouse:isTipsModal()
+	end
+
+	self:setConsoleBarState(self.CONSOLE_BAR_STATE.WAREHOUSE_SELECTOR_OPEN, selectorOpen)
+	self:setConsoleBarState(self.CONSOLE_BAR_STATE.WAREHOUSE_TIPS_OPEN, false)
+	self:setConsoleBarState(self.CONSOLE_BAR_STATE.WAREHOUSE_TIPS_MODAL, tipsModal)
+
+	if tipsModal and self.petWarehouse.scheduleTipConsoleBarBright then
+		self.petWarehouse:scheduleTipConsoleBarBright()
+	end
+
+	local inBagManage = isWarehousePage and self.inReleaseMode == true
+
+	self:setConsoleBarState(self.CONSOLE_BAR_STATE.IN_BAG_MANAGE, inBagManage)
+
+	if self.petWarehouse and self.petWarehouse.refreshSideHotkeys then
+		self.petWarehouse:refreshSideHotkeys()
+	end
+
+	if isWarehousePage and self.petWarehouse and self.petWarehouse.refreshTransferArrow then
+		self.petWarehouse:refreshTransferArrow()
+	end
 end
 
 function PetManagementCtrl:getManagedBlurEffect()
@@ -334,8 +436,162 @@ function PetManagementCtrl:checkBackToWorldReady()
 	return not pg.global.ui:checkUIOpen(UIConst.UI_ID_OPEN_SPECIAL_TRAIN_PANEL)
 end
 
+function PetManagementCtrl:cancelNavDragExplicit(byBKey)
+	if self.boxPets and self.boxPets.markExplicitNavDragCancel then
+		self.boxPets:markExplicitNavDragCancel()
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+
+	if not navMgr then
+		return
+	end
+
+	if byBKey and navMgr.CancelNavDragByBKey then
+		navMgr:CancelNavDragByBKey()
+
+		return
+	end
+
+	if navMgr.CancelNavDrag then
+		navMgr:CancelNavDrag()
+	end
+end
+
+local DRAG_RELEASE_X_LISTENER = "PetManagementDragReleaseX"
+
+function PetManagementCtrl:bindDragReleaseAreaX(area)
+	if IsNil(area) or not area.SetGamepadAction then
+		return
+	end
+
+	local contentGo, hotkey
+	local transform = area.transform
+
+	if NotNil(transform) and transform.GetComponentInChildren then
+		hotkey = transform:GetComponentInChildren(typeof(CS.FunPlus.WorldX.GUIS.Panels.HotKeyContent), true)
+
+		if NotNil(hotkey) then
+			contentGo = hotkey.gameObject
+
+			if hotkey.SetHotKeyPaths then
+				hotkey:SetHotKeyPaths(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonWest)
+			end
+		end
+	end
+
+	area:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonWest, contentGo, function()
+		if area.luaClick then
+			area.luaClick()
+		end
+
+		return false
+	end)
+	self:rememberDragReleaseHotkey(hotkey)
+	self:ensureDragReleaseXBright()
+	self:scheduleDragReleaseXBright()
+end
+
+function PetManagementCtrl:rememberDragReleaseHotkey(hotkey)
+	if IsNil(hotkey) then
+		return
+	end
+
+	local list = self._dragReleaseHotkeys
+
+	if list == nil then
+		list = {}
+		self._dragReleaseHotkeys = list
+	end
+
+	for index = 1, #list do
+		if list[index] == hotkey then
+			return
+		end
+	end
+
+	list[#list + 1] = hotkey
+end
+
+function PetManagementCtrl:brightenDragReleaseHotkeys()
+	local list = self._dragReleaseHotkeys
+
+	if list == nil then
+		return
+	end
+
+	for index = 1, #list do
+		local hotkey = list[index]
+
+		if NotNil(hotkey) and hotkey.SetHotKeyActive then
+			hotkey:SetHotKeyActive(true, 0)
+		end
+	end
+end
+
+function PetManagementCtrl:ensureDragReleaseXBright()
+	if self._dragReleaseXListenerOn == true then
+		return
+	end
+
+	local navMgr = pg.global and pg.global.navMgr
+
+	if not navMgr or not navMgr.AddLuaHotkeyActivationChangedListener then
+		return
+	end
+
+	self._dragReleaseXListenerOn = true
+
+	navMgr:AddLuaHotkeyActivationChangedListener(DRAG_RELEASE_X_LISTENER, function()
+		if self.isDragging == true then
+			self:brightenDragReleaseHotkeys()
+		end
+	end)
+end
+
+function PetManagementCtrl:scheduleDragReleaseXBright()
+	self:brightenDragReleaseHotkeys()
+
+	if self._dragReleaseXBrightTimer then
+		return
+	end
+
+	self._dragReleaseXBrightTimer = self:startFrameTimer(function()
+		self._dragReleaseXBrightTimer = nil
+
+		if self.isDragging == true then
+			self:brightenDragReleaseHotkeys()
+		end
+	end, 1)
+end
+
+function PetManagementCtrl:clearDragReleaseXBright()
+	if self._dragReleaseXBrightTimer then
+		TimerManager.delFrameCb(self._dragReleaseXBrightTimer)
+
+		self._dragReleaseXBrightTimer = nil
+	end
+
+	if self._dragReleaseXListenerOn == true and pg.global and pg.global.navMgr then
+		pg.global.navMgr:RemoveLuaHotkeyActivationChangedListener(DRAG_RELEASE_X_LISTENER)
+	end
+
+	self._dragReleaseXListenerOn = nil
+	self._dragReleaseHotkeys = nil
+end
+
 function PetManagementCtrl:setIsDragging(isDragging)
+	local wasDragging = self.isDragging == true
+
 	self.isDragging = isDragging
+
+	if wasDragging and isDragging ~= true then
+		self._ignoreCancelAfterDrag = true
+
+		self:startFrameTimer(function()
+			self._ignoreCancelAfterDrag = false
+		end, 1)
+	end
 
 	self:_refreshTopRightTabsState()
 	self:setConsoleBarState(self.CONSOLE_BAR_STATE.IN_DRAGGING, isDragging)
@@ -352,6 +608,14 @@ function PetManagementCtrl:setIsDragging(isDragging)
 
 	if self._hoveredComponent and self._hoveredButton and not IsNil(self._hoveredButton) then
 		self._hoveredComponent:onHover(self._hoveredButton, self._hoveredIsEmpty, self._hoveredIsInUse)
+	end
+
+	if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE and self.boxPets and self.boxPets.refreshBoxPetsActions then
+		self.boxPets:refreshBoxPetsActions()
+	end
+
+	if self.petWarehouse and self.petWarehouse.refreshSideHotkeys then
+		self.petWarehouse:refreshSideHotkeys()
 	end
 end
 
@@ -384,7 +648,7 @@ function PetManagementCtrl:refreshMultiSelectBtnForbidden()
 
 	local hidden = true
 
-	if self.inReleaseMode and not self.model:isHomePetMode() and self._hoveredComponent == self.boxPets and self._hoveredButton and not IsNil(self._hoveredButton) and self._hoveredIsEmpty ~= true and self._hoveredIsInUse ~= true then
+	if self.inReleaseMode and self.currentPage ~= UIConst.PetMgrTabType.WAREHOUSE and not self.model:isHomePetMode() and self._hoveredComponent == self.boxPets and self._hoveredButton and not IsNil(self._hoveredButton) and self._hoveredIsEmpty ~= true and self._hoveredIsInUse ~= true then
 		hidden = false
 	end
 
@@ -551,11 +815,10 @@ function PetManagementCtrl:checkAndApplyIntelligentFilter()
 		local NpcDuelData = require("Data.npc_duel_data")
 		local npcDuelData = NpcDuelData[fightPets.npcDuelId] and NpcDuelData[fightPets.npcDuelId][fightPets.npcDuelVariantId]
 
-		if npcDuelData and npcDuelData.recommendPetRef then
+		if npcDuelData and not Utils.tableIsEmptyOrNil(npcDuelData.recommendPetRef) then
 			self.hasIntelligentFilter = true
 			self.recommendPetRef = npcDuelData.recommendPetRef
 			self.recommendedElements = npcDuelData.recommendedElements
-			self.intelligentFilterId = npcDuelData.intelligentFilterId
 		end
 	end
 
@@ -769,6 +1032,8 @@ function PetManagementCtrl:requestPetPreviewScene()
 		end
 
 		if pg.global.ui:checkUIOpen(UIConst.UI_ID_PET_EVOLUTION) then
+			self._previewWaitEvolutionClose = true
+
 			return
 		end
 
@@ -795,6 +1060,32 @@ function PetManagementCtrl:requestPetPreviewScene()
 
 		self.petDetails:onPetPreviewSceneReady()
 	end)
+end
+
+function PetManagementCtrl:flushPreviewSceneAfterEvolution()
+	if not self._previewWaitEvolutionClose then
+		return
+	end
+
+	if not self:checkUIOpen() then
+		self._previewWaitEvolutionClose = nil
+
+		return
+	end
+
+	local evolution = pg.game and pg.game.evolution
+
+	if evolution and evolution.isEvolutionPresentationBusy and evolution:isEvolutionPresentationBusy() then
+		return
+	end
+
+	if pg.global.ui:checkUIOpen(UIConst.UI_ID_PET_EVOLUTION) then
+		return
+	end
+
+	self._previewWaitEvolutionClose = nil
+
+	self:requestPetPreviewScene()
 end
 
 function PetManagementCtrl:onOpen(info)
@@ -857,6 +1148,7 @@ function PetManagementCtrl:onOpen(info)
 	self:refreshTopRightTabList(info)
 	self.model:initBoxManualLockStatues()
 	self:checkAndApplyIntelligentFilter()
+	self.explorePets:selectSlotOnOpen(info and info.exploreSlotIndex)
 	self:_clearDeferredUIScenePreloadTimer()
 
 	self.deferredUIScenePreloadTimer = self:startTimer(function()
@@ -940,6 +1232,13 @@ function PetManagementCtrl:tick()
 end
 
 function PetManagementCtrl:onDestroy()
+	self:clearDragReleaseXBright()
+	self:clearOptPetBoxRefreshFrame()
+
+	self._recycleRefreshVersion = (self._recycleRefreshVersion or 0) + 1
+	self._recycleFormationRefreshDirty = nil
+	self._refreshAllPending = nil
+
 	self:moveActiveSwitchBoxPetsToTombstones()
 
 	self.refreshAfterEvolutionPending = nil
@@ -966,6 +1265,7 @@ function PetManagementCtrl:onDestroy()
 	self:setConsoleBarState(self.CONSOLE_BAR_STATE.CAN_DROP, false)
 	self:setConsoleBarState(self.CONSOLE_BAR_STATE.IN_EMPTY_PET_BOX, false)
 	self:setConsoleBarState(self.CONSOLE_BAR_STATE.IN_EMPTY_SKILL, false)
+	self:setConsoleBarState(self.CONSOLE_BAR_STATE.IN_BAG_MANAGE, false)
 	PetManagementFilterModel.clearSessionCache()
 
 	self.inReleaseMode = nil
@@ -1005,6 +1305,7 @@ function PetManagementCtrl:onDestroy()
 	self.m_openAutoSelectedTab = nil
 	self.m_topRightTabListFinished = nil
 	self.m_topRightTabItemList = nil
+	self._topRightTabsWereHidden = nil
 
 	self:killTimer(self.delayActiveBlurTimer)
 
@@ -1027,9 +1328,282 @@ function PetManagementCtrl:closePanel()
 	end
 end
 
-function PetManagementCtrl:onCancelPerformed()
-	if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE then
+function PetManagementCtrl.resolveManageX(resolvedAction, heldSeconds)
+	local manageToggle = resolvedAction == "toggleBag" or resolvedAction == "toggleBatch"
+
+	if not manageToggle then
+		return "now"
+	end
+
+	if heldSeconds == nil then
+		return "defer"
+	end
+
+	if heldSeconds <= 0.25 then
+		return "toggle"
+	end
+
+	return "ignore"
+end
+
+function PetManagementCtrl:tryWarehouseGamepad(action, isPrev)
+	if not pg.game.input:isUsingGamepad() then
+		return true
+	end
+
+	if self.currentPage ~= UIConst.PetMgrTabType.WAREHOUSE or not self.petWarehouse then
+		return true
+	end
+
+	return self:performWarehouseGamepad(self.petWarehouse:resolveWarehouseGamepad(action), isPrev)
+end
+
+function PetManagementCtrl:performWarehouseGamepad(action, isPrev)
+	if action == nil or action == "pass" then
+		return true
+	end
+
+	if action == "block" then
+		return false
+	end
+
+	local warehouse = self.petWarehouse
+
+	if action == "cancelDrag" then
+		self:cancelNavDragExplicit()
+
+		return false
+	end
+
+	if action == "releaseDrag" then
+		if warehouse and NotNil(warehouse.dragAreaUButton) and warehouse.dragAreaUButton.luaClick then
+			warehouse.dragAreaUButton.luaClick()
+		end
+
+		if self.boxPets and NotNil(self.boxPets.dragAreaUButton) and self.boxPets.dragAreaUButton.luaClick then
+			self.boxPets.dragAreaUButton.luaClick()
+		end
+
+		return false
+	end
+
+	if action == "moveDrag" then
+		if warehouse and warehouse.moveDraggingPet then
+			warehouse:moveDraggingPet()
+		end
+
+		return false
+	end
+
+	if action == "closeSelector" then
+		if warehouse and warehouse.closeBoxSelectorToPreviousPet then
+			warehouse:closeBoxSelectorToPreviousPet()
+		elseif warehouse and NotNil(warehouse.listSelectorUSelector) then
+			warehouse.listSelectorUSelector:ClosePopup(true)
+		end
+
+		return false
+	end
+
+	if action == "exitTipsModal" then
+		if warehouse then
+			warehouse:exitTipsModal()
+		end
+
+		return false
+	end
+
+	if action == "closeTip" then
+		if warehouse and warehouse.closeFocusedPetTip then
+			warehouse:closeFocusedPetTip()
+		elseif warehouse and warehouse.dismissPetSelection then
+			warehouse:dismissPetSelection()
+		end
+
+		return false
+	end
+
+	if action == "enterTipsModal" then
+		if warehouse then
+			warehouse:enterTipsModal()
+		end
+
+		return false
+	end
+
+	if action == "leaveBatch" then
+		if warehouse and warehouse.batch then
+			warehouse.batch:leave()
+			warehouse:refreshWarehouse()
+		end
+
+		return false
+	end
+
+	if action == "leaveBagManage" then
+		if self.boxPets then
+			self.boxPets:endReleaseMode()
+		end
+
+		self:openManagePage(false)
+
+		return false
+	end
+
+	if action == "batchMove" then
+		if warehouse and warehouse.batch and NotNil(warehouse.batch.moveButton) then
+			warehouse.batch.moveButton:OnClickSimulate()
+		end
+
+		return false
+	end
+
+	if action == "toggleBatch" then
+		if warehouse then
+			warehouse:toggleFocusedBatchPet()
+		end
+
+		return false
+	end
+
+	if action == "toggleBag" then
+		if warehouse then
+			warehouse:toggleFocusedBagPet()
+		end
+
+		return false
+	end
+
+	if action == "move" then
+		if warehouse then
+			warehouse:moveFocusedPet()
+		end
+
+		return false
+	end
+
+	if action == "release" then
+		if warehouse then
+			warehouse:releaseFocusedPet()
+		end
+
+		return false
+	end
+
+	if action == "details" then
+		if warehouse then
+			warehouse:openFocusedPetDetails()
+		end
+
+		return false
+	end
+
+	if action == "switchFocus" then
+		if warehouse then
+			warehouse:switchGamepadFocusSide()
+		end
+
+		return false
+	end
+
+	if action == "tipMove" then
+		if warehouse then
+			warehouse:activateTipMove()
+		end
+
+		return false
+	end
+
+	if action == "tipRelease" then
+		if warehouse then
+			warehouse:activateTipRelease()
+		end
+
+		return false
+	end
+
+	if action == "switchWarehouse" then
+		if warehouse then
+			local offset = -1
+
+			if not isPrev then
+				offset = 1
+			end
+
+			warehouse:switchBox(offset)
+		end
+
+		return false
+	end
+
+	if action == "switchBag" then
+		local button = self.view.btnRightUButton
+
+		if isPrev then
+			button = self.view.btnLeftUButton
+		end
+
+		if NotNil(button) then
+			button:OnClickSimulate()
+		end
+
+		return false
+	end
+
+	if action == "close" then
 		self:closePanel()
+
+		return false
+	end
+
+	return true
+end
+
+function PetManagementCtrl:onCancelPerformed()
+	if self._ignoreCancelAfterDrag then
+		return
+	end
+
+	if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE and self.petWarehouse then
+		local navMgr = pg.global and pg.global.navMgr
+
+		if navMgr and navMgr.IsDragging or self.isDragging then
+			self:cancelNavDragExplicit()
+
+			return
+		end
+
+		local action = self.petWarehouse:resolveWarehouseGamepad("B")
+
+		if action ~= "close" and action ~= "pass" then
+			self:performWarehouseGamepad(action)
+
+			return
+		end
+
+		local input = pg.game and pg.game.input
+
+		if input and input.isUsingGamepad and input:isUsingGamepad() then
+			self:closePanel()
+
+			return
+		end
+
+		if self.inReleaseMode and self.boxPets then
+			self.boxPets:endReleaseMode()
+		end
+
+		self:switchManagementPages(self.warehouseReturnPage or UIConst.PetMgrTabType.BATTLE)
+
+		return
+	end
+
+	if self.inReleaseMode then
+		if self.boxPets then
+			self.boxPets:endReleaseMode()
+		end
+
+		self:openManagePage(false)
 
 		return
 	end
@@ -1130,60 +1704,95 @@ function PetManagementCtrl:addListener()
 
 	self:bindHotKeyPerform("Hud/LeftTriggerPagePrev", function()
 		if pg.game.input:isUsingGamepad() then
-			return true
+			return self:tryWarehouseGamepad("LT", true)
 		end
 
 		self.view.btnLeftUButton:OnClickSimulate()
 	end, self.view.btnLeftUButton.gameObject)
 	self:bindHotKeyPerform("Hud/RightTriggerPageNxt", function()
 		if pg.game.input:isUsingGamepad() then
-			return true
+			return self:tryWarehouseGamepad("RT", false)
 		end
 
 		self.view.btnRightUButton:OnClickSimulate()
 	end, self.view.btnRightUButton.gameObject)
-	self:bindHotKeyPerform("Hud/InteractScroll", self.onPerformPetBoxScroll, self.view.btnLeftUButton.gameObject, "petBoxScroll")
-	self:bindHotKeyPerform("Raw/GamepadButtonNorth", function()
-		if self.currentPage ~= UIConst.PetMgrTabType.WAREHOUSE then
-			return true
-		end
+	self:bindHotKeyPerform("Hud/InteractScroll", self.onPerformPetBoxScroll, self.view.gameObject, "petBoxScroll")
+	self:bindHotKeyPerform(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth, function()
+		return self:tryWarehouseGamepad("Y")
+	end)
 
-		local inBatchMode = self.petWarehouse and self.petWarehouse.batch and self.petWarehouse.batch.active == true
+	local westPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonWest
+	local westBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.gameObject, westPath)
 
-		if inBatchMode and NotNil(self.petWarehouse.batch.moveButton) then
-			self.petWarehouse.batch.moveButton:OnClickSimulate()
+	westBind.isVirtual = true
+	westBind.priority = 999
+	westBind.actionPath = westPath
 
+	function westBind.luaTrigger(inputInfo)
+		if inputInfo.phase == "Checked" then
 			return false
 		end
 
-		self.petWarehouse:moveFocusedPet()
-	end)
-	self:bindHotKeyPerform("Raw/GamepadButtonWest", function()
-		if self.currentPage ~= UIConst.PetMgrTabType.WAREHOUSE then
+		if not pg.game.input:isUsingGamepad() then
 			return true
 		end
 
-		if self.inReleaseMode then
-			if self.warehouseLeftBatch and NotNil(self.warehouseLeftBatch.releaseButton) then
-				self.warehouseLeftBatch.releaseButton:OnClickSimulate()
+		if inputInfo.phase == "Performed" then
+			if self.isDragging then
+				return self:performWarehouseGamepad("releaseDrag")
 			end
 
-			return false
+			local resolved
+
+			if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE and self.petWarehouse then
+				resolved = self.petWarehouse:resolveWarehouseGamepad("X")
+			end
+
+			if PetManagementCtrl.resolveManageX(resolved, nil) == "defer" then
+				self._bagManageXDownTime = Time.unscaledTime
+
+				return true
+			end
+
+			self._bagManageXDownTime = nil
+
+			return self:tryWarehouseGamepad("X")
 		end
 
-		local inBatchMode = self.petWarehouse and self.petWarehouse.batch and self.petWarehouse.batch.active == true
+		if inputInfo.phase == "Canceled" then
+			local downTime = self._bagManageXDownTime
 
-		if inBatchMode and NotNil(self.petWarehouse.batch.releaseButton) then
-			self.petWarehouse.batch.releaseButton:OnClickSimulate()
+			self._bagManageXDownTime = nil
 
-			return false
+			if downTime == nil then
+				return true
+			end
+
+			local resolved
+
+			if self.petWarehouse then
+				resolved = self.petWarehouse:resolveWarehouseGamepad("X")
+			end
+
+			if PetManagementCtrl.resolveManageX(resolved, Time.unscaledTime - downTime) == "toggle" then
+				return self:tryWarehouseGamepad("X")
+			end
+
+			return true
 		end
 
-		self.petWarehouse:releaseFocusedPet()
+		return true
+	end
+
+	self:bindHotKeyPerform(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickPress, function()
+		return self:tryWarehouseGamepad("LS")
+	end)
+	self:bindHotKeyPerform(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadRightStickPress, function()
+		return self:tryWarehouseGamepad("RS")
 	end)
 	self.view.gamepadVirtualButtonUButton:SetGamepadAction("Raw/GamepadButtonWest", nil, function()
 		if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE then
-			return
+			return true
 		end
 
 		if self.inReleaseMode and self.boxPets and self.boxPets.normalListBtnCaches and not self.inFilterMode then
@@ -1221,6 +1830,18 @@ function PetManagementCtrl:addListener()
 
 	pg.global.navMgr:AddLuaBeforeDragBeginListener("PetManagementCtrl", function()
 		if not self:getUIVisible() then
+			return
+		end
+
+		local warehouse = self.petWarehouse
+
+		if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE and warehouse and (warehouse:isWarehouseSelectorPopupOpen() or warehouse:isTipsModal() or warehouse:isPetTipOpen()) then
+			self:startFrameTimer(function()
+				if pg.global.navMgr and pg.global.navMgr.IsDragging then
+					self:cancelNavDragExplicit()
+				end
+			end, 1)
+
 			return
 		end
 
@@ -1293,6 +1914,19 @@ function PetManagementCtrl:getWhiteList()
 	return whiteList
 end
 
+function PetManagementCtrl:applyManagementUIMode(uiMode)
+	self.view.root:TryChangePage("UIMode", uiMode)
+
+	if uiMode == 2 then
+		local rightPanel = self.view.rightPanelUComponent
+
+		if not IsNil(rightPanel) then
+			rightPanel:SetActive(true)
+			rightPanel:SetActiveFastest(true)
+		end
+	end
+end
+
 function PetManagementCtrl:switchManagementPages(index)
 	if self.inReleaseMode then
 		return
@@ -1303,14 +1937,16 @@ function PetManagementCtrl:switchManagementPages(index)
 	end
 
 	if index == UIConst.PetMgrTabType.WAREHOUSE then
+		self.warehouseReturnPage = self.currentPage
+
 		if self.boxPets and self.model and self.model:isHomePetMode() then
 			self.boxPets:exitHomePetMode()
 		end
 
-		self.view.root:TryChangePage("UIMode", 1)
+		self:applyManagementUIMode(1)
 		self.petWarehouse:showWarehouse()
 	else
-		self.view.root:TryChangePage("UIMode", 0)
+		self:applyManagementUIMode(self.model:isHomePetMode() and 2 or 0)
 		self.petWarehouse:hideWarehouse()
 
 		if self.boxPets then
@@ -1336,31 +1972,21 @@ function PetManagementCtrl:switchManagementPages(index)
 
 	if self.model.worldRacingTrackId then
 		self.fightPets:refreshGroupSelector()
+	end
+
+	if index == UIConst.PetMgrTabType.BATTLE or self.model.worldRacingTrackId then
 		self.fightPets:refreshFightBtn()
 	end
 
 	self:refreshBaseNavigationSubArea(0)
-
-	if self.m_topRightTabItemList then
-		local isSelected = false
-		local buttongChangePage = 0
-
-		for i, item in pairs(self.m_topRightTabItemList) do
-			isSelected = i == index
-			item.isSelected = isSelected
-			buttongChangePage = isSelected and 5 or 0
-
-			if item and item.button then
-				item.button:TryChangePage("button", buttongChangePage)
-			end
-		end
-	end
+	self:_syncTopRightTabVisual()
 
 	if pg.global.navMgr then
 		local NavFocusState = CS.XGUI.Navigation.NavFocusState
 		local isWareHouse = index == UIConst.PetMgrTabType.WAREHOUSE
 
 		pg.global.navMgr:SetNavGroupItemFocusStateOverride("ComPetList", true, isWareHouse and NavFocusState.Hover or NavFocusState.Select)
+		pg.global.navMgr:SetNavGroupItemFocusStateOverride("WarehouseRightPanel", true, isWareHouse and NavFocusState.Hover or NavFocusState.Select)
 		self:refreshConsoleBarState()
 	end
 end
@@ -1415,6 +2041,8 @@ function PetManagementCtrl:onReleaseModeChange(isInReleaseMode)
 	if self.warehouseLeftBatch then
 		self.warehouseLeftBatch:refreshVisibility()
 	end
+
+	self:refreshConsoleBarState()
 end
 
 function PetManagementCtrl:initNavBattleMode()
@@ -1426,6 +2054,7 @@ function PetManagementCtrl:openManagePage(show)
 		self.view.root:TryChangePage("ListType", 2)
 	else
 		self.view.root:TryChangePage("ListType", self.currentPage)
+		self.fightPets:refreshFightBtn()
 	end
 end
 
@@ -1445,26 +2074,61 @@ function PetManagementCtrl:getListTypeCurrentPage()
 	return page
 end
 
+function PetManagementCtrl:shouldHoldRecycleRefresh()
+	local petManage = pg and pg.game and pg.game.petManage
+
+	if not petManage then
+		return false
+	end
+
+	return petManage:isRecycleVisualHeld()
+end
+
 function PetManagementCtrl:refreshPetBox(isHoverIn)
-	if pg.me and pg.me.isRecycling then
+	local patchUnchangedSlots = false
+
+	if self.boxPets and self.boxPets._patchUnchangedPetSlots == true then
+		patchUnchangedSlots = true
+	end
+
+	if self.boxPets then
+		self.boxPets._patchUnchangedPetSlots = nil
+	end
+
+	if self:shouldHoldRecycleRefresh() or pg.me and pg.me.isRecycling then
 		return
 	end
 
-	if type(isHoverIn) == "table" then
+	if Utils.isTable(isHoverIn) then
 		isHoverIn = nil
 	end
 
-	self.boxPets:refreshPetList(isHoverIn)
+	self.boxPets:refreshPetList(isHoverIn, nil, patchUnchangedSlots)
 	self.boxPets:refreshBoxSelector()
 	self.boxLists:refreshBoxList()
 	self.petDetails:refreshHomeState()
 end
 
 function PetManagementCtrl:onPetFormationUpdate()
+	if self:shouldHoldRecycleRefresh() then
+		self._recycleFormationRefreshDirty = true
+
+		return
+	end
+
 	self.fightPets:refreshFightList()
 	self.fightPets:refreshGroupSelector()
+
+	local refreshVersion = self._recycleRefreshVersion
+
 	TimerManager.addNextFrameCb(function()
-		if not self.boxPets then
+		if not self.boxPets or refreshVersion ~= self._recycleRefreshVersion then
+			return
+		end
+
+		if self:shouldHoldRecycleRefresh() then
+			self._recycleFormationRefreshDirty = true
+
 			return
 		end
 
@@ -1482,6 +2146,18 @@ function PetManagementCtrl:onPetFormationUpdate()
 	end
 
 	self.delayRefreshPetFormationTimer = TimerManager.addTimer(0.1, function()
+		if refreshVersion ~= self._recycleRefreshVersion then
+			return
+		end
+
+		self.delayRefreshPetFormationTimer = nil
+
+		if self:shouldHoldRecycleRefresh() then
+			self._recycleFormationRefreshDirty = true
+
+			return
+		end
+
 		self:showPetInfo(self.model:setUpPetInfo(pg.me:getPetInfo(self.model.curSelectPetId)), true)
 	end)
 end
@@ -1496,9 +2172,24 @@ function PetManagementCtrl:onPetIsPutInHomeChanged()
 end
 
 function PetManagementCtrl:onPetExploreFormationUpdate()
+	if self:shouldHoldRecycleRefresh() then
+		self._recycleFormationRefreshDirty = true
+
+		return
+	end
+
 	self.explorePets:refreshExploreList()
+
+	local refreshVersion = self._recycleRefreshVersion
+
 	TimerManager.addNextFrameCb(function()
-		if not self.boxPets then
+		if not self.boxPets or refreshVersion ~= self._recycleRefreshVersion then
+			return
+		end
+
+		if self:shouldHoldRecycleRefresh() then
+			self._recycleFormationRefreshDirty = true
+
 			return
 		end
 
@@ -1516,6 +2207,18 @@ function PetManagementCtrl:onPetExploreFormationUpdate()
 	end
 
 	self.delayRefreshPetExploreTimer = TimerManager.addTimer(0.1, function()
+		if refreshVersion ~= self._recycleRefreshVersion then
+			return
+		end
+
+		self.delayRefreshPetExploreTimer = nil
+
+		if self:shouldHoldRecycleRefresh() then
+			self._recycleFormationRefreshDirty = true
+
+			return
+		end
+
 		self:showPetInfo(self.model:setUpPetInfo(pg.me:getPetInfo(self.model.curSelectPetId)), true)
 	end)
 end
@@ -1543,8 +2246,26 @@ function PetManagementCtrl:requestRefreshAfterEvolution()
 end
 
 function PetManagementCtrl:refreshAll()
+	if self:shouldHoldRecycleRefresh() then
+		self._recycleFormationRefreshDirty = true
+
+		return
+	end
+
+	self._refreshAllPending = true
+
+	local refreshVersion = self._recycleRefreshVersion
+
 	TimerManager.addNextFrameCb(function()
-		if not self.fightPets then
+		if not self.fightPets or refreshVersion ~= self._recycleRefreshVersion then
+			return
+		end
+
+		self._refreshAllPending = nil
+
+		if self:shouldHoldRecycleRefresh() then
+			self._recycleFormationRefreshDirty = true
+
 			return
 		end
 
@@ -1557,11 +2278,21 @@ function PetManagementCtrl:refreshAll()
 end
 
 function PetManagementCtrl:onFightGroupChanged()
+	if self:shouldHoldRecycleRefresh() then
+		self._recycleFormationRefreshDirty = true
+
+		return
+	end
+
 	self.fightPets:refreshFightBtn()
 	self:onPetFormationUpdate()
 end
 
 function PetManagementCtrl:onBoxMapSequenceChanged(isManual)
+	if self:shouldHoldRecycleRefresh() then
+		return
+	end
+
 	self.boxPets:refreshPetList(nil, isManual)
 	self.boxPets:refreshBoxSelector()
 	self.boxLists:refreshBoxList()
@@ -1582,12 +2313,6 @@ function PetManagementCtrl:checkInCombat()
 end
 
 function PetManagementCtrl:showRename(renameType, forceId, ensureCb, cancelCb, loadCb)
-	if renameType == self.model.RENAME_FOR_PET and not PetRenameValidator.canRenamePet() then
-		pg.global.showBubbleMessage(NoticeDef.FORBID_CHANGE_PET_NAME)
-
-		return
-	end
-
 	local title, id, text
 
 	if renameType == self.model.RENAME_FOR_PET then
@@ -1604,6 +2329,12 @@ function PetManagementCtrl:showRename(renameType, forceId, ensureCb, cancelCb, l
 
 	if forceId then
 		id = forceId
+	end
+
+	if renameType == self.model.RENAME_FOR_PET and not PetRenameValidator.canRenamePet(id) then
+		PetRenameValidator.showRenameLockedTip()
+
+		return
 	end
 
 	pg.global.ui.tips:showCommonInput(title, function(newName)
@@ -1680,29 +2411,89 @@ function PetManagementCtrl:onPetBalanceReset(body)
 end
 
 function PetManagementCtrl:onRecyclePet()
-	if pg.me and pg.me.isRecycling then
+	self:refreshRecyclePetVisual(true)
+end
+
+function PetManagementCtrl:onRecyclePetInterrupted()
+	self:refreshRecyclePetVisual(false)
+end
+
+function PetManagementCtrl:refreshRecyclePetVisual(completed)
+	if self:shouldHoldRecycleRefresh() or pg.me and pg.me.isRecycling then
 		return
 	end
 
+	self:clearOptPetBoxRefreshFrame()
+
+	self._recycleRefreshVersion = (self._recycleRefreshVersion or 0) + 1
+
+	if self.delayRefreshPetFormationTimer then
+		TimerManager.removeTimer(self.delayRefreshPetFormationTimer)
+
+		self.delayRefreshPetFormationTimer = nil
+	end
+
+	if self.delayRefreshPetExploreTimer then
+		TimerManager.removeTimer(self.delayRefreshPetExploreTimer)
+
+		self.delayRefreshPetExploreTimer = nil
+	end
+
 	local warehouse = self.petWarehouse
+
+	if warehouse then
+		warehouse._bagRefreshNeedsFocus = nil
+		warehouse._bagRefreshBypassHold = nil
+		warehouse._bagPatchUnchanged = nil
+	end
 
 	if warehouse and warehouse.prepareBagFocusAfterMoveIn then
 		warehouse:prepareBagFocusAfterMoveIn()
 	end
 
-	self.model:setCurSelectPetId(nil)
+	local selectedPetInfo
+
+	if not completed and self.model.curSelectPetId then
+		selectedPetInfo = self.model:getSinglePetInfo(self.model.curSelectPetId)
+
+		if selectedPetInfo and not selectedPetInfo.id then
+			selectedPetInfo = nil
+		end
+	end
+
+	if not selectedPetInfo then
+		self.model:setCurSelectPetId(nil)
+	end
+
+	if self._recycleFormationRefreshDirty or self._refreshAllPending then
+		self._recycleFormationRefreshDirty = nil
+		self._refreshAllPending = nil
+
+		self.fightPets:refreshFightList()
+		self.fightPets:refreshGroupSelector()
+		self.fightPets:refreshFightBtn()
+		self.explorePets:refreshExploreList()
+	end
+
+	self.boxPets:refreshReleaseAvailability()
 	self.boxPets:refreshPetList()
 	self.boxPets:refreshBoxSelector()
 	self.boxLists:refreshBoxList()
-	self.boxPets:modifyBatchReleasePetIds(nil, nil, true)
-	self:showPetInfo()
+
+	if completed then
+		self.boxPets:modifyBatchReleasePetIds(nil, nil, true)
+	else
+		self.boxPets:refreshBatchReleasePanelState()
+	end
+
+	self:showPetInfo(selectedPetInfo)
 
 	if warehouse and warehouse.restoreBagFocusAfterMoveIn then
 		warehouse:restoreBagFocusAfterMoveIn()
 	end
 
 	TimerManager.addNextFrameCb(function()
-		if self._isOpen and self.inReleaseMode and self.boxPets and pg.me and not pg.me.isRecycling then
+		if self._isOpen and self.inReleaseMode and self.boxPets and pg.me and not pg.me.isRecycling and not self:shouldHoldRecycleRefresh() then
 			self.boxPets:enablePetsDrag()
 		end
 	end)
@@ -1750,6 +2541,56 @@ function PetManagementCtrl:onPetCustomNameChanged(info)
 		local name = self.model:getCurPetName()
 
 		self.petDetails:refreshPetName(name)
+	end
+end
+
+function PetManagementCtrl:updatePetIntimacyListCache(petId, intimacy)
+	local petInfoLists = {
+		self.boxPets.petInfos,
+		self.boxPets.inFightPetInfos,
+		self.boxPets.inExplorePetInfos
+	}
+
+	for _, petInfos in pairs(petInfoLists) do
+		for _, petInfo in pairs(petInfos) do
+			if petInfo.id == petId then
+				petInfo.fetter = intimacy
+
+				break
+			end
+		end
+	end
+
+	local uiLists = {
+		self.fightPets.fightPetList,
+		self.fightPets.listSupportUList,
+		self.fightPets.rogueBattleUList,
+		self.fightPets.bossRushBattleUList,
+		self.explorePets.listCharUList
+	}
+
+	for _, uiList in pairs(uiLists) do
+		if uiList then
+			local buttons = uiList:GetAllButtons()
+
+			for i = 0, buttons.Length - 1 do
+				local petInfo = buttons[i].dataFromUList
+
+				if petInfo and petInfo.id == petId then
+					petInfo.fetter = intimacy
+
+					break
+				end
+			end
+		end
+	end
+end
+
+function PetManagementCtrl:onPetIntimacyChanged(info)
+	self:updatePetIntimacyListCache(info.petId, info.intimacy)
+
+	if self.petDetails then
+		self.petDetails:onPetIntimacyChanged(info)
 	end
 end
 
@@ -2043,13 +2884,18 @@ end
 
 function PetManagementCtrl:onInputDeviceChanged()
 	if pg.global.navMgr and pg.global.navMgr.IsDragging then
-		pg.global.navMgr:CancelNavDragByBKey()
+		self:cancelNavDragExplicit(true)
 	end
 
 	if self.petDetails then
 		self.petDetails:onInputDeviceChanged()
 	end
 
+	if self.petWarehouse and self.petWarehouse.refreshWarehousePageHotkeyPaths then
+		self.petWarehouse:refreshWarehousePageHotkeyPaths()
+	end
+
+	self:refreshConsoleBarState()
 	self:refreshLeftPanelHotKeyVisible()
 	self:refreshLeftPanelNavFocus()
 end
@@ -2091,14 +2937,12 @@ end
 
 function PetManagementCtrl:showNormalList(enable)
 	if enable then
-		self.view.boxPetNewList.transform.anchoredPosition = Vector2(-7, 41)
-		self.view.boxPetFilterList.transform.anchoredPosition = Vector2(9999, -262)
-
+		self.view.boxPetNewList:SetActiveFastestAndMarkIgnoreLayout(true)
+		self.view.boxPetFilterList:SetActiveFastestAndMarkIgnoreLayout(false)
 		self:showBoxLock(self._preMidBoxLockStatusCode or 0, true)
 	else
-		self.view.boxPetNewList.transform.anchoredPosition = Vector2(9999, 41)
-		self.view.boxPetFilterList.transform.anchoredPosition = Vector2(-7, -262)
-
+		self.view.boxPetNewList:SetActiveFastestAndMarkIgnoreLayout(false)
+		self.view.boxPetFilterList:SetActiveFastestAndMarkIgnoreLayout(true)
 		self:showBoxLock(0, true)
 	end
 
@@ -2150,6 +2994,8 @@ function PetManagementCtrl:m_refreshTopRightTabItem(button, index, data)
 		button:OnClickSimulate()
 
 		self.m_openAutoSelectedTab = nil
+
+		self.explorePets:trySelectInitialSlot()
 	end
 end
 
@@ -2163,6 +3009,37 @@ function PetManagementCtrl:setTopRightTabsSwitchLocked(locked)
 	end
 end
 
+function PetManagementCtrl:_syncTopRightTabVisual()
+	local items = self.m_topRightTabItemList
+
+	if not items then
+		return
+	end
+
+	local current = self.currentPage
+	local selectedIndex
+
+	for index, item in pairs(items) do
+		local isSelected = index == current
+
+		if isSelected then
+			selectedIndex = index
+		end
+
+		local button = item and item.button
+
+		if button and not IsNil(button) then
+			button:TryChangePage("button", isSelected and 5 or 0)
+		end
+	end
+
+	local tabList = self.view and self.view.topRightTabUList
+
+	if selectedIndex ~= nil and tabList and not IsNil(tabList) then
+		tabList:SelectItem(selectedIndex, false)
+	end
+end
+
 function PetManagementCtrl:_refreshTopRightTabsState()
 	local inReleaseMode = self.inReleaseMode == true
 	local batch = self.petWarehouse and self.petWarehouse.batch
@@ -2172,6 +3049,10 @@ function PetManagementCtrl:_refreshTopRightTabsState()
 	if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE then
 		hideTabList = inReleaseMode or inWarehouseBatch
 	end
+
+	local showTabsAgain = hideTabList ~= true and self._topRightTabsWereHidden == true
+
+	self._topRightTabsWereHidden = hideTabList == true
 
 	self:setTopRightTabsSwitchLocked(hideTabList or self.isDragging == true)
 
@@ -2191,6 +3072,10 @@ function PetManagementCtrl:_refreshTopRightTabsState()
 		if button and not IsNil(button) then
 			button:SetActive(not hideTabList)
 		end
+	end
+
+	if showTabsAgain then
+		self:_syncTopRightTabVisual()
 	end
 
 	self:_setTopRightTabGamepadHintsVisible(not hideTabList)
@@ -2481,6 +3366,165 @@ function PetManagementCtrl:onSystemFunctionUnlocked(info)
 	if self.petDetails then
 		self.petDetails:refreshGotoCultivateUIBtnsActive()
 	end
+end
+
+function PetManagementCtrl:requestRefreshPetBox(isHoverIn)
+	if self:shouldHoldRecycleRefresh() then
+		return
+	end
+
+	if Utils.isTable(isHoverIn) then
+		isHoverIn = nil
+	end
+
+	local warehouse = self.petWarehouse
+	local holdTransfer = false
+
+	if warehouse and warehouse.shouldHoldTransferListRefresh and warehouse:shouldHoldTransferListRefresh() then
+		holdTransfer = true
+	end
+
+	if holdTransfer and warehouse._bagRefreshBypassHold ~= true then
+		return
+	end
+
+	if isHoverIn ~= nil then
+		self._petBoxRefreshHover = isHoverIn
+	end
+
+	self._petBoxRefreshDirty = true
+
+	if self._petBoxRefreshPending then
+		return
+	end
+
+	self._petBoxRefreshPending = true
+	self._petBoxRefreshFrameId = TimerManager.addNextFrameCb(function()
+		self:_flushRefreshPetBox()
+	end)
+end
+
+function PetManagementCtrl:_flushRefreshPetBox()
+	self._petBoxRefreshFrameId = nil
+
+	if self:shouldHoldRecycleRefresh() then
+		self:clearOptPetBoxRefreshFrame()
+
+		return
+	end
+
+	if self.boxPets then
+		self.boxPets._patchUnchangedPetSlots = nil
+	end
+
+	if not self.boxPets then
+		self._petBoxRefreshPending = nil
+		self._petBoxRefreshDirty = nil
+		self._petBoxRefreshHover = nil
+
+		return
+	end
+
+	local warehouse = self.petWarehouse
+	local holdTransfer = false
+
+	if warehouse and warehouse.shouldHoldTransferListRefresh and warehouse:shouldHoldTransferListRefresh() then
+		holdTransfer = true
+	end
+
+	if holdTransfer and (not warehouse or warehouse._bagRefreshBypassHold ~= true) then
+		self._petBoxRefreshPending = nil
+		self._petBoxRefreshDirty = nil
+		self._petBoxRefreshHover = nil
+		self._petBoxRefreshWaitedWarehouse = nil
+
+		if warehouse then
+			warehouse._bagRefreshNeedsFocus = nil
+			warehouse._bagPatchUnchanged = nil
+		end
+
+		return
+	end
+
+	local petManage = pg and pg.game and pg.game.petManage
+
+	if petManage and petManage.m_warehouseFlushPending and not self._petBoxRefreshWaitedWarehouse then
+		self._petBoxRefreshWaitedWarehouse = true
+		self._petBoxRefreshDirty = true
+		self._petBoxRefreshFrameId = TimerManager.addNextFrameCb(function()
+			self:_flushRefreshPetBox()
+		end)
+
+		return
+	end
+
+	self._petBoxRefreshWaitedWarehouse = nil
+
+	if self._petBoxRefreshDirty then
+		self._petBoxRefreshPending = true
+		self._petBoxRefreshDirty = nil
+
+		local hover = self._petBoxRefreshHover
+
+		self._petBoxRefreshHover = nil
+		warehouse = self.petWarehouse
+
+		local wrapFocus = warehouse and warehouse._bagRefreshNeedsFocus == true
+
+		if wrapFocus and pg.me and pg.me.isRecycling then
+			warehouse._bagRefreshNeedsFocus = nil
+			wrapFocus = false
+		end
+
+		if wrapFocus then
+			warehouse._bagRefreshNeedsFocus = nil
+
+			warehouse:prepareBagFocusAfterMoveIn()
+		end
+
+		if warehouse then
+			warehouse._bagRefreshBypassHold = nil
+		end
+
+		local patchSlots = false
+
+		if warehouse and warehouse.consumeBagSlotPatch and warehouse:consumeBagSlotPatch() then
+			patchSlots = true
+		end
+
+		if patchSlots then
+			self.boxPets._patchUnchangedPetSlots = true
+		end
+
+		self:refreshPetBox(hover)
+
+		if patchSlots then
+			self.boxPets._patchUnchangedPetSlots = nil
+		end
+
+		if wrapFocus then
+			warehouse:restoreBagFocusAfterMoveIn()
+		end
+	end
+
+	self._petBoxRefreshPending = nil
+
+	if self._petBoxRefreshDirty then
+		self:requestRefreshPetBox()
+	end
+end
+
+function PetManagementCtrl:clearOptPetBoxRefreshFrame()
+	if self._petBoxRefreshFrameId then
+		TimerManager.delFrameCb(self._petBoxRefreshFrameId)
+
+		self._petBoxRefreshFrameId = nil
+	end
+
+	self._petBoxRefreshPending = nil
+	self._petBoxRefreshDirty = nil
+	self._petBoxRefreshHover = nil
+	self._petBoxRefreshWaitedWarehouse = nil
 end
 
 return PetManagementCtrl

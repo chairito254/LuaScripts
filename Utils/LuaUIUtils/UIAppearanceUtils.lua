@@ -15,13 +15,14 @@ local CommonSwitch = require("Common.CommonSwitch")
 local UIConst = require("Const.UIConst")
 
 return function(LuaUIUtils)
-	function LuaUIUtils.openPlayerAppearancePanel(closeCallback, openCallback)
+	function LuaUIUtils.openPlayerAppearancePanel(closeCallback, openCallback, openType)
 		if not CommonSwitch.APPEARAMCE then
 			return
 		end
 
 		pg.global.ui:open(UIConst.UI_ID_APPEARANCE_V2, {
-			closeCallback = closeCallback
+			closeCallback = closeCallback,
+			openType = openType
 		}, openCallback, nil, {
 			paramsTable = {
 				needShowAvatar = true
@@ -474,6 +475,7 @@ return function(LuaUIUtils)
 		end
 
 		local defaultHairParts = LuaUIUtils.getDefaultHairPartIds(hairId)
+		local hasSnapshotPart = false
 
 		for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
 			local newHairPartId
@@ -483,11 +485,27 @@ return function(LuaUIUtils)
 				local hairResInfo = AvatarUtils.getModelResPart(pg.me, avatarPresetKey, partId)
 
 				newHairPartId = hairResInfo and hairResInfo.configId
+
+				if newHairPartId and newHairPartId > 0 then
+					local partData = AppearanceData[newHairPartId]
+
+					if not partData or partData.hairId ~= hairId or partData.partId ~= partId or partData.res ~= hairResInfo.resId then
+						return defaultHairParts
+					end
+
+					hasSnapshotPart = true
+				elseif hairResInfo and hairResInfo.resId and hairResInfo.resId ~= "" then
+					return defaultHairParts
+				end
 			else
 				newHairPartId = defaultHairParts[partId]
 			end
 
 			res[partId] = newHairPartId
+		end
+
+		if isModelConfig and not hasSnapshotPart then
+			return defaultHairParts
 		end
 
 		return res

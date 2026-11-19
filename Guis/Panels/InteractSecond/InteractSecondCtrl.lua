@@ -10,6 +10,9 @@ local AddressDataConst = require("Const.AddressDataConst")
 local Class = require("Core.Framework.Class")
 local InteractionConst = require("Common.Const.InteractionConst")
 local HotkeyConst = require("Const.HotkeyConst")
+local TimerManager = require("Core.Timer.TimerManager")
+local InteractFocusUtils = require("Guis.Panels.Interact.InteractFocusUtils")
+local InteractContentUtils = require("Guis.Panels.Interact.InteractContentUtils")
 local UICtrl = require("Guis.UICtrl")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local InteractSecondCtrl = Class.LightClass("InteractSecondCtrl", UICtrl)
@@ -25,9 +28,19 @@ function InteractSecondCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self.unitRoot = info.unitRoot
+	self.interactData = nil
+	self.selectData = nil
+	self.isRefreshingInteractList = false
+	self.focusProtectionFrameId = nil
+	self.interactionLoadSerial = 0
+	self.dialogueLoadSerial = 0
+	self.interactionLoading = false
+	self.dialogueLoading = false
 end
 
-function InteractSecondCtrl:addListener()
+function InteractSecondCtrl:bindInteractionList()
+	self.view.listUList.luaSetToPool = InteractContentUtils.clearButton
+
 	function self.view.listUList.luaRenderItem(button, idx, data)
 		self:setupMultInteractBtn(button, idx, data)
 
@@ -47,9 +60,13 @@ function InteractSecondCtrl:addListener()
 	end
 
 	function self.view.listUList.luaSelectedChanged(uList)
+		if self.isRefreshingInteractList then
+			return
+		end
+
 		local selectData = uList.selectedItem
 
-		if selectData and self.selectData ~= selectData then
+		if selectData and not InteractFocusUtils.isSameOption(self.selectData, selectData) then
 			self.selectData = selectData
 
 			self.view.listUList:RefreshList()
@@ -60,6 +77,16 @@ function InteractSecondCtrl:addListener()
 		end
 	end
 
+	local hotkeyContent = self.view.multiSelectHintUContainer:GetComponent("HotKeyContent")
+
+	if hotkeyContent then
+		hotkeyContent.useRawBindingPath = true
+
+		hotkeyContent:SetHotKeyPaths("Hud/InteractScroll")
+	end
+end
+
+function InteractSecondCtrl:addListener()
 	local closeBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.gameObject, "closeBind")
 
 	closeBind.isVirtual = true
@@ -126,31 +153,159 @@ function InteractSecondCtrl:addListener()
 
 		return true
 	end
-
-	if self.view.multiSelectHintUContainer then
-		local hotkeyContent = self.view.multiSelectHintUContainer:GetComponent("HotKeyContent")
-
-		if hotkeyContent then
-			hotkeyContent.useRawBindingPath = true
-
-			hotkeyContent:SetHotKeyPaths("Hud/InteractScroll")
-		end
-	end
 end
 
 function InteractSecondCtrl:onDestroy()
+	if self.focusProtectionFrameId then
+		TimerManager.delFrameCb(self.focusProtectionFrameId)
+
+		self.focusProtectionFrameId = nil
+	end
+
+	self.interactionLoadSerial = self.interactionLoadSerial + 1
+	self.dialogueLoadSerial = self.dialogueLoadSerial + 1
+
+	if self.interactionLoading and not self.view.interactionUContainer.content then
+		self.view.interactionUContainer:DestroyContent()
+	end
+
+	if self.dialogueLoading and not self.view.dialogueUContainer.content then
+		self.view.dialogueUContainer:DestroyContent()
+	end
+
+	self.interactionLoading = false
+	self.dialogueLoading = false
+
+	self.view:unbindInteractionContent()
+
+	self.interactData = nil
+	self.selectData = nil
+	self.dialogueData = nil
+
 	UICtrl.onDestroy(self)
 end
 
 function InteractSecondCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
-	self:refreshInteractList()
+
+	self.unitRoot = info.unitRoot
+	self.interactData = nil
+	self.selectData = nil
+
+	if self:checkUIVisible() then
+		self:refreshInteractList()
+	end
+end
+
+function InteractSecondCtrl:loadInteractionContent()
+	if self.interactionLoading then
+		return
+	end
+
+	local view = self.view
+	local container = view.interactionUContainer
+
+	self.interactionLoading = true
+	self.interactionLoadSerial = self.interactionLoadSerial + 1
+
+	local serial = self.interactionLoadSerial
+
+	container:SetActive(true)
+	container:LoadDefaultUrlManually(function(content)
+		if self.view ~= view or view._destroyed then
+			if container.content == content then
+				container:DestroyContent()
+			end
+
+			return
+		end
+
+		if serial ~= self.interactionLoadSerial then
+			return
+		end
+
+		self.interactionLoading = false
+
+		if not content then
+			view:releaseInteractionContent()
+			error("UI_Pb_Interaction secondary interaction failed to load $UI_Node_Interaction_Panel.prefab")
+		end
+
+		view:bindInteractionContent(content)
+		self:bindInteractionList()
+		self:refreshInteractList()
+	end)
+end
+
+function InteractSecondCtrl:releaseContent()
+	self.interactionLoadSerial = self.interactionLoadSerial + 1
+	self.dialogueLoadSerial = self.dialogueLoadSerial + 1
+	self.interactionLoading = false
+	self.dialogueLoading = false
+
+	if self.focusProtectionFrameId then
+		TimerManager.delFrameCb(self.focusProtectionFrameId)
+
+		self.focusProtectionFrameId = nil
+	end
+
+	self.view:releaseInteractionContent()
+	self.view:releaseDialogueContent()
+
+	self.interactData = nil
+	self.selectData = nil
+	self.dialogueData = nil
+end
+
+function InteractSecondCtrl:onVisibleChange(visible)
+	if not self:checkUIOpen() then
+		return
+	end
+
+	if visible then
+		self:refreshInteractList()
+	else
+		self:releaseContent()
+	end
+end
+
+function InteractSecondCtrl:scheduleFocusProtection()
+	if self.focusProtectionFrameId then
+		return
+	end
+
+	self.focusProtectionFrameId = TimerManager.addSpecificFrameCb(1, false, function()
+		self.focusProtectionFrameId = nil
+
+		local list = self.view and self.view.listUList
+
+		if not list or not NotNil(list) then
+			return
+		end
+
+		InteractFocusUtils.protectFocusVisible(list)
+	end)
 end
 
 function InteractSecondCtrl:refreshInteractList()
+	if not self:checkUIVisible() then
+		return
+	end
+
 	self:tryShowBottomDialogue()
 
+	if not self.view.listUList then
+		self:loadInteractionContent()
+
+		return
+	end
+
 	local interactDatas = self:getCurrentInteractInfo()
+	local selectIdx = InteractFocusUtils.getSelectIndex(interactDatas, self.interactData, self.selectData)
+
+	for index, data in ipairs(interactDatas) do
+		data.selected = selectIdx ~= nil and index - 1 == selectIdx
+	end
 
 	self.view.listUList.ScrollType = CS.XGUI.EScrollType.Vertical
 
@@ -158,14 +313,28 @@ function InteractSecondCtrl:refreshInteractList()
 		self.view.listUList.EnableDrag = false
 	end
 
-	self.view.listUList:SetList(interactDatas)
-	self.view.listUList:SelectItem(0)
+	self.isRefreshingInteractList = true
 
-	local ret, btn = self.view.listUList:TryGetChildAt(0)
+	self.view.listUList:SetList(interactDatas)
+
+	self.isRefreshingInteractList = false
+
+	self.view.listUList:SelectItem(selectIdx or 0, false)
+
+	local ret, btn = self.view.listUList:TryGetChildAt(selectIdx or 0)
 
 	if ret then
-		self:refreshBtnSelectState(btn, 0, interactDatas[1])
+		self:refreshBtnSelectState(btn, selectIdx or 0, interactDatas[(selectIdx or 0) + 1])
 	end
+
+	self.interactData = interactDatas
+	self.selectData = selectIdx and interactDatas[selectIdx + 1] or nil
+
+	if selectIdx then
+		self:scheduleFocusProtection()
+	end
+
+	LuaUIUtils.setUIViewVisible(self.view.multiSelectHintUWidget, #interactDatas > 1)
 end
 
 function InteractSecondCtrl:tryShowBottomDialogue()
@@ -178,16 +347,65 @@ function InteractSecondCtrl:tryShowBottomDialogue()
 			local dialogueData = NpcDialogueData[dialogueId]
 
 			if dialogueData then
-				ClientTextUtils.setText(self.view.textInfoUSDFText, pg.getLocalizationText(dialogueData.chat))
-				ClientTextUtils.setText(self.view.txtNameUSDFText, pg.getLocalizationText(dialogueData.npcName))
-				self.view.dialogueUWidget:SetActive(true)
+				self.dialogueData = dialogueData
+
+				if self.view.dialogueUWidget then
+					self:refreshDialogueContent()
+				elseif not self.dialogueLoading then
+					self:loadDialogueContent()
+				end
 
 				return
 			end
 		end
 	end
 
-	self.view.dialogueUWidget:SetActive(false)
+	self.dialogueData = nil
+	self.dialogueLoadSerial = self.dialogueLoadSerial + 1
+	self.dialogueLoading = false
+
+	self.view:releaseDialogueContent()
+end
+
+function InteractSecondCtrl:loadDialogueContent()
+	local view = self.view
+	local container = view.dialogueUContainer
+
+	self.dialogueLoading = true
+	self.dialogueLoadSerial = self.dialogueLoadSerial + 1
+
+	local serial = self.dialogueLoadSerial
+
+	container:SetActive(true)
+	container:LoadDefaultUrlManually(function(content)
+		if self.view ~= view or view._destroyed then
+			if container.content == content then
+				container:DestroyContent()
+			end
+
+			return
+		end
+
+		if serial ~= self.dialogueLoadSerial then
+			return
+		end
+
+		self.dialogueLoading = false
+
+		if not content then
+			view:releaseDialogueContent()
+			error("UI_Pb_Interaction secondary interaction failed to load $UI_Node_Dialogue_Simple.prefab")
+		end
+
+		view:bindDialogueContent(content)
+		self:refreshDialogueContent()
+	end)
+end
+
+function InteractSecondCtrl:refreshDialogueContent()
+	ClientTextUtils.setText(self.view.textInfoUSDFText, pg.getLocalizationText(self.dialogueData.chat))
+	ClientTextUtils.setText(self.view.txtNameUSDFText, pg.getLocalizationText(self.dialogueData.npcName))
+	self.view.dialogueUWidget:SetActive(true)
 end
 
 function InteractSecondCtrl:onInteractChange()
@@ -273,7 +491,6 @@ function InteractSecondCtrl:getCurrentInteractInfo()
 
 			temp.interactIdx = btnStyleIdInfo.index or idx
 			temp.interactId = unit.interactId
-			temp.listId = tostring(unit.interactId) .. idx
 			temp.interactUnit = unit
 			temp.disableButton = btnStyleIdInfo.disableButton
 			temp.textColor = btnStyleIdInfo.textColor
@@ -284,9 +501,9 @@ function InteractSecondCtrl:getCurrentInteractInfo()
 	end
 
 	ret[#ret + 1] = {
-		isExit = true,
-		btnHierarchyName = "UI_Node_Interaction_Second_Exit",
 		actionPath = "Hud/Interact",
+		btnHierarchyName = "UI_Node_Interaction_Second_Exit",
+		isExit = true,
 		btnTitle = pg.getGameString("exitNpcMenu"),
 		customClick = function()
 			self:dismiss()
@@ -298,6 +515,8 @@ function InteractSecondCtrl:getCurrentInteractInfo()
 end
 
 function InteractSecondCtrl:setupMultInteractBtn(button, idx, data)
+	button.customData = data
+
 	local keybind = button:GetComponent("KeyBindingPro")
 
 	keybind.actionPath = data.actionPath or "Hud/Interact"
@@ -314,10 +533,23 @@ function InteractSecondCtrl:setupMultInteractBtn(button, idx, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local iconUImage = objectReference:GetRefValue("iconUImage")
+	local lvUpUImage = objectReference:GetRefValue("lvUpUImage")
+
+	if lvUpUImage then
+		lvUpUImage:SetActive(false)
+	end
+
+	iconUImage:SetActiveFastest(true)
+	button:TryChangePage("stage", 0)
+
 	local btnTitle = ClientTextUtils.applyTextColor(pg.getLocalizationText(data.btnTitle), data.textColor)
 
 	ClientTextUtils.setText(txtNameUSDFText, btnTitle)
 	iconUImage:SetUrlWithCallback(data.btnIcon, function()
+		if button.customData ~= data then
+			return
+		end
+
 		local width = iconUImage:GetSpriteSize()[1]
 
 		if width >= 100 then
@@ -332,7 +564,11 @@ function InteractSecondCtrl:setupMultInteractBtn(button, idx, data)
 	function button.luaHover()
 		self.skipGotoIndex = true
 
-		self.view.listUList:SelectItem(idx)
+		local index = self.view.listUList:GetChildIndex(button)
+
+		if index >= 0 then
+			self.view.listUList:SelectItem(index)
+		end
 
 		self.skipGotoIndex = nil
 	end
@@ -351,6 +587,10 @@ function InteractSecondCtrl:refreshBtnSelectState(button, idx, data)
 end
 
 function InteractSecondCtrl:onMouseScroll(delta)
+	if not self.view.listUList then
+		return false
+	end
+
 	local curIdx = self.view.listUList.selectedIndex
 	local itemCount = self.view.listUList.itemCount
 	local nextIdx = curIdx

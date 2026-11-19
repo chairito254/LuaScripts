@@ -152,8 +152,8 @@ local Config = {
 	},
 	RPC_CS_RemoteSyncAIAction = {
 		"string",
-		"string",
-		"string",
+		"int",
+		"int",
 		"table"
 	},
 	RPC_CS_HitPuppet = {
@@ -814,6 +814,10 @@ local Config = {
 		"int",
 		"table"
 	},
+	RPC_CS_rainbowTakePhoto = {
+		"int",
+		"int"
+	},
 	RPC_CS_SetAvatarConfig = {
 		"string",
 		"int"
@@ -896,6 +900,23 @@ local Config = {
 		"string",
 		"string"
 	},
+	RPC_CS_SaveAndApplyFacePreset = {
+		"int",
+		"int",
+		"string",
+		"string"
+	},
+	RPC_CS_ApplyFacePreset = {
+		"int",
+		"int"
+	},
+	RPC_CS_ApplyMakeupSuit = {
+		"string",
+		"int"
+	},
+	RPC_CS_GetFacePresetOperationResult = {
+		"int"
+	},
 	RPC_CS_SaveAppearanceCustom = {
 		"int",
 		"table",
@@ -971,6 +992,7 @@ local Config = {
 	RPC_CS_CaptureBossMonster = {
 		"string",
 		"int",
+		"boolean",
 		"boolean"
 	},
 	RPC_CS_StartPlayerTeamChainAttack = {},
@@ -2077,6 +2099,23 @@ local Config = {
 	RPC_CS_ReceiveCategoryProgressReward = {
 		"int"
 	},
+	RPC_CS_ReceiveOrnamentSetReward = {
+		"int"
+	},
+	RPC_CS_ReceiveHomeSeasonConstructionReward = {
+		"int"
+	},
+	RPC_CS_ReceiveHomeSeasonCombinedConstructionReward = {
+		"int"
+	},
+	RPC_CS_ReceiveHomeSeasonDailyCampReward = {},
+	RPC_CS_RefreshHomeSeasonConstructionOrders = {},
+	RPC_CS_SubmitHomeSeasonConstructionOrder = {
+		"string"
+	},
+	RPC_CS_RefreshHomeSeasonConstructionOrder = {
+		"string"
+	},
 	RPC_CS_ReceiveHomeSeasonTaskReward = {
 		"int"
 	},
@@ -2643,6 +2682,11 @@ local Config = {
 	},
 	RPC_CS_GetAllPvpRankReward = {},
 	RPC_CS_PVPClientReady = {},
+	RPC_CS_ReportPushToken = {
+		"string",
+		"string",
+		"string"
+	},
 	RPC_CS_AcceptQuest = {
 		"int",
 		"boolean",
@@ -2685,6 +2729,7 @@ local Config = {
 		"int"
 	},
 	RPC_CS_RacingSelectBuffId = {
+		"int",
 		"int"
 	},
 	RPC_CS_WorldRaceClientReady = {},
@@ -3055,6 +3100,10 @@ local Config = {
 	},
 	RPC_CS_GenerateUserSig = {},
 	RPC_CS_SetRtcRoomMemberStatus = {
+		"string",
+		"boolean"
+	},
+	RPC_CS_OperateRtcRoomMember = {
 		"string",
 		"boolean"
 	},

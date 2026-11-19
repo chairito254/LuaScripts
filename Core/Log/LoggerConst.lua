@@ -8,7 +8,8 @@ local LoggerConst = {
 	INFO = phonestcore.SPDLOG_LEVEL_INFO,
 	WARN = phonestcore.SPDLOG_LEVEL_WARN,
 	ERROR = phonestcore.SPDLOG_LEVEL_ERROR,
-	CURRENT_LEVEL = phonestcore.SPDLOG_LEVEL_DEBUG
+	CURRENT_LEVEL = phonestcore.SPDLOG_LEVEL_DEBUG,
+	OLD_LEVEL = phonestcore.SPDLOG_LEVEL_DEBUG
 }
 
 return LoggerConst

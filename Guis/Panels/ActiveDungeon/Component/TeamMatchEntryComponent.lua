@@ -19,10 +19,12 @@ local MatchConst = require("Common.Const.MatchConst")
 local Utils = require("Common.Utils.Utils")
 local NoticeDef = require("Common.NoticeDef")
 local ClientConst = require("Const.ClientConst")
+local AudioConst = require("Const.AudioConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local HotkeyConst = require("Const.HotkeyConst")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local BossRushUtils = require("Utils.BossRushUtils")
+local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 
 local function getChaosTicketConfig()
 	local ticketConfig = require("Common.Const.ItemConst").ROBEGG_TICKET_CHAOS
@@ -59,6 +61,14 @@ TeamMatchEntryComponent.messages = {
 	[MessageName.TEAM_MATCH_ENTRY_INTERACTABLE_CHANGE] = {
 		"refreshMatchEntryInteractable",
 		true
+	},
+	[MessageName.WORLD_RACE_TRACK_PET_LIST_CHANGED] = {
+		"onWorldRacingPrepareChanged",
+		true
+	},
+	[MessageName.WORLD_RACE_SELECTED_BUFF_CHANGED] = {
+		"onWorldRacingPrepareChanged",
+		true
 	}
 }
 
@@ -81,10 +91,22 @@ function TeamMatchEntryComponent:findObjects(content, data)
 	self.goStraightInUButton = objectReference:GetRefValue("goStraightInUButton")
 	self.addTeammatesUButton = objectReference:GetRefValue("addTeammatesUButton")
 	self.switchModeHotKeyContent = objectReference:GetRefValue("switchModeHotKeyContent")
+
+	if self.isTeamRoomCtrl then
+		self.btnRacingUButton = objectReference:GetRefValue("btnRacingUButton")
+		self.racingTxtNameUBaseText = objectReference:GetRefValue("racingTxtNameUBaseText")
+	end
+
 	self.txtCancelUText = self.btnCancel.transform:GetComponent("ObjectReference"):GetRefValue("txtNameUText")
 end
 
 function TeamMatchEntryComponent:addListener()
+	if self.isTeamRoomCtrl then
+		function self.btnRacingUButton.luaClick()
+			self:openWorldRacingMap()
+		end
+	end
+
 	function self.btnMatch.luaClick()
 		self:onStartClick()
 	end
@@ -306,7 +328,7 @@ function TeamMatchEntryComponent:refreshMatchTypeButtons(inTeamMatching, canOper
 		self.selectedMatchType = self:isMatchTypeAvailable(matchType) and matchType or self.defaultMatchType
 	end
 
-	self.showCheck = not self:isCreateTeamState() and #self.matchTypeOptions > 1 and canOperate and not inTeamMatching and (not pg.me:isInTeam() or pg.me:isTeamLeader()) and 1 or 0
+	self.showCheck = not self:isWorldRacingTeamRoom() and not self:isCreateTeamState() and #self.matchTypeOptions > 1 and canOperate and not inTeamMatching and (not pg.me:isInTeam() or pg.me:isTeamLeader()) and 1 or 0
 
 	self.rootUComponent:TryChangePage("MateType", self.showCheck)
 
@@ -345,6 +367,7 @@ function TeamMatchEntryComponent:refreshMatchModeState(inTeamMatching, canOperat
 
 	self.rootUComponent:TryChangePage("MatchLock", inTeamMatching and 1 or 0)
 	self.rootUComponent:TryChangePage("MatchState", inTeamMatching and 1 or 0)
+	self:refreshWorldRacingEntry()
 	self:refreshMatchButtonState(canStart)
 	self:refreshMatchTypeButtons(inTeamMatching, canOperate)
 	self:refreshMatchTipsState()
@@ -503,6 +526,82 @@ function TeamMatchEntryComponent:isCreateTeamState()
 	return self.ctrl and self.ctrl.className == "TeamRoomCtrl" and not pg.me:isInTeam()
 end
 
+function TeamMatchEntryComponent:isWorldRacingTeamRoom()
+	return self.isTeamRoomCtrl and pg.me:isInTeam() and self.dungeonId ~= nil and Utils.isWorldRacingDungeonMultiScene(self.dungeonId)
+end
+
+function TeamMatchEntryComponent:refreshWorldRacingEntry()
+	if not self.isTeamRoomCtrl then
+		return
+	end
+
+	local isRacingRoom = self:isWorldRacingTeamRoom()
+
+	self.rootUComponent:TryChangePage("Racing", isRacingRoom and 1 or 0)
+
+	if not isRacingRoom then
+		return
+	end
+
+	local prepared = ClientActivityUtils.getWorldRacePlayerPrepareLockReason(self.hardLv) == ClientActivityUtils.WORLD_RACE_TRACK_LOCK.NONE
+
+	self.btnRacingUButton:TryChangePage("Colour", prepared and 0 or 1)
+	ClientTextUtils.setText(self.racingTxtNameUBaseText, pg.getGameString(prepared and "OPEN_WORLD_RACING_CHANGE_TEAM" or "OPEN_WORLD_RACING_NOT_READY"))
+end
+
+function TeamMatchEntryComponent:getWorldRacingTeamRoomStartState()
+	local LOCK = ClientActivityUtils.WORLD_RACE_TRACK_LOCK
+
+	if ClientActivityUtils.getWorldRacePlayerPrepareLockReason(self.hardLv) ~= LOCK.NONE then
+		return false
+	end
+
+	if not pg.me:isTeamLeader() then
+		return false, pg.getGameString("OPEN_WORLD_RACING_ONLY_LEADER")
+	end
+
+	local lockReason = ClientActivityUtils.getWorldRaceTrackLockReason(self.hardLv, self.dungeonId, false)
+
+	if lockReason ~= LOCK.NONE then
+		return false, ClientActivityUtils.getWorldRaceTrackLockTip(lockReason, self.hardLv)
+	end
+
+	if self:isTeamMemberCountOverflow() then
+		return false, pg.getGameString("NUMBER_NOT_READY")
+	end
+
+	return ClientActivityUtils.isWorldRaceTeamReady(self.hardLv)
+end
+
+function TeamMatchEntryComponent:openWorldRacingMap()
+	if not self:isWorldRacingTeamRoom() then
+		return
+	end
+
+	local activity = ClientActivityUtils.getWorldRaceActivity()
+	local base = activity and activity.activityBase
+
+	if not base or not base:isGoing() then
+		pg.global.showBubbleMessage(NoticeDef.ERROR_ACTIVITY_NOT_OPEN)
+
+		return
+	end
+
+	pg.global.ui:open(UIConst.UI_ID_WORLD_RACING_MAP, {
+		fromTeamRoom = true,
+		eventId = base.activityId,
+		eventPhase = base.activityPhase,
+		mode = WorldRaceDungeonConst.MODE.MULTI,
+		trackId = self.hardLv
+	})
+end
+
+function TeamMatchEntryComponent:onWorldRacingPrepareChanged(trackId)
+	if self:isWorldRacingTeamRoom() and (trackId == nil or trackId == self.hardLv) then
+		self:refreshTeamRoomFrameMatchState()
+	end
+end
+
 function TeamMatchEntryComponent:isNeedPreEquipTeamRoomState()
 	return self.ctrl and self.ctrl.model and self.ctrl.model.needPreEquip and self.ctrl.model:needPreEquip(self.dungeonConfig) and pg.me:isInTeam()
 end
@@ -534,6 +633,10 @@ function TeamMatchEntryComponent:canMatchEntryStart(inTeamMatching)
 
 	if inTeamMatching then
 		return false
+	end
+
+	if self:isWorldRacingTeamRoom() then
+		return self:getWorldRacingTeamRoomStartState()
 	end
 
 	if self:isTeamMemberCountOverflow() then
@@ -663,7 +766,11 @@ function TeamMatchEntryComponent:refreshMatchTipsState()
 	local tip
 	local isWarn = true
 
-	if self:isCreateTeamState() then
+	if self:isWorldRacingTeamRoom() then
+		local _, racingTip = self:getWorldRacingTeamRoomStartState()
+
+		tip = racingTip
+	elseif self:isCreateTeamState() then
 		tip = nil
 		isWarn = false
 	elseif pg.me:isInTeam() and pg.me:isTeamLeader() and not self.dungeonConfig then
@@ -849,7 +956,13 @@ function TeamMatchEntryComponent:onStartClick(singlePlayerConfirmed)
 		return
 	end
 
-	if self.dungeonId and Utils.isWorldRacingDungeonMultiScene(self.dungeonId) and not ClientActivityUtils.isWorldRaceTeamReady(self.hardLv) then
+	if self:isWorldRacingTeamRoom() then
+		if not self:getWorldRacingTeamRoomStartState() then
+			self:refreshMatchModeState(false)
+
+			return
+		end
+	elseif self.dungeonId and Utils.isWorldRacingDungeonMultiScene(self.dungeonId) and not ClientActivityUtils.isWorldRaceTeamReady(self.hardLv) then
 		self:refreshMatchModeState(false)
 
 		return
@@ -873,6 +986,10 @@ function TeamMatchEntryComponent:onStartClick(singlePlayerConfirmed)
 		end)
 
 		return
+	end
+
+	if self.dungeonId and Utils.isWorldRacingDungeonMultiScene(self.dungeonId) then
+		pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_START_MATCH)
 	end
 
 	local matchType = self:getSelectedMatchType()
@@ -904,6 +1021,10 @@ function TeamMatchEntryComponent:onCancelMatch()
 		pg.global.showBubbleMessageById(11115)
 
 		return
+	end
+
+	if Utils.isWorldRacingDungeonMultiScene(pg.me:getMatchDungeonId()) then
+		pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_CANCEL_MATCH)
 	end
 
 	pg.me:cancelTeamMatching()

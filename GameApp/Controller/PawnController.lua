@@ -361,7 +361,7 @@ function PawnController:onHandleDash(isPress, ignoreCancelStates)
 	end
 
 	if isPress then
-		if self.pawn:SPEEDBURST_DASH_BLOCK_ST() then
+		if self.pawn:SPEEDBURST_DASH_BLOCK_ST() or self.pawn:CLOUD_ST() then
 			return
 		end
 

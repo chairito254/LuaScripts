@@ -513,7 +513,8 @@ function DropUtils._genSingleGroupDrop(player, groupId, needSplitResult, pathInf
 							level = math_random(v.dropMinGrade or 1, v.dropMaxGrade or 1),
 							label = v.petLabel or 0,
 							setRollGroup = v.setRollGroup,
-							shinyStyle = Utils.randomPetShinyStyle(v.shinyStyleRandomGroup or 1, bit.bor(v.petLabel or 0, Const.PET_LABEL_MASK.SHINY), nil)
+							shinyStyle = Utils.randomPetShinyStyle(v.shinyStyleRandomGroup or 1, bit.bor(v.petLabel or 0, Const.PET_LABEL_MASK.SHINY), nil),
+							shinyStyleRandomGroup = v.shinyStyleRandomGroup
 						}
 					end
 
@@ -602,7 +603,8 @@ function DropUtils._genSingleGroupDrop(player, groupId, needSplitResult, pathInf
 				level = math_random(selectedData.dropMinGrade or 1, selectedData.dropMaxGrade or 1),
 				label = selectedData.petLabel or 0,
 				setRollGroup = selectedData.setRollGroup,
-				shinyStyle = Utils.randomPetShinyStyle(selectedData.shinyStyleRandomGroup or 1, bit.bor(selectedData.petLabel or 0, Const.PET_LABEL_MASK.SHINY), nil)
+				shinyStyle = Utils.randomPetShinyStyle(selectedData.shinyStyleRandomGroup or 1, bit.bor(selectedData.petLabel or 0, Const.PET_LABEL_MASK.SHINY), nil),
+				shinyStyleRandomGroup = selectedData.shinyStyleRandomGroup
 			}
 		end
 

@@ -1912,6 +1912,10 @@ end
 function IMoveComponent:calcQualifiedPosByTarget(targetActorId, rangeMin, rangeMax, queryType, simpleNum, unobstructedActorId, outOfWater, findPath)
 	local targetEnt = targetActorId == 0 and self.ent or pg.getEntityByActorId(targetActorId)
 
+	if not targetEnt then
+		return EBTStatus.BT_FAILURE
+	end
+
 	if not self.x_calcQualifiedPos_step then
 		self.x_calcQualifiedPos_step = 1
 

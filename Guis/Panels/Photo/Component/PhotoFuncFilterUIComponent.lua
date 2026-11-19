@@ -56,8 +56,8 @@ function PhotoFuncFilterUIComponent:initFilter()
 
 	for type, list in pairs(self.type2FilterData) do
 		table.insert(list, 1, {
-			noSelect = true,
-			tIndex = 1
+			tIndex = 1,
+			noSelect = true
 		})
 	end
 
@@ -139,7 +139,7 @@ function PhotoFuncFilterUIComponent:initFilter()
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 
 		if data.icon then
-			iconUImage.url = data.icon
+			iconUImage.url = LuaUIUtils.getConditionConvertedImage(data.icon)
 		end
 
 		local isUnLock = PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.Filter, data.id)

@@ -23,6 +23,7 @@ local HpUIComponent = Class.LightClass("HpUIComponent", HudBaseComponent)
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local BuffUIUtils = require("Utils.BuffUIUtils")
 local NewbieBuffUIUtils = require("Utils.NewbieBuffUIUtils")
+local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 local pg = pg
 local ClientUtils = require("Utils.ClientUtils")
 local PetData = require("Data.pet_data")
@@ -104,6 +105,10 @@ HpUIComponent.messages = {
 		"onBuffLayerChange",
 		true
 	},
+	[MessageName.HOME_SEASON_BUFF_CHANGE] = {
+		"onHomeSeasonBuffChange",
+		true
+	},
 	[MessageName.PREPARE_PETS_UPDATE] = {
 		"refreshStatusVisible",
 		true
@@ -179,10 +184,10 @@ HpUIComponent.messages = {
 }
 
 local QuickLinkState = {
-	RUNNING = 3,
 	WAIT = 2,
 	NONE = 1,
-	BAN_LINK = 4
+	BAN_LINK = 4,
+	RUNNING = 3
 }
 
 function HpUIComponent:onPossessedChange()
@@ -758,6 +763,12 @@ function HpUIComponent:refreshEp(pawn)
 end
 
 function HpUIComponent:refreshEpBoss()
+	if pg.me.space and pg.me.space:isRacingDungeon() then
+		LuaUIUtils.setUIVisible(self.changeBossHpUContainer, false)
+
+		return
+	end
+
 	if pg.me:EXTRA_TEMP_PET_ST() then
 		local curEp = pg.me.rogueCombatData[AbilityConst.ROGUE_BATTLE_DATA_KEY.SKILL_EP] or 0
 		local maxEp = pg.me.rogueCombatData[AbilityConst.ROGUE_BATTLE_DATA_KEY.SKILL_EP_MAX] or 100
@@ -832,8 +843,8 @@ function HpUIComponent:refreshEpBallData(epBallList, curEp, maxEp, resultList, d
 	while ballCount <= maxBallCount do
 		if epBallList[ballCount] == nil then
 			epBallList[ballCount] = {
-				state = 0,
-				tIndex = 0
+				tIndex = 0,
+				state = 0
 			}
 		end
 
@@ -861,6 +872,10 @@ function HpUIComponent:refreshEpBallData(epBallList, curEp, maxEp, resultList, d
 	return maxBallCount
 end
 
+function HpUIComponent:onHomeSeasonBuffChange()
+	self:refreshBuff(self.curBuffPawn)
+end
+
 function HpUIComponent:refreshBuff(pawn)
 	if not self.buffUList then
 		return
@@ -870,11 +885,13 @@ function HpUIComponent:refreshBuff(pawn)
 	self.curBuffPawn = pawn
 
 	NewbieBuffUIUtils.watch(self)
+	HomeSeasonBuffUIUtils.watch(self)
 
 	local maxCount = SysConfigData.selfStatusBuffCount or 6
 	local buffList = BuffUIUtils.getUIBuffList(pawn, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
+	HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
 	self.buffUList:SetList(buffList)
 
 	self.curBuffList = buffList
@@ -892,11 +909,13 @@ function HpUIComponent:refreshEcsBuff()
 	self.curBuffPawn = me
 
 	NewbieBuffUIUtils.watch(self)
+	HomeSeasonBuffUIUtils.watch(self)
 
 	local maxCount = SysConfigData.selfStatusBuffCount or 6
 	local buffList = BuffUIUtils.getUIBuffList(me, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(buffList, maxCount, me)
+	HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, me)
 	LuaUIUtils.setUIVisible(self.buffUList, true)
 	self.buffUList:SetList(buffList)
 
@@ -1300,6 +1319,13 @@ function HpUIComponent:refreshEntityBp(data)
 end
 
 function HpUIComponent:onExtraTempPetStateChange()
+	if pg.me.space and pg.me.space:isRacingDungeon() then
+		self:setEpListVisible(not pg.me:EXTRA_TEMP_PET_ST())
+		LuaUIUtils.setUIVisible(self.changeBossHpUContainer, false)
+
+		return
+	end
+
 	if not pg.me:EXTRA_TEMP_PET_ST() then
 		self:setEpListVisible(true)
 		LuaUIUtils.setUIVisible(self.changeBossHpUContainer, false)
@@ -1336,23 +1362,25 @@ end
 function HpUIComponent:onBuffChange(info)
 	local buffPawn = self.curBuffPawn or pg.me and pg.me:getCurPetEntity()
 
-	if not buffPawn then
-		return
-	end
-
-	local entId = info and info.entId
-
-	if entId == buffPawn.id or info and info.isTeamBuff then
+	if self:m_isAffectedByBuffMsg(info, buffPawn) then
 		self:refreshBuff(buffPawn)
 	end
 end
 
-function HpUIComponent:m_isAffectedByBuffMsg(info)
-	if not info or not self.curBuffPawn then
+function HpUIComponent:m_isAffectedByBuffMsg(info, buffPawn)
+	buffPawn = buffPawn or self.curBuffPawn
+
+	if not info or not buffPawn then
 		return false
 	end
 
-	return info.entId == self.curBuffPawn.id or info.isTeamBuff
+	if info.entId == buffPawn.id then
+		return true
+	end
+
+	local master = info.isTeamBuff and buffPawn.getMasterEntity and buffPawn:getMasterEntity()
+
+	return master and info.entId == master.id or false
 end
 
 function HpUIComponent:m_addBuffToList(uiList, buffList, buffData, pawn, maxCount)
@@ -1387,6 +1415,7 @@ function HpUIComponent:m_tryBackfillBuff(maxCount)
 	local latestBuffList = BuffUIUtils.getUIBuffList(pawn, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(latestBuffList, maxCount, pg.me)
+	HomeSeasonBuffUIUtils.appendBuff(latestBuffList, maxCount, pg.me)
 
 	for _, buffInfo in ipairs(latestBuffList) do
 		if BuffUIUtils.findBuffIndex(self.curBuffList, buffInfo.instanceId) <= 0 then
@@ -1503,19 +1532,11 @@ function HpUIComponent:onBuffExpiredTimeChange(info)
 end
 
 function HpUIComponent:onBuffLayerChange(info)
-	if not self.curBuffPawn then
+	if not self:m_isAffectedByBuffMsg(info) or not self.curBuffList then
 		return
 	end
 
-	if not self.curBuffList then
-		return
-	end
-
-	local entId = info.entId
-
-	if entId == self.curBuffPawn.id or info.isTeamBuff then
-		BuffUIUtils.applyLayerChange(self.buffUList, self.curBuffList, info)
-	end
+	BuffUIUtils.applyLayerChange(self.buffUList, self.curBuffList, info)
 end
 
 function HpUIComponent:onQuickEnterControlMode(data)

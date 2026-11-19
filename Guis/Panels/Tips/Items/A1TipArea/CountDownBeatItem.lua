@@ -118,8 +118,6 @@ function CountDownBeatItem:renderItem(button, data)
 	local goText = objectReference:GetRefValue("goText")
 	local goBgText = objectReference:GetRefValue("goBgText")
 
-	ClientTextUtils.setText(goText, "GO")
-	ClientTextUtils.setText(goBgText, "GO")
 	goText:SetActive(false)
 	goBgText:SetActive(false)
 
@@ -128,7 +126,7 @@ function CountDownBeatItem:renderItem(button, data)
 
 	local remandTime = math.ceil(math.max(0, data.endTime - Time.secondCache))
 
-	self:playAnim(number, bgNumber, countDownAnimation, math.floor(remandTime))
+	self:playAnim(number, bgNumber, countDownAnimation, math.floor(remandTime), data.endTime)
 
 	data.timer = self:startTimer(self:guardRunCallback(data, function()
 		remandTime = math.ceil(math.max(0, data.endTime - Time.secondCache))
@@ -139,15 +137,44 @@ function CountDownBeatItem:renderItem(button, data)
 			return
 		end
 
-		self:playAnim(number, bgNumber, countDownAnimation, remandTime)
+		self:playAnim(number, bgNumber, countDownAnimation, remandTime, data.endTime)
 	end, button), 1, true)
 end
 
-function CountDownBeatItem:playAnim(uText, bgNumber, anim, number)
+function CountDownBeatItem:playAnim(uText, bgNumber, anim, number, endTime)
 	ClientTextUtils.setText(bgNumber, tostring(number))
 	ClientTextUtils.setText(uText, tostring(number))
 	anim:Stop()
 	anim:Play("VX_Node_CountDown_Single_In")
+
+	if number > 0 then
+		self:_playCountdownAudio(endTime, number)
+	end
+end
+
+function CountDownBeatItem:playRecycleAnimation(data, target, exitEvent, complete)
+	if NotNil(target) and exitEvent == CS.XGUI.EInvokeTime.User2 and target:CheckHasEvent(exitEvent) then
+		self:_playCountdownAudio(data.endTime, 0)
+	end
+
+	return BaseQueueItem.playRecycleAnimation(self, data, target, exitEvent, complete)
+end
+
+function CountDownBeatItem:_playCountdownAudio(endTime, number)
+	local space = pg.me and pg.me.space
+
+	if not space or not space:isRacingDungeon() then
+		return
+	end
+
+	if self._countdownAudioEndTime == endTime and number >= self._countdownAudioNumber then
+		return
+	end
+
+	self._countdownAudioEndTime = endTime
+	self._countdownAudioNumber = number
+
+	pg.game.audio:playEvent(number == 0 and "SFX_UI_RacingGame_Countdown_GO" or "SFX_UI_RacingGame_Countdown")
 end
 
 function CountDownBeatItem:GMPushData(data)

@@ -11,6 +11,7 @@ local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
 local ClientSimpleVirtualPet = require("Entities.ClientSimpleVirtualPet")
 local ClientVirtualEntityUtils = require("Utils.ClientVirtualEntityUtils")
+local ClientCashShopFurniturePreviewEntity = require("Entities.ClientCashShopFurniturePreviewEntity")
 local ShopConstantData = require("Data.shopmall_constant_data")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -24,6 +25,15 @@ local CashScene = Class.LightClass("CashScene", AvatarScene)
 
 function CashScene:getAvatarManager()
 	return self:getIndependentAvatarManager()
+end
+
+function CashScene:createEntity(entityId, entityCls, initDict)
+	if entityCls == ClientSimpleVirtualPet then
+		initDict = initDict or {}
+		initDict.modelNeedBones = true
+	end
+
+	return AvatarScene.createEntity(self, entityId, entityCls, initDict)
 end
 
 function CashScene:onCtor()
@@ -66,17 +76,17 @@ function CashScene:_nextBgSwitchToken()
 end
 
 CashScene.LIGHT_TYPE = {
-	GIRL = "girl",
+	BOY = "boy",
 	PET = "pet",
-	BOY = "boy"
+	GIRL = "girl"
 }
 CashScene.SCENE_IMAGE_PATH = "Assets/Res_BranchSync/Environment/UIscene/"
 CashScene.SCENE_IMAGE_BASE_MATERIAL = "MI_LVUIMall_BackGround_Tanglang_B379FB01"
 CashScene.SCENE_IMAGE_TOP_MATERIAL = "MI_LVUIMall_BackGround_Tanglang_Transparent_2B0C1510"
 CashScene.PREVIEW_MIRROR_TYPE = {
-	PLAYER = "player",
 	PET = "pet",
-	FURNITURE = "furniture"
+	FURNITURE = "furniture",
+	PLAYER = "player"
 }
 CashScene.DEFAULT_PET_SELECTION_POSITION = {
 	-0.49,
@@ -201,6 +211,12 @@ function CashScene:onStart()
 	self.boyLight = objectReference:GetRefValue("boyLight")
 	self.girlLight = objectReference:GetRefValue("girlLight")
 	self.petLight = objectReference:GetRefValue("petLight")
+	self.groceriesLight = objectReference:GetRefValue("GroceriesLight")
+
+	if self.groceriesLight then
+		self.groceriesLight.gameObject:SetActiveEx(false)
+	end
+
 	self.exclusiveTransform = objectReference:GetRefValue("exclusiveTransform")
 	self.exclusiveBaseXRender = objectReference:GetRefValue("exclusiveBaseXRender")
 	self.exclusiveTopXRender = objectReference:GetRefValue("exclusiveTopXRender")
@@ -409,6 +425,10 @@ function CashScene:_tryBindPreviewMirrorEntity()
 	local sourceAnimator = sourceEntity.eModel.animator
 	local mirrorAnimator = mirrorEntity.eModel.animator
 
+	if IsNil(sourceAnimator) or IsNil(mirrorAnimator) then
+		return false
+	end
+
 	if self._previewMirrorBound and self._previewMirrorSourceAnimator == sourceAnimator and self._previewMirrorAnimator == mirrorAnimator then
 		return true
 	end
@@ -440,6 +460,11 @@ function CashScene:_retryBindPreviewMirrorEntity(requestId, retryCount)
 end
 
 function CashScene:_startPreviewMirrorBindRetry()
+	self._previewMirrorBound = false
+	self._previewMirrorSourceAnimator = nil
+	self._previewMirrorAnimator = nil
+	self._previewMirrorRequestId = self._previewMirrorRequestId + 1
+
 	local requestId = self._previewMirrorRequestId
 
 	TimerManager.addNextFrameCb(function()
@@ -574,8 +599,8 @@ end
 function CashScene:_createPetPreviewMirror(sourceEntity)
 	local initInfo = {
 		syncLoad = true,
-		modelNeedBones = true,
 		isIgnoreEffectLod = true,
+		modelNeedBones = true,
 		templateId = sourceEntity.templateId,
 		configData = sourceEntity.configData or PetData[sourceEntity.templateId],
 		label = sourceEntity.label,
@@ -803,8 +828,8 @@ function CashScene:showSuitPowerInteractionMirrors(playerEntity, petEntity)
 
 	local initInfo = {
 		syncLoad = true,
-		modelNeedBones = true,
 		isIgnoreEffectLod = true,
+		modelNeedBones = true,
 		templateId = petEntity.templateId,
 		configData = petEntity.configData or PetData[petEntity.templateId],
 		label = petEntity.label,
@@ -950,7 +975,7 @@ function CashScene:showFurnitureModel(previewData)
 		return true
 	end
 
-	entity = ClientHomeFurnitureStoreEntity.new()
+	entity = ClientCashShopFurniturePreviewEntity.new()
 	self._furnitureModels[resId] = entity
 
 	entity:setConfigData(previewData)
@@ -1012,6 +1037,8 @@ function CashScene:_showFurnitureEntity(resId, previewData)
 		itemModel.transform.localPosition = Vector3.New(positionOffset[1] or 0, positionOffset[2] or 0, positionOffset[3] or 0)
 		itemModel.transform.localRotation = Quaternion.Euler(modelRotationInit[1] or 0, modelRotationInit[2] or 0, modelRotationInit[3] or 0)
 	end
+
+	entity:applyPreviewInteraction()
 
 	if self.enableCameraMode then
 		self:enableCameraMode(self.CAMERA.SIMPLE)
@@ -1218,6 +1245,10 @@ function CashScene:switchBackground(uiBack)
 end
 
 function CashScene:hideAllRoleLights()
+	if self.groceriesLight then
+		self.groceriesLight.gameObject:SetActiveEx(false)
+	end
+
 	if self.boyLight then
 		self.boyLight.gameObject:SetActiveEx(false)
 	end
@@ -1231,8 +1262,9 @@ function CashScene:hideAllRoleLights()
 	end
 end
 
-function CashScene:syncLight(hasModel)
+function CashScene:syncLight(hasModel, useGroceriesLight)
 	self._currentHasModel = hasModel == true
+	self._useGroceriesLight = useGroceriesLight == true
 
 	if self._cashShopExSceneActive then
 		self:hideAllRoleLights()
@@ -1282,6 +1314,10 @@ function CashScene:_syncCashShopExSceneLight(hasModel)
 end
 
 function CashScene:switchLight()
+	if self.groceriesLight then
+		self.groceriesLight.gameObject:SetActiveEx(false)
+	end
+
 	if self._furniturePreviewActive then
 		self:hideAllRoleLights()
 
@@ -1297,6 +1333,13 @@ function CashScene:switchLight()
 	end
 
 	if not self.curEntityId then
+		return
+	end
+
+	if self._useGroceriesLight and self.groceriesLight then
+		self:hideAllRoleLights()
+		self.groceriesLight.gameObject:SetActiveEx(true)
+
 		return
 	end
 
@@ -1515,7 +1558,7 @@ function CashScene:setCashShopExSceneActive(active, entityRootTransform, exScene
 		self:switchBackground(targetBgType)
 	end
 
-	self:syncLight(self._currentHasModel)
+	self:syncLight(self._currentHasModel, self._useGroceriesLight)
 
 	return true
 end

@@ -16,17 +16,18 @@ local Utils = require("Common.Utils.Utils")
 local AddressDataConst = require("Const.AddressDataConst")
 local NoticeDef = require("Common.NoticeDef")
 local TimerManager = require("Core.Timer.TimerManager")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeCampVisitCtrl = Class.LightClass("HomeCampVisitCtrl", UICtrl)
 
 HomeCampVisitCtrl.messages = {}
 
 local VisitType = {
-	Switch = 2,
-	Visit = 1
+	Visit = 1,
+	Switch = 2
 }
 local TabType = {
-	Friend = 1,
-	All = 2
+	All = 2,
+	Friend = 1
 }
 local DefaultCampNum = 20
 
@@ -544,9 +545,19 @@ function HomeCampVisitCtrl:onInteractBtnClick(lineUid, homeCampKey, uid)
 		if self.isPlayerManager then
 			pg.global.showBubbleMessage(NoticeDef.HOME_CAMP_MANAGER_JOIN)
 		else
-			pg.me:changeCamp(self.campId, lineUid, function()
-				self:close()
-			end)
+			local confirmText = HomeSeasonUtils.getStationChangeConfirmText(pg.me)
+
+			if confirmText then
+				pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), confirmText, function()
+					pg.me:changeCamp(self.campId, lineUid, function()
+						self:close()
+					end)
+				end)
+			else
+				pg.me:changeCamp(self.campId, lineUid, function()
+					self:close()
+				end)
+			end
 		end
 	else
 		pg.me:enterHomeCamp(homeCampKey, uid)

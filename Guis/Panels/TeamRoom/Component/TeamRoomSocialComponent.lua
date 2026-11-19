@@ -20,6 +20,10 @@ TeamRoomSocialComponent.messages = {
 	[MessageName.SYNC_TEAM_INFO] = {
 		"refreshVoiceVisible",
 		true
+	},
+	[MessageName.SPEECH_ROOM_MEMBER_ENTER] = {
+		"onSpeechRoomMemberEnter",
+		true
 	}
 }
 
@@ -35,6 +39,7 @@ function TeamRoomSocialComponent:findObjects()
 	self.btnVoice = objectReference:GetRefValue("btnListenUButton")
 	self.btnSpeak = objectReference:GetRefValue("btnVoiceUButton")
 	self.chatUComponent = objectReference:GetRefValue("chatUComponent")
+	self.someoneUWidget = objectReference:GetRefValue("someoneUWidget")
 end
 
 function TeamRoomSocialComponent:registerObjects()
@@ -71,11 +76,13 @@ function TeamRoomSocialComponent:initView()
 	})
 
 	self.voice = VoiceUIComponent.new(self, self.btnSpeak.transform, {
+		isTeamRoom = true,
 		needLoadRes = false,
 		compName = "voice"
 	})
 
 	self:refreshVoiceVisible()
+	self.someoneUWidget:SetActive(false)
 end
 
 function TeamRoomSocialComponent:refreshVoiceVisible()
@@ -146,24 +153,28 @@ end
 
 function TeamRoomSocialComponent:onBtnVoice()
 	if not pg.game.speech:checkMemberInRoom(pg.me.uid) then
-		pg.me:joinSpeechChannel({
+		pg.me:operateRtcRoomMember(true, {
 			notifyDenied = true
 		})
 	else
-		pg.me:quitSpeechChannel()
+		pg.me:operateRtcRoomMember(false)
 	end
 end
 
 function TeamRoomSocialComponent:refreshBtnVoiceState(info)
 	local inSpeechRoom = info and info.inSpeechRoom or false
 
-	self.btnVoice:TryChangePage("State", inSpeechRoom and 1 or 0)
-	self.chatUComponent:TryChangePage("FreeTalk", inSpeechRoom and 0 or 1)
+	self.btnVoice:TryChangePage("State", inSpeechRoom and 0 or 1)
+	self.chatUComponent:TryChangePage("FreeTalk", 0)
 
 	local objectReference = self.btnVoice.transform:GetComponent("ObjectReference")
 	local txtNameUText = objectReference:GetRefValue("txtNameUText")
 
 	ClientTextUtils.setText(txtNameUText, inSpeechRoom and pg.getGameString("QUIT_SPEECH_ROOM") or pg.getGameString("JOIN_SPEECH_ROOM"))
+
+	if inSpeechRoom then
+		self:hideSomeoneUWidget()
+	end
 end
 
 function TeamRoomSocialComponent:onSpeechRoomMemberStateChange()
@@ -174,6 +185,39 @@ function TeamRoomSocialComponent:onSpeechRoomMemberStateChange()
 	if self.ctrl.refreshFocusedMemberConsoleBarState then
 		self.ctrl:refreshFocusedMemberConsoleBarState()
 	end
+end
+
+function TeamRoomSocialComponent:onSpeechRoomMemberEnter()
+	if self.someoneWidgetTimer then
+		self:killTimer(self.someoneWidgetTimer)
+
+		self.someoneWidgetTimer = nil
+	end
+
+	if self.someoneUWidget.gameObject.activeSelf then
+		self.someoneUWidget:InvokeCallback(CS.XGUI.EInvokeTime.Show)
+	else
+		self.someoneUWidget:SetActive(true)
+	end
+
+	local objectReference = self.someoneUWidget.transform:GetComponent("ObjectReference")
+	local txtSomeoneUSDFText = objectReference:GetRefValue("txtSomeoneUSDFText")
+
+	ClientTextUtils.setText(txtSomeoneUSDFText, pg.getGameString("SOMEONE_ENTER_SPEECH_ROOM"))
+
+	self.someoneWidgetTimer = self:startTimer(function()
+		self:hideSomeoneUWidget()
+	end, 5)
+end
+
+function TeamRoomSocialComponent:hideSomeoneUWidget()
+	if self.someoneWidgetTimer then
+		self:killTimer(self.someoneWidgetTimer)
+
+		self.someoneWidgetTimer = nil
+	end
+
+	self.someoneUWidget:SetActive(false)
 end
 
 function TeamRoomSocialComponent:onDestroy()

@@ -26,6 +26,10 @@ function PlayerActivityOpenWorldRacing:checkTrackOpenTime(trackId)
 		return NoticeDef.ERROR_CONFIG_HAS_ERROR
 	end
 
+	if ActivityUtils.getForceOprActivityOpen(self.activityBase.activityId) == true then
+		return NoticeDef.SUCCESS
+	end
+
 	local openTime = Utils.getConfigTimeOfArea(rackCfg, "trackStartTime")
 	local now = Time.secondCache
 

@@ -23,15 +23,15 @@ local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local NoticeDef = require("Common.NoticeDef")
 local TopLogoWorkHomeFacilityComponent = Class.LightClass("TopLogoWorkHomeFacilityComponent", TopLogoItemComponent)
 local DistanceState = {
+	Far = 2,
 	Mid = 1,
-	Near = 0,
-	Far = 2
+	Near = 0
 }
 local WorkState = {
+	Low = 2,
 	Stop = 1,
 	Normal = 0,
-	High = 3,
-	Low = 2
+	High = 3
 }
 
 function TopLogoWorkHomeFacilityComponent:ctor(refUContainer, topLogoItem)
@@ -1021,7 +1021,7 @@ function TopLogoWorkHomeFacilityComponent:refreshFacilityProgress(facilityInfo)
 
 					if not self.statePaused then
 						local leftWorkload = math.max(facilityStateInfo.totalValue - facilityStateInfo.curValue, 0)
-						local curWorkload = self:getCurWorkload(facilityState)
+						local curWorkload = self:getCurWorkload(facilityState) * facilityInfo.envWorkRatio
 
 						if leftWorkload > 0 and curWorkload > 0 then
 							local leftTime = leftWorkload / curWorkload * 60

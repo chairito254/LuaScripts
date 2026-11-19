@@ -10,8 +10,8 @@ local RogueBookBossData = require("Data.rogue_book_boss_data")
 local RogueBuffLevelInfo = require("Data.rogue_buff_level_info")
 local RogueBookEventData = require("Data.rogue_book_event_data")
 local RogueBookStatus = {
-	REWARD_CLAIMED = 2,
-	REWARD_PENDING = 1
+	REWARD_PENDING = 1,
+	REWARD_CLAIMED = 2
 }
 local ClientPlayerRogueBookComponent = Class.Component("ClientPlayerRogueBookComponent")
 
@@ -151,10 +151,12 @@ function ClientPlayerRogueBookComponent:isEventRewardGot(eventType, eventIndex)
 end
 
 function ClientPlayerRogueBookComponent:checkEventBookCanGetReward()
-	for _, eventTypeMap in pairs(self.rogueBookEventMap or {}) do
-		for _, val in pairs(eventTypeMap) do
-			if val == RogueBookStatus.REWARD_PENDING then
-				return true
+	for eventType, eventTypeMap in pairs(self.rogueBookEventMap or {}) do
+		if tonumber(eventType) ~= 2 then
+			for _, val in pairs(eventTypeMap) do
+				if val == RogueBookStatus.REWARD_PENDING then
+					return true
+				end
 			end
 		end
 	end
@@ -163,6 +165,10 @@ function ClientPlayerRogueBookComponent:checkEventBookCanGetReward()
 end
 
 function ClientPlayerRogueBookComponent:checkCanGetRewardEvent(eventType, eventIndex)
+	if tonumber(eventType) == 2 then
+		return false
+	end
+
 	local eventMap = self.rogueBookEventMap or {}
 	local eventTypeMap = eventMap[eventType] or eventMap[tostring(eventType)]
 	local state = eventTypeMap and (eventTypeMap[eventIndex] or eventTypeMap[tostring(eventIndex)])

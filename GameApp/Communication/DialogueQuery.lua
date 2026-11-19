@@ -174,19 +174,4 @@ function M:getDialogueEntity(npcTemplateId, npcStaticId, dialogueId, dialogueInd
 	return DialogueUtils.getDialogueEntity(npcTemplateId, npcStaticId, self.dialogueGraphControlEntityIds)
 end
 
-function M:addPlayerChoiceReviewLog(branchText, dialogId, chatType)
-	self.reviewLog[#self.reviewLog + 1] = {
-		isChoice = true,
-		branchText = branchText,
-		dialogId = dialogId,
-		chatType = chatType
-	}
-end
-
-function M:openDialogReview(closeCb)
-	if pg.global.ui.dialogReview ~= nil then
-		pg.global.ui.dialogReview:open(self.reviewLog, nil, closeCb)
-	end
-end
-
 return M

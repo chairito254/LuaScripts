@@ -655,8 +655,11 @@ function ClientMainPlayer:RPC_SC_OnTeleportSpaceOut(loadingInfo)
 	self:leaveSpace()
 	ClientUtils.safeDestroy(space)
 
-	if pg.global.scene:checkNeedSeamlessLoadNewScene(loadingInfo.sceneId, loadingInfo.portalPos) and not pg.global.scene:isSameSceneFile(loadingInfo.sceneId) then
-		pg.global.scene:showLoadingPanel(loadingInfo.sceneId)
+	local sceneId = loadingInfo.sceneId
+	local scene = pg.global.scene
+
+	if sceneId and Utils.isWorldRacingDungeonScene(sceneId) or scene:checkNeedSeamlessLoadNewScene(sceneId, loadingInfo.portalPos) and not scene:isSameSceneFile(sceneId) then
+		scene:showLoadingPanel(sceneId)
 	end
 end
 
@@ -684,6 +687,7 @@ function ClientMainPlayer:onBecomePlayer()
 
 	PetJewelryOssCache.ensureLoaded()
 	self:setInScene(false)
+	self:resendPendingKnowledgeReports()
 end
 
 function ClientMainPlayer:onLoseServer()
@@ -1569,8 +1573,14 @@ function ClientMainPlayer:_notifyPvp2PetMasterRevealChanged(masterActorId)
 	local master = pg.getEntityByActorId(masterActorId)
 	local pet = master and master.getCurPetEntity and master:getCurPetEntity()
 
-	if pet and pet.space == self.space and pet._isPvp2Scene and pet._updatePvp2RevealState then
+	if pet and pet._updatePvp2RevealState then
 		pet:_updatePvp2RevealState()
+	end
+
+	local egg = master and master.getCurControllingEgg and master:getCurControllingEgg()
+
+	if egg and egg._updatePvp2RevealState then
+		egg:_updatePvp2RevealState()
 	end
 end
 
@@ -2022,6 +2032,8 @@ function ClientMainPlayer:onClientCacheReady()
 	if self.eventEmitter ~= nil then
 		self.eventEmitter:emit(EventConst.CLIENT_INFO_READY, true)
 	end
+
+	self:scheduleWorldRaceTrackNewRefresh()
 end
 
 function ClientMainPlayer:getRedDotRecord(clientKey, key, defaultValue)

@@ -54,6 +54,10 @@ function LoadingSystem:setLoadingInstantiateQueueEnabled(enabled)
 end
 
 function LoadingSystem:enterSingleLoading(sceneId)
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("[loading] LoadingSystem:enterSingleLoading", sceneId)
+	end
+
 	self:setLoadingInstantiateQueueEnabled(true)
 	pg.global.resMgr:SetSceneLoadingUnloadSuppressed(true)
 

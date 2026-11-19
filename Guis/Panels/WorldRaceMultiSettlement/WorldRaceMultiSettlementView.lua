@@ -7,7 +7,9 @@ local WorldRaceMultiSettlementView = Class.LightClass("WorldRaceMultiSettlementV
 function WorldRaceMultiSettlementView:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
-	self.renRawImagePro = objectReference:GetRefValue("renRawImagePro")
+	objectReference:GetRefValue("renRawImagePro").gameObject:SetActiveEx(false)
+	objectReference:GetRefValue("backgroundUImage").gameObject:SetActiveEx(false)
+
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.rankingListUList = objectReference:GetRefValue("rankingListUList")
 	self.playerNameUSDFText = objectReference:GetRefValue("playerNameUSDFText")

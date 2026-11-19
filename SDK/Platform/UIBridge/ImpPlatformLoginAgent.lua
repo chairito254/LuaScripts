@@ -1,6 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformLoginAgent.lua
 
-local M = {}
+local M = {
+	AUTH_TIMEOUT_MS = 10000
+}
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local PlatformLoginService = require("SDK.Platform.PlatformLoginService")
 local PlatformEntryPrivilegeService = require("SDK.Platform.PlatformEntryPrivilegeService")
@@ -107,6 +109,89 @@ function M:onEntryPrivilegeResolved(loginAgent, onAllowed, allowed, reason)
 	})
 end
 
-logger:info("[platform_login] hook_registered target=LoginAgent methods=_enrichLoginExtraInfo,checkPlatformEntryPrivilege")
+function M.loginClick(loginAgent)
+	if loginAgent._platformPremiumEligibilityPending then
+		return
+	end
+
+	loginAgent:updateLoginDiagnostics("platform_eligibility")
+
+	local ui = pg.global.ui
+	local UIConst = require("Const.UIConst")
+
+	if not ui or not ui:checkUIVisible(UIConst.UI_ID_LOGIN) then
+		loginAgent:doLoginClick()
+
+		return
+	end
+
+	local premium = require("SDK.Platform.PlatformPremiumFeatureService")
+
+	loginAgent._platformPremiumEligibilityPending = true
+
+	local loginCtrl = ui.login
+
+	if loginCtrl and loginCtrl.isInLogin then
+		loginCtrl:stopLoginStateWatchdog()
+	end
+
+	premium:checkEligibility(CallbackHandler(M, "onPremiumEligibilityResolved", loginAgent, loginCtrl))
+end
+
+function M:onPremiumEligibilityResolved(loginAgent, loginCtrl, success, code, msg)
+	loginAgent._platformPremiumEligibilityPending = nil
+
+	if success ~= true then
+		logger:warn("premium eligibility check failed: code=%s msg=%s", tostring(code), tostring(msg))
+
+		local activity = require("SDK.Platform.PlatformShellActivityService")
+
+		activity:clearCurrentActivity("login_premium_denied")
+		loginAgent:_showLoginFailedTip("LOGIN_PLATFORM_PREMIUM_FAILED")
+
+		return
+	end
+
+	if loginCtrl and loginCtrl.isInLogin then
+		loginCtrl:startLoginStateWatchdog()
+	end
+
+	loginAgent:updateLoginDiagnostics("platform_auth")
+
+	if not PlatformBridgeLuaFacade or not PlatformBridgeLuaFacade.FetchPlatformAuthorizationCode then
+		loginAgent:doLoginClick()
+
+		return
+	end
+
+	PlatformBridgeLuaFacade.FetchPlatformAuthorizationCode(M.AUTH_TIMEOUT_MS, CallbackHandler(M, "onPlatformAuthResolved", loginAgent))
+end
+
+function M:onPlatformAuthResolved(loginAgent, ok, code, msg)
+	if ok ~= true then
+		logger:warn("平台 AuthToken 获取失败: errCode=%s msg=%s", tostring(code), tostring(msg))
+		loginAgent:_showLoginFailedTip("LOGIN_PLATFORM_AUTH_FAILED")
+
+		return
+	end
+
+	logger:info("平台 AuthToken 获取成功")
+	loginAgent:doLoginClick()
+end
+
+function M.tryRefreshLoginTicket(loginAgent)
+	local platform = pg.global.platform
+
+	if not platform:isXbox() and not platform:isXboxPC() then
+		return false
+	end
+
+	loginAgent:updateLoginDiagnostics("sdk_ticket_refresh")
+	pg.global.sdkManager:tryRefreshTicket(CallbackHandler(loginAgent, "verifySdk"))
+
+	return true
+end
+
+logger:info("[platform_login] hook_registered target=LoginAgent methods=_enrichLoginExtraInfo,checkPlatformEntryPrivilege,loginClick,tryRefreshLoginTicket")
 
 return M

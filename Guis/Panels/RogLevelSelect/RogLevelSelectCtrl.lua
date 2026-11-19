@@ -73,7 +73,7 @@ function RogLevelSelectCtrl:onCreate(info)
 	end
 
 	if not RogueUtils.checkInReason() then
-		pg.global.ui.tips:showTextTip(pg.getGameString("NOTIFY_SERVER_SWITCH"))
+		pg.global.ui.tips:showTextTip(pg.getGameString("ROGUE_SEASON_END_TIP"))
 		self:close()
 
 		return
@@ -168,11 +168,11 @@ function RogLevelSelectCtrl:onRogueSeasonChanged()
 end
 
 RogLevelSelectCtrl.TitleTab = {
+	Rank = 4,
+	Book = 3,
 	BuffShop = 2,
 	Talent = 1,
-	Level = 0,
-	Rank = 4,
-	Book = 3
+	Level = 0
 }
 
 function RogLevelSelectCtrl:initTitleTab()
@@ -905,19 +905,19 @@ function RogLevelSelectCtrl:getTalentData2()
 			if data[treeInfo[1]] == nil then
 				data[treeInfo[1]] = {
 					{
+						tIndex = 2,
 						empty = true,
-						subType = 0,
-						tIndex = 2
+						subType = 0
 					},
 					{
+						tIndex = 2,
 						empty = true,
-						subType = 0,
-						tIndex = 2
+						subType = 0
 					},
 					{
+						tIndex = 2,
 						empty = true,
-						subType = 0,
-						tIndex = 2
+						subType = 0
 					}
 				}
 			end
@@ -961,8 +961,8 @@ function RogLevelSelectCtrl:getTalentData2()
 		if nextCount == 1 and curCount == 1 then
 			linkDatas[i] = {
 				{
-					subType = 0,
 					tIndex = 2,
+					subType = 0,
 					linkNode = nextNode
 				}
 			}
@@ -1037,8 +1037,8 @@ function RogLevelSelectCtrl:handleLink3to3(nextNode, curNode)
 
 		if nextItem.pre or preNodeList[1] then
 			linkData[index] = {
-				subType = 0,
 				tIndex = 2,
+				subType = 0,
 				linkNode = nextNode
 			}
 
@@ -1048,9 +1048,9 @@ function RogLevelSelectCtrl:handleLink3to3(nextNode, curNode)
 			end
 		else
 			linkData[index] = {
+				tIndex = 2,
 				empty = true,
 				subType = 0,
-				tIndex = 2,
 				linkNode = nextNode
 			}
 		end

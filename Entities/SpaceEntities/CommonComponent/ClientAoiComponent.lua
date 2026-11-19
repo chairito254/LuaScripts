@@ -190,6 +190,10 @@ function ClientAoiComponent:resumeAoiState(disableReason)
 		self.aoiState = true
 
 		self:__callAoiFunc(FuncNameEnterSpace)
+
+		if Utils.isHomePet(self) and self.space and self.space:isHomeland() then
+			self:refreshSyncFpsRange()
+		end
 	end
 end
 
@@ -248,13 +252,17 @@ function ClientAoiComponent:refreshSyncFpsRange()
 
 			if self.isMainPlayer or self.isMainPet or isBossRush then
 				self:setSyncFps(Const.CLIENT_MULTI_PLAYER_POS_SYNC_HZ)
+			elseif Utils.isHomePet(self) and self.space:isHomeland() then
+				local syncHz = (self.space.onlinePlayerCount or 0) > 1 and Const.CLIENT_HOME_PET_MULTI_PLAYER_POS_SYNC_HZ or Const.CLIENT_HOME_PET_POS_SYNC_HZ
+
+				self:setSyncFps(syncHz)
 			else
 				self:setSyncFps(Const.CLIENT_POS_SYNC_HZ)
 			end
 		else
 			local isMainPlayerBall = self.isMainPlayerBall and self:isMainPlayerBall()
 
-			if self.inMainPlayerTrap or self.isMainPlayer or self.isMainPet or isMainPlayerBall then
+			if self.inMainPlayerTrap or self.isMainPlayer or self.isMainPet or isMainPlayerBall or self.isRobSpaceEgg then
 				self:setSyncFps(Const.CLIENT_POS_SYNC_HZ)
 			else
 				self:setSyncFps(0.2)

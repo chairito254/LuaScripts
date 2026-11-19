@@ -20,6 +20,7 @@ local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local HomelandWishStarData = require("Common.Homeland.HomelandWishStarData")
+local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 local HOMECAR_RED_DOT_REFRESH_INTERVAL = 5
 
 HomeFuncUIComponent.messages = {
@@ -66,8 +67,18 @@ HomeFuncUIComponent.messages = {
 	[MessageName.ON_HOME_BOOK_DATA_CHANGED] = {
 		"onHomeBookDataChanged",
 		true
+	},
+	[MessageName.HOME_SEASON_BUFF_CHANGE] = {
+		"refreshBuff",
+		true
+	},
+	[MessageName.VEHICLE_SHOW_STATE_CHANGED] = {
+		"onVehicleShowStateChanged",
+		true
 	}
 }
+
+local VEHICLE_INTERACTION_HIDE_REASON = "vehicleInteraction"
 
 function HomeFuncUIComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
@@ -95,6 +106,7 @@ function HomeFuncUIComponent:findObjects()
 	self.keyLHotKeyContent = objectReference:GetRefValue("keyLHotKeyContent")
 	self.harvestFlyNodeUWidget = objectReference:GetRefValue("harvestFlyNodeUWidget")
 	self.harvestCoinGeneral = objectReference:GetRefValue("harvestCoinGeneral")
+	self.buffUList = objectReference:GetRefValue("listBuffUList")
 end
 
 function HomeFuncUIComponent:initView()
@@ -109,6 +121,55 @@ function HomeFuncUIComponent:initView()
 	end)
 
 	self:refreshHomeBtnState()
+	self:initBuffList()
+	TimerManager.addNextFrameCb(function()
+		if not self.ctrl or not self.btnHomePetUButton or IsNil(self.btnHomePetUButton) then
+			return
+		end
+
+		local hud = pg.global.ui and pg.global.ui.hudV2
+
+		self:setVehicleInteractionHidden(hud ~= nil and hud.isInVehicle == true)
+	end)
+end
+
+function HomeFuncUIComponent:initBuffList()
+	if not self.buffUList then
+		return
+	end
+
+	function self.buffUList.luaRenderItem(button, index, data)
+		HomeSeasonBuffUIUtils.setBuffInfo(button, data)
+	end
+
+	function self.buffUList.luaClick(button, data)
+		local info = data
+
+		info.targetRect = button
+		info.autoVer = true
+
+		pg.global.ui:open(UIConst.UI_ID_COMMON_BUFF_INFO_TIP, info)
+	end
+
+	self:refreshBuff()
+end
+
+function HomeFuncUIComponent:refreshBuff()
+	if not self.buffUList then
+		return
+	end
+
+	self.curBuffPawn = pg.me
+
+	HomeSeasonBuffUIUtils.watch(self)
+
+	local buffList = HomeSeasonBuffUIUtils.getBuffInfos(pg.me)
+
+	self.buffUList:SetList(buffList)
+
+	self.curBuffList = buffList
+
+	LuaUIUtils.setUIVisible(self.buffUList, #buffList > 0)
 end
 
 function HomeFuncUIComponent:initButtonClickEvents()
@@ -195,12 +256,113 @@ end
 
 function HomeFuncUIComponent:initHotKeyBindings()
 	self.isHomeLTHeld = false
+	self.homeHotKeyBindings = {}
 
 	if pg.game.input:isUsingGamepad() then
 		self:initGamepadHotKeys()
 	else
 		self:initKeyboardHotKeys()
 	end
+
+	self:setHomeHotKeysEnabled(self.vehicleInteractionHidden ~= true)
+end
+
+function HomeFuncUIComponent:trackHomeHotKeyBinding(binding)
+	if not binding then
+		return nil
+	end
+
+	self.homeHotKeyBindings[#self.homeHotKeyBindings + 1] = binding
+
+	return binding
+end
+
+function HomeFuncUIComponent:setVehicleInteractionHidden(hidden)
+	if self.vehicleInteractionHidden == hidden then
+		return
+	end
+
+	self.vehicleInteractionHidden = hidden
+
+	if hidden then
+		self:setHomeHotKeysEnabled(false)
+		self:tryHide(VEHICLE_INTERACTION_HIDE_REASON)
+	else
+		self:tryShow(VEHICLE_INTERACTION_HIDE_REASON)
+		self:setHomeHotKeysEnabled(true)
+		self:refreshHomeHotKeyHintVisible()
+	end
+end
+
+function HomeFuncUIComponent:onVehicleShowStateChanged(info)
+	self:setVehicleInteractionHidden(info ~= nil and info.showVehicleInter == true)
+end
+
+function HomeFuncUIComponent:setHomeHotKeysEnabled(enabled)
+	local bindings = self.homeHotKeyBindings
+
+	if bindings then
+		for _, binding in ipairs(bindings) do
+			if binding and NotNil(binding) then
+				binding.enabled = enabled
+			end
+		end
+	end
+
+	if not enabled then
+		self:releaseGamepadHomeCapture()
+	end
+end
+
+function HomeFuncUIComponent:releaseGamepadHomeCapture()
+	self.isHomeLTHeld = false
+
+	if self.gamepadDPadLeftBinding and NotNil(self.gamepadDPadLeftBinding) then
+		self.gamepadDPadLeftBinding.actionPath = nil
+	end
+
+	if self.gamepadDPadUpBinding and NotNil(self.gamepadDPadUpBinding) then
+		self.gamepadDPadUpBinding.actionPath = nil
+	end
+
+	if self.gamepadDPadDownBinding and NotNil(self.gamepadDPadDownBinding) then
+		self.gamepadDPadDownBinding.actionPath = nil
+	end
+
+	if self.gamepadDPadRightBinding and NotNil(self.gamepadDPadRightBinding) then
+		self.gamepadDPadRightBinding.actionPath = nil
+	end
+
+	if self.gamepadRightTriggerBinding and NotNil(self.gamepadRightTriggerBinding) then
+		self.gamepadRightTriggerBinding.actionPath = nil
+	end
+
+	self:refreshHomeHotKeyHintVisible()
+
+	local petList = pg.global.ui.hudV2 and pg.global.ui.hudV2.RM and pg.global.ui.hudV2.RM.petList
+
+	if petList then
+		petList:setBloodKeyHintVisible(true)
+	end
+end
+
+function HomeFuncUIComponent:setHomeHotKeyContentVisible(content, visible)
+	if content and NotNil(content) then
+		content.gameObject:SetActiveEx(visible)
+	end
+end
+
+function HomeFuncUIComponent:refreshHomeHotKeyHintVisible()
+	local usingGamepad = pg.game.input:isUsingGamepad()
+	local isMobilePlatform = pg.global.ui:runPlatformByMobile()
+	local showActionHints = not isMobilePlatform and (not usingGamepad or self.isHomeLTHeld == true)
+
+	self:setHomeHotKeyContentVisible(self.homePetHotKeyContent, showActionHints)
+	self:setHomeHotKeyContentVisible(self.homeManageHotKeyContent, showActionHints)
+	self:setHomeHotKeyContentVisible(self.homeBuildHotKeyContent, showActionHints)
+	self:setHomeHotKeyContentVisible(self.homeWarehouseHotKeyContent, showActionHints)
+	self:setHomeHotKeyContentVisible(self.homeMainKeyHotKeyContent, showActionHints)
+	self:setHomeHotKeyContentVisible(self.keyLHotKeyContent, not isMobilePlatform and usingGamepad)
 end
 
 function HomeFuncUIComponent:initGamepadHotKeys()
@@ -218,6 +380,10 @@ function HomeFuncUIComponent:initGamepadHotKeys()
 		kb.actionPath = nil
 
 		function kb.luaTrigger(inputInfo)
+			if self.vehicleInteractionHidden then
+				return true
+			end
+
 			if inputInfo.phase == "Performed" then
 				btn.luaClick()
 			end
@@ -228,11 +394,11 @@ function HomeFuncUIComponent:initGamepadHotKeys()
 		return kb
 	end
 
-	self.gamepadDPadLeftBinding = setupLTOnlyBind("Raw/GamepadDPadLeft", btnPetManageUButton)
-	self.gamepadDPadUpBinding = setupLTOnlyBind("Raw/GamepadDPadUp", btnHomeManageUButton)
-	self.gamepadDPadDownBinding = setupLTOnlyBind("Raw/GamepadDPadDown", btnHomeBuildUButton)
-	self.gamepadDPadRightBinding = setupLTOnlyBind("Raw/GamepadDPadRight", btnWarehouseUButton)
-	self.gamepadRightTriggerBinding = setupLTOnlyBind("Hud/GamepadHomelandRT", btnHomeMainUButton)
+	self.gamepadDPadLeftBinding = self:trackHomeHotKeyBinding(setupLTOnlyBind("Raw/GamepadDPadLeft", btnPetManageUButton))
+	self.gamepadDPadUpBinding = self:trackHomeHotKeyBinding(setupLTOnlyBind("Raw/GamepadDPadUp", btnHomeManageUButton))
+	self.gamepadDPadDownBinding = self:trackHomeHotKeyBinding(setupLTOnlyBind("Raw/GamepadDPadDown", btnHomeBuildUButton))
+	self.gamepadDPadRightBinding = self:trackHomeHotKeyBinding(setupLTOnlyBind("Raw/GamepadDPadRight", btnWarehouseUButton))
+	self.gamepadRightTriggerBinding = self:trackHomeHotKeyBinding(setupLTOnlyBind("Hud/GamepadHomelandRT", btnHomeMainUButton))
 
 	self.homePetHotKeyContent:SetHotKeyPaths("Raw/GamepadDPadLeft")
 	self.homeManageHotKeyContent:SetHotKeyPaths("Raw/GamepadDPadUp")
@@ -247,12 +413,17 @@ function HomeFuncUIComponent:initGamepadHotKeys()
 	self.homeWarehouseHotKeyContent.gameObject:SetActiveEx(false)
 	self.homeMainKeyHotKeyContent.gameObject:SetActiveEx(false)
 
-	local homeLTBind = KeyBindingPro.GetOrAddKeyBindingByName(self.transform.gameObject, "homeLTBind")
+	local homeLTBind = self:trackHomeHotKeyBinding(KeyBindingPro.GetOrAddKeyBindingByName(self.transform.gameObject, "homeLTBind"))
 
+	self.homeLTBind = homeLTBind
 	homeLTBind.isVirtual = true
 	homeLTBind.actionPath = "Hud/GamepadHomelandLT"
 
 	function homeLTBind.luaTrigger(inputInfo)
+		if self.vehicleInteractionHidden then
+			return true
+		end
+
 		if inputInfo.phase == "Performed" then
 			self.isHomeLTHeld = true
 
@@ -272,19 +443,7 @@ function HomeFuncUIComponent:initGamepadHotKeys()
 				petList:setBloodKeyHintVisible(false)
 			end
 		elseif inputInfo.phase == "Canceled" then
-			self.isHomeLTHeld = false
-
-			self.homePetHotKeyContent.gameObject:SetActiveEx(false)
-			self.homeManageHotKeyContent.gameObject:SetActiveEx(false)
-			self.homeBuildHotKeyContent.gameObject:SetActiveEx(false)
-			self.homeWarehouseHotKeyContent.gameObject:SetActiveEx(false)
-			self.homeMainKeyHotKeyContent.gameObject:SetActiveEx(false)
-
-			self.gamepadDPadLeftBinding.actionPath = nil
-			self.gamepadDPadUpBinding.actionPath = nil
-			self.gamepadDPadDownBinding.actionPath = nil
-			self.gamepadDPadRightBinding.actionPath = nil
-			self.gamepadRightTriggerBinding.actionPath = nil
+			self:releaseGamepadHomeCapture()
 
 			if petList then
 				petList:setBloodKeyHintVisible(true)
@@ -305,27 +464,58 @@ function HomeFuncUIComponent:initKeyboardHotKeys()
 		petList:setBloodKeyHintVisible(true)
 	end
 
-	self:bindHotKeyPerform("Hud/HomelandPet", function()
+	self:trackHomeHotKeyBinding(self:bindHotKeyPerform("Hud/HomelandPet", function()
+		if self.vehicleInteractionHidden then
+			return
+		end
+
 		btnHomePetUButton.luaClick()
-	end, btnHomePetUButton.gameObject, "Hud/HomelandPet")
-	self:bindHotKeyPerform("Hud/HomelandManage", function()
+	end, btnHomePetUButton.gameObject, "Hud/HomelandPet"))
+	self:trackHomeHotKeyBinding(self:bindHotKeyPerform("Hud/HomelandManage", function()
+		if self.vehicleInteractionHidden then
+			return
+		end
+
 		btnHomeManageUButton.luaClick()
-	end, btnHomeManageUButton.gameObject, "Hud/HomelandManage")
+	end, btnHomeManageUButton.gameObject, "Hud/HomelandManage"))
 	self.ctrl.ctrl:bindHotKeyPerform("Hud/HomelandBuild", function()
+		if self.vehicleInteractionHidden then
+			return
+		end
+
 		btnHomeBuildUButton.luaClick()
 	end, btnHomeBuildUButton.gameObject, "Hud/HomelandBuild")
+	self:trackHomeHotKeyBinding(KeyBindingPro.GetOrAddKeyBindingByName(btnHomeBuildUButton.gameObject, "Hud/HomelandBuild"))
 	self.ctrl.ctrl:bindHotKeyPerform("Hud/HomelandStore", function()
+		if self.vehicleInteractionHidden then
+			return
+		end
+
 		btnWarehouseUButton.luaClick()
 	end, btnWarehouseUButton.gameObject, "Hud/HomelandStore")
+	self:trackHomeHotKeyBinding(KeyBindingPro.GetOrAddKeyBindingByName(btnWarehouseUButton.gameObject, "Hud/HomelandStore"))
 	self.ctrl.ctrl:bindHotKeyPerform("Hud/HomelandMainPage", function()
+		if self.vehicleInteractionHidden then
+			return
+		end
+
 		btnHomeMainUButton.luaClick()
 	end, btnHomeMainUButton.gameObject, "Hud/HomelandMainPage")
+	self:trackHomeHotKeyBinding(KeyBindingPro.GetOrAddKeyBindingByName(btnHomeMainUButton.gameObject, "Hud/HomelandMainPage"))
 	self.homePetHotKeyContent:SetHotKeyPaths("Hud/HomelandPet")
 	self.homeBuildHotKeyContent:SetHotKeyPaths("Hud/HomelandBuild")
 	self.homeWarehouseHotKeyContent:SetHotKeyPaths("Hud/HomelandStore")
 	self.homeManageHotKeyContent:SetHotKeyPaths("Hud/HomelandManage")
 	self.homeMainKeyHotKeyContent:SetHotKeyPaths("Hud/HomelandMainPage")
 	self.keyLHotKeyContent.gameObject:SetActiveEx(false)
+
+	if pg.global.ui:runPlatformByMobile() then
+		self.homePetHotKeyContent.gameObject:SetActiveEx(false)
+		self.homeBuildHotKeyContent.gameObject:SetActiveEx(false)
+		self.homeWarehouseHotKeyContent.gameObject:SetActiveEx(false)
+		self.homeManageHotKeyContent.gameObject:SetActiveEx(false)
+		self.homeMainKeyHotKeyContent.gameObject:SetActiveEx(false)
+	end
 end
 
 function HomeFuncUIComponent:initRedDot()
@@ -337,12 +527,12 @@ function HomeFuncUIComponent:initRedDot()
 		return ClientHomelandUtils.getFurnitureHudRedDotState()
 	end)
 	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.HOMELAND_MANAGE, self.btnHomePetUButton, function()
-		local foodIsWorking = pg.space.homeFoodSlotList:isWorking(pg.space)
+		local hasFood = pg.space:checkHomePetHasFood()
 		local hasPet = pg.space and HomeLandUtils.getPetCurCount(pg.space) > 0
 
 		if not pg.game.home:checkEnableHomePet() then
 			return RedDotConst.RedDotStyle.NONE
-		elseif hasPet and not foodIsWorking then
+		elseif hasPet and not hasFood then
 			return RedDotConst.RedDotStyle.POINT
 		end
 

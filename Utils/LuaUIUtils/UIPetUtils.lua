@@ -27,6 +27,7 @@ local AbilityConst = require("Common.Const.AbilityConst")
 local PetCharacterData = require("Data.pet_character_data")
 local Lume = require("Core.Common.lume")
 local PetConfigData = require("Data.pet_config_data")
+local PetIntimacyUtils = require("Common.Utils.PetIntimacyUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local CommonSwitch = require("Common.CommonSwitch")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -429,8 +430,8 @@ return function(LuaUIUtils)
 		end
 
 		pg.global.ui:open(UIConst.UI_ID_APPEARANCE_V2, {
-			enableCameraMode = true,
 			enterPage = "pet",
+			enableCameraMode = true,
 			curPetId = curPetId,
 			closeCallback = closeCb
 		})
@@ -1244,14 +1245,114 @@ return function(LuaUIUtils)
 		return btnWishingStarUButton
 	end
 
+	local intimacyTooltipPopupMap = setmetatable({}, {
+		__mode = "k"
+	})
+
+	function LuaUIUtils.renderPetIntimacyTooltip(popUp, petInfo, closePetInfoPopup)
+		local objectReference = popUp.transform:GetComponent("ObjectReference")
+		local txtTitleUSDFText = objectReference:GetRefValue("txtTitleUSDFText")
+		local txtProgressUSDFText = objectReference:GetRefValue("txtProgressUSDFText")
+		local txtTitleLevelUSDFText = objectReference:GetRefValue("txtTitleLevelUSDFText")
+		local txtLevelNumUSDFText = objectReference:GetRefValue("txtLevelNumUSDFText")
+		local txtDetailsUSDFText = objectReference:GetRefValue("txtDetailsUSDFText")
+		local progressUProgress = objectReference:GetRefValue("progressUProgress")
+		local btnDetailsUButton = objectReference:GetRefValue("btnDetailsUButton")
+		local btnDetailsObjectReference = btnDetailsUButton:GetComponent("ObjectReference")
+		local txtBtnDetailsUSDFText = btnDetailsObjectReference:GetRefValue("txtNameUText")
+		local progressInfo = PetIntimacyUtils.getProgressInfo(petInfo)
+		local progressText
+
+		if progressInfo.nextThreshold then
+			progressText = string.format("%s/%s", progressInfo.intimacy, progressInfo.nextThreshold)
+		else
+			progressText = pg.getGameString("PET_INTIMACY_MAX")
+		end
+
+		ClientTextUtils.setText(txtTitleUSDFText, pg.getGameString("PET_INTIMACY_LEVEL_TIPS_TITLE"))
+		ClientTextUtils.setText(txtProgressUSDFText, progressText)
+		ClientTextUtils.setText(txtTitleLevelUSDFText, pg.getFormatText(pg.getGameString("PET_INTIMACY_LEVEL_DESC"), progressInfo.levelId))
+		ClientTextUtils.setText(txtLevelNumUSDFText, tostring(progressInfo.levelId))
+		ClientTextUtils.setText(txtDetailsUSDFText, pg.getLocalizationText(progressInfo.levelData.shortDesc))
+		ClientTextUtils.setText(txtBtnDetailsUSDFText, pg.getGameString("VIEW_DETAIL"))
+
+		progressUProgress.minValue = 0
+		progressUProgress.maxValue = 1
+		progressUProgress.value = progressInfo.progress
+
+		function btnDetailsUButton.luaClick()
+			CS.XGUI.UButton.CloseAllTooltips()
+
+			if closePetInfoPopup then
+				closePetInfoPopup()
+			end
+
+			pg.global.ui:open(UIConst.UI_ID_PET_INTIMACY, {
+				petInfo = petInfo
+			})
+		end
+	end
+
+	function LuaUIUtils.bindPetIntimacyTooltip(btnIntimacyUButton, petInfo, closePetInfoPopup)
+		btnIntimacyUButton.enabledTooltip = true
+
+		function btnIntimacyUButton.luaRenderTooltip(_, popUp)
+			intimacyTooltipPopupMap[btnIntimacyUButton] = popUp
+
+			LuaUIUtils.renderPetIntimacyTooltip(popUp, petInfo, closePetInfoPopup)
+		end
+
+		function btnIntimacyUButton.luaTooltipPopup(_, opened)
+			if not opened then
+				intimacyTooltipPopupMap[btnIntimacyUButton] = nil
+			end
+		end
+	end
+
+	function LuaUIUtils.refreshOpenedPetIntimacyTooltip(btnIntimacyUButton, petInfo, closePetInfoPopup)
+		if not btnIntimacyUButton or IsNil(btnIntimacyUButton) or not btnIntimacyUButton.isTooltipOpen then
+			if btnIntimacyUButton and not IsNil(btnIntimacyUButton) then
+				intimacyTooltipPopupMap[btnIntimacyUButton] = nil
+			end
+
+			return
+		end
+
+		local popUp = intimacyTooltipPopupMap[btnIntimacyUButton]
+
+		if not popUp or IsNil(popUp) then
+			intimacyTooltipPopupMap[btnIntimacyUButton] = nil
+
+			return
+		end
+
+		LuaUIUtils.renderPetIntimacyTooltip(popUp, petInfo, closePetInfoPopup)
+	end
+
 	function LuaUIUtils.getPetPanelInfoObjectReferences(component)
 		local rootObjectReference = component.transform:GetComponent("ObjectReference")
 		local detailUScrollRect = rootObjectReference:GetRefValue("detailUScrollRect")
 		local detailObjectReference = detailUScrollRect.content.transform:GetComponent("ObjectReference")
 
-		rootObjectReference:GetRefValue("intimacyUWidget"):SetActive(false)
-
 		return rootObjectReference, detailObjectReference
+	end
+
+	function LuaUIUtils.refreshPetIntimacy(panelObjectReference, petInfo, closePetInfoPopup)
+		local intimacyUWidget = panelObjectReference:GetRefValue("intimacyUWidget")
+		local btnIntimacyUButton = panelObjectReference:GetRefValue("btnIntimacyUButton")
+		local txtIntimacyLevelUSDFText = panelObjectReference:GetRefValue("txtIntimacyLevelUSDFText")
+		local progressIntimacyUProgress = panelObjectReference:GetRefValue("progressIntimacyUProgress")
+		local progressInfo = PetIntimacyUtils.getProgressInfo(petInfo)
+
+		intimacyUWidget:SetActive(true)
+		ClientTextUtils.setText(txtIntimacyLevelUSDFText, ClientTextUtils.formatShortLevel(progressInfo.levelId))
+
+		progressIntimacyUProgress.minValue = 0
+		progressIntimacyUProgress.maxValue = 1
+		progressIntimacyUProgress.value = progressInfo.progress
+
+		LuaUIUtils.bindPetIntimacyTooltip(btnIntimacyUButton, petInfo, closePetInfoPopup)
+		LuaUIUtils.refreshOpenedPetIntimacyTooltip(btnIntimacyUButton, petInfo, closePetInfoPopup)
 	end
 
 	function LuaUIUtils.renderOtherPetInfoPanel(component, data)
@@ -1276,6 +1377,7 @@ return function(LuaUIUtils)
 		local petCubeItemId = data.cubeItemId
 
 		LuaUIUtils.refreshPetPanelInfoCubeAndBackground(petCubeItemId, panelInfoUContainerObjectReference)
+		LuaUIUtils.refreshPetIntimacy(panelInfoUContainerObjectReference, data)
 
 		local showSource = not string.isNilOrEmpty(data.sourceDesc)
 
@@ -1758,7 +1860,7 @@ return function(LuaUIUtils)
 			return UIConst.PET_CROWN_STATE.GOLD
 		end
 
-		local silverCrownNeedMaxNum = tonumber(SysConfigData.silverCrownNeedMaxNum) or 3
+		local silverCrownNeedMaxNum = tonumber(PetConfigData.silverCrownNeedMaxNum) or 3
 
 		if silverCrownNeedMaxNum > 0 and silverCrownNeedMaxNum <= maxPropNum then
 			return UIConst.PET_CROWN_STATE.SILVER
@@ -1788,7 +1890,7 @@ return function(LuaUIUtils)
 			crownState = data.crownState
 		end
 
-		if crownState ~= nil then
+		if crownState ~= nil and crownState >= UIConst.PET_CROWN_STATE.NONE then
 			return crownState
 		end
 
@@ -1798,20 +1900,40 @@ return function(LuaUIUtils)
 	local petCrownDesiredById = {}
 	local petCrownLoadingById = {}
 
-	function LuaUIUtils.applyPetCrownPage(crownUComponent, crownState)
+	function LuaUIUtils.applyPetCrownPage(crownUComponent, crownState, replay)
 		if IsNil(crownUComponent) then
 			return
 		end
 
-		if crownState == UIConst.PET_CROWN_STATE.NONE then
-			local anim = crownUComponent.anim
+		if replay == true and crownState ~= UIConst.PET_CROWN_STATE.NONE then
+			crownUComponent:TryChangePage("Crown", UIConst.PET_CROWN_STATE.NONE)
 
-			if NotNil(anim) then
-				anim:Stop()
+			local replayWidgetTrans = crownUComponent.transform:Find("Widget")
+
+			if NotNil(replayWidgetTrans) then
+				local replayWidget = replayWidgetTrans:GetComponent("UWidget")
+
+				if NotNil(replayWidget) then
+					replayWidget.renderOpacity = 1
+				end
 			end
 		end
 
 		crownUComponent:TryChangePage("Crown", crownState)
+
+		if crownState ~= UIConst.PET_CROWN_STATE.NONE then
+			return
+		end
+
+		local widgetTrans = crownUComponent.transform:Find("Widget")
+
+		if NotNil(widgetTrans) then
+			local widget = widgetTrans:GetComponent("UWidget")
+
+			if NotNil(widget) then
+				widget.renderOpacity = 0
+			end
+		end
 	end
 
 	function LuaUIUtils.refreshPetCrownContainer(petCrownUContainer, crownState)
@@ -2427,9 +2549,9 @@ return function(LuaUIUtils)
 				}
 			elseif Utils.isLabelElite(label) then
 				tagDatas[#tagDatas + 1] = {
-					isMini = false,
-					tIndex = 2,
 					isBoss = true,
+					tIndex = 2,
+					isMini = false,
 					labelMask = Const.PET_LABEL_MASK.ELITE
 				}
 			end
@@ -2458,9 +2580,9 @@ return function(LuaUIUtils)
 				}
 			elseif petInfo.isBoss then
 				tagDatas[#tagDatas + 1] = {
-					isMini = false,
-					tIndex = 2,
 					isBoss = true,
+					tIndex = 2,
+					isMini = false,
 					labelMask = Const.PET_LABEL_MASK.ELITE
 				}
 			end
@@ -2862,8 +2984,8 @@ return function(LuaUIUtils)
 			if padding then
 				for _ = #petsData + 1, 4 do
 					table.insert(petsData, {
-						tIndex = 1,
-						isEmpty = true
+						isEmpty = true,
+						tIndex = 1
 					})
 				end
 			end
@@ -4368,6 +4490,9 @@ return function(LuaUIUtils)
 
 	function LuaUIUtils.refreshPetPanelInfoBackground(petCubeItemId, panelInfoObjectReference)
 		local panelInfoUComponent = panelInfoObjectReference:GetRefValue("uINodePetPanelInfoUComponent")
+
+		panelInfoUComponent:TryChangePage("PetType", petCubeItemId == 110014 and 9 or 0)
+
 		local _, state = panelInfoUComponent:TryGetCurrentPage("State")
 		local backgroundRefName, backgroundCfgName, defaultBackground
 

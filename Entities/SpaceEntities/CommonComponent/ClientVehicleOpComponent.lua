@@ -21,19 +21,19 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local EntityManager = require("Core.Common.EntityManager")
 local Time = require("Core.Common.Time")
 local RIDE_NOTICE_KEYS = {
-	invite_pending = "VEHICLE_RIDE_INVITE_PENDING",
-	invite_accepted = "VEHICLE_RIDE_INVITE_ACCEPTED",
-	unavailable = "VEHICLE_RIDE_UNAVAILABLE",
-	invite_rejected = "VEHICLE_RIDE_INVITE_REJECTED",
 	full = "VEHICLE_RIDE_FULL",
-	invite_expired = "VEHICLE_RIDE_INVITE_EXPIRED",
+	invite_accepted = "VEHICLE_RIDE_INVITE_ACCEPTED",
 	cancelled = "VEHICLE_RIDE_CANCELLED",
-	invite_cancelled = "VEHICLE_RIDE_INVITE_CANCELLED",
+	invite_rejected = "VEHICLE_RIDE_INVITE_REJECTED",
 	expired = "VEHICLE_RIDE_EXPIRED",
-	invite_boarded = "VEHICLE_RIDE_INVITE_BOARDED",
+	invite_expired = "VEHICLE_RIDE_INVITE_EXPIRED",
 	rejected = "VEHICLE_RIDE_REJECTED",
+	invite_cancelled = "VEHICLE_RIDE_INVITE_CANCELLED",
 	accepted = "VEHICLE_RIDE_ACCEPTED",
-	pending = "VEHICLE_RIDE_PENDING"
+	invite_boarded = "VEHICLE_RIDE_INVITE_BOARDED",
+	pending = "VEHICLE_RIDE_PENDING",
+	invite_pending = "VEHICLE_RIDE_INVITE_PENDING",
+	unavailable = "VEHICLE_RIDE_UNAVAILABLE"
 }
 local VEHICLE_MOUNT_REQUEST_TIMEOUT = 5
 local RIDE_REQUEST_INVITE = 1
@@ -167,6 +167,9 @@ function ClientVehicleOpComponent:beginVehicleMountRequest(vehicleId)
 	}
 
 	self.mountRequest = request
+
+	self:updateState()
+
 	request.timerId = self:addTimer(VEHICLE_MOUNT_REQUEST_TIMEOUT, function()
 		if self.mountRequest == request then
 			request.timerId = nil
@@ -213,6 +216,8 @@ function ClientVehicleOpComponent:clearVehicleMountRequest()
 	if request.timerId then
 		self:removeTimer(request.timerId)
 	end
+
+	self:updateState()
 end
 
 function ClientVehicleOpComponent:finishVehicleMountRequest(requestId)
@@ -437,9 +442,9 @@ function ClientVehicleOpComponent:RPC_SC_RideVehicleRequestCreated(info)
 	end, function()
 		return self:submitVehicleRideRequest(info, false)
 	end, nil, {
-		overrideYesText = "VEHICLE_RIDE_AGREE",
 		isVehicleRide = true,
 		tIndex = 0,
+		overrideYesText = "VEHICLE_RIDE_AGREE",
 		expireAt = info.expireAt,
 		createdAt = info.createdAt,
 		rideRequest = info

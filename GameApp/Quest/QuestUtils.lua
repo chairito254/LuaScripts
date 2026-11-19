@@ -11,6 +11,7 @@ local QuestMain = require("Data.quest_main")
 local AddressDataConst = require("Const.AddressDataConst")
 local ClientSwitch = require("Common.ClientSwitch")
 local SceneUtils = require("Common.Utils.SceneUtils")
+local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local QuestConst = require("Common.Const.QuestConst")
 local UIConst = require("Const.UIConst")
 local QuestsConfigData = require("Data.Quest.quest_base")
@@ -44,6 +45,7 @@ local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local QuestShowStyle = require("Data.quest_task_type")
 local QuestChapter = require("Data.quest_chapter")
+local QuestCatalogConfig = require("Data.quest_catalog")
 local QuestRecommendLvStyle = require("Data.quest_recommend_level_data")
 local QuestClueCatalogConfig = require("Data.quest_clue_catalog")
 local QuestTrackingGroupData = require("Data.quest_tracking_group_data")
@@ -1393,10 +1395,10 @@ function QuestUtils.processSingleQuestObjectives(currentQuestId, currentQuestCon
 		end
 
 		local objectiveInfo = {
-			showRecommend = false,
 			isReceiveNpcTarget = true,
 			isOr = false,
 			isFined = false,
+			showRecommend = false,
 			questId = currentQuestId,
 			objId = QuestConst.QUEST_DEFAULT_OBJ_ID,
 			objConfig = {
@@ -2032,6 +2034,17 @@ function QuestUtils.getQuestTargetInfo(questData, includeInvisible)
 			if not isFined and pathId ~= nil and pathId ~= 0 and objectiveData then
 				local showPath = objectiveConfig.showPath
 				local targetPosConfig = QuestUtils.getSceneTargetPostionConfig(pathId, questId, objId)
+				local sourceConfig = ItemSourceData[objectiveConfig.sourceId]
+
+				if sourceConfig and sourceConfig.questTrackCurrentCampOnly == 1 then
+					local campSceneId = HomeLandUtils.getHomeCampSceneId(pg.me.curCampStaticId)
+					local campTargetPositionData = SceneUtils.getSceneTargetPositionData(campSceneId)
+
+					if not campTargetPositionData or not campTargetPositionData[pathId] then
+						targetPosConfig = nil
+					end
+				end
+
 				local pos, circleRadius, sceneId = QuestUtils.getTargetConfigPosition(targetPosConfig)
 
 				if pos ~= nil then
@@ -3035,6 +3048,22 @@ function QuestUtils.isQuestOfClueQuestType(questId)
 	return QuestUtils.isQuestDataOfQuestType(questConfig, QuestConst.QUEST_TYPE.CLUE)
 end
 
+function QuestUtils.getQuestTextFieldId(questId, fieldName)
+	local questConfig = QuestUtils.getQuestConfig(questId)
+
+	if not questConfig then
+		return nil
+	end
+
+	if questConfig[fieldName] then
+		return questConfig[fieldName]
+	end
+
+	local parentQuestConfig = QuestUtils.getQuestConfig(questConfig.parentQuest)
+
+	return parentQuestConfig and parentQuestConfig[fieldName] or nil
+end
+
 function QuestUtils.getQuestLocalizedTextField(questId, fieldName)
 	local questConfig = QuestUtils.getQuestConfig(questId)
 
@@ -3361,9 +3390,9 @@ end
 
 function QuestUtils.getQuestMarkInfo(questId, objId, key)
 	local result = {
-		desc = "",
 		title = "",
-		subDesc = ""
+		desc = "",
+		objectiveList = {}
 	}
 
 	if not questId then
@@ -3384,19 +3413,18 @@ function QuestUtils.getQuestMarkInfo(questId, objId, key)
 end
 
 function QuestUtils.getClueQuestMarkInfo(questId, objId, result)
+	result.isClue = true
 	result.title = QuestUtils.getQuestLocalizedTextField(questId, "name")
-	result.desc = QuestUtils.getQuestLocalizedTextField(questId, "fullDesc")
-	result.subDesc = "\n"
+	result.desc = QuestUtils.getQuestLocalizedTextField(questId, "fullDesc") or QuestUtils.getQuestLocalizedTextField(questId, "shortDesc") or ""
+	result.objectiveList = QuestUtils.getQuestMarkObjectiveList(questId)
+	result.titleId = QuestUtils.getQuestTextFieldId(questId, "name")
+	result.sectionName = result.title
+	result.sectionNameId = result.titleId
+	result.descId = QuestUtils.getQuestTextFieldId(questId, "fullDesc") or QuestUtils.getQuestTextFieldId(questId, "shortDesc")
 
-	local objectivesData, _ = QuestUtils.getReceivedQuestTargetObjective(questId, false)
+	local rootQuestId = QuestUtils.isParentQuest(questId) and questId or QuestUtils.getRootQuestId(questId)
 
-	if objectivesData then
-		local desc = QuestUtils.formatObjectiveDesc(objectivesData, questId, objId)
-
-		result.subDesc = string.format("%s\n", desc)
-	end
-
-	result.rewardTable = LuaUIUtils.getRewardItemByDropId(QuestsConfigData[questId].rewardId)
+	result.rewardTable = QuestUtils.getQuestMarkRewardTable(questId, rootQuestId)
 
 	return result
 end
@@ -3414,7 +3442,7 @@ function QuestUtils.getNormalQuestMarkInfo(questId, result, key)
 	if revertData then
 		QuestUtils.fillMainQuestMarkInfo(rootQuestId, revertData, result)
 	else
-		QuestUtils.fillNormalQuestMarkInfo(questId, result)
+		QuestUtils.fillNormalQuestMarkInfo(questId, result, rootQuestId)
 	end
 
 	return result[key] or result
@@ -3425,59 +3453,383 @@ function QuestUtils.fillMainQuestMarkInfo(rootQuestId, revertData, result)
 
 	result.image = questMainData.imagePanel
 	result.title = pg.getLocalizationText(questMainData.sectionName)
+	result.sectionName = result.title
+	result.titleId = questMainData.sectionName
+	result.sectionNameId = questMainData.sectionName
+	result.descId = questMainData.startDesc
 	result.desc = pg.getLocalizationText(questMainData.startDesc)
+
+	if result.desc == nil or result.desc == "" then
+		result.desc = QuestUtils.getQuestLocalizedTextField(rootQuestId, "fullDesc") or ""
+		result.descId = QuestUtils.getQuestTextFieldId(rootQuestId, "fullDesc")
+	end
 
 	local objectives, _ = QuestUtils.getReceivedQuestObjectives(rootQuestId, false)
 
-	result.subDesc = QuestUtils.formatObjectivesList(objectives)
-	result.rewardTable = LuaUIUtils.getRewardItemByDropId(QuestsConfigData[rootQuestId].rewardId)
+	result.objectiveList = {}
+
+	for i = 1, #objectives do
+		result.objectiveList[i] = QuestUtils.buildQuestObjectiveDisplayData(objectives[i])
+	end
+
+	result.rewardTable = QuestUtils.getQuestMarkRewardTable(rootQuestId, rootQuestId)
 	result.chapter = revertData.chapterId
 	result.section = revertData.chapterTypeId
 end
 
-function QuestUtils.fillNormalQuestMarkInfo(questId, result)
-	local cfg = QuestUtils.getQuestConfig(questId)
+function QuestUtils.getQuestMarkRewardTable(questId, rootQuestId)
+	local questConfig = questId and QuestsConfigData[questId]
+	local rewardId = questConfig and questConfig.rewardId
 
-	result.title = pg.getLocalizationText(cfg.title)
-	result.desc = pg.getLocalizationText(cfg.desc)
-	result.subDesc = pg.getLocalizationText(cfg.desc)
-	result.rewardTable = LuaUIUtils.getRewardItemByDropId(QuestsConfigData[questId].rewardId)
+	if rewardId == nil and rootQuestId ~= nil and rootQuestId ~= questId then
+		local rootConfig = QuestsConfigData[rootQuestId]
+
+		rewardId = rootConfig and rootConfig.rewardId
+	end
+
+	if rewardId == nil then
+		return {}
+	end
+
+	return LuaUIUtils.getRewardItemByDropId(rewardId) or {}
 end
 
-function QuestUtils.formatObjectiveDesc(objectivesData, questId, objId)
-	local val = objectivesData.objData and objectivesData.objData.currentCnt or 0
-	local desc = ClientTextUtils.getLocalizationText(objectivesData.objConfig.desc, val)
+function QuestUtils.isQuestMarkAssessmentTask(questId)
+	local questGroupId = QuestUtils.isParentQuest(questId) and questId or QuestUtils.getRootQuestId(questId)
 
-	if objectivesData and objectivesData.objConfig and objectivesData.objConfig.showCanSelect then
+	if not questGroupId then
+		return false
+	end
+
+	for _, title in pairs(PlayerTitleData) do
+		if title.quest == questGroupId then
+			return true
+		end
+	end
+
+	return false
+end
+
+function QuestUtils.getQuestMarkAssessmentReward(questId)
+	local questGroupId = QuestUtils.isParentQuest(questId) and questId or QuestUtils.getRootQuestId(questId)
+
+	if not questGroupId then
+		return nil
+	end
+
+	local assessStar
+
+	for star, title in pairs(PlayerTitleData) do
+		if title.quest == questGroupId then
+			assessStar = star + 1
+
+			break
+		end
+	end
+
+	local titleData = assessStar and PlayerTitleData[assessStar]
+
+	if not titleData then
+		return nil
+	end
+
+	local reward = {
+		assessStar = assessStar,
+		propReward = {},
+		skReward = {}
+	}
+
+	for i, value in ipairs(titleData.skillPointDisplayByTitleInList or {}) do
+		local itemId = value[1]
+		local item = {
+			id = itemId,
+			num = value[2],
+			icon = LuaUIUtils.getIconByItemId(itemId),
+			name = LuaUIUtils.getNameByItemId(itemId)
+		}
+
+		reward.propReward[i] = item
+	end
+
+	for i, value in ipairs(titleData.skillDisplayByTitleInList or {}) do
+		local skill = {
+			hideSkillButton = true,
+			id = value[1],
+			lv = value[2]
+		}
+
+		if pg.global and pg.global.ui and pg.global.ui.playerEnhance and pg.global.ui.playerEnhance.model then
+			pg.global.ui.playerEnhance.model:parseSkillInfo(skill, value[2])
+		end
+
+		skill.tIndex = skill.isActiveSkill and 0 or 1
+		reward.skReward[i] = skill
+	end
+
+	return reward
+end
+
+function QuestUtils.fillNormalQuestMarkInfo(questId, result, rootQuestId)
+	result.title = QuestUtils.getQuestLocalizedTextField(questId, "name") or ""
+	result.desc = QuestUtils.getQuestLocalizedTextField(questId, "fullDesc") or QuestUtils.getQuestLocalizedTextField(questId, "shortDesc") or ""
+	result.titleId = QuestUtils.getQuestTextFieldId(questId, "name")
+	result.descId = QuestUtils.getQuestTextFieldId(questId, "fullDesc") or QuestUtils.getQuestTextFieldId(questId, "shortDesc")
+	result.objectiveList = QuestUtils.getQuestMarkObjectiveList(rootQuestId or questId)
+	result.rewardTable = QuestUtils.getQuestMarkRewardTable(questId, rootQuestId)
+end
+
+function QuestUtils.getQuestObjectiveState(objectivesData)
+	if objectivesData == nil then
+		return QuestConst.QUEST_OBJCV_STATE.UNFINISHED
+	end
+
+	if objectivesData.isFined or objectivesData.isObjFined then
+		return QuestConst.QUEST_OBJCV_STATE.FINISHED
+	end
+
+	if objectivesData.objData and objectivesData.objData.isComplete then
+		return QuestConst.QUEST_OBJCV_STATE.TEMP_FINISHED
+	end
+
+	return QuestConst.QUEST_OBJCV_STATE.UNFINISHED
+end
+
+function QuestUtils.getQuestObjectiveCountVals(objectivesData)
+	local questId = objectivesData.questId
+	local objId = objectivesData.objId
+	local totalTargetVal = QuestUtils.getQuestObjectiveTargetVal(questId, objId)
+	local targetVal
+
+	if objectivesData.isFined or objectivesData.isObjFined or objectivesData.objData and objectivesData.objData.isComplete then
+		targetVal = totalTargetVal
+	else
+		targetVal = objectivesData.objData and objectivesData.objData.currentCnt or 0
+	end
+
+	return targetVal, totalTargetVal
+end
+
+function QuestUtils.buildQuestObjectiveDisplayData(objectivesData)
+	local questId = objectivesData.questId
+	local objId = objectivesData.objId
+	local objConfig = objectivesData.objConfig
+	local targetVal, totalTargetVal = QuestUtils.getQuestObjectiveCountVals(objectivesData)
+	local desc = ClientTextUtils.getLocalizationText(objConfig and objConfig.desc, targetVal)
+
+	if objConfig and objConfig.showCanSelect then
 		desc = QuestUtils.questObjectiveCanSelect(desc)
 	end
 
-	desc = string.format(" - %s", desc)
-
-	local displayType = objectivesData.objConfig.displayType or 1
-	local totalTargetVal = QuestUtils.getQuestObjectiveTargetVal(questId, objId)
-
-	if objectivesData and objectivesData.objData and objectivesData.objData.isComplete then
-		val = totalTargetVal
-	end
+	local displayType = objConfig and objConfig.displayType or QuestConst.QUEST_OBJCV_DISPLAY_TYPE.NORMAL
 
 	if displayType == QuestConst.QUEST_OBJCV_DISPLAY_TYPE.SHOW_COUNTING then
-		local countingStr = string.format("[%s/%s]", val, totalTargetVal)
+		desc = ClientTextUtils.concatByLanguage(desc, string.format("[%s/%s]", targetVal, totalTargetVal))
+	elseif displayType == QuestConst.QUEST_OBJCV_DISPLAY_TYPE.SHOW_PROGRESS then
+		local progressValue = 0
 
-		desc = ClientTextUtils.concatByLanguage(desc, countingStr)
+		if totalTargetVal and totalTargetVal > 0 then
+			progressValue = math.max(0, math.min(1, targetVal / totalTargetVal))
+		end
+
+		desc = ClientTextUtils.concatByLanguage(desc, string.format("[%d%%]", progressValue * 100))
 	end
 
-	return desc
+	if QuestUtils.isInQuestBlackList(questId) then
+		desc = string.format(pg.getGameString("QUEST_CANNOT_PROGRESS_TARGET_TEXT"), desc)
+	end
+
+	return {
+		questId = questId,
+		objId = objId,
+		desc = desc,
+		state = QuestUtils.getQuestObjectiveState(objectivesData),
+		displayType = displayType,
+		curVal = targetVal,
+		totalVal = totalTargetVal
+	}
 end
 
-function QuestUtils.formatObjectivesList(objectives)
-	local str = "\n"
+function QuestUtils.getQuestMarkObjectiveList(questId)
+	local list = {}
 
-	for _, data in pairs(objectives) do
-		str = str .. "\n" .. QuestUtils.formatObjectiveDesc(data, data.questId, data.objId)
+	if not questId then
+		return list
 	end
 
-	return str
+	local objectives = QuestUtils.getReceivedQuestObjectives(questId, false)
+
+	for i = 1, #objectives do
+		list[#list + 1] = QuestUtils.buildQuestObjectiveDisplayData(objectives[i])
+	end
+
+	return list
+end
+
+function QuestUtils.getQuestMarkRecommendLv(questId)
+	if not questId then
+		return nil
+	end
+
+	local _, _, maxRecommendLv = QuestUtils.getReceivedQuestObjectives(questId, false)
+
+	return maxRecommendLv
+end
+
+function QuestUtils.getQuestCatalogConfig(questId)
+	if not questId then
+		return nil
+	end
+
+	local rootQuestId = QuestUtils.isParentQuest(questId) and questId or QuestUtils.getRootQuestId(questId)
+	local revertData = rootQuestId and QuestMainRevertData[rootQuestId]
+	local listId = revertData and revertData.catalogId
+
+	return listId and QuestCatalogConfig[listId] or nil
+end
+
+local function getClueMainTypeNameId(questId)
+	local catalogId = QuestUtils.getQuestClueCatalogId(questId)
+	local catalog = catalogId and QuestCatalogConfig[catalogId] or nil
+
+	return catalog and catalog.mainTypeName or nil
+end
+
+function QuestUtils.getQuestMarkTypeNameId(questId)
+	local catalog = QuestUtils.getQuestCatalogConfig(questId)
+
+	if catalog and catalog.mainTypeName then
+		return catalog.mainTypeName
+	end
+
+	local clueMainTypeName = getClueMainTypeNameId(questId)
+
+	if clueMainTypeName then
+		return clueMainTypeName
+	end
+
+	local clueCatalog = QuestUtils.getQuestClueCatalogConfig(questId)
+
+	if clueCatalog and clueCatalog.subTypeName then
+		return clueCatalog.subTypeName
+	end
+
+	local taskType = QuestUtils.getTaskType(questId)
+
+	return taskType and taskType.deliverDesc or nil
+end
+
+function QuestUtils.getQuestMarkMainTypeNameId(questId)
+	local catalog = QuestUtils.getQuestCatalogConfig(questId)
+
+	if catalog and catalog.mainTypeName then
+		return catalog.mainTypeName
+	end
+
+	return getClueMainTypeNameId(questId)
+end
+
+function QuestUtils.getQuestMarkTypeName(questId)
+	local catalog = QuestUtils.getQuestCatalogConfig(questId)
+
+	if catalog and catalog.mainTypeName then
+		return pg.getLocalizationText(catalog.mainTypeName)
+	end
+
+	local clueMainTypeName = getClueMainTypeNameId(questId)
+
+	if clueMainTypeName then
+		return pg.getLocalizationText(clueMainTypeName)
+	end
+
+	local clueCatalog = QuestUtils.getQuestClueCatalogConfig(questId)
+
+	if clueCatalog and clueCatalog.subTypeName then
+		return pg.getLocalizationText(clueCatalog.subTypeName)
+	end
+
+	local taskType = QuestUtils.getTaskType(questId)
+
+	return taskType and taskType.deliverDesc or ""
+end
+
+local clueCatalogByQuestId, clueCatalogIdByQuestId
+
+function QuestUtils.getQuestClueCatalogConfig(questId)
+	if not questId then
+		return nil
+	end
+
+	if clueCatalogByQuestId == nil then
+		clueCatalogByQuestId = {}
+		clueCatalogIdByQuestId = {}
+
+		for catalogId, catalog in pairs(QuestClueCatalogConfig) do
+			for i = 1, #catalog.quests do
+				local id = catalog.quests[i].questId
+
+				if id then
+					clueCatalogByQuestId[id] = catalog
+					clueCatalogIdByQuestId[id] = catalogId
+				end
+			end
+		end
+	end
+
+	local catalog = clueCatalogByQuestId[questId]
+
+	if catalog then
+		return catalog
+	end
+
+	local questConfig = QuestUtils.getQuestConfig(questId)
+	local parentQuestId = questConfig and questConfig.parentQuest
+
+	return parentQuestId and clueCatalogByQuestId[parentQuestId] or nil
+end
+
+function QuestUtils.getQuestClueCatalogId(questId)
+	if not questId then
+		return nil
+	end
+
+	QuestUtils.getQuestClueCatalogConfig(questId)
+
+	local catalogId = clueCatalogIdByQuestId[questId]
+
+	if catalogId then
+		return catalogId
+	end
+
+	local questConfig = QuestUtils.getQuestConfig(questId)
+	local parentQuestId = questConfig and questConfig.parentQuest
+
+	return parentQuestId and clueCatalogIdByQuestId[parentQuestId] or nil
+end
+
+local function getCatalogImagePoint(catalog)
+	if catalog and catalog.imagePoint and catalog.imagePoint ~= "" then
+		return catalog.imagePoint
+	end
+
+	return nil
+end
+
+function QuestUtils.getQuestMarkCoverImage(questId, fallbackImage)
+	local imagePoint = getCatalogImagePoint(QuestUtils.getQuestCatalogConfig(questId))
+
+	if imagePoint then
+		return imagePoint
+	end
+
+	local clueCatalogId = QuestUtils.getQuestClueCatalogId(questId)
+
+	imagePoint = clueCatalogId and getCatalogImagePoint(QuestCatalogConfig[clueCatalogId]) or nil
+
+	if imagePoint then
+		return imagePoint
+	end
+
+	return fallbackImage
 end
 
 function QuestUtils.getCombinedId(questId, objId)
@@ -4698,8 +5050,8 @@ function QuestUtils.getChapterMainTaskList(chapterId)
 
 		if revertConfig and curQuestId > 0 then
 			table.insert(chapterMainList, {
-				isMain = true,
 				sortIndex = 1,
+				isMain = true,
 				chapterId = chapterId,
 				pageType = revertConfig.taskType,
 				taskId = totalIds[i],
@@ -4865,10 +5217,10 @@ end
 
 function QuestUtils.getChapterState(chapterId)
 	local chapterStateInfo = {
-		isStarTitleQuestViewed = false,
-		canGetChapterReward = false,
 		isChapterRewarded = false,
 		isInStarTitleQuest = false,
+		isStarTitleQuestViewed = false,
+		canGetChapterReward = false,
 		isChapterViewed = false
 	}
 
@@ -4926,8 +5278,28 @@ function QuestUtils.getCurChapterStarTitleName()
 	return LuaUIUtils.getStarTitleName(QuestUtils.getChapterStar(QuestUtils.getCurChapterId()), true)
 end
 
-function QuestUtils.getCurChapterPromoteHudTitle()
-	return string.format(pg.getGameString("SPECIAL_TRAIN_PROMOTE_HUD_TITLE"), QuestUtils.getCurChapterStarTitleName())
+function QuestUtils.getCurChapterPromoteHudTitle(chapterId)
+	chapterId = chapterId or QuestUtils.getCurChapterId()
+
+	local titleName = LuaUIUtils.getStarTitleName(QuestUtils.getChapterStar(chapterId), true)
+
+	return string.format(pg.getGameString("SPECIAL_TRAIN_PROMOTE_HUD_TITLE"), titleName)
+end
+
+function QuestUtils.getChapterIdByRequestQuest(questId)
+	if not questId or questId <= 0 then
+		return nil
+	end
+
+	local rootQuestId = QuestUtils.getRootQuestId(questId)
+
+	for chapterId, config in pairs(SpecialTrainChapterData) do
+		if config.requestTaskId == questId or config.requestTaskId == rootQuestId then
+			return chapterId
+		end
+	end
+
+	return nil
 end
 
 function QuestUtils.isCanUpgradeStar(chapterId)
@@ -5192,19 +5564,19 @@ end
 
 local EMPTY_TRACING_TEXT_KEYS = {
 	[QuestConst.QUEST_HUD_PAGE_TYPE.STORY] = {
-		hint = "NOT_IN_TRACE_QUEST_V",
+		content = "QUEST_TO_BE_CONTINUED_DESC",
 		title = "QUEST_TO_BE_CONTINUED_TITLE",
-		content = "QUEST_TO_BE_CONTINUED_DESC"
+		hint = "NOT_IN_TRACE_QUEST_V"
 	},
 	[QuestConst.QUEST_HUD_PAGE_TYPE.GROW] = {
-		hint = "QUEST_HUD_SPECIAL_TRACK_TEXT",
+		content = "QUEST_HUD_SPECIAL_TRACK_TEXT",
 		title = "NOT_IN_TRACE_QUEST_TITLE",
-		content = "QUEST_HUD_SPECIAL_TRACK_TEXT"
+		hint = "QUEST_HUD_SPECIAL_TRACK_TEXT"
 	},
 	[QuestConst.QUEST_HUD_PAGE_TYPE.QUEST] = {
-		hint = "NOT_IN_TRACE_QUEST_V",
+		content = "NOT_IN_TRACE_QUEST_DESC",
 		title = "NOT_IN_TRACE_QUEST_TITLE",
-		content = "NOT_IN_TRACE_QUEST_DESC"
+		hint = "NOT_IN_TRACE_QUEST_V"
 	}
 }
 

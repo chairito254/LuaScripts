@@ -120,9 +120,7 @@ function MsGateClientRpcHandler:regGlobalGate2Client(gateId, sessionId)
 		local ClientUtils = require("Utils.ClientUtils")
 
 		ClientUtils.destroyAll()
-		ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), pg.getGameString("DISCONNECT_SERVER_CLOSED_TIPS"), function()
-			ClientUtils.backToHome()
-		end, true)
+		ClientUtils.backToHome()
 
 		return
 	end

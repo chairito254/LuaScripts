@@ -66,6 +66,7 @@ function SpecialTrainNewCtrl:onCreate(info)
 
 	self.detailComponent = PetDetailTipComponent.new(self)
 	self.curQuestId = 0
+	self.curSelectChapterId = 0
 	self.targetIdx = -1
 	self.playProgressAni = true
 	self.isMobile = IS_MOBILE
@@ -194,6 +195,7 @@ function SpecialTrainNewCtrl:initInfo()
 
 	self.curChapterId = QuestUtils.getChapterIdByIndex(self.curChapterIndex, self.curBlockId) or QuestConst.TRAIN_PHASE.CHAPTER
 	self.chapterTotalNum = QuestUtils.getChapterMaxIndex(self.curBlockId)
+	self.curSelectChapterId = self.curChapterId or 0
 	self.titleName = LuaUIUtils.getFuncName(Const.FUNCTION_IDS.SPECIALTRAIN)
 	CHAPTER_TIPS_TIME = SysConfigData.SPEICIAL_TRAIN_BUBBLE_COOLDOWN or CHAPTER_TIPS_TIME
 	CHAPTER_TIPS_CLOSE_TIME = SysConfigData.SPEICIAL_TRAIN_BUBBLE_DURATION or CHAPTER_TIPS_CLOSE_TIME
@@ -509,7 +511,7 @@ function SpecialTrainNewCtrl:switchBlock(blockId)
 	self.preChapterIndex = self.curChapterIndex
 	self.curChapterId = QuestUtils.getChapterIdByIndex(self.curChapterIndex, blockId) or QuestConst.TRAIN_PHASE.CHAPTER
 	self.chapterTotalNum = QuestUtils.getChapterMaxIndex(blockId)
-	self.curSelectChapterId = 0
+	self.curSelectChapterId = self.curChapterId or 0
 	self.curQuestId = 0
 
 	self:tryPlayBlockPrologue(blockId)
@@ -576,25 +578,24 @@ function SpecialTrainNewCtrl:getChapterRangeStyle(startIndex, endIndex)
 		return RedDotConst.RedDotStyle.NONE
 	end
 
-	local hasReward, canAssess, canPromote = false, false, false
+	local hasReward, canAssess = false, false
 
 	for index = startIndex, endIndex do
 		local chapterId = QuestUtils.getChapterIdByIndex(index, self.curBlockId)
 
 		if chapterId and chapterId > 0 then
-			local chapterHasReward, chapterCanAssess, chapterCanPromote = self.model:redDot_GetChapterDetailState(chapterId)
+			local chapterHasReward, chapterCanAssess = self.model:redDot_GetChapterDetailState(chapterId)
 
 			hasReward = hasReward or chapterHasReward
 			canAssess = canAssess or chapterCanAssess
-			canPromote = canPromote or chapterCanPromote
 
-			if hasReward and canAssess and canPromote then
+			if hasReward and canAssess then
 				break
 			end
 		end
 	end
 
-	return self.model:redDot_GetStyleByContent(hasReward, canAssess, canPromote)
+	return self.model:redDot_GetStyleByContent(hasReward, canAssess)
 end
 
 function SpecialTrainNewCtrl:isCompulsoryPage()
@@ -618,13 +619,13 @@ function SpecialTrainNewCtrl:setRequiredPageName()
 		self.view.requiredTabUButton.isSelected = self:isCompulsoryPage()
 	end
 
-	local canAssess, canPromote = self.model:redDot_GetUptitleDetailState()
-	local isCanUpgradeTitle = canAssess or canPromote
+	local canAssess = self.model:redDot_GetUptitleDetailState()
+	local isCanUpgradeTitle = canAssess
 	local chapterStateInfo = QuestUtils.getChapterState(self.curChapterId)
 	local isCanGetReward = self.model:isCanGetChapterReward(self.curChapterId)
 	local showRedDot = self.model:redDot_GetQuestPageState(QuestConst.QUEST_TRAIN_SUB_TYPE.COMPULSORY) or isCanGetReward and not chapterStateInfo.isChapterRewarded
 	local treePath = RedDotConst.RedDotPath.SPECIAL_TRAIN_TAB_TREE .. self.curChapterId .. QuestConst.QUEST_TRAIN_SUB_TYPE.COMPULSORY
-	local redDotConstStyle = self.model:redDot_GetStyleByContent(showRedDot, canAssess, canPromote)
+	local redDotConstStyle = self.model:redDot_GetStyleByContent(showRedDot, canAssess)
 
 	pg.global.setRedDot(treePath, self.view.requiredTabUButton, showRedDot or isCanUpgradeTitle, redDotConstStyle)
 end

@@ -55,6 +55,10 @@ local ClientFriendQueryConfig = {
 		"headFrame",
 		"newbieBuffLastTriggerTime"
 	},
+	queryPersistentTipPlayerInfo = {
+		"uid",
+		"playerName"
+	},
 	getUserdataByUids = {
 		"playerName",
 		"level",

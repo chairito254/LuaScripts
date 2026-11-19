@@ -13,6 +13,9 @@ local ClientConst = require("Const.ClientConst")
 local UICtrl = require("Guis.UICtrl")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local AvatarShareService = require("Guis.Utils.AvatarShareService")
+local AppearanceFacePresetService = require("Guis.Utils.AppearanceFacePresetService")
+local AppearanceFacePresetPhotoService = require("Guis.Utils.AppearanceFacePresetPhotoService")
+local AppearanceFacePresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
 local FaceComponent = require("Guis.Panels.Avatar.Component.FaceComponent")
 local HairComponent = require("Guis.Panels.Avatar.Component.HairComponent")
 local MakeupComponent = require("Guis.Panels.Avatar.Component.MakeupComponent")
@@ -22,6 +25,7 @@ local DownloadProgressComponent = require("Guis.Panels.ResourceDownload.Componen
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local UIConst = require("Const.UIConst")
 local ClientUtils = require("Utils.ClientUtils")
+local MaintenanceHelper = require("Utils.Maintenance.MaintenanceHelper")
 local LuaCSConst = require("Common.Const.LuaCSConst")
 local AvatarPresetData = require("Data.avatar_preset_data")
 local Const = require("Common.Const.Const")
@@ -390,6 +394,8 @@ function AvatarCtrl:addListener()
 end
 
 function AvatarCtrl:onDestroy()
+	self:clearCreationFinish()
+
 	local creationPresetReturn = self._creationPresetReturn
 
 	self._creationExitRequest = nil
@@ -431,6 +437,10 @@ function AvatarCtrl:onDestroy()
 end
 
 function AvatarCtrl:onOpen(info)
+	self._faceTabReturn = nil
+
+	self:clearCreationFinish()
+
 	self._creationExitRequest = nil
 	self._creationPresetReturn = nil
 
@@ -445,6 +455,22 @@ function AvatarCtrl:onOpen(info)
 	end
 
 	UICtrl.onOpen(self, info)
+
+	self.openData = info or self.openData
+	self.isFeedTrial = self.openData.isFeedTrial == true
+
+	self:initializeAppearancePresetContext()
+
+	self._appearancePresetSession = self:isAppearancePresetSource() and {
+		openData = self.openData,
+		view = self.view
+	} or nil
+
+	if self._appearancePresetSession then
+		local context = self.openData.appearancePresetContext
+
+		self._appearancePresetSession.initialAvatarConfig = context.initialAvatarConfig or AppearanceFacePresetService.capture(self, 1)
+	end
 
 	local objectReference = self.view.nextUButton:GetComponent("ObjectReference")
 	local txtNameUText = objectReference:GetRefValue("txtNameUText")
@@ -464,6 +490,53 @@ function AvatarCtrl:onOpen(info)
 	else
 		self.view.backgroundSelectorUSelector.gameObject:SetActiveEx(true)
 		self.view.leftLayoutBoxUWidget:SetNavGroupDefaultItem(self.view.backgroundSelectorUSelector)
+	end
+end
+
+function AvatarCtrl:close()
+	local info = self.openData
+	local context = info and info.appearancePresetContext
+	local appearance = pg.global.ui.appearanceV2
+
+	if pg.me and info and info.isDesignMode == true and not info.isFeedTrial and info.avatarType == AvatarUtils.AVATAR_TYPE.FACE and context and context.source == AppearanceFacePresetService.STANDARD_SOURCE and self:checkUIOpen() and appearance and appearance:checkUIOpen() and appearance.avatarScene == self.avatarScene then
+		self._faceTabReturn = self._faceTabReturn or {
+			openInfo = self._openInfo,
+			player = pg.me,
+			scene = self.avatarScene,
+			appearance = appearance,
+			view = appearance.view,
+			appearanceOpenInfo = appearance._openInfo
+		}
+
+		local session = self._appearancePresetSession
+		local savedInfo = session and session.completed and session.lastSavedInfo
+
+		if savedInfo then
+			self._faceTabReturn.category = savedInfo.category
+			self._faceTabReturn.slotId = savedInfo.slotId
+		end
+	end
+
+	UICtrl.close(self)
+end
+
+function AvatarCtrl:dealCloseCallback()
+	local request = self._faceTabReturn
+
+	if self._isOpen == false then
+		self._faceTabReturn = nil
+	end
+
+	UICtrl.dealCloseCallback(self)
+
+	if not request or self._isOpen ~= false or self._openInfo ~= request.openInfo or pg.me ~= request.player or pg.global.ui.avatar ~= self then
+		return
+	end
+
+	local appearance = request.appearance
+
+	if pg.global.ui.appearanceV2 == appearance and appearance.view == request.view and appearance._openInfo == request.appearanceOpenInfo and appearance.avatarScene == request.scene and request.scene and not request.scene.expire and appearance:checkUIOpen() and not appearance:checkUIClosing() then
+		appearance:openFaceTab(request.category, request.slotId)
 	end
 end
 
@@ -652,7 +725,7 @@ function AvatarCtrl:onNextClicked()
 	self:resetClothesHide()
 
 	if self.openData.isDesignMode then
-		self:finishDesign()
+		return self:finishDesign()
 	else
 		self:checkServerStart()
 	end
@@ -690,7 +763,507 @@ function AvatarCtrl:finalizeHairDesignBaseline()
 	self:refreshButtonState()
 end
 
+function AvatarCtrl:initializeAppearancePresetContext()
+	local info = self.openData
+
+	if not info or not pg.me or info.isDesignMode ~= true or info.isFeedTrial == true or info.avatarType ~= AvatarUtils.AVATAR_TYPE.FACE then
+		return
+	end
+
+	local context = info.appearancePresetContext
+
+	if context == nil then
+		context = {
+			category = "face",
+			source = AppearanceFacePresetService.STANDARD_SOURCE
+		}
+		info.appearancePresetContext = context
+	end
+
+	if context.source == AppearanceFacePresetService.STANDARD_SOURCE then
+		context.initialAvatarConfig = info.appearancePresetInitialAvatarConfig
+	end
+end
+
+function AvatarCtrl:isAppearancePresetSource()
+	local context = self.openData and self.openData.appearancePresetContext
+
+	return context ~= nil and (context.source == AppearanceFacePresetService.SOURCE or context.source == AppearanceFacePresetService.STANDARD_SOURCE)
+end
+
+function AvatarCtrl:isAppearancePresetSessionCurrent(session)
+	return session ~= nil and self._appearancePresetSession == session and not session.completed and self.openData == session.openData and self.view ~= nil and self.view == session.view and self._isOpen ~= false and (not self.view.widget or not self.view.widget.isClosing)
+end
+
+function AvatarCtrl:reportAppearancePresetError(errorCode, photoOnly)
+	local session = self._appearancePresetSession
+
+	if session then
+		session.lastError = errorCode
+	end
+
+	if errorCode ~= "save_cancelled" then
+		logger:warn("Appearance preset failed: %s", tostring(errorCode))
+
+		local textKey = photoOnly and "VERIFY_PIC_UPLOAD_FAIL" or errorCode == "insufficient_items" and "APPEARANCE_PAY_FAIL" or "FAILED"
+
+		pg.global.showBubbleMessageRaw(pg.getGameString(textKey), 3)
+	end
+
+	return false, errorCode
+end
+
+function AvatarCtrl:setAppearancePresetSaveTypeForTest(saveType, slotId, name)
+	if not self:isAppearancePresetSource() or not self:isAppearancePresetSessionCurrent(self._appearancePresetSession) then
+		return self:reportAppearancePresetError("invalid_preset_context")
+	end
+
+	if saveType ~= 1 and saveType ~= 2 then
+		return self:reportAppearancePresetError("invalid_save_type")
+	end
+
+	local session = self._appearancePresetSession
+
+	if session.saving or session.confirming or session.finishing or session.pendingPhoto or session.selectionDialog then
+		return self:reportAppearancePresetError("save_in_progress")
+	end
+
+	session.saveType = saveType
+	session.slotId = slotId
+	session.name = name
+
+	self:refreshButtonState()
+
+	return true
+end
+
+function AvatarCtrl:finishAppearancePresetPhoto(session, savedInfo, callback)
+	if not self:isAppearancePresetSessionCurrent(session) or session.finishing then
+		return false, "invalid_preset_context"
+	end
+
+	session.pendingPhoto = savedInfo
+	session.finishing = true
+
+	local function isCurrent()
+		return self:isAppearancePresetSessionCurrent(session)
+	end
+
+	local photoFinished = false
+
+	local function finish(photoSuccess, photoError)
+		if photoFinished or not isCurrent() then
+			return
+		end
+
+		photoFinished = true
+		session.finishing = false
+		session.photoHandle = nil
+
+		if not session.savedReported then
+			session.savedReported = true
+
+			local onSaved = session.openData.onAppearancePresetSaved
+
+			if onSaved then
+				onSaved(savedInfo)
+			end
+		end
+
+		if photoSuccess then
+			session.pendingPhoto = nil
+			session.completed = true
+			session.lastSavedInfo = savedInfo
+
+			pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_SAVE_SUCCESS"), 3)
+			self:close()
+		else
+			self:reportAppearancePresetError(photoError or "photo_failed", true)
+		end
+
+		if callback then
+			local var_59_0 = callback
+			local var_59_1 = true
+
+			if photoSuccess then
+				-- block empty
+			end
+
+			var_59_0(var_59_1, photoError, savedInfo)
+		end
+	end
+
+	local synced, syncError = AppearanceFacePresetService.syncAppliedPreview(self.avatarScene, session.appliedEntity)
+
+	if not synced then
+		finish(false, syncError)
+
+		return false, syncError
+	end
+
+	session.photoHandle = AppearanceFacePresetPhotoService.capture(self, isCurrent, function(handle, captureError)
+		if not isCurrent() then
+			if handle then
+				AppearanceFacePresetPhotoService.cancel(handle)
+			end
+
+			return
+		end
+
+		if not handle then
+			finish(false, captureError)
+
+			return
+		end
+
+		session.photoHandle = handle
+
+		local accepted, err = AppearanceFacePresetPhotoService.publish(handle, pg.me, savedInfo, finish)
+
+		if not accepted then
+			finish(false, err or "photo_failed")
+		end
+	end)
+
+	return true
+end
+
+function AvatarCtrl:submitAppearancePresetSave(prepared, callback)
+	local session = self._appearancePresetSession
+
+	if not prepared or prepared.ctrl ~= self or prepared.session ~= session or pg.me ~= prepared.player or not self:isAppearancePresetSessionCurrent(session) then
+		return self:reportAppearancePresetError("invalid_preset_context")
+	end
+
+	if session.saving or session.confirming or session.finishing or session.selectionDialog or session.pendingPhoto then
+		return self:reportAppearancePresetError("save_in_progress")
+	end
+
+	local finished = false
+
+	local function onResult(success, saveError, savedInfo)
+		if finished then
+			return
+		end
+
+		finished = true
+
+		if not self:isAppearancePresetSessionCurrent(session) then
+			return
+		end
+
+		if success then
+			session.appliedEntity = prepared.entity
+
+			self:finishAppearancePresetPhoto(session, savedInfo, callback)
+		else
+			self:reportAppearancePresetError(saveError)
+
+			local onSaveFailed = session.openData.onAppearancePresetSaveFailed
+
+			if onSaveFailed then
+				onSaveFailed(saveError)
+			end
+
+			if callback then
+				callback(false, saveError)
+			end
+		end
+	end
+
+	for itemId, itemNum in pairs(prepared.costs) do
+		if itemNum > ItemUtils.getItemCountById(pg.me, itemId) then
+			onResult(false, "insufficient_items")
+
+			return false, "insufficient_items"
+		end
+	end
+
+	local accepted, saveError = AppearanceFacePresetService.submitPreparedSave(prepared, onResult)
+
+	if not accepted then
+		onResult(false, saveError)
+	end
+
+	return accepted, saveError
+end
+
+function AvatarCtrl:saveAppearancePresetForTest(saveType, slotId, name, callback)
+	local session = self._appearancePresetSession
+	local errorCode
+
+	if not self:isAppearancePresetSource() or not self:isAppearancePresetSessionCurrent(session) then
+		errorCode = "invalid_preset_context"
+	elseif saveType ~= 1 and saveType ~= 2 then
+		errorCode = "invalid_save_type"
+	end
+
+	if errorCode then
+		self:reportAppearancePresetError(errorCode)
+
+		if callback then
+			callback(false, errorCode)
+		end
+
+		return false, errorCode
+	end
+
+	if session.pendingPhoto then
+		return self:finishAppearancePresetPhoto(session, session.pendingPhoto, callback)
+	end
+
+	local prepared, prepareError = AppearanceFacePresetService.prepareSave(self, saveType, slotId, name)
+
+	if not prepared then
+		self:reportAppearancePresetError(prepareError)
+
+		if callback then
+			callback(false, prepareError)
+		end
+
+		return false, prepareError
+	end
+
+	local consumeList = {}
+
+	for itemId, itemNum in pairs(prepared.costs) do
+		if itemNum > ItemUtils.getItemCountById(pg.me, itemId) then
+			self:reportAppearancePresetError("insufficient_items")
+
+			if callback then
+				callback(false, "insufficient_items")
+			end
+
+			return false, "insufficient_items"
+		end
+
+		consumeList[#consumeList + 1] = {
+			itemId,
+			itemNum
+		}
+	end
+
+	if #consumeList == 0 then
+		return self:submitAppearancePresetSave(prepared, callback)
+	end
+
+	session.confirming = prepared
+
+	pg.global.ui.commonUseConfirm:open({
+		title = pg.getGameString("SAVE_PRESET"),
+		tipTop = pg.getGameString("UNLOCK_DESC"),
+		data = consumeList,
+		confirmCb = function()
+			if not self:isAppearancePresetSessionCurrent(session) or session.confirming ~= prepared then
+				return
+			end
+
+			session.confirming = nil
+
+			self:submitAppearancePresetSave(prepared, callback)
+		end,
+		cancelCb = function()
+			if session.confirming ~= prepared then
+				return
+			end
+
+			session.confirming = nil
+
+			if callback then
+				callback(false, "save_cancelled")
+			end
+		end
+	})
+
+	return true
+end
+
+function AvatarCtrl:openAppearancePresetSaving(defaultSaveType, showSlots)
+	local session = self._appearancePresetSession
+
+	if not self:isAppearancePresetSessionCurrent(session) then
+		return self:reportAppearancePresetError("invalid_preset_context")
+	end
+
+	if session.saving or session.confirming or session.finishing or session.pendingPhoto or session.selectionDialog then
+		return self:reportAppearancePresetError("save_in_progress")
+	end
+
+	local request = {
+		defaultSaveType = defaultSaveType,
+		showSlots = showSlots == true,
+		allowTypeSelection = not showSlots,
+		drafts = {},
+		plans = {},
+		errors = {},
+		avatarScene = self.avatarScene
+	}
+
+	for saveType = 1, 2 do
+		request.drafts[saveType], request.errors[saveType] = AppearanceFacePresetService.createSaveDraft(self, saveType)
+	end
+
+	if not request.drafts[defaultSaveType] then
+		return self:reportAppearancePresetError(request.errors[defaultSaveType])
+	end
+
+	request.entity = request.drafts[defaultSaveType].entity
+	session.selectionDialog = request
+
+	function request.isCurrent()
+		return self:isAppearancePresetSessionCurrent(session) and session.selectionDialog == request and self.avatarScene == request.avatarScene and not request.avatarScene.expire and request.avatarScene:getCurEntity() == request.entity
+	end
+
+	function request.reportError(err)
+		if request.isCurrent() then
+			self:reportAppearancePresetError(err)
+		end
+	end
+
+	function request.getSlots(saveType)
+		if not request.isCurrent() then
+			return nil, "invalid_preset_context"
+		end
+
+		return AppearanceFacePresetService.getSaveSlots(pg.me, saveType)
+	end
+
+	function request.prepareSlot(saveType, slotId)
+		if not request.isCurrent() then
+			return nil, "invalid_preset_context"
+		end
+
+		local draft = request.drafts[saveType]
+
+		if not draft then
+			return nil, request.errors[saveType] or "invalid_save_type"
+		end
+
+		local prepared, err = AppearanceFacePresetService.prepareSaveForSlot(draft, slotId)
+
+		request.plans[saveType], request.errors[saveType] = prepared, err
+
+		return prepared, err
+	end
+
+	function request.getPrepared(saveType)
+		if not request.isCurrent() then
+			return nil, "invalid_preset_context"
+		end
+
+		local slots, err = request.getSlots(saveType)
+
+		if not slots then
+			return nil, err
+		end
+
+		if slots.full then
+			return nil, "no_empty_slot"
+		end
+
+		local slotId, slotError = AppearanceFacePresetService.resolveSaveSlot(pg.me, session.openData.appearancePresetContext, saveType)
+
+		if not slotId then
+			return nil, slotError
+		end
+
+		local prepared, prepareError = request.prepareSlot(saveType, slotId)
+
+		if prepared then
+			prepared.explicitSlot = false
+		end
+
+		return prepared, prepareError
+	end
+
+	for saveType = 1, 2 do
+		if request.drafts[saveType] then
+			request.plans[saveType], request.errors[saveType] = request.getPrepared(saveType)
+		end
+	end
+
+	function request.confirm(prepared)
+		if not request.isCurrent() or request.confirmedPrepared or not prepared or request.plans[prepared.saveType] ~= prepared then
+			return false
+		end
+
+		request.confirmedPrepared = prepared
+		session.saveType = prepared.saveType
+
+		return true
+	end
+
+	pg.global.ui:open(UIConst.UI_ID_FACE_PRESET_SAVING, request, nil, function()
+		if session.selectionDialog ~= request then
+			return
+		end
+
+		local current = request.isCurrent()
+
+		session.selectionDialog = nil
+
+		if current and request.confirmedPrepared then
+			self:submitAppearancePresetSave(request.confirmedPrepared)
+		end
+	end)
+
+	return true
+end
+
 function AvatarCtrl:finishDesign()
+	if self:isAppearancePresetSource() then
+		local session = self._appearancePresetSession
+
+		if not self:isAppearancePresetSessionCurrent(session) then
+			return self:reportAppearancePresetError("invalid_preset_context")
+		end
+
+		if session.saving or session.confirming or session.finishing or session.selectionDialog then
+			return self:reportAppearancePresetError("save_in_progress")
+		end
+
+		if session.pendingPhoto then
+			return self:finishAppearancePresetPhoto(session, session.pendingPhoto)
+		end
+
+		local context = session.openData.appearancePresetContext
+		local defaultSaveType = context.category == "face" and 1 or context.category == "makeupCustom" and 2
+
+		if not defaultSaveType then
+			return self:reportAppearancePresetError("invalid_preset_context")
+		end
+
+		local currentConfig, captureError = AppearanceFacePresetService.capture(self, 1)
+
+		if not currentConfig then
+			return self:reportAppearancePresetError(captureError)
+		end
+
+		local changed, changeError = AppearanceFacePresetUtils.getChangedParts(session.initialAvatarConfig or context.initialAvatarConfig, currentConfig)
+
+		if not changed then
+			return self:reportAppearancePresetError(changeError)
+		end
+
+		session.saveType = defaultSaveType
+
+		if defaultSaveType == 1 and changed.makeup or defaultSaveType == 2 and changed.bones then
+			return self:openAppearancePresetSaving(defaultSaveType)
+		end
+
+		local slots, slotError = AppearanceFacePresetService.getSaveSlots(pg.me, defaultSaveType)
+
+		if not slots then
+			return self:reportAppearancePresetError(slotError)
+		end
+
+		if slots.full or slots.total == 0 and #slots.items > 0 then
+			return self:openAppearancePresetSaving(defaultSaveType, true)
+		end
+
+		return self:saveAppearancePresetForTest(defaultSaveType)
+	end
+
 	if self.openData.avatarType == AvatarUtils.AVATAR_TYPE.HAIR then
 		local hairComponent = self.components[AvatarUtils.AVATAR_TYPE.HAIR]
 
@@ -724,170 +1297,281 @@ function AvatarCtrl:finishDesign()
 
 		self.components[AvatarUtils.AVATAR_TYPE.HAIR]:saveHairPreset()
 	elseif self.openData.avatarType == AvatarUtils.AVATAR_TYPE.FACE then
-		local hasChanged = true
-		local hasMakeUpChanged = true
-
-		if self.avatarScene and self.avatarScene.useAvatarCustomDataCache then
-			hasChanged = self.avatarScene:hasAvatarConfigChanged()
-			hasMakeUpChanged = self.avatarScene:hasAvatarMakeUpConfigChanged()
-		end
-
-		if not hasChanged and hasMakeUpChanged then
-			local avatarConfig = AvatarUtils.getCustomDataStringForSave()
-			local suitId = pg.global.avatarMgr.avatarMakeup:GetMakeupSuitId()
-
-			pg.me:serverMsg("RPC_CS_SetAvatarMakeupConfig", compressToStr(avatarConfig), suitId, function(res)
-				if res then
-					self.avatarScene:recordInitialAvatarFaceConfig()
-					pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_SAVE_SUCCESS"), 3)
-				end
-			end)
-			pg.global.ui:close(UIConst.UI_ID_AVATAR)
-
-			return
-		end
-
-		if not hasChanged and not hasMakeUpChanged then
-			pg.global.ui:close(UIConst.UI_ID_AVATAR)
-
-			return
-		end
-
-		local consumes = Utils.calculateWsAvatarConfigConsume()
-		local consumeList = {}
-
-		for k, v in pairs(consumes) do
-			local ownNum = ItemUtils.getItemCountById(pg.me, k)
-
-			if ownNum < v then
-				pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_PAY_FAIL"), 3)
-
-				return
-			end
-
-			table.insert(consumeList, {
-				k,
-				v
-			})
-		end
-
-		pg.global.ui.commonUseConfirm:open({
-			title = pg.getGameString("SAVE_PRESET"),
-			tipTop = pg.getGameString("UNLOCK_DESC"),
-			data = consumeList,
-			confirmCb = function()
-				local avatarConfig = AvatarUtils.getCustomDataStringForSave()
-				local suitId = pg.global.avatarMgr.avatarMakeup:GetMakeupSuitId()
-
-				pg.me:serverMsg("RPC_CS_SetAvatarConfig", compressToStr(avatarConfig), suitId, function(res)
-					if res then
-						self.avatarScene:recordInitialAvatarFaceConfig()
-						pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_SAVE_SUCCESS"), 3)
-					end
-				end)
-				pg.global.ui:close(UIConst.UI_ID_AVATAR)
-			end,
-			cancelCb = function()
-				return
-			end
-		})
+		return self:reportAppearancePresetError("invalid_preset_context")
 	end
 end
 
 function AvatarCtrl:checkServerStart()
 	if ClientUtils.isServerStartTimeReached() then
 		self:finishPinchFace()
-
-		return
 	else
-		local function getServerStartRemainTimeText()
-			local startTimestamp = ClientUtils.getServerStartTimestamp()
-			local now = Time.getSecond()
-			local remainTime = math.max(0, (startTimestamp or now) - now)
-
-			return LuaUIUtils.getCountDownString(remainTime, UIConst.TimeType.Full, true)
-		end
-
-		pg.global.ui.commonConfirm:open({
-			tickInterval = 1,
-			title = pg.getGameString("SERVER_START_TIP_TITLE"),
-			desc = string.format(pg.getGameString("SERVER_START_TIP_DESC"), getServerStartRemainTimeText()),
-			okCb = function()
-				local ClientRepo = require("Core.Client.ClientRepo")
-
-				ClientRepo.loginAgent:logoutService()
-				appFacade.QuitGame()
-			end,
-			cancelCb = function()
-				return
-			end,
-			extraInfo = {
-				okBtnDesc = pg.getFormatText("SERVER_START_TIP_QUIT"),
-				cancelBtnDesc = pg.getFormatText("SERVER_START_TIP_BACK")
-			},
-			tickFunc = function()
-				pg.global.ui.commonConfirm:setDesc(string.format(pg.getGameString("SERVER_START_TIP_DESC"), getServerStartRemainTimeText()))
-			end
-		})
+		ClientUtils.tryWithLogErrorEx(MaintenanceHelper.requestMaintenanceStatus, UIConst.UI_ID_AVATAR)
 	end
 end
 
 function AvatarCtrl:finishPinchFace()
+	if self._finishingCreation or self:checkUIClosing() then
+		return
+	end
+
+	local scene = self.avatarScene
+
+	if not scene or scene.expire or not scene:getCurEntity() then
+		return
+	end
+
 	pg.global.showConfirmMsgRaw(pg.getGameString("FINISH_CREATE_ROLE"), pg.getGameString("FINISH_CREATE_ROLE_TIP"), function()
-		if pg.global.ui:checkUIOpen(UIConst.UI_ID_CREATE_ROLE_TIMELINE) then
-			local avatarCreateRoleScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_CREATE_ROLE_SCENE)
+		self:confirmFinishPinchFace()
+	end, false, function()
+		return
+	end)
+end
 
-			if avatarCreateRoleScene then
-				avatarCreateRoleScene:releaseForSnapshot()
-			end
+function AvatarCtrl:confirmFinishPinchFace()
+	if self._finishingCreation or self:checkUIClosing() then
+		return
+	end
 
-			pg.game.camera:resetUICameraBlendStack()
-			pg.global.ui:close(UIConst.UI_ID_CREATE_ROLE_TIMELINE)
+	local scene = self.avatarScene
+
+	if not scene or scene.expire then
+		return
+	end
+
+	local entity = scene:getCurEntity()
+
+	if not entity then
+		return
+	end
+
+	local request = {
+		scene = scene,
+		entity = entity,
+		openData = self.openData
+	}
+
+	self._finishingCreation = request
+
+	self:releaseCreateRoleTimeline()
+	self:prepareCreationLoading(request, function(covered)
+		if not self:isCreationFinishCurrent(request) then
+			return
 		end
 
-		self.avatarScene:setCurEntityRot(0, 0.5)
-		self.avatarScene:setAvatarCameraModeCloseHead()
-		pg.global.ui:hideAllUIByCustomKey(UIConst.UI_HIDE_KEY.PRESET_SNAPSHOT)
-		pg.game.input:setEnabledViewCtrl(false, ClientConst.ViewControl.PRESET_SNAPSHOT)
-		TimerManager.addTimer(self.avatarScene.cameraDuration, function()
-			local sizeDelta = Vector2.New(Screen.height, Screen.height)
-			local position = Vector2.New(Screen.width / 2 - sizeDelta.x / 2, Screen.height / 2 - sizeDelta.y / 2)
+		if covered then
+			self:startCreationLogin(request)
+		else
+			self:clearCreationFinish()
+		end
+	end)
+end
 
-			Utils.captureAndCheckPhoto(Const.PhotoCheckScene.Share, function(sprite, _, success, imageKey)
-				pg.global.ui:restoreAllUIByCustomKey(UIConst.UI_HIDE_KEY.PRESET_SNAPSHOT)
-				pg.game.input:setEnabledViewCtrl(true, ClientConst.ViewControl.PRESET_SNAPSHOT)
+function AvatarCtrl:releaseCreateRoleTimeline()
+	if not pg.global.ui:checkUIOpen(UIConst.UI_ID_CREATE_ROLE_TIMELINE) then
+		return
+	end
 
-				if not success then
-					if NotNil(sprite) then
-						pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
-					end
+	local createRoleScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_CREATE_ROLE_SCENE)
+
+	if createRoleScene then
+		createRoleScene:releaseForSnapshot()
+	end
+
+	pg.game.camera:resetUICameraBlendStack()
+	pg.global.ui:close(UIConst.UI_ID_CREATE_ROLE_TIMELINE)
+end
+
+function AvatarCtrl:isCreationFinishCurrent(request)
+	if self._finishingCreation ~= request then
+		return false
+	end
+
+	local current = not self:checkUIClosing() and self.openData == request.openData and self.avatarScene == request.scene and not request.scene.expire and request.scene:getCurEntity() == request.entity
+
+	if not current then
+		self:clearCreationFinish()
+	end
+
+	return current
+end
+
+function AvatarCtrl:clearCreationFinish()
+	local request = self._finishingCreation
+
+	self._finishingCreation = nil
+
+	self:clearCreationLoadingTransition(request)
+
+	if self._creationLoginTimer then
+		self:killTimer(self._creationLoginTimer)
+	end
+
+	self._creationLoginTimer = nil
+
+	if request and request.showtimeOpen then
+		pg.global.ui:closeImmediately(UIConst.UI_ID_SHOW_TIME)
+	end
+
+	if request and request.loadingOpened and not request.loginStarted then
+		request.loadingOpened = nil
+
+		if pg.global.ui.avatarLoading._openInfo == request.loadingInfo then
+			pg.global.ui:closeImmediately(UIConst.UI_ID_AVATAR_LOADING)
+		end
+	end
+end
+
+function AvatarCtrl:clearCreationLoadingTransition(request)
+	local transition = request and request.loadingTransition
+
+	if not transition then
+		return
+	end
+
+	request.loadingTransition = nil
+
+	if transition.timer then
+		self:killTimer(transition.timer)
+	end
+
+	if transition.frame then
+		TimerManager.delFrameCb(transition.frame)
+	end
+end
+
+function AvatarCtrl:prepareCreationLoading(request, onCovered)
+	if not self:isCreationFinishCurrent(request) then
+		onCovered(false)
+
+		return
+	end
+
+	if request.loadingTransition or request.enterGame then
+		return
+	end
+
+	local loading = pg.global.ui.avatarLoading
+	local transition = {
+		info = {}
+	}
+
+	request.loadingTransition = transition
+	request.loadingOpened = true
+	request.loadingInfo = transition.info
+
+	local function isCurrent()
+		return request.loadingTransition == transition and self:isCreationFinishCurrent(request)
+	end
+
+	local function isLoadingReady()
+		return loading._openInfo == transition.info and loading.view ~= nil and loading:checkUIAssetReady() and not loading:checkUIClosing() and (not request.loadingView or loading.view == request.loadingView)
+	end
+
+	local function fail()
+		self:clearCreationLoadingTransition(request)
+
+		request.loadingOpened = nil
+		request.loadingView = nil
+
+		if loading._openInfo == transition.info then
+			pg.global.ui:closeImmediately(UIConst.UI_ID_AVATAR_LOADING)
+		end
+
+		onCovered(false)
+	end
+
+	loading:open(transition.info, function()
+		if not isCurrent() then
+			return
+		end
+
+		if not isLoadingReady() then
+			fail()
+
+			return
+		end
+
+		if transition.timer or transition.frame then
+			return
+		end
+
+		request.loadingView = loading.view
+		transition.timer = self:startTimer(function()
+			transition.timer = nil
+
+			if not isCurrent() then
+				return
+			end
+
+			if not isLoadingReady() then
+				fail()
+
+				return
+			end
+
+			transition.frame = TimerManager.addSpecificFrameCb(2, false, function()
+				transition.frame = nil
+
+				if not isCurrent() then
+					return
+				end
+
+				if not isLoadingReady() then
+					fail()
 
 					return
 				end
 
-				pg.game.avatar:recordHairSnapshotKey(imageKey)
-				pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+				request.enterGame = true
 
-				if not pg.me then
-					pg.global.ui.avatarLoading:open()
-				end
-
-				self:startTimer(function()
-					self:onAdditiveSceneLoaded(function()
-						local arg = {
-							KeyFrom = LuaCSConst.XPartConst.KeyRole2Novice,
-							ToScene = LuaCSConst.XPartConst.SceneNovice
-						}
-						local ClientRepo = require("Core.Client.ClientRepo")
-
-						ClientRepo.loginAgent:loginImp(arg)
-					end)
-				end, 1.3)
-			end, position, sizeDelta, 3, false, true)
-		end)
-	end, false, function()
-		return
+				self:releaseCreateRoleTimeline()
+				self:clearCreationLoadingTransition(request)
+				onCovered(true)
+			end)
+		end, 0.5)
 	end)
+end
+
+function AvatarCtrl:startCreationLogin(request)
+	if not self:isCreationFinishCurrent(request) or request.loadingStarted then
+		return
+	end
+
+	local loading = pg.global.ui.avatarLoading
+
+	if not request.enterGame or loading._openInfo ~= request.loadingInfo or loading.view ~= request.loadingView or not loading:checkUIAssetReady() or loading:checkUIClosing() then
+		self:clearCreationFinish()
+
+		return
+	end
+
+	request.loadingStarted = true
+
+	pg.game.avatar:recordHairSnapshotKey(nil)
+
+	self._creationLoginTimer = self:startTimer(function()
+		if not self:isCreationFinishCurrent(request) or request.loginStarted then
+			return
+		end
+
+		self._creationLoginTimer = nil
+		request.loginStarted = true
+
+		self:onAdditiveSceneLoaded(function()
+			if request.loginIssued then
+				return
+			end
+
+			request.loginIssued = true
+
+			local arg = {
+				KeyFrom = LuaCSConst.XPartConst.KeyRole2Novice,
+				ToScene = LuaCSConst.XPartConst.SceneNovice
+			}
+
+			require("Core.Client.ClientRepo").loginAgent:loginImp(arg)
+		end)
+	end, 1.3)
 end
 
 function AvatarCtrl:onAdditiveSceneLoaded(callback)
@@ -1044,7 +1728,9 @@ function AvatarCtrl:refreshPage()
 end
 
 function AvatarCtrl:refreshNextButton()
-	if self.openData.isDesignMode then
+	if self:isAppearancePresetSource() then
+		self.view.nextUButton:SetActiveFastest(true)
+	elseif self.openData.isDesignMode then
 		-- block empty
 	else
 		self.view.nextUButton:SetActiveFastest(true)
@@ -1092,7 +1778,24 @@ function AvatarCtrl:refreshTabList()
 	})
 	self.view.tabUList:SetList(tabList)
 
-	local tabRes, tabBtn = self.view.tabUList:TryGetChildAt(0)
+	local preferType = AvatarUtils.AVATAR_TYPE.FACE
+	local context = self.openData and self.openData.appearancePresetContext
+
+	if context and context.category == "makeupCustom" then
+		preferType = AvatarUtils.AVATAR_TYPE.MAKEUP
+	end
+
+	local tabIndex = 0
+
+	for index, tab in ipairs(tabList) do
+		if tab.type == preferType then
+			tabIndex = index - 1
+
+			break
+		end
+	end
+
+	local tabRes, tabBtn = self.view.tabUList:TryGetChildAt(tabIndex)
 
 	if tabRes then
 		tabBtn:OnClickSimulate()
@@ -1134,7 +1837,7 @@ end
 function AvatarCtrl:finishFeedTrial()
 	pg.global.ui.commonConfirm:open({
 		desc = "试玩捏脸结束，是否正式进入游戏游玩？",
-		title = pg.getGameString("SERVER_START_TIP_TITLE"),
+		title = pg.getGameString("WARNING"),
 		okCb = function()
 			self:confirmFinishFeedTrial()
 		end

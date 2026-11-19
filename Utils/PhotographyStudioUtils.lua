@@ -1,6 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioUtils.lua
 
 local AppearancePointEnum = require("Data.appearance_point_enum")
+local AppearanceVariableData = require("Data.appearance_variable_data")
+local PhotoOrnamentData = require("Data.photo_ornament_data")
 local FilterData = require("Data.photo_filter_data")
 local DIYData = require("Data.photo_diy_data")
 local AddressDataConst = require("Const.AddressDataConst")
@@ -14,7 +16,13 @@ local FuncIdConfigData = require("Data.func_index_config_data")
 local FunctionEnum = require("Data.function_unlock_enum")
 local PhotoLightDiyModel = require("Guis.Panels.PhotoLightDiy.PhotoLightDiyModel")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
+local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local PhotographyAssetRedDotUtils = require("Utils.PhotographyAssetRedDotUtils")
+local PlayableConst = require("Common.Const.PlayableConst")
+local AppearanceAction = require("Data.appearance_action_data")
+local Const = require("Common.Const.Const")
+local json = require("json")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local PhotographyStudioUtils = {}
 local LightingData = require("Data.photo_lighting_data")
 local readonlyDIYPrefabObjects = setmetatable({}, {
@@ -30,13 +38,60 @@ end
 
 PhotographyStudioUtils.CONTENT_VERSION = 1
 PhotographyStudioUtils.DEFAULT_FOCUS_DISTANCE = 5000
+PhotographyStudioUtils.ENTITY_HEIGHT_MIN = 0
+PhotographyStudioUtils.ENTITY_HEIGHT_MAX = AppearanceVariableData.MODEL_HEIGHT_RANGE or 3
+PhotographyStudioUtils.ENTITY_HEIGHT_STEP = 0.1
+PhotographyStudioUtils.ENTITY_SCALE_STEP = 0.1
+
+function PhotographyStudioUtils.getStudioEntityScaleRange(entity)
+	local range
+
+	if entity and entity.studioOrnamentId then
+		local configData = PhotoOrnamentData[entity.studioOrnamentId]
+
+		range = configData and configData.scale
+	elseif entity and entity.isPet and entity:isPet() then
+		range = AppearanceVariableData.PET_MODEL_SCALE_RANGE
+	else
+		range = AppearanceVariableData.CHARACTER_MODEL_SCALE_RANGE
+	end
+
+	if not Utils.isTable(range) then
+		return 1, 3
+	end
+
+	return range[1], range[2]
+end
+
+function PhotographyStudioUtils.getStudioEntityScale(entity)
+	if not entity or not entity.eModel then
+		return 1
+	end
+
+	local scale = entity.eModel:GetPositionAgentLocalScaleEx()
+
+	return scale
+end
+
+function PhotographyStudioUtils.setStudioEntityScale(entity, scale)
+	if not entity or not entity.eModel then
+		return
+	end
+
+	local minScale, maxScale = PhotographyStudioUtils.getStudioEntityScaleRange(entity)
+
+	scale = math.clamp(tonumber(scale) or 1, minScale, maxScale)
+
+	entity:setPositionAgentScale(scale, scale, scale)
+end
+
 PhotographyStudioUtils.STUDIO_PET_KEY_PREFIX = "studioPet_"
 PhotographyStudioUtils.SEVEN_DAY_CONFIRM_TYPE = {
-	Invite = "Invite",
 	ImportOverwrite = "ImportOverwrite",
 	Unsaved = "Unsaved",
 	Leave = "Leave",
-	RemoveMember = "RemoveMember"
+	RemoveMember = "RemoveMember",
+	Invite = "Invite"
 }
 
 local SEVEN_DAY_SECONDS = 604800
@@ -46,14 +101,14 @@ local ONE_DAY_CONFIRM_PREF_KEY_PREFIX = "PhotographyStudioOneDayConfirm_"
 local STUDIO_COVER_KEY_PREFIX = "photographyStudioCover_"
 local STUDIO_UID_PREFIX = "photographystudio_"
 local INITIAL_STUDIO_CAMERA_POSITION = {
+	y = 0.8450012,
 	x = 0,
-	z = 2.92,
-	y = 0.8450012
+	z = 2.92
 }
 local INITIAL_STUDIO_CAMERA_ROTATION = {
+	y = -180,
 	x = 0.89,
-	z = 0,
-	y = -180
+	z = 0
 }
 local INITIAL_STUDIO_CAMERA_FOV = 5
 local studioCoverCache = {}
@@ -142,7 +197,7 @@ function PhotographyStudioUtils.getDefaultPhotographyStudioUid()
 	end
 
 	local studioInfos = {}
-	local studios = pg.me:getAllStudios() or {}
+	local studios = pg.me:getAllStudios() or EMPTY_TABLE
 
 	for studioUid, info in pairs(studios) do
 		if info then
@@ -350,7 +405,7 @@ function PhotographyStudioUtils.bindTabEnterFirstItem(button, targetList)
 	end
 end
 
-function PhotographyStudioUtils.filterLockedStudioAssets(content, isBackgroundUnlocked)
+function PhotographyStudioUtils.filterLockedStudioAssets(content, isBackgroundUnlocked, isAssetAvailable)
 	if type(content) ~= "table" then
 		return content, {}
 	end
@@ -376,6 +431,10 @@ function PhotographyStudioUtils.filterLockedStudioAssets(content, isBackgroundUn
 
 		if not assetId or assetId <= 0 then
 			return true
+		end
+
+		if isAssetAvailable then
+			return isAssetAvailable(assetType, assetId)
 		end
 
 		return PhotographyAssetRedDotUtils.isAssetUnlocked(assetType, assetId)
@@ -494,6 +553,10 @@ local APPEARANCE_SLOT_RANGES = {
 	{
 		AppearancePointEnum.Jewelry1,
 		AppearancePointEnum.Jewelry10
+	},
+	{
+		AppearancePointEnum.FootPrint,
+		AppearancePointEnum.Effect
 	}
 }
 
@@ -622,6 +685,227 @@ function PhotographyStudioUtils.appearanceArrayToMap(list)
 	return map
 end
 
+function PhotographyStudioUtils.isStudioPreviewPlayerDataEqual(left, right)
+	if Utils.isTableEqual(left, right) then
+		return true
+	end
+
+	if type(left) ~= "table" or type(right) ~= "table" then
+		return false
+	end
+
+	for key, value in pairs(left) do
+		if key ~= "avatarConfig" and not Utils.isTableEqual(value, right[key]) then
+			return false
+		end
+	end
+
+	for key in pairs(right) do
+		if key ~= "avatarConfig" and left[key] == nil then
+			return false
+		end
+	end
+
+	if type(left.avatarConfig) ~= "string" or left.avatarConfig == "" or type(right.avatarConfig) ~= "string" or right.avatarConfig == "" then
+		return false
+	end
+
+	local function decodeAvatarConfig(value)
+		return json.decode(decompressFromStr(value))
+	end
+
+	local leftOk, leftConfig = pcall(decodeAvatarConfig, left.avatarConfig)
+	local rightOk, rightConfig = pcall(decodeAvatarConfig, right.avatarConfig)
+
+	return leftOk and rightOk and type(leftConfig) == "table" and type(rightConfig) == "table" and Utils.isTableEqual(leftConfig, rightConfig)
+end
+
+function PhotographyStudioUtils.buildStudioPreviewPlayerData(content, entity, settings)
+	if type(settings) ~= "table" then
+		settings = EMPTY_TABLE
+	end
+
+	local originalState = entity and entity.studioMainPlayerOriginalState
+	local currentData
+
+	if originalState then
+		currentData = Utils.deepCopyTable(originalState.data)
+	else
+		local source = entity or pg.me
+		local curShow = PhotographyStudioUtils.deserializeJsonSafeTable(PhotographyStudioUtils.serializeJsonSafeTable(source.curShow))
+
+		curShow = curShow or {}
+
+		local appearance
+
+		if entity and entity.getAppearanceConfigId then
+			appearance = PhotographyStudioUtils.serializeUsableAppearance(entity)
+
+			PhotographyStudioUtils.applyAppearanceMapToCurShow(curShow, PhotographyStudioUtils.appearanceArrayToMap(appearance))
+		else
+			appearance = PhotographyStudioUtils.serializeAppearanceFromCustomShow(curShow.customShow)
+		end
+
+		currentData = {
+			templateId = source.templateId,
+			avatarPresetKey = source.avatarPresetKey,
+			avatarConfig = settings.avatarConfig or source.avatarConfig,
+			curShow = PhotographyStudioUtils.serializeJsonSafeTable(curShow),
+			jewelryLastInfos = PhotographyStudioUtils.serializeJsonSafeTable(source.jewelryLastInfos or source.copyEntity and source.copyEntity.jewelryLastInfos),
+			appearance = appearance
+		}
+	end
+
+	local players = content and content.players
+	local studioData
+
+	if type(players) == "table" then
+		local uid = pg.me and pg.me.uid
+
+		studioData = players[uid] or players[tostring(uid)]
+	end
+
+	if not studioData then
+		return currentData
+	end
+
+	local result = Utils.deepCopyTable(currentData)
+
+	if settings.applyAppearance then
+		local appearanceMap = PhotographyStudioUtils.appearanceArrayToMap(studioData.appearance)
+
+		if next(appearanceMap) == nil and type(studioData.curShow) == "table" then
+			local studioCurShow = PhotographyStudioUtils.deserializeJsonSafeTable(studioData.curShow)
+
+			if type(studioCurShow) == "table" and type(studioCurShow.customShow) == "table" then
+				appearanceMap = studioCurShow.customShow
+			else
+				appearanceMap = EMPTY_TABLE
+			end
+		end
+
+		local ownedAppearance = {}
+
+		for _, range in ipairs(APPEARANCE_SLOT_RANGES) do
+			for slotId = range[1], range[2] do
+				local configId = appearanceMap[slotId] or appearanceMap[tostring(slotId)] or 0
+				local isOwned = not configId or configId == 0 or not pg.me or not pg.me.appearanceInfo or pg.me.appearanceInfo[configId] ~= nil
+
+				ownedAppearance[slotId] = isOwned and configId or 0
+			end
+		end
+
+		result.curShow = PhotographyStudioUtils.deserializeJsonSafeTable(studioData.curShow)
+
+		if type(result.curShow) ~= "table" then
+			result.curShow = Utils.deepCopyTable(EMPTY_TABLE)
+		end
+
+		PhotographyStudioUtils.applyAppearanceMapToCurShow(result.curShow, ownedAppearance)
+
+		result.appearance = {}
+
+		for slotId, configId in pairs(ownedAppearance) do
+			if configId and configId ~= 0 then
+				result.appearance[#result.appearance + 1] = {
+					s = slotId,
+					c = configId
+				}
+			end
+		end
+
+		table.sort(result.appearance, function(left, right)
+			return left.s < right.s
+		end)
+
+		result.jewelryLastInfos = PhotographyStudioUtils.deserializeJsonSafeTable(studioData.jewelryLastInfos)
+	end
+
+	if settings.applyMakeup or settings.applyFace then
+		local studioAvatarConfig = studioData.avatarConfig
+
+		if not studioAvatarConfig and studioData.model then
+			studioAvatarConfig = studioData.model.avatarConfig
+		end
+
+		local currentAvatarConfig
+
+		if not string.isNilOrEmpty(currentData.avatarConfig) then
+			local decodeOk, raw = pcall(decompressFromStr, currentData.avatarConfig)
+
+			if decodeOk and not string.isNilOrEmpty(raw) then
+				local jsonOk, data = pcall(json.decode, raw)
+
+				if jsonOk and type(data) == "table" then
+					currentAvatarConfig = data
+				end
+			end
+		end
+
+		local studioAvatarConfigTable
+
+		if not string.isNilOrEmpty(studioAvatarConfig) then
+			local decodeOk, raw = pcall(decompressFromStr, studioAvatarConfig)
+
+			if decodeOk and not string.isNilOrEmpty(raw) then
+				local jsonOk, data = pcall(json.decode, raw)
+
+				if jsonOk and type(data) == "table" then
+					studioAvatarConfigTable = data
+				end
+			end
+		end
+
+		if studioAvatarConfigTable then
+			currentAvatarConfig = currentAvatarConfig or Utils.deepCopyTable(EMPTY_TABLE)
+
+			if settings.applyFace == true then
+				if studioAvatarConfigTable.bodyCustomData ~= nil then
+					currentAvatarConfig.bodyCustomData = Utils.deepCopyTable(studioAvatarConfigTable.bodyCustomData)
+				end
+
+				if studioAvatarConfigTable.faceCustomData ~= nil then
+					currentAvatarConfig.faceCustomData = Utils.deepCopyTable(studioAvatarConfigTable.faceCustomData)
+				end
+
+				if studioAvatarConfigTable.bodySize ~= nil then
+					currentAvatarConfig.bodySize = studioAvatarConfigTable.bodySize
+				end
+
+				if studioAvatarConfigTable.bodyPartAssetId ~= nil then
+					currentAvatarConfig.bodyPartAssetId = studioAvatarConfigTable.bodyPartAssetId
+				end
+
+				if studioAvatarConfigTable.facePartAssetId ~= nil then
+					currentAvatarConfig.facePartAssetId = studioAvatarConfigTable.facePartAssetId
+				end
+			end
+
+			if settings.applyMakeup == true then
+				if studioAvatarConfigTable.makeupCustomData ~= nil then
+					currentAvatarConfig.makeupCustomData = Utils.deepCopyTable(studioAvatarConfigTable.makeupCustomData)
+				end
+
+				if studioAvatarConfigTable.makeupSuitId ~= nil then
+					currentAvatarConfig.makeupSuitId = studioAvatarConfigTable.makeupSuitId
+				end
+
+				if studioAvatarConfigTable.makeupPartAssetId ~= nil then
+					currentAvatarConfig.makeupPartAssetId = studioAvatarConfigTable.makeupPartAssetId
+				end
+			end
+
+			local encodeOk, raw = pcall(json.encode, currentAvatarConfig)
+
+			if encodeOk and not string.isNilOrEmpty(raw) then
+				result.avatarConfig = compressToStr(raw)
+			end
+		end
+	end
+
+	return result
+end
+
 function PhotographyStudioUtils.applyAppearanceMapToCurShow(curShow, appearanceMap)
 	if not curShow then
 		return
@@ -734,6 +1018,77 @@ function PhotographyStudioUtils.serializePetJewelryInfo(data, petId)
 	return result
 end
 
+function PhotographyStudioUtils.buildImportedStudioPets(sourcePets, player)
+	player = player or pg.me
+
+	local importedPets = {}
+
+	if type(sourcePets) ~= "table" or not player or type(player.pets) ~= "table" then
+		return importedPets
+	end
+
+	local ownedPetsByTemplateId = {}
+
+	for petId, petInfo in pairs(player.pets) do
+		local templateId = petInfo and petInfo.templateId
+
+		if templateId then
+			local templateKey = tostring(templateId)
+			local ownedPets = ownedPetsByTemplateId[templateKey]
+
+			if not ownedPets then
+				ownedPets = {}
+				ownedPetsByTemplateId[templateKey] = ownedPets
+			end
+
+			ownedPets[#ownedPets + 1] = {
+				petId = petId,
+				petInfo = petInfo
+			}
+		end
+	end
+
+	for _, ownedPets in pairs(ownedPetsByTemplateId) do
+		table.sort(ownedPets, function(left, right)
+			return tostring(left.petId) < tostring(right.petId)
+		end)
+	end
+
+	local usedCountByTemplateId = {}
+
+	for _, sourcePetData in ipairs(sourcePets) do
+		local templateId = type(sourcePetData) == "table" and sourcePetData.templateId or nil
+		local templateKey = templateId and tostring(templateId) or nil
+		local ownedPets = templateKey and ownedPetsByTemplateId[templateKey] or nil
+
+		if ownedPets then
+			local usedCount = usedCountByTemplateId[templateKey] or 0
+			local ownedPet = ownedPets[usedCount + 1]
+
+			if ownedPet then
+				usedCountByTemplateId[templateKey] = usedCount + 1
+
+				local importedPetData = Utils.deepCopyTable(sourcePetData)
+				local petId, petInfo = ownedPet.petId, ownedPet.petInfo
+				local petJewelryInfo = player.petJewelryInfos and player.petJewelryInfos[petId]
+
+				importedPetData.petId = petId
+				importedPetData.ownerUid = player.uid
+				importedPetData.templateId = petInfo.templateId
+				importedPetData.label = petInfo.label
+				importedPetData.gender = petInfo.gender
+				importedPetData.shinyStyle = petInfo.shinyStyle
+				importedPetData.shinyEffectReplace = petInfo.shinyEffectReplace or ""
+				importedPetData.petJewelryInfo = PhotographyStudioUtils.serializePetJewelryInfo(petJewelryInfo, petId)
+				importedPetData.selectTransmogScheme = PhotographyStudioUtils.serializeJsonSafeTable(PetTransmogUtils.getSelectedScheme(petInfo))
+				importedPets[#importedPets + 1] = importedPetData
+			end
+		end
+	end
+
+	return importedPets
+end
+
 function PhotographyStudioUtils.normalizeNumberKeyTable(data)
 	if type(data) ~= "table" then
 		return data
@@ -781,7 +1136,7 @@ function PhotographyStudioUtils.applyAppearance(entity, appearanceMap)
 		return
 	end
 
-	appearanceMap = appearanceMap or {}
+	appearanceMap = appearanceMap or EMPTY_TABLE
 
 	for _, range in ipairs(APPEARANCE_SLOT_RANGES) do
 		for slotId = range[1], range[2] do
@@ -938,7 +1293,7 @@ function PhotographyStudioUtils.applyPostProcessingToCamera(mode, common, ignore
 		return
 	end
 
-	common = common or {}
+	common = common or EMPTY_TABLE
 
 	local cameraMode = mode.cameraMode
 
@@ -1019,7 +1374,7 @@ function PhotographyStudioUtils.applyLightingToCamera(mode, common, ignoreUnlock
 		return false
 	end
 
-	common = common or {}
+	common = common or EMPTY_TABLE
 
 	local cameraMode = mode.cameraMode
 
@@ -1083,7 +1438,7 @@ function PhotographyStudioUtils.applyCommonToCamera(mode, common, ignoreUnlock)
 		return
 	end
 
-	common = common or {}
+	common = common or EMPTY_TABLE
 
 	mode:rotateZ(common.rotate or 0)
 	PhotographyStudioUtils.applyPostProcessingToCamera(mode, common, ignoreUnlock)
@@ -1131,8 +1486,8 @@ function PhotographyStudioUtils.packContent(masterUid, common, playersMap)
 	return {
 		version = PhotographyStudioUtils.CONTENT_VERSION,
 		masterUid = masterUid,
-		common = common or {},
-		players = playersMap or {}
+		common = common or EMPTY_TABLE,
+		players = playersMap or EMPTY_TABLE
 	}
 end
 
@@ -1141,7 +1496,7 @@ function PhotographyStudioUtils.unpackContent(content)
 		return {}, {}, nil, nil
 	end
 
-	return content.common or {}, content.players or {}, content.version, content.masterUid
+	return content.common or EMPTY_TABLE, content.players or EMPTY_TABLE, content.version, content.masterUid
 end
 
 function PhotographyStudioUtils.getPlayerSegment(content, uid)
@@ -1153,7 +1508,7 @@ function PhotographyStudioUtils.getPlayerSegment(content, uid)
 end
 
 function PhotographyStudioUtils.buildPlayerSegment(info)
-	info = info or {}
+	info = info or EMPTY_TABLE
 
 	return {
 		pos = info.pos,
@@ -1177,6 +1532,50 @@ function PhotographyStudioUtils.serializePlayerModel(entity)
 		avatarPresetKey = entity.avatarPresetKey,
 		templateId = entity.templateId
 	}
+end
+
+PhotographyStudioUtils.PlayerExpressionPhotoType = 3
+
+function PhotographyStudioUtils.getPlayerExpressionKey(expressionId)
+	local config = expressionId and AppearanceAction[expressionId]
+
+	if not config or config.photo ~= PhotographyStudioUtils.PlayerExpressionPhotoType then
+		return nil
+	end
+
+	local resName = config.res1 and config.res1[1]
+
+	return resName and PlayableConst[resName] or nil
+end
+
+local function setFacialStubEnabled(entity, enabled)
+	if entity.eModel and entity.hasEModelComponent and entity:hasEModelComponent(Const.COMPONENT_IDX_PLAYABLE) then
+		entity.eModel:SetFacialStubEnabled(Const.COMPONENT_IDX_PLAYABLE, enabled)
+	end
+end
+
+function PhotographyStudioUtils.applyPlayerFacialExpression(entity)
+	if not entity or not entity.playFacialAnim then
+		return
+	end
+
+	local key = PhotographyStudioUtils.getPlayerExpressionKey(entity.studioPlayerExpressionId)
+
+	if not key then
+		setFacialStubEnabled(entity, true)
+
+		if entity.stopFacialAnim then
+			entity:stopFacialAnim()
+		end
+
+		return
+	end
+
+	setFacialStubEnabled(entity, false)
+
+	if not entity:playFacialAnim(key) then
+		setFacialStubEnabled(entity, true)
+	end
 end
 
 return PhotographyStudioUtils

@@ -21,15 +21,14 @@ local AttributeData = require("Data.attribute_group_data")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local NoticeDef = require("Common.NoticeDef")
 local PetCardInfoComponent = require("Guis.Panels.PetTrainingNew.Component.SubNodeComps.PetCardInfoComponent")
-local PetRenameValidator = require("Utils.PetRenameValidator")
 local math_floor = math.floor
 local string_format = string.format
 local RINFO_STATE_NAME = "InfoState"
 local RINFO_STATE = {
-	Upgrade_1 = 1,
 	Empty_0 = 0,
 	Max_3 = 3,
-	ReadyMax_2 = 2
+	ReadyMax_2 = 2,
+	Upgrade_1 = 1
 }
 
 function NewTrainingComponent:findObjects()
@@ -149,29 +148,6 @@ function NewTrainingComponent:resetFavouriteBtnState(favoriteType)
 	favoriteType = favoriteType or 0
 
 	self.petInfoCardComponent:resetFavouriteBtnState(favoriteType)
-end
-
-function NewTrainingComponent:showRename()
-	if not PetRenameValidator.canRenamePet() then
-		pg.global.showBubbleMessage(NoticeDef.FORBID_CHANGE_PET_NAME)
-
-		return
-	end
-
-	local title = pg.getGameString("RENAME_TIPS_PET")
-	local id = self.petId
-	local text = self.model:getPetLocName(self.petId)
-
-	pg.global.ui.tips:setIsModel(true)
-	pg.global.ui.tips:showCommonInput(title, function(newName)
-		pg.me:serverMsg("RPC_CS_CustomPetName", id, newName)
-		pg.global.ui.tips:setIsModel(false)
-	end, function()
-		pg.global.ui.tips:setIsModel(false)
-	end, {
-		characterLimit = 14,
-		text = text or ""
-	})
 end
 
 function NewTrainingComponent:renderNewProp()

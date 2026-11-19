@@ -52,8 +52,7 @@ local fingerGestures = fingerGestures
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local STUDIO_PLAYER_LIGHT = "Alight01"
 local STUDIO_CAMERA_VOLUME_PRIORITY = 6
-local EMPTY_TABLE = {}
-local READONLY_EMPTY_TABLE = require("Core.Common.EmptyTable")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 
 AvatarScene.AREA = {
 	MID = 0,
@@ -72,20 +71,20 @@ AvatarScene.CAMERA = {
 }
 AvatarScene.CONFIG = {
 	[11] = {
-		maxZoomOffsetY = 0.8,
-		minZoomVerticalMoveScale = 0.25,
 		maxZoom = 7,
 		minZoom = 1.3,
+		maxZoomOffsetY = 0.8,
+		minZoomVerticalMoveScale = 0.25,
 		minZoomOffsetY = {
 			0.1,
 			1.3
 		},
 		minZoomOffsetYSplit = {
+			Foot = 0.1,
+			Thigh = 0.4,
 			Waist = 0.8,
 			Chest = 1.1,
-			Hair = 1.3,
-			Foot = 0.1,
-			Thigh = 0.4
+			Hair = 1.3
 		},
 		maxZoomOffsetYRange = {
 			0.7,
@@ -93,20 +92,20 @@ AvatarScene.CONFIG = {
 		}
 	},
 	[21] = {
-		maxZoomOffsetY = 0.8,
-		minZoomVerticalMoveScale = 0.25,
 		maxZoom = 7,
 		minZoom = 1.3,
+		maxZoomOffsetY = 0.8,
+		minZoomVerticalMoveScale = 0.25,
 		minZoomOffsetY = {
 			0.1,
 			1.4
 		},
 		minZoomOffsetYSplit = {
+			Foot = 0.1,
+			Thigh = 0.4,
 			Waist = 0.7,
 			Chest = 1.1,
-			Hair = 1.4,
-			Foot = 0.1,
-			Thigh = 0.4
+			Hair = 1.4
 		},
 		maxZoomOffsetYRange = {
 			0.7,
@@ -115,12 +114,12 @@ AvatarScene.CONFIG = {
 	}
 }
 AvatarScene.PET_CONFIG = {
-	defaultY = 0.5,
-	defaultZoom = 10,
-	maxZoom = 10,
 	maxZoomOffsetY = 0.9,
 	minZoom = 2.5,
 	scale = 1,
+	defaultY = 0.5,
+	defaultZoom = 10,
+	maxZoom = 10,
 	minZoomOffsetY = {
 		0.2,
 		1.2
@@ -852,7 +851,7 @@ function AvatarScene:getPhotographyStudioMemberSet(studioUid)
 		result[getPhotographyStudioUidKey(info.masterUid)] = true
 	end
 
-	for _, member in ipairs(info.members or READONLY_EMPTY_TABLE) do
+	for _, member in ipairs(info.members or EMPTY_TABLE) do
 		if member.uid then
 			result[getPhotographyStudioUidKey(member.uid)] = true
 		end
@@ -914,9 +913,117 @@ function AvatarScene:setPhotographyStudioCharactersVisible(visible)
 	end
 end
 
+function AvatarScene:applyPhotographyStudioMainPlayerData(entityId, data)
+	local entity = entityId and self:getEntity(entityId)
+
+	if not entity or type(data) ~= "table" then
+		return false
+	end
+
+	if self.studioMainPlayerPreviewActive and self.studioMainPlayerPreviewEntityId == entityId and PhotographyStudioUtils.isStudioPreviewPlayerDataEqual(self.studioMainPlayerPreviewData, data) then
+		return true
+	end
+
+	if not entity.studioMainPlayerOriginalState then
+		local originalSettings = EMPTY_TABLE
+
+		if entity.eModel then
+			local ok, customData = pcall(AvatarUtils.getCustomDataStringForSave)
+
+			if ok and not string.isNilOrEmpty(customData) then
+				originalSettings = {
+					avatarConfig = compressToStr(customData)
+				}
+			end
+		end
+
+		local originalData = PhotographyStudioUtils.buildStudioPreviewPlayerData(nil, entity, originalSettings)
+
+		entity.studioMainPlayerOriginalState = {
+			data = originalData,
+			copyEntity = entity.copyEntity,
+			templateId = entity.templateId,
+			avatarPresetKey = entity.avatarPresetKey,
+			avatarConfig = originalData.avatarConfig,
+			curShow = entity.curShow,
+			jewelryLastInfos = entity.jewelryLastInfos,
+			customShow = entity.customShow,
+			customShowPreview = entity.customShowPreview,
+			appearanceMap = entity.appearanceMap,
+			previewOutfitId = entity.previewOutfitId
+		}
+	end
+
+	self.studioMainPlayerPreviewActive = true
+	self.studioMainPlayerPreviewEntityId = entityId
+	self.studioMainPlayerPreviewData = data
+	entity.copyEntity = nil
+	entity.templateId = data.templateId or entity.templateId
+	entity.avatarPresetKey = data.avatarPresetKey or entity.avatarPresetKey
+	entity.avatarConfig = data.avatarConfig or entity.avatarConfig
+
+	local curShowData = PhotographyStudioUtils.deserializeJsonSafeTable(data.curShow) or {}
+
+	entity.curShow = AppearanceCustomOne(curShowData)
+	entity.jewelryLastInfos = PhotographyStudioUtils.deserializeJsonSafeTable(data.jewelryLastInfos) or Utils.deepCopyTable(EMPTY_TABLE)
+	entity.customShow = {}
+	entity.customShowPreview = {}
+	entity.previewOutfitId = nil
+
+	local appearanceMap = PhotographyStudioUtils.appearanceArrayToMap(data.appearance)
+
+	entity.appearanceMap = appearanceMap
+
+	if entity.applyAppearanceMap then
+		self:beginStudioPlayerAppearanceRefresh(entityId)
+		entity:applyAppearanceMap(appearanceMap, true)
+	elseif entity.refreshAppearance then
+		self:beginStudioPlayerAppearanceRefresh(entityId)
+		entity:refreshAppearance()
+	end
+
+	return true
+end
+
+function AvatarScene:getPhotographyStudioMainPlayerPreviewData()
+	return self.studioMainPlayerPreviewData
+end
+
+function AvatarScene:restorePhotographyStudioMainPlayerPreview(refreshAppearance)
+	if not self.studioMainPlayerPreviewActive then
+		return
+	end
+
+	local entityId = self.studioMainPlayerPreviewEntityId
+	local entity = entityId and self:getEntity(entityId)
+	local originalState = entity and entity.studioMainPlayerOriginalState
+
+	if originalState then
+		if refreshAppearance ~= false then
+			self:applyPhotographyStudioMainPlayerData(entityId, originalState.data)
+		end
+
+		entity.copyEntity = originalState.copyEntity
+		entity.templateId = originalState.templateId
+		entity.avatarPresetKey = originalState.avatarPresetKey
+		entity.avatarConfig = originalState.avatarConfig
+		entity.curShow = originalState.curShow
+		entity.jewelryLastInfos = originalState.jewelryLastInfos
+		entity.customShow = originalState.customShow
+		entity.customShowPreview = originalState.customShowPreview
+		entity.appearanceMap = originalState.appearanceMap
+		entity.previewOutfitId = originalState.previewOutfitId
+		entity.studioMainPlayerOriginalState = nil
+	end
+
+	self.studioMainPlayerPreviewActive = nil
+	self.studioMainPlayerPreviewEntityId = nil
+	self.studioMainPlayerPreviewData = nil
+end
+
 function AvatarScene:applyPhotographyStudioFullPreview(studioUid, content, options)
 	if type(content) ~= "table" then
-		content = EMPTY_TABLE
+		content = {}
 	end
 
 	if type(options) ~= "table" then
@@ -962,6 +1069,10 @@ function AvatarScene:applyPhotographyStudioFullPreview(studioUid, content, optio
 		end
 	end
 
+	if mainEntityId and options.mainPlayerData then
+		self:applyPhotographyStudioMainPlayerData(mainEntityId, options.mainPlayerData)
+	end
+
 	local function canDisplayPlayer(uid)
 		local uidKey = getPhotographyStudioUidKey(uid)
 
@@ -993,6 +1104,14 @@ function AvatarScene:applyPhotographyStudioFullPreview(studioUid, content, optio
 			self:setStudioEntityLocalRotY(mainEntityId, 0)
 		end
 
+		PhotographyStudioUtils.setStudioEntityScale(self:getEntity(mainEntityId), mainData and mainData.scale)
+
+		local mainEntity = self:getEntity(mainEntityId)
+
+		if mainEntity then
+			mainEntity.studioPlayerExpressionId = mainData and mainData.playerExpressionId or common.playerExpressionId
+		end
+
 		self:applyStudioPlayerPose(mainEntityId, mainData and mainData.playerPoseId or common.playerPoseId, mainData and mainData.playerPoseStop or common.playerPoseStop)
 		self:applyStudioPlayerGaze(mainEntityId, mainData and mainData.gazeType or common.gazeType, mainData and mainData.gazePos or common.gazePos)
 		self:setStudioPlayerVisible(mainEntityId, not mainData or mainData.visible ~= false)
@@ -1015,7 +1134,9 @@ function AvatarScene:applyPhotographyStudioFullPreview(studioUid, content, optio
 				appearance = data.appearance,
 				pos = data.playerPos,
 				rot = data.playerRot and data.playerRot.y,
+				scale = data.scale,
 				playerPoseId = data.playerPoseId,
+				playerExpressionId = data.playerExpressionId,
 				gazeType = data.gazeType or common.gazeType,
 				gazePos = data.gazePos or common.gazePos,
 				visible = data.visible
@@ -1180,6 +1301,14 @@ function AvatarScene:applyPhotographyStudioDisplayContent(studioUid, content)
 end
 
 function AvatarScene:clearPhotographyStudioDisplayPreset()
+	self:restorePhotographyStudioMainPlayerPreview()
+
+	local entity = self:getEntity(self:getCurEntityId())
+
+	if entity and entity.eModel then
+		entity:setPositionAgentScale(1, 1, 1)
+	end
+
 	self.currentPhotographyStudioUid = nil
 	self.photographyStudioDisplayRequestId = (self.photographyStudioDisplayRequestId or 0) + 1
 
@@ -1275,8 +1404,12 @@ function AvatarScene:applyStudioPlayerReadyState(uid, entity, data, onLoaded)
 		end
 	end
 
+	entity.studioPlayerExpressionId = data.playerExpressionId
+
 	if entity.studioPlayerPoseId ~= data.playerPoseId or data.playerPoseStop ~= nil then
 		self:applyStudioPlayerPose(uid, data.playerPoseId, data.playerPoseStop)
+	else
+		self:applyStudioPlayerExpression(uid)
 	end
 
 	self:applyStudioPlayerGaze(uid, data.gazeType, data.gazePos)
@@ -1393,6 +1526,7 @@ function AvatarScene:spawnStudioPlayer(uid, data, onLoaded)
 
 		self:setStudioEntityLocalPos(uid, data.pos)
 		self:setStudioEntityLocalRotY(uid, data.rot)
+		PhotographyStudioUtils.setStudioEntityScale(existing, data.scale)
 		self:applyStudioPlayerAppearanceAndState(uid, existing, appearanceMap, avatarConfigChanged or customAppearanceChanged, data, onLoaded)
 
 		return existing
@@ -1420,6 +1554,7 @@ function AvatarScene:spawnStudioPlayer(uid, data, onLoaded)
 	entity:setDisableEffectLod(true)
 	self:setStudioEntityLocalPos(uid, data.pos)
 	self:setStudioEntityLocalRotY(uid, data.rot)
+	PhotographyStudioUtils.setStudioEntityScale(entity, data.scale)
 	self:setStudioPlayerVisible(uid, data.visible ~= false)
 
 	function entity.modelPartModelAllLoaded()
@@ -1519,6 +1654,8 @@ function AvatarScene:beginStudioPlayerAppearanceRefresh(entityId)
 
 		entity.studioSelfAppearanceRefreshPending = nil
 
+		entity:applyPlayerClothStain()
+
 		local hasPendingPose = entity.hasPendingStudioSelfPose
 		local pendingPoseId = entity.pendingStudioSelfPoseId
 		local pendingPoseStop = entity.pendingStudioSelfPoseStop
@@ -1535,6 +1672,8 @@ function AvatarScene:beginStudioPlayerAppearanceRefresh(entityId)
 
 		if hasPendingPose then
 			self:applyStudioPlayerPose(entityId, pendingPoseId, pendingPoseStop)
+		else
+			self:applyStudioPlayerExpression(entityId)
 		end
 
 		if hasPendingGaze then
@@ -1603,6 +1742,7 @@ function AvatarScene:applyStudioPlayerPose(entityId, playerPoseId, playerPoseSto
 
 	if not config then
 		self:playIdleAnimation(entity)
+		self:applyStudioPlayerExpression(entityId)
 
 		return
 	end
@@ -1635,6 +1775,18 @@ function AvatarScene:applyStudioPlayerPose(entityId, playerPoseId, playerPoseSto
 			self.studioPlayerPoseStates[entityId] = state
 		end
 	end
+
+	self:applyStudioPlayerExpression(entityId)
+end
+
+function AvatarScene:applyStudioPlayerExpression(entityId)
+	local entity = entityId and self:getEntity(entityId)
+
+	if not entity or entity.studioSelfAppearanceRefreshPending then
+		return
+	end
+
+	PhotographyStudioUtils.applyPlayerFacialExpression(entity)
 end
 
 function AvatarScene:getStudioPlayerPoseStop(entityId)
@@ -1772,6 +1924,7 @@ function AvatarScene:spawnStudioOrnament(ornamentId, pos, rotY, ownerUid)
 
 	self:setStudioEntityLocalPos(key, pos or Vector3.zero)
 	self:setStudioEntityLocalRotY(key, rotY or 0)
+	PhotographyStudioUtils.setStudioEntityScale(entity)
 
 	return entity, true
 end
@@ -1790,6 +1943,8 @@ function AvatarScene:syncStudioOrnaments(ornaments, ownerUid)
 				local entity = self:spawnStudioOrnament(ornamentId, data.pos, data.rotY, ownerUid)
 
 				if entity then
+					PhotographyStudioUtils.setStudioEntityScale(entity, data.scale)
+
 					keepKeys[key] = true
 				end
 			end
@@ -1830,7 +1985,7 @@ end
 function AvatarScene:getStudioOrnaments()
 	local result = {}
 
-	for key, _ in pairs(self.studioOrnamentKeys or READONLY_EMPTY_TABLE) do
+	for key, _ in pairs(self.studioOrnamentKeys or EMPTY_TABLE) do
 		local entity = self:getEntity(key)
 
 		if entity then
@@ -1842,7 +1997,7 @@ function AvatarScene:getStudioOrnaments()
 end
 
 function AvatarScene:clearStudioOrnaments()
-	for key, _ in pairs(self.studioOrnamentKeys or READONLY_EMPTY_TABLE) do
+	for key, _ in pairs(self.studioOrnamentKeys or EMPTY_TABLE) do
 		self:removeEntity(key)
 	end
 
@@ -2070,6 +2225,7 @@ function AvatarScene:spawnStudioPet(petId, ownerUid, pos, rotY, petData)
 			self:setStudioEntityLocalRotY(key, rotY)
 		end
 
+		PhotographyStudioUtils.setStudioEntityScale(existing, petData and petData.scale)
 		self:applyStudioPetAppearanceAndState(key, existing, petId, petInfo, petData, appearanceChanged, false)
 
 		return existing
@@ -2101,6 +2257,7 @@ function AvatarScene:spawnStudioPet(petId, ownerUid, pos, rotY, petData)
 	self:setStudioEntityLocalPos(key, pos or Vector3.zero)
 	self:setStudioEntityLocalRotY(key, rotY or 0)
 	self:applyStudioPetAppearanceAndState(key, entity, petId, petInfo, petData, false, true)
+	PhotographyStudioUtils.setStudioEntityScale(entity, petData and petData.scale)
 
 	return entity
 end
@@ -2514,9 +2671,9 @@ function AvatarScene:showAvatarTemplate(presetKey, onAvatarLoaded, sync, force)
 	self:switchLight()
 
 	local initDict = {
+		useDefaultParts = true,
 		isAppearancePreview = true,
 		needFacialHighLight = true,
-		useDefaultParts = true,
 		templateId = templateId,
 		avatarPresetKey = presetKey,
 		studioPlayerUid = pg.me and pg.me.uid or 0,

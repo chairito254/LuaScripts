@@ -11,7 +11,6 @@ local json = require("json")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local Time = require("Core.Common.Time")
-local MaintenanceHelper = require("Utils.Maintenance.MaintenanceHelper")
 local logger = LoggerManager.getLogger("ServerListHelper")
 local ServerListPullDelayNormal = 120
 local ServerListPullDelayFast = 10
@@ -56,12 +55,6 @@ function ServerListHelper.startPullServerList(needNotify, onFailure)
 
 	if serverInfo ~= nil and serverInfo.Status ~= nil and serverInfo.Status ~= 1 then
 		ServerListHelper.pullServerListFast()
-
-		if needNotify then
-			ClientUtils.showConfirmRaw(serverInfo.Title, serverInfo.Msg, function()
-				return
-			end, true)
-		end
 	else
 		ServerListHelper.pullServerListNormal()
 	end
@@ -293,7 +286,6 @@ function ServerListHelper._finishPullSuccess(result)
 	local dirConf, dirKey = ClientUtils.getDirConf()
 
 	if dirConf == nil then
-		MaintenanceHelper.onServerListUpdated(nil)
 		logger:error("ServerListHelper serverGroup data error: dirConf is nil, %s, %s, %s, %s", ClientConfigServerGroup, ClientConfigLuaReview, ClientConst.OPEN_MIRROR_SERVER, inspect(ClientRepo.ServerGroupDataOnline))
 
 		ClientRepo.ServerGroupDataOnline = oldServerGroupDataOnline
@@ -302,7 +294,6 @@ function ServerListHelper._finishPullSuccess(result)
 	end
 
 	if dirConf.localDirData == nil or #dirConf.localDirData == 0 then
-		MaintenanceHelper.onServerListUpdated(dirConf)
 		logger:error("ServerListHelper serverGroup data error: localDirData is empty, %s, %s, %s, %s", ClientConfigServerGroup, ClientConfigLuaReview, ClientConst.OPEN_MIRROR_SERVER, inspect(dirConf))
 
 		ClientRepo.ServerGroupDataOnline = oldServerGroupDataOnline
@@ -311,7 +302,6 @@ function ServerListHelper._finishPullSuccess(result)
 	end
 
 	ClientUtils.updateServerList()
-	MaintenanceHelper.onServerListUpdated(dirConf)
 	GlobalData.DefaultServerManager:latencyDetect()
 
 	return true
@@ -419,8 +409,6 @@ function ServerListHelper._requestServerList(force, onFailure, isPrefetch)
 			if dirConf ~= nil then
 				ClientRepo.loginAgent:getServerInfosByConfig(dirConf)
 			end
-
-			MaintenanceHelper.onServerListUpdated(dirConf)
 		end
 
 		return
@@ -462,8 +450,8 @@ function ServerListHelper._requestServerList(force, onFailure, isPrefetch)
 	local seq = ServerListHelper._pullSeq
 
 	ServerListHelper._pendingPull = {
-		mainDone = false,
 		backupDone = false,
+		mainDone = false,
 		seq = seq,
 		errors = {},
 		onFailure = onFailure,

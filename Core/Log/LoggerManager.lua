@@ -103,4 +103,8 @@ function LogManager.checkLogger(level, logTag)
 	end
 end
 
+function LogManager.recordLevel()
+	LoggerConst.OLD_LEVEL = LoggerConst.CURRENT_LEVEL
+end
+
 return LogManager

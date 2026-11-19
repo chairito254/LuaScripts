@@ -10,15 +10,15 @@ local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local HotkeyConst = require("Const.HotkeyConst")
 
 PhotoFuncLensUIComponent.Tabs = {
-	ROTATE = 10,
-	VIGNETTE = 9,
 	CONTRAST = 8,
 	BRIGHTNESS = 7,
 	SATURATION = 6,
 	EXPOSURE = 5,
 	DOF = 3,
 	DOF_R = 2,
-	FOV = 1
+	FOV = 1,
+	ROTATE = 10,
+	VIGNETTE = 9
 }
 PhotoFuncLensUIComponent.CameraParamTipType = {
 	KeyValue = 1
@@ -212,13 +212,22 @@ function PhotoFuncLensUIComponent:initPhotoLens()
 		self.sliderUSlider.value = self:getDefaultValue(self.curTab)
 	end
 
-	self:bindHotKey(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadDPadUp, function()
-		self.btnResetUButton:OnClickSimulate()
-	end, nil, self.btnResetUButton.gameObject)
+	local function canAdjustSliderByHotkey()
+		return self.sliderUSlider.isNavFocused == true
+	end
+
 	self:bindHotKey(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLT, nil, function()
+		if not canAdjustSliderByHotkey() then
+			return
+		end
+
 		self.sliderUSlider.normalizedValue = self.sliderUSlider.normalizedValue - 0.03 * (self.ConfigData[self.curTab].showRate > 0 and 1 or -1)
 	end, self.sliderUSlider.gameObject)
 	self:bindHotKey(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadRT, nil, function()
+		if not canAdjustSliderByHotkey() then
+			return
+		end
+
 		self.sliderUSlider.normalizedValue = self.sliderUSlider.normalizedValue + 0.03 * (self.ConfigData[self.curTab].showRate > 0 and 1 or -1)
 	end, self.sliderUSlider.gameObject)
 
@@ -246,7 +255,7 @@ function PhotoFuncLensUIComponent:initPhotoLens()
 			local curValue = self.sliderValueByTab[data.tabId]
 			local showRate = data.showRate or 1
 			local adjust = data.adjust or 0
-			local formatString = data.formatString or "%d"
+			local formatString = data.formatString or "%.0f"
 			local startValue = data.startValue or 0
 			local flip = data.flip or false
 			local showValue = string.format(formatString, curValue * showRate + adjust)
@@ -355,21 +364,21 @@ function PhotoFuncLensUIComponent:refreshCurrentSliderValue()
 
 	local showRate = config.showRate or 1
 	local adjust = config.adjust or 0
-	local formatString = config.formatString or "%d"
+	local formatString = config.formatString or "%.0f"
 
 	ClientTextUtils.setText(self.textNumUBaseText, string.format(formatString, value * showRate + adjust))
 end
 
 function PhotoFuncLensUIComponent:saveToPreset(preset)
-	preset.fov = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.FOV]))
-	preset.dof = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.DOF]))
-	preset.dofRange = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.DOF_R]))
-	preset.exposure = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.EXPOSURE]))
-	preset.saturation = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.SATURATION]))
-	preset.brightness = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.BRIGHTNESS]))
-	preset.contrast = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.CONTRAST]))
-	preset.vignette = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.VIGNETTE]))
-	preset.rotate = tonumber(string.format("%.1f", self.sliderValueByTab[self.Tabs.ROTATE]))
+	preset.fov = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.FOV]))
+	preset.dof = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.DOF]))
+	preset.dofRange = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.DOF_R]))
+	preset.exposure = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.EXPOSURE]))
+	preset.saturation = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.SATURATION]))
+	preset.brightness = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.BRIGHTNESS]))
+	preset.contrast = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.CONTRAST]))
+	preset.vignette = self.sliderValueByTab[self.Tabs.VIGNETTE]
+	preset.rotate = tonumber(string.format("%.2f", self.sliderValueByTab[self.Tabs.ROTATE]))
 end
 
 function PhotoFuncLensUIComponent:refreshAllEffect()
@@ -401,7 +410,7 @@ function PhotoFuncLensUIComponent:adjustFov(delta)
 	self.view.zoom.value = newValue
 	self.view.zoom.useNodes = true
 
-	local showValue = string.format("%d", math.clamp(newValue * self.ConfigData[self.Tabs.FOV].showRate, 0, 100))
+	local showValue = string.format("%.0f", math.clamp(newValue * self.ConfigData[self.Tabs.FOV].showRate, 0, 100))
 
 	ClientTextUtils.setText(self.textNumUBaseText, showValue)
 	self.ctrl:showParamTip(self.CameraParamTipType.KeyValue, pg.getGameString("FIELD_OF_VIEW"), showValue)
@@ -420,7 +429,7 @@ function PhotoFuncLensUIComponent:onZoomLongPress(isAdd, time)
 	self.view.zoom.value = newValue
 	self.view.zoom.useNodes = true
 
-	local showValue = string.format("%d", newValue * self.ConfigData[self.Tabs.FOV].showRate)
+	local showValue = string.format("%.0f", newValue * self.ConfigData[self.Tabs.FOV].showRate)
 
 	ClientTextUtils.setText(self.textNumUBaseText, showValue)
 	self.ctrl:showParamTip(self.CameraParamTipType.KeyValue, pg.getGameString("FIELD_OF_VIEW"), showValue)

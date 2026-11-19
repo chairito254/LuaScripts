@@ -1016,7 +1016,7 @@ function ClientPetsComponent:EVENT_AddEComponent()
 end
 
 function ClientPetsComponent:EVENT_OnTeleport(pos)
-	if self.petSwitchAnim then
+	if self.petSwitchAnim and not self.petSwitchAnim:isPlayingSwitchToEggAnim() then
 		self.petSwitchAnim:stop(true)
 	end
 end
@@ -2674,6 +2674,12 @@ function ClientPetsComponent:onPetBoxMapEntryAdded(index, petBoxInfo)
 end
 
 function ClientPetsComponent:onPetBoxMapValueChanged(ov, nv, index)
+	local petManage = pg.game and pg.game.petManage
+
+	if petManage and petManage:markRecycleVisualChanged(self, "box") then
+		return
+	end
+
 	if self.isRecycling then
 		return
 	end
@@ -2682,6 +2688,12 @@ function ClientPetsComponent:onPetBoxMapValueChanged(ov, nv, index)
 end
 
 function ClientPetsComponent:onPetBoxMapSequenceChanged(ov, nv)
+	local petManage = pg.game and pg.game.petManage
+
+	if petManage and petManage:markRecycleVisualChanged(self, "sequence") then
+		return
+	end
+
 	if self.isRecycling then
 		return
 	end
@@ -3331,6 +3343,10 @@ end
 
 function ClientPetsComponent:onIsUsingExtraTempPet(old, new)
 	facade:sendMsgToUI(MessageName.ROGUE_EXTRA_TEMP_PET_STATE_CHANGE)
+
+	if self == pg.me then
+		self:refreshWorldRaceTransformBgm()
+	end
 
 	if self.updateStateCache then
 		self:updateStateCache("EXTRA_TEMP_PET_ST")

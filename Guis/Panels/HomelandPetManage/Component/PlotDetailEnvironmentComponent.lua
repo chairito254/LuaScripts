@@ -20,6 +20,7 @@ local GlobalData = require("Core.Client.GlobalData")
 local ClientUtils = require("Utils.ClientUtils")
 local HomelandFormulaData = require("Data.homeland_formula_data")
 local HomelandConfigData = require("Data.homeland_config_data")
+local ProduceBuff = require("Common.Homeland.HomelandProduceBuffUtils")
 
 PlotDetailEnvironmentComponent.ENV_FACILITY_TYPE = {
 	[Const.HOMELAND_FACILITY_TYPE.Electric] = 0,
@@ -235,8 +236,13 @@ function PlotDetailEnvironmentComponent:refreshPlotDetailEnvironment(ornamentInf
 				local totalCost = linkGroupInfo.totalCost or 0
 				local electricProduce = 0
 				local maxProduce = 0
+				local homeEnvMap = {}
 
 				for _, oid in ipairs(linkGroupInfo.mainOrnaments) do
+					homeEnvMap[oid] = {
+						envProduce = 0
+					}
+
 					local facilityInfo = pg.me.space.facility[oid]
 
 					if facilityInfo and facilityInfo.formulaId ~= 0 then
@@ -258,18 +264,21 @@ function PlotDetailEnvironmentComponent:refreshPlotDetailEnvironment(ornamentInf
 									end
 								end
 
-								electricProduce = electricProduce + math.min(1, totalWorkLoad / formulaData.unitWorkload) * formulaData.electricProduce
+								homeEnvMap[oid].envProduce = math.min(1, totalWorkLoad / formulaData.unitWorkload) * formulaData.electricProduce
 							end
 						end
 					end
+
+					electricProduce = electricProduce + homeEnvMap[oid].envProduce
 				end
 
-				local realProduce = math.min((HomelandConfigData.electricMaxWorkRate or 1) * totalCost, electricProduce)
+				local workRate = ProduceBuff.getElectricWorkRatio(pg.me.space, {
+					mainOrnaments = linkGroupInfo.mainOrnaments,
+					totalProduce = electricProduce,
+					totalCost = totalCost
+				}, homeEnvMap, HomelandConfigData.electricMaxWorkRate or 1)
 
-				if realProduce > 0 then
-					rate = math.floor(realProduce / totalCost * 100)
-				end
-
+				rate = math.floor(workRate * 100 + 1e-07)
 				max = maxProduce
 				current = math.floor(electricProduce)
 				need = totalCost

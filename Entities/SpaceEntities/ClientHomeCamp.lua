@@ -7,8 +7,11 @@ local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
 local MessageName = require("Const.MessageName")
 local ClientConst = require("Const.ClientConst")
+local ClientHomeCampSeasonComponent = require("Entities.SpaceEntities.HomeCampComponent.ClientHomeCampSeasonComponent")
 local ClientHomeCamp = Class.Class("ClientHomeCamp", ClientSpace)
-local ClientHomeCampComponents = {}
+local ClientHomeCampComponents = {
+	ClientHomeCampSeasonComponent
+}
 
 Class.AddComponents(ClientHomeCamp, ClientHomeCampComponents)
 
@@ -24,6 +27,11 @@ end
 
 function ClientHomeCamp:start()
 	ClientHomeCamp.super.start(self)
+end
+
+function ClientHomeCamp:onSceneLoaded()
+	ClientHomeCamp.super.onSceneLoaded(self)
+	self:postComponentMethod("refreshHomeSeasonStationScene")
 end
 
 function ClientHomeCamp:destroy()

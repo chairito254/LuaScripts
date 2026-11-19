@@ -50,18 +50,20 @@ function ClientModelTransmogComponent:start()
 	end
 
 	local petInfo = self.petInfo
+	local schemeSource = self
 
 	if not petInfo then
 		local pet = AbilityUtils.getPet(self)
 
 		if pet and self.basePetPrototypeId and self.basePetPrototypeId == pet.basePetPrototypeId then
 			petInfo = pet.petInfo
+			schemeSource = pet
 		end
 	end
 
-	if petInfo or self.selectTransmogScheme then
-		local selectTransmogScheme = self.selectTransmogScheme or PetTransmogUtils.getSelectedScheme(petInfo)
-		local transmogData, shinyEffectId = PetTransmogUtils.getSchemeTransmogData(petInfo and petInfo.templateId or self.templateId, selectTransmogScheme)
+	if petInfo or schemeSource.selectTransmogScheme then
+		local selectTransmogScheme = schemeSource.selectTransmogScheme or PetTransmogUtils.getSelectedScheme(petInfo)
+		local transmogData, shinyEffectId = PetTransmogUtils.getSchemeTransmogData(petInfo and petInfo.templateId or schemeSource.templateId, selectTransmogScheme)
 
 		self:setTransmogData(transmogData, shinyEffectId)
 	end
@@ -517,6 +519,114 @@ function ClientModelTransmogComponent:refreshDyeMaterialEffect(dyeConfig, dyeSty
 	self:applyDyeMaterialEffect(self.eModel.shaderView, dyeConfig, dyeStyle)
 end
 
+local PIN_ASSETS = {}
+local PIN_COUNTS = {}
+local PIN_WATCHED = setmetatable({}, {
+	__mode = "k"
+})
+
+local function pinPresetAsset(presetPath)
+	if type(presetPath) ~= "string" or presetPath == "" then
+		return
+	end
+
+	local count = PIN_COUNTS[presetPath]
+
+	if count then
+		PIN_COUNTS[presetPath] = count + 1
+
+		return
+	end
+
+	PIN_COUNTS[presetPath] = 1
+
+	CS.XRender.Utilities.XRenderFileInterface.LoadAssetAtPathAsync(presetPath, typeof(CS.XRender.Scripting.SerializedPmPresetAsset), function(asset)
+		if asset ~= nil then
+			PIN_ASSETS[presetPath] = asset
+		end
+	end, nil)
+end
+
+local function unpinPresetAsset(presetPath)
+	if type(presetPath) ~= "string" or presetPath == "" then
+		return
+	end
+
+	local count = PIN_COUNTS[presetPath]
+
+	if not count then
+		return
+	end
+
+	count = count - 1
+
+	if count > 0 then
+		PIN_COUNTS[presetPath] = count
+
+		return
+	end
+
+	PIN_COUNTS[presetPath] = nil
+	PIN_ASSETS[presetPath] = nil
+
+	pg.global.resMgr:TestUnLoadAsset(presetPath)
+end
+
+local function collectDyePresetPaths(dyeConfig)
+	local paths = {}
+	local seen = {}
+
+	for _, rendererInfo in pairs(dyeConfig) do
+		if type(rendererInfo) ~= "string" and type(rendererInfo) ~= "number" then
+			for _, presetList in pairs(rendererInfo) do
+				local list = presetList
+
+				if type(list) == "string" then
+					list = {
+						list
+					}
+				end
+
+				if type(list) ~= "string" and type(list) ~= "boolean" and type(list) ~= "number" then
+					for i = 1, #list do
+						local presetPath = list[i]
+
+						if type(presetPath) == "string" and not seen[presetPath] then
+							seen[presetPath] = true
+							paths[#paths + 1] = presetPath
+						end
+					end
+				end
+			end
+		end
+	end
+
+	return paths
+end
+
+local function syncPinnedPresets(self, dyeConfig)
+	local paths = collectDyePresetPaths(dyeConfig)
+	local inNew = {}
+
+	for i = 1, #paths do
+		pinPresetAsset(paths[i])
+
+		inNew[paths[i]] = true
+	end
+
+	local prev = PIN_WATCHED[self]
+
+	if prev then
+		for i = 1, #prev do
+			if not inNew[prev[i]] then
+				unpinPresetAsset(prev[i])
+			end
+		end
+	end
+
+	PIN_WATCHED[self] = paths
+end
+
 function ClientModelTransmogComponent:refreshParmonDye()
 	if not self.eModel then
 		return
@@ -561,6 +671,8 @@ function ClientModelTransmogComponent:refreshParmonDye()
 
 		return
 	end
+
+	syncPinnedPresets(self, dyeConfig)
 
 	local allRendererNames = shaderView:GetAllRendererNames()
 	local count = allRendererNames.Count
@@ -902,12 +1014,12 @@ end
 function ClientModelTransmogComponent:testTransmog()
 	local data = {
 		[AppearancePointEnum.Hat] = {
-			isLight = true,
 			resId = "$E_P_Parmon_Suit_10213_Body_01_A_01.prefab",
+			isLight = true,
 			effects = {
 				{
-					effectBone = "Bone Wing",
-					effectResId = "$Eff_Parmon_Suit_10213_Hat_04_B_01.prefab"
+					effectResId = "$Eff_Parmon_Suit_10213_Hat_04_B_01.prefab",
+					effectBone = "Bone Wing"
 				}
 			}
 		},

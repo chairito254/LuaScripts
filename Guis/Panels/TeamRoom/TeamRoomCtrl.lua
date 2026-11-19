@@ -122,6 +122,7 @@ function TeamRoomCtrl:onCreate(info)
 	self:startTimer(function()
 		self:refreshModelsAni()
 	end, 20, true)
+	self:tryApplyDungeon(info and info.applyDungeonId, info and info.applyHardLv)
 end
 
 function TeamRoomCtrl:onTeleport()
@@ -210,6 +211,21 @@ end
 function TeamRoomCtrl:refreshFocusedMemberConsoleBarState()
 	if self.commonCmp then
 		self.commonCmp:refreshFocusedMemberConsoleBarState()
+	end
+end
+
+function TeamRoomCtrl:tryApplyDungeon(applyDungeonId, applyHardLv)
+	if not applyDungeonId then
+		return
+	end
+
+	applyDungeonId = applyDungeonId or 0
+	applyHardLv = applyHardLv or 0
+
+	if not pg.me:isInTeam() then
+		pg.me:createSingleTeam(applyDungeonId, applyHardLv)
+	elseif pg.me:isTeamLeader() then
+		pg.me:applyTeamDungeon(applyDungeonId, applyHardLv, true)
 	end
 end
 
@@ -598,9 +614,9 @@ function TeamRoomCtrl:openFocusedPreEquip()
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
-		tab = 1,
 		isDelayShowBlur = true,
 		onePlusThreeMode = true,
+		tab = 1,
 		isPvp = Utils.getPvpMatchMode() == Const.PvpMatchMode.Double,
 		closeAction = function()
 			return
@@ -1065,6 +1081,7 @@ function TeamRoomCtrl:refreshTeamInfo()
 	self:refreshTeamMemberContainer()
 	self:tryPlaySingleToMultiTransition()
 	self.uiScene:refreshModels()
+	self:notifyUIPageContext("DUNGEON_" .. tostring(pg.me:getCurTeamInfo().dungeonSceneId) .. "_" .. tostring(pg.me:getCurTeamInfo().hardLv))
 end
 
 function TeamRoomCtrl:onTeamMatchedStatusChange()
@@ -1121,9 +1138,9 @@ function TeamRoomCtrl:renderPreEquipPlayer(button, idx, data)
 
 	function data.switchPetsFunc()
 		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
-			tab = 1,
 			isDelayShowBlur = true,
 			onePlusThreeMode = true,
+			tab = 1,
 			isPvp = Utils.getPvpMatchMode() == Const.PvpMatchMode.Double,
 			closeAction = function()
 				return

@@ -14,6 +14,7 @@ local TargetConfigData = require("Data.gameplay_target_data")
 local GameSceneRevert = require("Data.gameplaytarget_scene_revert_data")
 local ElementAgainstData = require("Data.element_against_data")
 local GameDungeonInfoContentComponent = Class.LightClass("GameDungeonInfoContentComponent", UIComponent)
+local MIN_REWARD_SLOT_COUNT = 7
 
 function GameDungeonInfoContentComponent:onCtor(info)
 	self.dungeonId = info and info.dungeonId
@@ -31,12 +32,6 @@ function GameDungeonInfoContentComponent:registerObjects()
 
 	function self.view.petLimitListUList.luaRenderItem(button, index, data)
 		self:renderPetLimit(button, data)
-	end
-
-	if self.view.rewardListUList then
-		function self.view.rewardListUList.luaRenderItem(button, index, data)
-			LuaUIUtils.renderRewards(button, index, data)
-		end
 	end
 end
 
@@ -283,6 +278,41 @@ function GameDungeonInfoContentComponent:refreshDungeonMode()
 	end
 end
 
+function GameDungeonInfoContentComponent:setRewardList(rewardList, rewardItems)
+	local rewardCount = #rewardItems
+	local displayItems = {}
+
+	for index, reward in ipairs(rewardItems) do
+		displayItems[index] = reward
+	end
+
+	if rewardCount > 0 then
+		for index = rewardCount + 1, MIN_REWARD_SLOT_COUNT do
+			displayItems[index] = {
+				tIndex = 1
+			}
+		end
+	end
+
+	function rewardList.luaRenderItem(button, index, data)
+		LuaUIUtils.renderRewards(button, index, data)
+	end
+
+	local enableDrag = rewardCount >= MIN_REWARD_SLOT_COUNT
+
+	rewardList.EnableDrag = enableDrag
+
+	rewardList:SetList(displayItems)
+
+	if not enableDrag then
+		rewardList:StopScroll()
+
+		if #displayItems > 0 then
+			rewardList:GoToIndex(0, true)
+		end
+	end
+end
+
 function GameDungeonInfoContentComponent:refreshRewardInfo()
 	if self.view.rewardUWidget then
 		self.view.rewardUWidget:SetActive(self:hasRewardInfo())
@@ -294,18 +324,15 @@ function GameDungeonInfoContentComponent:refreshRewardInfo()
 		return
 	end
 
-	if self.dungeonConfig.rewardId then
-		LuaUIUtils.setRewardListByDropId(rewardList, self.dungeonConfig.rewardId)
-	elseif self.dungeonConfig.rewardList and #self.dungeonConfig.rewardList > 0 then
-		function rewardList.luaRenderItem(button, index, data)
-			LuaUIUtils.renderRewards(button, index, data)
-		end
+	local rewardItems = {}
 
-		rewardList:SetList(self:getPreviewRewardData())
-	else
-		rewardList:SetList({})
+	if self.dungeonConfig.rewardId then
+		rewardItems = LuaUIUtils.getRewardItemByDropId(self.dungeonConfig.rewardId)
+	elseif self.dungeonConfig.rewardList and #self.dungeonConfig.rewardList > 0 then
+		rewardItems = self:getPreviewRewardData()
 	end
 
+	self:setRewardList(rewardList, rewardItems)
 	ClientTextUtils.setText(self.view.rewardTitleUSDFText, pg.getGameString("DUNGEON_FIRST_SUCCESS_REWARD"))
 end
 
@@ -321,13 +348,13 @@ function GameDungeonInfoContentComponent:refreshRewardDisplayInfo()
 	self.view.reward02RectTransform.gameObject:SetActiveEx(showRewardDisplay)
 
 	if not showRewardDisplay then
-		self.view.rewardListUList:SetList({})
+		self:setRewardList(self.view.rewardListUList, {})
 
 		return
 	end
 
 	ClientTextUtils.setText(self.view.txtRewardNameUSDFText, DungeonRewardDisplayUtils.getRewardTitle(rewardData))
-	self.view.rewardListUList:SetList(rewardItems)
+	self:setRewardList(self.view.rewardListUList, rewardItems)
 end
 
 function GameDungeonInfoContentComponent:hasRewardInfo()
@@ -340,16 +367,16 @@ function GameDungeonInfoContentComponent:getPreviewRewardData()
 	for _, reward in ipairs(self.dungeonConfig.rewardList or EMPTY_TABLE) do
 		if type(reward) == "table" then
 			data[#data + 1] = {
-				tIndex = 0,
 				type = 0,
+				tIndex = 0,
 				id = reward.id or reward[1],
 				num = reward.num or reward[2] or 1
 			}
 		else
 			data[#data + 1] = {
+				type = 0,
 				tIndex = 0,
 				num = 1,
-				type = 0,
 				id = reward
 			}
 		end

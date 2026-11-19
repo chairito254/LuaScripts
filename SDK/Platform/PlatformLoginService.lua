@@ -1,6 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformLoginService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
+local PlatformPaymentReconcileService = require("SDK.Platform.PlatformPaymentReconcileService")
 local EventConst = require("Common.Const.EventConst")
 local PlatformShellInviteService = require("SDK.Platform.PlatformShellInviteService")
 local PlatformPrivacyUtils = require("SDK.Platform.PlatformPrivacyUtils")
@@ -26,14 +27,14 @@ local PlatformLoginService = {}
 PlatformLoginService.NOT_SUPPORTED_RESULT = -1
 PlatformLoginService.RUNTIME_NOT_READY_RESULT = -2
 PlatformLoginService.state = {
-	deviceAssociationCallbackRegistered = false,
 	userCallbackRegistered = false,
 	runtimeReadySynced = false,
 	signedOut = false,
 	activeUserId = "",
 	signingIn = false,
 	initialized = false,
-	controllerReconnectConfirmShown = false
+	controllerReconnectConfirmShown = false,
+	deviceAssociationCallbackRegistered = false
 }
 
 function PlatformLoginService.getBridgeDisplayName()
@@ -84,6 +85,8 @@ end
 
 function PlatformLoginService.resetActiveUser()
 	PlatformLoginService.state.activeUserId = ""
+
+	PlatformPaymentReconcileService:onUserChanged("")
 end
 
 function PlatformLoginService.hasSignedOut()
@@ -321,6 +324,8 @@ function PlatformLoginService.activateSignedInUser(sourceReason)
 
 	PlatformLoginService.state.signedOut = false
 
+	PlatformPaymentReconcileService:onUserChanged(userId)
+	PlatformPaymentReconcileService:init(PlatformLoginService:ensureRuntimeReady())
 	PlatformRecentPlayerService:init()
 	PlatformSocialService:init()
 	PlatformAchievementService:init()
@@ -626,6 +631,7 @@ function PlatformLoginService:onSignInFailed(result, message, allowUI)
 end
 
 function PlatformLoginService:shutdown()
+	PlatformPaymentReconcileService:shutdown()
 	PlatformUGCService:cancelDeferredServerSync("platform_login_shutdown")
 	PlatformLoginService.closeControllerReconnectConfirm()
 	PlatformShellInviteService:shutdown()

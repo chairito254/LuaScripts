@@ -402,12 +402,8 @@ function CashShopGiftPackComponent:refreshPage()
 	self:updateLinkGiftPackList(self.listTabUList, tabData, noListAnim)
 
 	if not targetTab then
-		self:cancelLinkGiftPackFocus()
-
 		self.curTabId = nil
-		self.btnBuyUButton.interactable = false
 
-		self.uiRoot:TryChangePage("Panel", 0)
 		self.ctrl:refreshGroupCurrency(nil, self)
 		self.fixUList:SetList({})
 
@@ -1241,6 +1237,10 @@ function CashShopGiftPackComponent:renderOptionalTabItem(button, data)
 
 	function listItemUList.luaRenderItem(itemButton, index, itemData)
 		LuaUIUtils.renderItem(itemButton, itemData)
+
+		if not isFix then
+			itemButton.buttonType = CS.XGUI.EButtonType.Default
+		end
 
 		local itemObjRef = itemButton:GetComponent("ObjectReference")
 		local imgBatchUImage = itemObjRef:GetRefValue("imgBatchUImage")

@@ -838,8 +838,12 @@ function InteractionUnitBase:checkHandlePetEthnicGroup(param)
 							ClientUtils.quickLinkByPetId(petInfo.id, function(ret)
 								if ret then
 									self:tryInteractive(param)
+								else
+									pg.game.communication:resetEntityRotation()
 								end
 							end)
+						else
+							pg.game.communication:resetEntityRotation()
 						end
 					end
 				else
@@ -853,6 +857,7 @@ function InteractionUnitBase:checkHandlePetEthnicGroup(param)
 				extraInfo.src = DialogueConst.SrcType.Interaction
 				extraInfo.overrideNameTemplateId = self.overrideNpcTemplateId
 
+				pg.game.communication:setEntityInitRotation(interactEntity)
 				pg.game.communication:startNpcDialog(id, interactEntity.id, extraInfo)
 			end
 

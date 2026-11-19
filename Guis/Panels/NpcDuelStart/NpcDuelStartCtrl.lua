@@ -37,6 +37,10 @@ NpcDuelStartCtrl.messages = {
 	[MessageName.MODIFY_PET_FORMATION] = {
 		"onPetFormationUpdate",
 		true
+	},
+	[MessageName.PET_INTIMACY_CHANGED] = {
+		"onPetIntimacyChanged",
+		true
 	}
 }
 
@@ -508,6 +512,10 @@ end
 function NpcDuelStartCtrl:refreshRightPlayer()
 	local botName = pg.me:getCurNpcDuelBotName()
 
+	if pg.game.setting and pg.game.setting:getShowDebugId() then
+		botName = string.format("%s|%s_%s", botName, self.curNpcDuelId, self.curNpcDuelVariantId)
+	end
+
 	ClientTextUtils.setText(self.view.right.textPlayerNameUSDFText, botName)
 	ClientTextUtils.setText(self.view.right.textPlayerNameSmallTextPlus, botName)
 	ClientTextUtils.setText(self.view.right.textTagUSDFText, pg.getLocalizationText(self:getNpcTitle()))
@@ -634,12 +642,23 @@ function NpcDuelStartCtrl:setPetInfoTooltip(button, getPetInfoFunc, isPlayer)
 		button:SetPopupDirection(CS.XGUI.EPopupDirection.Left)
 	end
 
+	local tooltipState = {}
+
 	function button.luaRenderTooltip(btn, popup)
-		self:renderPetInfoCard(self:ensurePetInfoDefaults(getPetInfoFunc()), popup, btn)
+		tooltipState.detail = self:renderPetInfoCard(self:ensurePetInfoDefaults(getPetInfoFunc()), popup, btn)
+		self.petInfoDetail = tooltipState.detail
 	end
 
 	function button.luaTooltipPopup(_, flag)
 		self:setPetPreviewTipsOpen(ToBool(flag))
+
+		if not flag and self.petInfoDetail == tooltipState.detail then
+			self.petInfoDetail = nil
+		end
+
+		if not flag then
+			tooltipState.detail = nil
+		end
 	end
 end
 
@@ -721,7 +740,13 @@ function NpcDuelStartCtrl:setElements(panelCPUContainer, level, elementNames)
 end
 
 function NpcDuelStartCtrl:renderPetInfoCard(petData, component, tooltipButton)
-	NpcDuelStartPetDetail.new(component, petData, self, tooltipButton)
+	return NpcDuelStartPetDetail.new(component, petData, self, tooltipButton)
+end
+
+function NpcDuelStartCtrl:onPetIntimacyChanged(info)
+	if self.petInfoDetail then
+		self.petInfoDetail:onPetIntimacyChanged(info)
+	end
 end
 
 function NpcDuelStartCtrl:refreshHeadRecommendElement(recommendTransform, elementNames)

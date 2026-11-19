@@ -45,7 +45,8 @@ end
 
 PhotoFuncPlayerPoseUIComponent.CameraPoseType = {
 	Dynamic = 2,
-	Static = 1
+	Static = 1,
+	Expression = PhotographyStudioUtils.PlayerExpressionPhotoType
 }
 PhotoFuncPlayerPoseUIComponent.CameraPoseTabs = {
 	{
@@ -55,6 +56,10 @@ PhotoFuncPlayerPoseUIComponent.CameraPoseTabs = {
 	{
 		label = "PHOTO_POSE_DYNAMIC",
 		id = PhotoFuncPlayerPoseUIComponent.CameraPoseType.Dynamic
+	},
+	{
+		label = "EMOJI",
+		id = PhotoFuncPlayerPoseUIComponent.CameraPoseType.Expression
 	}
 }
 
@@ -89,6 +94,16 @@ function PhotoFuncPlayerPoseUIComponent:onDestroy()
 	UIComponent.onDestroy(self)
 
 	local selfEntity = self:getTargetPlayerEntity()
+
+	if self:shouldResetPlayerAnimOnDestroy() then
+		self.curPlayPlayerExpressionId = nil
+
+		if selfEntity then
+			selfEntity.studioPlayerExpressionId = nil
+
+			PhotographyStudioUtils.applyPlayerFacialExpression(selfEntity)
+		end
+	end
 
 	if self.curPlayPlayerPoseAni then
 		if selfEntity and self:shouldResetPlayerAnimOnDestroy() then
@@ -241,6 +256,12 @@ function PhotoFuncPlayerPoseUIComponent:initPhotoAction()
 
 		self.preset = nil
 
+		if self.poseTypeId == self.CameraPoseType.Expression then
+			self:playExpression(data)
+
+			return
+		end
+
 		local ent = self:getTargetPlayerEntity()
 		local config = data.params
 
@@ -248,12 +269,13 @@ function PhotoFuncPlayerPoseUIComponent:initPhotoAction()
 
 		self.curPlayPlayerPoseId = data.id
 
-		if self.ctrl.recordHistoryStep then
+		if ent and self.ctrl.recordHistoryStep then
 			ent.studioPlayerPoseId = data.id
 		end
 
 		self:playActionInner(config, ent)
 		self:recordPlayingAni()
+		self:applyPlayerExpression(ent)
 
 		if config and config.name then
 			self.ctrl:showParamTip(1, pg.getGameString("PHOTO_PLAYER_POSE"), pg.getLocalizationText(config.name))
@@ -388,7 +410,7 @@ function PhotoFuncPlayerPoseUIComponent:refreshPoseTabs()
 
 	if #poseTabs > 0 then
 		local currentPoseConfig = self.curPlayPlayerPoseId and AppearanceAction[self.curPlayPlayerPoseId]
-		local preferredPoseType = currentPoseConfig and currentPoseConfig.photo or self.curPoseType
+		local preferredPoseType = self.curPoseType == self.CameraPoseType.Expression and self.curPoseType or currentPoseConfig and currentPoseConfig.photo or self.curPoseType
 		local selectedIndex = 0
 
 		for index, tabData in ipairs(poseTabs) do
@@ -423,21 +445,32 @@ function PhotoFuncPlayerPoseUIComponent:refreshUI()
 end
 
 function PhotoFuncPlayerPoseUIComponent:applyPreset(preset)
+	local ent = self:getTargetPlayerEntity()
+
+	self.curPlayPlayerExpressionId = preset.playerExpressionId
+
+	if ent then
+		ent.studioPlayerExpressionId = preset.playerExpressionId
+	end
+
 	if preset.playerPoseId then
 		local config = AppearanceAction[preset.playerPoseId]
 
 		self.curPlayPlayerPoseId = preset.playerPoseId
-		self.curPlayPlayerPoseAni = self:playActionInner(config, self:getTargetPlayerEntity())
+		self.curPlayPlayerPoseAni = self:playActionInner(config, ent)
 
 		if type(preset) == "table" then
 			self:applyPlayerPoseStop(preset.playerPoseStop)
 		end
 	end
+
+	self:applyPlayerExpression(ent)
 end
 
 function PhotoFuncPlayerPoseUIComponent:saveToPreset(preset)
 	preset.playerPoseId = self.curPlayPlayerPoseId
 	preset.playerPoseStop = self:getPlayerPoseStop()
+	preset.playerExpressionId = self.curPlayPlayerExpressionId
 end
 
 function PhotoFuncPlayerPoseUIComponent:getPlayerPoseStop()
@@ -494,6 +527,7 @@ function PhotoFuncPlayerPoseUIComponent:frameUpdate()
 			self.curPlayerDynamicPoseState = self.curDynamicPoseState
 
 			self:onPlayerDynamicPoseStateChanged(self.curDynamicPoseState)
+			self:applyPlayerExpression(self.curPlayPoseEnt)
 			self.dynamicPoseUSlider:SetValueWithoutCallback(0)
 		else
 			self.dynamicPoseUSlider:SetValueWithoutCallback(self.curDynamicPoseState.Time % self.curDynamicPoseState.Length)
@@ -682,14 +716,61 @@ function PhotoFuncPlayerPoseUIComponent:recordPlayingAni()
 	end
 end
 
+function PhotoFuncPlayerPoseUIComponent:isExpressionTab(typeId)
+	return typeId == self.CameraPoseType.Expression
+end
+
+function PhotoFuncPlayerPoseUIComponent:getSelectedAssetId(typeId)
+	if self:isExpressionTab(typeId) then
+		return self.curPlayPlayerExpressionId
+	end
+
+	return self.curPlayPlayerPoseId
+end
+
+function PhotoFuncPlayerPoseUIComponent:playExpression(data)
+	local ent = self:getTargetPlayerEntity()
+	local config = data.params
+
+	self.curPlayPlayerExpressionId = data.id
+
+	self:applyPlayerExpression(ent)
+
+	if config and config.name then
+		self.ctrl:showParamTip(1, pg.getGameString("EMOJI"), pg.getLocalizationText(config.name))
+	end
+
+	if self.ctrl.recordHistoryStep then
+		self.ctrl:recordHistoryStep("player_expression")
+	end
+
+	if data.id then
+		PhotographyAssetRedDotUtils.markAssetViewed(PhotographyAssetRedDotUtils.AssetType.PlayerPose, data.id)
+		self.listPoseUList:RefreshList()
+		self.ctrl:onPhotoAssetViewed(PhotographyAssetRedDotUtils.AssetType.PlayerPose, data.params.photo)
+	end
+end
+
+function PhotoFuncPlayerPoseUIComponent:applyPlayerExpression(ent)
+	ent = ent or self:getTargetPlayerEntity()
+
+	if not ent then
+		return
+	end
+
+	ent.studioPlayerExpressionId = self.curPlayPlayerExpressionId
+
+	PhotographyStudioUtils.applyPlayerFacialExpression(ent)
+end
+
 function PhotoFuncPlayerPoseUIComponent:refreshPoseFunc(typeId)
 	self.poseTypeId = typeId
 
-	local dataList = self:getCurShowPoseData(typeId)
+	local dataList = self:getCurShowPoseData(typeId) or {}
 
 	table.insert(dataList, 1, {
 		tIndex = 1,
-		selected = self.curPlayPlayerPoseId == nil
+		selected = self:getSelectedAssetId(typeId) == nil
 	})
 
 	local offset = 7 - #dataList
@@ -700,39 +781,44 @@ function PhotoFuncPlayerPoseUIComponent:refreshPoseFunc(typeId)
 		}
 	end
 
+	if typeId ~= self.CameraPoseType.Dynamic then
+		self.focalLengthSliderUWidget:SetActive(false)
+	end
+
 	self.listPoseUList:SetList(dataList)
 end
 
 function PhotoFuncPlayerPoseUIComponent:getCurShowPoseData(typeId)
-	local poseData = {
-		{},
-		{}
-	}
-
-	poseData = self:getPhotoActionData(AppearanceAction, self.curPlayPlayerPoseId)
+	local poseData = self:getPhotoActionData(AppearanceAction, self:getSelectedAssetId(typeId))
 
 	return poseData[typeId]
 end
 
 function PhotoFuncPlayerPoseUIComponent:getPhotoActionData(tableData, curId)
-	local actionData = {
-		{},
-		{}
-	}
+	local actionData = {}
 
 	for id, value in pairs(tableData) do
-		if value.photo and value.photo > 0 and table.contains(value.body, self.bodyType) then
-			table.insert(actionData[value.photo], {
+		local photoType = value.photo
+
+		if photoType and photoType > 0 and table.contains(value.body, self.bodyType) then
+			local dataList = actionData[photoType]
+
+			if not dataList then
+				dataList = {}
+				actionData[photoType] = dataList
+			end
+
+			dataList[#dataList + 1] = {
 				id = id,
 				params = value,
 				selected = id == curId,
 				unlock = PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.PlayerPose, id),
 				showRedDot = PhotographyAssetRedDotUtils.isAssetNew(PhotographyAssetRedDotUtils.AssetType.PlayerPose, id)
-			})
+			}
 		end
 	end
 
-	for _, dataList in ipairs(actionData) do
+	for _, dataList in pairs(actionData) do
 		PhotographyAssetRedDotUtils.sortUnlockedFirst(dataList, PhotographyAssetRedDotUtils.AssetType.PlayerPose)
 	end
 

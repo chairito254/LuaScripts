@@ -76,6 +76,10 @@ local function isRogueLevelStateMarked(stateInfo, levelId)
 end
 
 function RogueUtils.getRedDotState()
+	if not pg.me or (tonumber(pg.me.rogueSeasonId) or 0) <= 0 then
+		return RedDotConst.RedDotStyle.NONE
+	end
+
 	local seasonWeeklyState = RogueUtils.getRedDotSeasonWeeklyRewardState()
 
 	if seasonWeeklyState ~= RedDotConst.RedDotStyle.NONE then
@@ -632,7 +636,7 @@ function RogueUtils.renderBuffItem(button, index, data)
 		ClientTextUtils.setText(buffSeriesCountUBaseText, pg.me:getRogueBuffCount(data.buffSeries))
 	end
 
-	ClientTextUtils.setText(ownUBaseText, pg.getGameString("ROGUE_BUFF_OWN"), ": ")
+	ClientTextUtils.setText(ownUBaseText, pg.getGameString("ROGUE_BUFF_OWN"))
 
 	local name, _ = string.gsub(pg.getLocalizationText(data.buffName), "Hint_BgL", "Hint_BgD")
 
@@ -1576,8 +1580,8 @@ function RogueUtils.refreshSelectedStyleInfo(uiCtrl, styleId, showReal)
 
 			table.insert(items, {
 				num = 1,
-				type = 0,
 				hideCount = true,
+				type = 0,
 				id = Const.ROGUE_SERIES_SELECT_DELAY_SHOW_ITEMS[buffQuality + 1],
 				typeText = pg.getGameString("ROGUE_RANDOM_STYLE_BATTLE")
 			})
@@ -1585,9 +1589,9 @@ function RogueUtils.refreshSelectedStyleInfo(uiCtrl, styleId, showReal)
 	else
 		for _, buffId in ipairs(styleInfo.buffInfo) do
 			table.insert(items, {
-				type = 2,
-				hideCount = true,
 				num = 1,
+				hideCount = true,
+				type = 2,
 				id = buffId
 			})
 		end
@@ -1595,8 +1599,8 @@ function RogueUtils.refreshSelectedStyleInfo(uiCtrl, styleId, showReal)
 
 	for key, value in pairs(styleInfo.itemInfo) do
 		table.insert(items, {
-			type = 0,
 			hideCount = true,
+			type = 0,
 			id = key,
 			num = value
 		})
@@ -1721,8 +1725,8 @@ function RogueUtils.getMonsterEffect()
 end
 
 local _lastSeasonStage = {
-	stageId = 1,
-	seasonId = 1
+	seasonId = 1,
+	stageId = 1
 }
 
 function RogueUtils.getCurrentSeasonStage(seasonId)

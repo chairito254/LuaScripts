@@ -2,7 +2,7 @@
 
 local CTRNode = require("Common.AICt.CTRNode")
 local Class = require("Core.Framework.Class")
-local CalcUtils = require("Utils.CalcUtils")
+local CalcUtils = require("Common.Utils.CalcUtils")
 local PhysicsUtils = require("Common.Utils.PhysicsUtils")
 local Utils = require("Common.Utils.Utils")
 local Vector3 = Vector3

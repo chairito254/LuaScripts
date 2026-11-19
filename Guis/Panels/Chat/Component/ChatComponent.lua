@@ -322,7 +322,6 @@ function ChatComponent:initView()
 
 	ClientTextUtils.setText(self.view.searchPlaceHolderUSDFText, pg.getGameString("CHAT_LIST_SEARCH_DESC"))
 	ClientTextUtils.setText(self.view.textSystemCheckUSDFText, pg.getGameString("CHAT_SYSTEM_CHECK_TIP"))
-	self.view.btnVoicePlayUButton:SetActive(false)
 
 	local gamepadVoiceLongPressBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.btnVoiceUButton.gameObject, "gamepadVoiceLongPressBind")
 
@@ -1087,6 +1086,7 @@ function ChatComponent:renderChannelListItemPlayer(data, avatar, txtNameUBaseTex
 	end
 
 	LuaUIUtils.renderPlayerAvatarButton(avatar, {
+		showOnlineState = true,
 		showNewbie = true,
 		hideLevel = true,
 		playerId = data.playerId,
@@ -1198,6 +1198,8 @@ function ChatComponent:initChannelList()
 		if self.ctrl.expend then
 			data.selected = false
 
+			self:recordSelectedChatChannel(data)
+
 			local selectionKey = self.model:getChannelSelectionKey(data)
 
 			self:refreshChannelList(pg.game.chat.tabType.Chat, selectionKey)
@@ -1247,6 +1249,12 @@ function ChatComponent:initChannelList()
 		self._selectedChannelIdCache = self.curSelectedChannelId
 		self.curSelectedChannelType = uList.selectedItem.type
 
+		self:recordSelectedChatChannel(uList.selectedItem)
+		self:refreshNoDisturbingState()
+
+		local isPlayerPrivate = self.curSelectedChannelType == pg.game.chat.channelType.Player
+
+		self.view.layoutIconUWidget:SetActive(isPlayerPrivate)
 		self:refreshPositionData(self.curSelectedChannelType)
 		self:refreshChatMessageList()
 		self:refreshChatMessageTitle(uList.selectedItem)
@@ -1304,6 +1312,26 @@ function ChatComponent:initChannelList()
 	self:refreshChatMessageTitle(channelInfo)
 
 	self.needSetBottom = true
+end
+
+function ChatComponent:recordSelectedChatChannel(channelData)
+	local channelType = channelData and channelData.type
+	local isPrivateChatChannel = channelType == pg.game.chat.channelType.Player or channelType == pg.game.chat.channelType.Group
+
+	if not isPrivateChatChannel then
+		return
+	end
+
+	local channelId = channelData.channelId or channelData.playerId
+
+	pg.game.chat:setLastSelectedChatChannelId(channelId)
+end
+
+function ChatComponent:refreshNoDisturbingState()
+	local hasSelectedChannel = self.curSelectedChannelType ~= nil and self.curSelectedChannelId ~= nil
+	local isNoDisturbing = hasSelectedChannel and pg.game.chat:checkChannelSettingStateById(self.curSelectedChannelId, pg.game.chat.settingType.Mute)
+
+	self.view.noDisturbingUWidget:SetActive(isNoDisturbing == true)
 end
 
 function ChatComponent:refreshChannelTip(channelType, shouldShowChannelTip, shouldResetChannelTip)
@@ -1451,7 +1479,7 @@ function ChatComponent:handlePrivateChannelSelectedChanged(uList)
 	return shouldShowChannelTip
 end
 
-function ChatComponent:refreshChannelList(curTab, selection)
+function ChatComponent:refreshChannelList(curTab, selection, shouldLocate)
 	self.channelListData = self.model:getTabChannelListData(curTab)
 
 	local isConsoleFamily = pg.global.platform:isConsoleFamily()
@@ -1482,7 +1510,10 @@ function ChatComponent:refreshChannelList(curTab, selection)
 		local selectItemIndex = selectedChannelIndex - 1
 
 		self.view.channelListUList:SelectItem(selectItemIndex, false)
-		self.view.channelListUList:GoToIndex(selectItemIndex, true)
+
+		if shouldLocate ~= false then
+			self.view.channelListUList:GoToIndex(selectItemIndex, true)
+		end
 
 		if isConsoleFamily then
 			self.isRefreshingChannelListSelection = false
@@ -1511,6 +1542,9 @@ function ChatComponent:refreshChannelList(curTab, selection)
 
 		self.curSelectedChannelId = -1
 		self.curSelectedChannelType = nil
+
+		self:refreshNoDisturbingState()
+		self.view.layoutIconUWidget:SetActive(false)
 	end
 end
 
@@ -2486,9 +2520,9 @@ function ChatComponent:initBottomExpandPanel()
 		},
 		{
 			checkShowFunc = "checkFriendCardShow",
-			icon = "$UI_Img_ChatPanel_Pet_Crad.png",
 			func = "showFriendCardPanel",
 			label = "FRIEND_CARD",
+			icon = "$UI_Img_ChatPanel_Pet_Crad.png",
 			channelTypes = {
 				pg.game.chat.channelType.Friend,
 				pg.game.chat.channelType.Team,
@@ -3021,6 +3055,10 @@ function ChatComponent:setChannelSettingStateById(isOn, settingType)
 	local newValue = isOn and 1 or 0
 
 	pg.global.prefsCacheUtils:setInt(keyId, newValue)
+
+	if settingType == pg.game.chat.settingType.Mute then
+		self:refreshNoDisturbingState()
+	end
 end
 
 function ChatComponent:checkChannelSettingStateById(settingType)

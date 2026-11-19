@@ -7,7 +7,9 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local EventWorldRacingData = require("Data.event_world_racing_data")
+local WorldRacingTrackData = require("Data.world_racing_track_data")
 local MessageName = require("Const.MessageName")
+local AudioConst = require("Const.AudioConst")
 local NoticeDef = require("Common.NoticeDef")
 local WorldRacingBuffChooseCtrl = Class.LightClass("WorldRacingBuffChooseCtrl", UICtrl)
 
@@ -39,6 +41,14 @@ function WorldRacingBuffChooseCtrl:onOpen(info)
 
 	self.pendingBuffId = nil
 	self.buffList = nil
+	self.trackId = info and info.trackId
+
+	if not self.trackId or not WorldRacingTrackData[self.trackId] then
+		logger:error("onOpen: table=world_racing_track_data, id=%s, field=trackId, config not found", tostring(self.trackId))
+		self:dismiss()
+
+		return
+	end
 
 	local phase = info and info.eventPhase
 	local activityConfig = EventWorldRacingData[phase]
@@ -60,8 +70,10 @@ function WorldRacingBuffChooseCtrl:onOpen(info)
 
 	self.selectedBuffId = self.buffList[1].buffId
 
+	local equippedBuffId = ClientActivityUtils.getWorldRaceSelectedBuffId(self.trackId)
+
 	for _, entry in ipairs(self.buffList) do
-		if entry.buffId == pg.me.racingSelectedBuffId then
+		if entry.buffId == equippedBuffId then
 			self.selectedBuffId = entry.buffId
 
 			break
@@ -70,6 +82,7 @@ function WorldRacingBuffChooseCtrl:onOpen(info)
 
 	ClientTextUtils.setText(self.view.tMPUSDFText, pg.getGameString("OPEN_WORLD_RACING_BUFF_TITLE"))
 	ClientTextUtils.setText(self.view.selectTitleUBaseText, pg.getGameString("OPEN_WORLD_RACING_BUFF_TITLE_SELECT"))
+	ClientTextUtils.setText(self.view.titleUBaseText, pg.getGameString("OPEN_WORLD_RACING_BUFF_EQUIPPED"))
 	self.view.listTabUList.gameObject:SetActiveEx(false)
 	self.view.btnInfoUButton.gameObject:SetActiveEx(false)
 	self.view.listBuffUList:SetList(self.buffList)
@@ -87,13 +100,29 @@ function WorldRacingBuffChooseCtrl:addListener()
 
 	function self.view.listBuffUList.luaRenderItem(button, index, data)
 		self:renderBuffItem(button, data)
+
+		if self.selectedBuffId == data.buffId then
+			self.selectedBuffIndex = index
+		end
 	end
 
 	function self.view.listBuffUList.luaClick(button, data)
+		pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_SELECT_BUFF)
+
 		self.selectedBuffId = data.buffId
 
 		button:InvokeCallback(CS.XGUI.EInvokeTime.User1)
 		self:refreshBuffState()
+	end
+
+	function self.view.listBuffUList.luaFinishRender()
+		if pg.game.input:isUsingGamepad() then
+			local _, selectedBuff = self.view.listBuffUList:TryGetChildAt(self.selectedBuffIndex)
+
+			if selectedBuff then
+				pg.global.navMgr:FocusItem(selectedBuff)
+			end
+		end
 	end
 end
 
@@ -115,7 +144,7 @@ function WorldRacingBuffChooseCtrl:refreshBuffItemState(button, data)
 
 	local objectReference = button:GetComponent("ObjectReference")
 
-	objectReference:GetRefValue("equippedPanelRectTransform").gameObject:SetActiveEx(data.buffId == pg.me.racingSelectedBuffId)
+	objectReference:GetRefValue("equippedPanelRectTransform").gameObject:SetActiveEx(data.buffId == ClientActivityUtils.getWorldRaceSelectedBuffId(self.trackId))
 end
 
 function WorldRacingBuffChooseCtrl:refreshBuffState()
@@ -123,17 +152,15 @@ function WorldRacingBuffChooseCtrl:refreshBuffState()
 		return
 	end
 
-	if self.pendingBuffId == pg.me.racingSelectedBuffId then
-		self.pendingBuffId = nil
-	end
-
-	local equipped = self.selectedBuffId == pg.me.racingSelectedBuffId
+	local equipped = self.selectedBuffId == ClientActivityUtils.getWorldRaceSelectedBuffId(self.trackId)
 	local canEquip = not equipped and self.pendingBuffId == nil and ActivityUtils.activityBaseCheck(ClientActivityUtils.getWorldRaceActivity()) == NoticeDef.SUCCESS
 
 	ClientTextUtils.setText(self.view.confirmNameUBaseText, pg.getGameString(equipped and "OPEN_WORLD_RACING_BUFF_EQUIPPED" or "OPEN_WORLD_RACING_BUFF_EQUIP"))
 
 	self.view.btnConfirmUButton.interactable = canEquip
 	self.view.btnConfirmUButton.visualInteractable = canEquip
+
+	self.view.widget:TryChangePage("State", equipped and 1 or 0)
 
 	for index, data in ipairs(self.buffList) do
 		if self.selectedBuffId == data.buffId then
@@ -158,16 +185,21 @@ function WorldRacingBuffChooseCtrl:confirmBuff()
 	self.pendingBuffId = self.selectedBuffId
 
 	self:refreshBuffState()
-	pg.me:selectWorldRaceBuff(self.selectedBuffId)
+	pg.me:selectWorldRaceBuff(self.trackId, self.selectedBuffId)
 end
 
-function WorldRacingBuffChooseCtrl:onSelectBuffResult(buffId, errno)
-	if self.pendingBuffId ~= buffId then
+function WorldRacingBuffChooseCtrl:onSelectBuffResult(result)
+	if result.trackId ~= self.trackId or self.pendingBuffId ~= result.buffId then
 		return
 	end
 
-	if errno ~= NoticeDef.SUCCESS then
-		self.pendingBuffId = nil
+	self.pendingBuffId = nil
+
+	if result.errno == NoticeDef.SUCCESS then
+		pg.game.audio:playEvent(AudioConst.EVENT_WORLD_RACING_EQUIP_BUFF)
+		self:dismiss()
+
+		return
 	end
 
 	self:refreshBuffState()

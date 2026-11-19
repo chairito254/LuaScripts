@@ -26,7 +26,7 @@ function AimSenseUIComponent:initView()
 		end
 	end
 
-	self.uWidget:SetActive(self.senseVisible or false)
+	self:refreshComponentVisible()
 end
 
 function AimSenseUIComponent:onEnterAimSense()
@@ -41,8 +41,16 @@ end
 function AimSenseUIComponent:setSenseVisible(value)
 	self.senseVisible = value
 
-	if self.uWidget then
-		self.uWidget:SetActive(value)
+	if value then
+		self:tryShow()
+	end
+
+	self:refreshComponentVisible()
+end
+
+function AimSenseUIComponent:refreshComponentVisible()
+	if self.uWidget and NotNil(self.uWidget) then
+		self.uWidget:SetActive(self._visible and self.senseVisible or false)
 	end
 end
 

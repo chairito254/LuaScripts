@@ -5,6 +5,7 @@ local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local PhotoFuncLightingUIComponent = Class.LightClass("PhotoFuncLightingUIComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local LightingData = require("Data.photo_lighting_data")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local HotkeyConst = require("Const.HotkeyConst")
@@ -17,8 +18,8 @@ local Utils = require("Common.Utils.Utils")
 local playerLight = "Alight01"
 
 PhotoFuncLightingUIComponent.LightMode = {
-	Custom = 2,
-	Character = 1
+	Character = 1,
+	Custom = 2
 }
 PhotoFuncLightingUIComponent.LightModeTabs = {
 	{
@@ -36,14 +37,14 @@ PhotoFuncLightingUIComponent.CameraParamTipType = {
 
 local AssetsId2Param = {
 	[802101] = {
-		maxValue = 1.3,
 		minValue = 0.2,
-		defaultValue = 0.6
+		defaultValue = 0.6,
+		maxValue = 1.3
 	},
 	[802102] = {
-		maxValue = 3,
 		minValue = 0,
-		defaultValue = 1.5
+		defaultValue = 1.5,
+		maxValue = 3
 	}
 }
 
@@ -188,7 +189,7 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 			local iconUImage = objectReference:GetRefValue("iconUImage")
 			local textNameUBaseText = objectReference:GetRefValue("textNameUBaseText")
 
-			iconUImage.url = data.iconUrl or ""
+			iconUImage.url = LuaUIUtils.getConditionConvertedImage(data.iconUrl) or ""
 
 			ClientTextUtils.setText(textNameUBaseText, data.name)
 			button:TryChangePage("Lock", 2)
@@ -218,7 +219,7 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 		local objectReference = button:GetComponent("ObjectReference")
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 
-		iconUImage.url = data.icon or data.iconUrl
+		iconUImage.url = LuaUIUtils.getConditionConvertedImage(data.icon or data.iconUrl)
 
 		local isUnLock = PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.Lighting, data.assetsId)
 		local itemPath = PhotographyAssetRedDotUtils.getItemPath(PhotographyAssetRedDotUtils.AssetType.Lighting, nil, data.assetsId)
@@ -311,9 +312,6 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 		self.sliderUSlider.value = self.defaultValue
 	end
 
-	self:bindHotKey(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadDPadUp, function()
-		self.btnResetUButton:OnClickSimulate()
-	end, nil, self.btnResetUButton.gameObject)
 	self:bindHotKey(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLT, nil, function()
 		self.sliderUSlider.normalizedValue = self.sliderUSlider.normalizedValue - 0.03
 	end, self.sliderUSlider.gameObject)
@@ -346,8 +344,8 @@ function PhotoFuncLightingUIComponent:refreshUI()
 
 		local listData = {
 			{
-				assetsId = -1,
-				tIndex = 1
+				tIndex = 1,
+				assetsId = -1
 			}
 		}
 
@@ -498,8 +496,8 @@ end
 function PhotoFuncLightingUIComponent:buildCustomLightList()
 	local listData = {
 		{
-			customNone = true,
-			tIndex = 1
+			tIndex = 1,
+			customNone = true
 		}
 	}
 	local count = tonumber(pg.me.photoLightSchemeCount) or 0

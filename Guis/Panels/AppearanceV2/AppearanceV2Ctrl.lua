@@ -18,14 +18,28 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local HotkeyConst = require("Const.HotkeyConst")
 local Const = require("Common.Const.Const")
+local CommonSwitch = require("Common.CommonSwitch")
 local RightInfoComponent = require("Guis.Panels.AppearanceV2.Component.Common.RightInfoComponent")
 local FuncMenuListData = require("Data.func_menu_list_data")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local ClientUtils = require("Utils.ClientUtils")
+local TriggerConst = require("Common.Const.TriggerConst")
 local Object = CS.UnityEngine.Object
 local APPEARANCE_CLOSE_TWEEN_ID = LuaUIUtils.TweenId("appearanceClose")
+local OPEN_TYPE_TO_PAGE = {
+	Design = "workShopHome",
+	Pet = "pet",
+	Photo = "photoStudioEdit",
+	Player = "player"
+}
+local APPEARANCE_TAP_TYPE = {
+	pet = 2,
+	workShopHome = 3,
+	player = 1,
+	photoStudioEdit = 4
+}
 
 AppearanceV2Ctrl.messages = {
 	[MessageName.ON_PRESET_SAVE] = {
@@ -84,7 +98,6 @@ function AppearanceV2Ctrl:onCreate(info)
 
 	self:initComponents()
 
-	self.enterPage = info.enterPage or "player"
 	self.selectSuitOnOpen = info.selectSuitOnOpen
 	self.closeCallback = info.closeCallback
 	self.vitalityPhase = info.phase
@@ -130,6 +143,7 @@ function AppearanceV2Ctrl:addListener()
 
 				self.view.rootUComponent:TryChangePage("Tab", data.controller)
 				self:onTabClicked(data.componentName)
+				pg.me:tryClientTrigger(TriggerConst.TRIGGER_TARGET_APPEARANCE_TAP, APPEARANCE_TAP_TYPE[data.componentName], 1)
 			end)
 
 			return
@@ -137,6 +151,7 @@ function AppearanceV2Ctrl:addListener()
 
 		self.view.rootUComponent:TryChangePage("Tab", data.controller)
 		self:onTabClicked(data.componentName)
+		pg.me:tryClientTrigger(TriggerConst.TRIGGER_TARGET_APPEARANCE_TAP, APPEARANCE_TAP_TYPE[data.componentName], 1)
 	end
 
 	LuaUIUtils.setTopCurrencyItemList(self.view.currencyUList, UIConst.UI_ID_APPEARANCE_V2)
@@ -210,6 +225,8 @@ function AppearanceV2Ctrl:onOpen(info)
 
 	UICtrl.onOpen(self, info)
 
+	info = info or {}
+	self.enterPage = OPEN_TYPE_TO_PAGE[info.openType] or info.enterPage or "player"
 	self.enterPhotographyStudioUid = info and info.photographyStudioUid
 
 	if self.enterPage == "photoStudioEdit" and not PhotographyStudioUtils.checkFunctionEnabled(true) then
@@ -229,16 +246,22 @@ function AppearanceV2Ctrl:onOpen(info)
 
 	self.view.titleTabUList:SetList(titleTabList)
 
+	local enterTabIndex = 1
+
 	for index, tabInfo in ipairs(titleTabList) do
 		if self.enterPage == tabInfo.componentName then
-			local res, tabBtn = self.view.titleTabUList:TryGetChildAt(index - 1)
-
-			if res then
-				tabBtn:OnClickSimulate()
-			end
+			enterTabIndex = index
 
 			break
 		end
+	end
+
+	self.enterPage = titleTabList[enterTabIndex].componentName
+
+	local res, tabBtn = self.view.titleTabUList:TryGetChildAt(enterTabIndex - 1)
+
+	if res then
+		tabBtn:OnClickSimulate()
 	end
 
 	self:trySelectSuitOnOpen()
@@ -343,6 +366,14 @@ function AppearanceV2Ctrl:onVisibleChange(visible)
 	end
 end
 
+function AppearanceV2Ctrl:setFootprintEffectVisible(visible)
+	local playerComponent = self.components and self.components.player
+
+	if playerComponent then
+		playerComponent:setFootprintEffectVisible(visible)
+	end
+end
+
 function AppearanceV2Ctrl:onTabClicked(componentName)
 	self.avatarScene:setPhotographyStudioCharactersVisible(componentName == "photoStudioEdit")
 
@@ -365,6 +396,44 @@ function AppearanceV2Ctrl:onTabClicked(componentName)
 
 	self.curComponent:onEnterPage()
 	self:refreshConsoleBarState()
+end
+
+function AppearanceV2Ctrl:openFaceTab(category, slotId)
+	if not CommonSwitch.APPEARANCE_FACE or not self:checkUIOpen() or self:checkUIClosing() then
+		return
+	end
+
+	local playerComponent = self.components and self.components.player
+
+	if not playerComponent then
+		return
+	end
+
+	if self.curComponent ~= playerComponent then
+		local titleTabList = self.view.titleTabUList
+
+		for index = 0, titleTabList.itemCount - 1 do
+			if titleTabList:GetData(index).componentName == "player" then
+				local found, button = titleTabList:TryGetChildAt(index)
+
+				if found then
+					button:OnClickSimulate()
+				end
+
+				break
+			end
+		end
+	end
+
+	if self.curComponent == playerComponent then
+		local faceComponent = playerComponent.components.face
+
+		playerComponent:focusTab(faceComponent.TEXT_KEY.FACE_TAB)
+
+		if category and faceComponent.selectPresetCategory then
+			faceComponent:selectPresetCategory(category, slotId)
+		end
+	end
 end
 
 function AppearanceV2Ctrl:close()

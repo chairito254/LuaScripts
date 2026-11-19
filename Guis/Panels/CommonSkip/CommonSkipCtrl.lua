@@ -13,6 +13,7 @@ local UICtrl = require("Guis.UICtrl")
 local DialogueGraphUtils = require("GameApp.DialogueGraph.DialogueGraphUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local CommonSkipCtrl = Class.LightClass("CommonSkipCtrl", UICtrl)
+local DialogueReviewLog = require("GameApp.Communication.DialogueReviewLog")
 
 CommonSkipCtrl.SpeedMax = 3
 CommonSkipCtrl.messages = {
@@ -115,7 +116,7 @@ function CommonSkipCtrl:addListener()
 	function self.view.btnLogUButton.luaClick()
 		self:hide()
 		self.cmd:pause()
-		pg.game.communication:openDialogReview(function()
+		DialogueReviewLog.openDialogReview(function()
 			self:show()
 			self.cmd:resume()
 		end)
@@ -174,6 +175,7 @@ function CommonSkipCtrl:onInit()
 
 	self:onPlaybackStateChange(playState)
 	self:onPlaybackPremissionChange(DialogueGraphConst.PLAYBACK_PERMISSION.SKIP)
+	LuaUIUtils.setUIViewVisible(self.view.btnLogUButton, pg.game.dialogue:inMode())
 end
 
 function CommonSkipCtrl:changeSpeed()

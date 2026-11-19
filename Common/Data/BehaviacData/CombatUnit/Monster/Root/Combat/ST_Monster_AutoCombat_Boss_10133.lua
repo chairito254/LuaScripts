@@ -4,71 +4,71 @@ local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10133 = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10133",
-		version = 95,
+		agenttype = "PuppetAgent",
+		version = 96,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				value = "0",
+				name = "tSkill_ComboAttack",
 				const = 0,
-				name = "tSkill_ComboAttack"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "ability_11331110",
 				const = 0,
-				name = "ability_11331110"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "ability_11331520",
 				const = 0,
-				name = "ability_11331520"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "ability_11339901",
 				const = 0,
-				name = "ability_11339901"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "float",
-				value = "0",
+				name = "skillStopDist",
 				const = 0,
-				name = "skillStopDist"
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "tPlayer",
 				const = 0,
-				name = "tPlayer"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "ability_11331410",
 				const = 0,
-				name = "ability_11331410"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "11331410_Count",
 				const = 0,
-				name = "11331410_Count"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "ability_11331200",
 				const = 0,
-				name = "ability_11331200"
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
+				name = "ability_11331300",
 				const = 0,
-				name = "ability_11331300"
+				value = "0",
+				type = "int"
 			}
 		},
 		attachments = {},
@@ -111,7 +111,7 @@ local ST_Monster_AutoCombat_Boss_10133 = {
 									func = "removeBuff",
 									params = {
 										{
-											const = 10011
+											const = 1001101
 										}
 									}
 								}

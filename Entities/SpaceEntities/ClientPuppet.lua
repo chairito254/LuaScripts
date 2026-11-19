@@ -285,8 +285,8 @@ function ClientPuppet:onEnterScene()
 
 	if self:inBreak() then
 		facade:SendMessageCommand(MessageName.BREAK_STATE_CHANGE, {
-			isBreak = true,
 			isInit = true,
+			isBreak = true,
 			ent = self
 		})
 	end
@@ -334,6 +334,7 @@ end
 
 function ClientPuppet:refreshModel(configData, extraData)
 	local modelView = self.eModel.modelModelView
+	local bodySize = 1
 	local result, realPrefabResID = AvatarUtils.refreshNPCModelData(configData)
 
 	if result then
@@ -350,11 +351,14 @@ function ClientPuppet:refreshModel(configData, extraData)
 			if presetKey then
 				modelView.modelInfo:ParseAvatarRuntimeData(presetKey)
 				modelView.modelInfo:ParseToModelInfo()
+
+				bodySize = modelView.modelInfo:GetBodySize()
 			end
 		end
 	end
 
 	self:postComponentMethod("Event_BeforeRefreshModels", modelView)
+	self:setModelScale(ClientConst.MODEL_SCALE_KEY.AVATAR, bodySize)
 	ClientModelUtils.refreshModels(self, modelView)
 
 	if Utils.isElite(self) or Utils.isBoss(self) then

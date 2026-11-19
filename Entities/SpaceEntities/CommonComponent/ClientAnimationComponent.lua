@@ -5,6 +5,7 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
 local PlayableTransitionType = CS.FunPlus.WorldX.Animations.PlayableTransitionType
 local PlayableReplayMode = CS.FunPlus.WorldX.Animations.PlayableReplayMode
+local RootMotionType = CS.FunPlus.WorldX.Animations.RootMotionType
 local PlayableComponent = CS.FunPlus.WorldX.Entities.Components.PlayableComponent
 local PlayableConst = require("Common.Const.PlayableConst")
 local Utils = require("Common.Utils.Utils")
@@ -63,6 +64,7 @@ function ClientAnimationComponent:onAnimBaseLayerStateChanged(tagMasks, animKey)
 	self.animKey = animKey
 
 	if Utils.isPet(self) or Utils.isHomePet(self) then
+		self:refreshSwimDashRootMotion(animKey)
 		self:restoreVehicleBodyMountReport()
 	end
 
@@ -71,6 +73,36 @@ function ClientAnimationComponent:onAnimBaseLayerStateChanged(tagMasks, animKey)
 	end
 
 	self:refreshSprintEff()
+end
+
+function ClientAnimationComponent:refreshSwimDashRootMotion(animKey)
+	local oldState = self.swimDashPlayableState
+
+	if not oldState and animKey ~= PlayableConst.Swim_Dash then
+		return
+	end
+
+	local state = self:getCurrentPlayableState(PlayableConst.AnimationLayer.HUMAN_LAYER_BASE)
+
+	self.swimDashPlayableState = nil
+
+	if oldState and oldState ~= state and oldState.Key == PlayableConst.Swim_Dash and not oldState.IsPlaying then
+		oldState:OverrideMotionType(RootMotionType.None)
+	end
+
+	if animKey == PlayableConst.Swim_Dash and state and state.Key == PlayableConst.Swim_Dash then
+		state:OverrideMotionType(RootMotionType.Unknown)
+
+		self.swimDashPlayableState = state
+	end
+end
+
+function ClientAnimationComponent:onSkeletonUnloaded()
+	self.swimDashPlayableState = nil
+end
+
+function ClientAnimationComponent:destroy()
+	self.swimDashPlayableState = nil
 end
 
 function ClientAnimationComponent:onSkeletonLoaded()
@@ -890,7 +922,7 @@ function ClientAnimationComponent:buildVehicleMountAttachInfo(vehicle, attachDat
 	return {
 		isPhysics = false,
 		offset = attachData.offset,
-		rotate = attachData.rotationOffset,
+		rotate = attachData.rotate,
 		actorId = vehicle.actorId,
 		targetHP = attachData.seatHP,
 		selfHP = passengerMountData and passengerMountData.bone or attachData.passengerHP,

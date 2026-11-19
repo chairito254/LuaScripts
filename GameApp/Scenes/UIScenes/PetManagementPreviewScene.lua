@@ -9,9 +9,9 @@ local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
 local AntialiasingMode = {
+	NONE = 0,
 	TAA = 2,
-	FSR = 1,
-	NONE = 0
+	FSR = 1
 }
 
 function PetManagementPreviewScene:onStart(param)
@@ -93,7 +93,7 @@ function PetManagementPreviewScene:waitEntityModelLoaded(entity)
 	end
 end
 
-function PetManagementPreviewScene:refreshPetJewelry(entity, petId, refreshNow)
+function PetManagementPreviewScene:refreshPetJewelry(entity, petId)
 	local request = {}
 
 	self.petJewelryRefreshRequest = request
@@ -116,7 +116,7 @@ function PetManagementPreviewScene:refreshPetJewelry(entity, petId, refreshNow)
 
 	if not PetJewelryOssCache.isReady() then
 		PetJewelryOssCache.ensureLoaded(refresh)
-	elseif refreshNow then
+	else
 		refresh()
 	end
 end
@@ -129,7 +129,7 @@ function PetManagementPreviewScene:previewPet(petId, force)
 	transmogKey = string.format("%s_%s_%s", transmogKey, pet and pet.gender or 0, pet and pet.shinyEffectReplace or "")
 
 	if petId and self.curPetId == petId and self.curTransmogKey == transmogKey and not force then
-		self:refreshPetJewelry(self.curEntity, petId, true)
+		self:refreshPetJewelry(self.curEntity, petId)
 
 		return
 	end
@@ -161,7 +161,7 @@ function PetManagementPreviewScene:previewPet(petId, force)
 		self.curTransmogKey = transmogKey
 
 		self:waitEntityModelLoaded(entity)
-		self:refreshPetJewelry(entity, petId, false)
+		self:refreshPetJewelry(entity, petId)
 	end, extraData)
 end
 
@@ -194,7 +194,9 @@ function PetManagementPreviewScene:previewPetByTId(petTId, force, transmogScheme
 		useTemplateFallback = true,
 		useTransmogScheme = true,
 		petInfo = petInfo,
-		transmogScheme = transmogScheme
+		transmogScheme = transmogScheme,
+		appearanceData = petInfo and petInfo.appearanceData,
+		useTempJewelrySnapshot = petInfo and petInfo.appearanceData ~= nil
 	}
 
 	PetManagementDataHelper.previewPetModel(petTId, self.petPosTransform, function(entity)

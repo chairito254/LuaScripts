@@ -8,6 +8,8 @@ local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local GameEventData = require("Data.game_event_data")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
+local Time = require("Core.Common.Time")
 local ClientPlayerActivityComponent = class.Component("ClientPlayerActivityComponent")
 
 function ClientPlayerActivityComponent:ctor()
@@ -21,11 +23,45 @@ function ClientPlayerActivityComponent:init(avtDict)
 	self._bpLastGear = activityBattlePass and activityBattlePass.bpGear or 0
 	self._bpLastUnlockCycleReward = activityBattlePass and activityBattlePass.unlockCycleReward or 0
 
+	self:scheduleWorldRaceTrackNewRefresh()
+
 	return true
 end
 
 function ClientPlayerActivityComponent:destroy()
-	return
+	if self._worldRaceTrackNewTimer then
+		self:removeTimer(self._worldRaceTrackNewTimer)
+
+		self._worldRaceTrackNewTimer = nil
+	end
+end
+
+function ClientPlayerActivityComponent:scheduleWorldRaceTrackNewRefresh()
+	if self._worldRaceTrackNewTimer then
+		self:removeTimer(self._worldRaceTrackNewTimer)
+
+		self._worldRaceTrackNewTimer = nil
+	end
+
+	local base = self.activityOpenWorldRacing and self.activityOpenWorldRacing.activityBase
+
+	if self ~= pg.me or not base or base.activityId == 0 then
+		return
+	end
+
+	ClientActivityUtils.refreshWorldRaceTrackNewRedDotState(base.activityId)
+
+	local nextTime = ClientActivityUtils.getWorldRaceNextTrackNewTime(base.activityId)
+
+	if nextTime then
+		self._worldRaceTrackNewTimer = self:addTimer(math.max(1, nextTime - Time.secondCache), CallbackHandler(self, "onWorldRaceTrackNewTime"))
+	end
+end
+
+function ClientPlayerActivityComponent:onWorldRaceTrackNewTime()
+	self._worldRaceTrackNewTimer = nil
+
+	self:scheduleWorldRaceTrackNewRefresh()
 end
 
 function ClientPlayerActivityComponent:on_activityBattlePass_changed(oldV, newV)
@@ -125,6 +161,7 @@ function ClientPlayerActivityComponent:_refreshFishingCaptureBossTopLogoDeadStat
 end
 
 function ClientPlayerActivityComponent:on_activityOpenWorldRacing_activityBase_changed(oldV, newV)
+	self:scheduleWorldRaceTrackNewRefresh()
 	facade:sendMsgToUI(MessageName.EVENT_REFRESH_TAB_LIST)
 	facade:sendMsgToUI(MessageName.EVENT_CUR_PAGE_REFRESH)
 	facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)

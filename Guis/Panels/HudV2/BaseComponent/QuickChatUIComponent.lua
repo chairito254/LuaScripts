@@ -52,10 +52,12 @@ function QuickChatIUIComponent:initView()
 		self:leaveSimpleChatMode()
 
 		local hasDungeonTeamInfo = pg.me:hasDungeonTeamInfo()
+		local isInTeamRoom = pg.global.ui:checkUIOpen(UIConst.UI_ID_TEAM_ROOM)
 
-		if hasDungeonTeamInfo then
+		if hasDungeonTeamInfo or isInTeamRoom then
 			local openParam = {
 				preferRewardMail = true,
+				forceTeamChannel = true,
 				initTab = pg.game.chat.tabType.Notice,
 				initChannelType = pg.game.chat.channelType.Team
 			}
@@ -267,6 +269,8 @@ function QuickChatIUIComponent:switchQuickChatState(isQuickChat)
 	if pg.global.ui.hudV2 and pg.global.ui.hudV2.RD.interactGesture then
 		pg.global.ui.hudV2.RD.interactGesture:closeEmoticonPanel()
 	end
+
+	pg.global.ui.tips:refreshShortCutKey()
 end
 
 function QuickChatIUIComponent:refreshBtnChatAnim(isPlaying)

@@ -8,6 +8,7 @@ local TimerManager = require("Core.Timer.TimerManager")
 local GlobalData = require("Core.Client.GlobalData")
 local Utils = require("Common.Utils.Utils")
 local AIUtils = require("Common.Utils.AIUtils")
+local AiConst = require("Common.Const.AiConst")
 local ClientSpaceBase = require("Core.Client.ClientSpaceBase")
 local Time = require("Core.Common.Time")
 local ProjectileManager = require("Common.Ability.Projectile.ProjectileManager")
@@ -907,9 +908,12 @@ end
 function ClientSpace:updateTile()
 	if pg.pawn and not EnableBotTest then
 		local pawnPos = pg.pawn:getPosition()
-		local _, tileX, tileZ = Utils.getSpaceTile(self.sceneId, pawnPos.x, pawnPos.z)
 
-		self:move(tileX, tileZ)
+		if pawnPos ~= nil then
+			local _, tileX, tileZ = Utils.getSpaceTile(self.sceneId, pawnPos.x, pawnPos.z)
+
+			self:move(tileX, tileZ)
+		end
 	end
 end
 
@@ -1181,11 +1185,11 @@ function ClientSpace:RPC_SC_OnSpaceAuthorityIdChanged(authorityId)
 	self.authorityId = authorityId
 end
 
-function ClientSpace:remoteSyncAIAction(globalId, methodName, params)
-	local ent = pg.getEntityByGlobalId(globalId)
+function ClientSpace:remoteSyncAIAction(actorId, methodIndex, params)
+	local ent = pg.getEntityByActorId(actorId)
 
-	if ent and ent.authority == Const.AUTHORITY_MASTER then
-		self:serverSpaceMsgNoGC("RPC_CS_RemoteSyncAIAction", globalId, methodName, params)
+	if ent and ent.space == self and ent.authority == Const.AUTHORITY_MASTER then
+		self:serverSpaceMsgNoGC("RPC_CS_RemoteSyncAIAction", actorId, methodIndex, params)
 	end
 end
 
@@ -1197,10 +1201,16 @@ function ClientSpace:RPC_SC_CallCustomEvent(entityId, eventName, params)
 	end
 end
 
-function ClientSpace:RPC_SC_RemoteSyncAIAction(globalId, methodName, params)
-	local ent = pg.getEntityByGlobalId(globalId)
+function ClientSpace:RPC_SC_RemoteSyncAIAction(actorId, methodIndex, params)
+	local methodName = AiConst.RemoteSyncAIActionName[methodIndex]
 
-	if ent and ent.simulateAIAction and not Utils.checkIsAuthorityMaster(ent) then
+	if not methodName then
+		return
+	end
+
+	local ent = pg.getEntityByActorId(actorId)
+
+	if ent and ent.space == self and ent.simulateAIAction and not Utils.checkIsAuthorityMaster(ent) then
 		ent:simulateAIAction(methodName, params)
 	end
 end

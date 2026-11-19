@@ -15,13 +15,17 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local Time = require("Core.Common.Time")
 local Utils = require("Common.Utils.Utils")
 local UIConst = require("Const.UIConst")
-local ActivateTasksData = require("Data.activate_tasks_data")
 local CustomTriggerData = require("Data.custom_trigger_data")
 local EventTaskData = require("Data.event_task_data")
 local ItemSourceData = require("Data.item_source_data")
 local WorldRacingTrackData = require("Data.world_racing_track_data")
 local WorldRacingLimitedRewardCtrl = Class.LightClass("WorldRacingLimitedRewardCtrl", UICtrl)
 local TITLE_TEXT_KEY = "OPEN_WORLD_RACING_LIMITED_REWARD"
+local REWARD_TAB = ClientActivityUtils.WORLD_RACE_REWARD_TAB
+local TAB_TEXT_KEYS = {
+	[REWARD_TAB.WEEKLY] = "OPEN_WORLD_RACING_WEEKLY_TASK",
+	[REWARD_TAB.ACHIEVEMENT] = "OPEN_WORLD_RACING_ACHIEVEMENT_TASK"
+}
 local MODE_ORDER = {
 	WorldRaceDungeonConst.MODE.SINGLE,
 	WorldRaceDungeonConst.MODE.MULTI
@@ -30,20 +34,20 @@ local MODE_TEXT_KEYS = {
 	[WorldRaceDungeonConst.MODE.SINGLE] = "OPEN_WORLD_RACING_SINGLE_MODE",
 	[WorldRaceDungeonConst.MODE.MULTI] = "OPEN_WORLD_RACING_MULTI_MODE"
 }
-local PROGRESS_TASK_TYPES = {
-	[ActivityConst.ActivityTaskSubType.WordRacingTask_SingleProgess] = true,
-	[ActivityConst.ActivityTaskSubType.WordRacingTask_MultiProgess] = true
-}
 local COMPLEX_ARG_NONE = 0
 local COMPLEX_ARG_RATING = 1
 local COMPLEX_ARG_RANK = 2
+local COMPLEX_ARG_DURATION = 3
 local TRACK_TRIGGER_COMPLEX_ARGS = {
 	[TriggerConst.TRIGGER_TARGET_TRACK_COMPLETE_RACE_COUNT] = COMPLEX_ARG_NONE,
+	[TriggerConst.TRIGGER_TARGET_TRACK_PET_COMPLETE_RACE_COUNT] = COMPLEX_ARG_DURATION,
+	[TriggerConst.TRIGGER_TARGET_TRACK_PET_ELEMENT_COMPLETE_RACE_COUNT] = COMPLEX_ARG_DURATION,
 	[TriggerConst.TRIGGER_TARGET_TRACK_RATING_COUNT] = COMPLEX_ARG_RATING,
 	[TriggerConst.TRIGGER_TARGET_TRACK_SURPRISE_EVENT_COUNT] = COMPLEX_ARG_NONE,
 	[TriggerConst.TRIGGER_TARGET_TRACK_TOP_RANK_COUNT] = COMPLEX_ARG_RANK,
 	[TriggerConst.TRIGGER_TARGET_RACING_TRANS_THUNDER] = COMPLEX_ARG_NONE,
-	[TriggerConst.TRIGGER_TARGET_SCENE_CONTROL_PET_ADD_BUFF] = COMPLEX_ARG_NONE
+	[TriggerConst.TRIGGER_TARGET_SCENE_CONTROL_PET_ADD_BUFF] = COMPLEX_ARG_NONE,
+	[TriggerConst.TRIGGER_TARGET_UNLOCK_DIALOGUE_GRAPH_SCENE] = COMPLEX_ARG_NONE
 }
 local STATE_PAGE_GO = 0
 local STATE_PAGE_GOT = 1
@@ -69,6 +73,10 @@ WorldRacingLimitedRewardCtrl.messages = {
 	[MessageName.EVENT_TASK_STATE_CHANGE] = {
 		"refreshDataAndView",
 		true
+	},
+	[MessageName.NOTIFY_ACTIVITY_DAY_UPDATED] = {
+		"refreshDataAndView",
+		true
 	}
 }
 
@@ -84,26 +92,44 @@ function WorldRacingLimitedRewardCtrl:onOpen(info)
 		return
 	end
 
+	self.selectedTabIndex = REWARD_TAB.WEEKLY
 	self.selectedModeIndex = 1
 	self.configErrorKey = nil
+	self.weeklyResetTime = ClientActivityUtils.getWorldRaceNextWeeklyResetTime()
 
 	ClientTextUtils.setText(self.view.titleUBaseText, pg.getGameString(TITLE_TEXT_KEY))
 	self:refreshData()
 
+	for _, tabData in ipairs(self.tabList) do
+		if ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId, nil, tabData.tab) == RedDotConst.RedDotStyle.REWARD then
+			self.selectedTabIndex = tabData.tab
+
+			break
+		end
+	end
+
 	for index, modeData in ipairs(self.modeList) do
-		if ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId, modeData.mode) == RedDotConst.RedDotStyle.REWARD then
+		if ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId, modeData.mode, REWARD_TAB.ACHIEVEMENT) == RedDotConst.RedDotStyle.REWARD then
 			self.selectedModeIndex = index
 
 			break
 		end
 	end
 
-	self:refreshSelectedMode()
+	self:refreshSelectedTab()
 	self:killTimer(self.taskOpenStateTimerId)
 
 	self.taskOpenStateTimerId = self:startTimer(function()
 		self:refreshTaskOpenState()
 	end, 1, true)
+end
+
+function WorldRacingLimitedRewardCtrl:onVisibleChange(visible)
+	UICtrl.onVisibleChange(self, visible)
+
+	if visible then
+		self:refreshDataAndView()
+	end
 end
 
 function WorldRacingLimitedRewardCtrl:addListener()
@@ -112,6 +138,10 @@ function WorldRacingLimitedRewardCtrl:addListener()
 	end
 
 	function self.view.tabListUList.luaRenderItem(button, index, data)
+		self:renderRewardTab(button, data)
+	end
+
+	function self.view.modeTabListUList.luaRenderItem(button, index, data)
 		self:renderModeTab(button, data)
 	end
 
@@ -141,7 +171,7 @@ function WorldRacingLimitedRewardCtrl:getComplexArgText(triggerInfo)
 		return RATING_TEXTS[triggerInfo.complexValue] or ""
 	end
 
-	if complexArgType == COMPLEX_ARG_RANK then
+	if complexArgType == COMPLEX_ARG_RANK or complexArgType == COMPLEX_ARG_DURATION then
 		return triggerInfo.complexValue and tostring(triggerInfo.complexValue) or ""
 	end
 
@@ -161,7 +191,7 @@ function WorldRacingLimitedRewardCtrl:getTaskTriggerInfo(taskInfo, taskCfg)
 
 	local trigger, trackId, complexArg = TriggerConst.getTriggerInfo(condition)
 
-	if not trigger or not PROGRESS_TASK_TYPES[taskCfg.actSubTaskType] and TRACK_TRIGGER_COMPLEX_ARGS[trigger] == nil then
+	if not trigger or TRACK_TRIGGER_COMPLEX_ARGS[trigger] == nil then
 		logger:error("getTaskTriggerInfo: table=custom_trigger_data, id=%s, field=condition[1][1], unsupported trigger=%s, taskId=%s", tostring(conditionId), tostring(condition[TriggerConst.CUSTOM_TRIGGER_NAME_POS]), tostring(taskInfo.taskId))
 
 		return nil
@@ -177,7 +207,7 @@ function WorldRacingLimitedRewardCtrl:getTaskTriggerInfo(taskInfo, taskCfg)
 
 	local complexValue
 
-	if trigger == TriggerConst.TRIGGER_TARGET_SCENE_CONTROL_PET_ADD_BUFF then
+	if trigger == TriggerConst.TRIGGER_TARGET_SCENE_CONTROL_PET_ADD_BUFF or trigger == TriggerConst.TRIGGER_TARGET_UNLOCK_DIALOGUE_GRAPH_SCENE then
 		local sceneId = tonumber(trackId)
 
 		trackId = taskCfg.param
@@ -196,10 +226,46 @@ function WorldRacingLimitedRewardCtrl:getTaskTriggerInfo(taskInfo, taskCfg)
 			return nil
 		end
 
-		complexValue = tonumber(complexArg)
+		local isDialogue = trigger == TriggerConst.TRIGGER_TARGET_UNLOCK_DIALOGUE_GRAPH_SCENE
+
+		if isDialogue then
+			if not Utils.isTable(complexArg) then
+				logger:error("getTaskTriggerInfo: table=custom_trigger_data, id=%s, field=condition[1][3], dialogue id/branch array is required", tostring(conditionId))
+
+				return nil
+			end
+
+			complexValue = tonumber(complexArg[1])
+		else
+			complexValue = tonumber(complexArg)
+		end
 
 		if not complexValue or complexValue <= 0 or complexValue % 1 ~= 0 then
-			logger:error("getTaskTriggerInfo: table=custom_trigger_data, id=%s, field=condition[1][3], positive integer Buff id is required, value=%s", tostring(conditionId), tostring(complexArg))
+			logger:error("getTaskTriggerInfo: table=custom_trigger_data, id=%s, field=condition[1][3], positive integer Buff/dialogue id is required, value=%s", tostring(conditionId), tostring(complexArg))
+
+			return nil
+		end
+
+		if isDialogue and complexArg[2] ~= nil then
+			local branch = tonumber(complexArg[2])
+
+			if not branch or branch < 0 or branch % 1 ~= 0 then
+				logger:error("getTaskTriggerInfo: table=custom_trigger_data, id=%s, field=condition[1][3][2], non-negative integer dialogue branch is required, value=%s", tostring(conditionId), tostring(complexArg[2]))
+
+				return nil
+			end
+		end
+	elseif TRACK_TRIGGER_COMPLEX_ARGS[trigger] == COMPLEX_ARG_DURATION then
+		if not Utils.isTable(complexArg) then
+			logger:error("getTaskTriggerInfo: table=custom_trigger_data, id=%s, field=condition[1][3], {petFamilyId/elementName, requiredSeconds} array is required", tostring(conditionId))
+
+			return nil
+		end
+
+		complexValue = complexArg[2]
+
+		if type(complexValue) ~= "number" or complexValue < 0 or complexValue ~= complexValue or complexValue == math.huge then
+			logger:error("getTaskTriggerInfo: table=custom_trigger_data, id=%s, field=condition[1][3][2], finite non-negative usage seconds are required, value=%s", tostring(conditionId), tostring(complexValue))
 
 			return nil
 		end
@@ -234,17 +300,16 @@ end
 
 function WorldRacingLimitedRewardCtrl:getTaskDesText(taskInfo)
 	local taskDes = pg.getLocalizationText(taskInfo.taskDes)
-
-	if PROGRESS_TASK_TYPES[taskInfo.taskSubType] then
-		return pg.getFormatText(taskDes, taskInfo.progress, taskInfo.target)
-	end
-
 	local triggerInfo = taskInfo.triggerInfo
 
 	return pg.getFormatText(taskDes, taskInfo.target or triggerInfo.targetCount, self:getTrackName(triggerInfo.trackId), self:getComplexArgText(triggerInfo))
 end
 
 function WorldRacingLimitedRewardCtrl:getTaskOpenTime(taskInfo)
+	if taskInfo.rewardTab == REWARD_TAB.WEEKLY or taskInfo.trackId == TriggerConst.TRIGGER_ID_ANY or ActivityUtils.getForceOprActivityOpen(self.eventId) == true then
+		return 0
+	end
+
 	local trackConfig = WorldRacingTrackData[taskInfo.trackId]
 
 	if not trackConfig then
@@ -265,92 +330,114 @@ function WorldRacingLimitedRewardCtrl:getTaskOpenTime(taskInfo)
 end
 
 function WorldRacingLimitedRewardCtrl:refreshData()
-	local activateTaskCfg = ActivateTasksData[self.eventId]
-	local taskGroupIds = activateTaskCfg and activateTaskCfg.foreverTaskGroup
+	self.tabList = {}
+	self.modeList = {}
 
-	if not taskGroupIds or #taskGroupIds == 0 then
-		logger:error("refreshData: foreverTaskGroup is missing, eventId=%s", tostring(self.eventId))
+	local taskGroups = ClientActivityUtils.getWorldRaceRewardTaskGroups(self.eventId)
 
-		self.modeList = {}
-
+	if not taskGroups then
 		return
 	end
 
 	local configErrors = {}
 	local modeDataMap = {}
+	local tabList = {}
 
-	for _, taskGroupId in ipairs(taskGroupIds) do
-		for _, taskInfo in ipairs(ClientActivityUtils.getTaskInfoList(taskGroupId, true)) do
+	for tab = REWARD_TAB.WEEKLY, REWARD_TAB.ACHIEVEMENT do
+		tabList[tab] = {
+			completedCount = 0,
+			tab = tab,
+			textKey = TAB_TEXT_KEYS[tab],
+			taskList = {}
+		}
+	end
+
+	for _, taskGroup in ipairs(taskGroups) do
+		local taskIds = ActivityUtils.getActTaskIdsByGroupId(taskGroup.taskGroupId)
+
+		if #taskIds == 0 then
+			logger:error("refreshData: table=event_task_map_group_data, id=%s, field=taskIds, task group is empty, eventId=%s", tostring(taskGroup.taskGroupId), tostring(self.eventId))
+
+			return
+		end
+
+		local taskInfoList = ClientActivityUtils.getTaskInfoList(taskGroup.taskGroupId, true)
+
+		if #taskInfoList ~= #taskIds then
+			logger:error("refreshData: table=event_task_map_group_data, id=%s, field=taskIds, referenced event_task_data entries are missing, eventId=%s", tostring(taskGroup.taskGroupId), tostring(self.eventId))
+
+			return
+		end
+
+		for _, taskInfo in ipairs(taskInfoList) do
 			local taskCfg = EventTaskData[taskInfo.taskId]
-			local mode = taskCfg and ClientActivityUtils.WORLD_RACE_TASK_MODES[taskCfg.actSubTaskType]
+			local mode = ClientActivityUtils.getWorldRaceRewardTaskMode(taskInfo.taskId, taskCfg, taskGroup.taskType)
 
-			if taskCfg and not mode then
-				configErrors[#configErrors + 1] = string.format("%s:subType=%s", tostring(taskInfo.taskId), tostring(taskCfg.actSubTaskType))
-			elseif taskCfg then
-				taskInfo.taskGroupId = taskGroupId
+			if mode == nil then
+				return
+			elseif mode ~= false then
+				taskInfo.taskGroupId = taskGroup.taskGroupId
 				taskInfo.taskSubType = taskCfg.actSubTaskType
+				taskInfo.rewardTab = taskGroup.tab
+				taskInfo.mode = mode
 				taskInfo.triggerInfo = self:getTaskTriggerInfo(taskInfo, taskCfg)
 
 				if not taskInfo.triggerInfo then
-					self.modeList = {}
-
-					self:reportConfigErrors(configErrors)
-
 					return
 				end
 
-				taskInfo.trackId = taskInfo.triggerInfo and taskInfo.triggerInfo.trackId
+				taskInfo.trackId = taskInfo.triggerInfo.trackId
+				taskInfo.openTime = self:getTaskOpenTime(taskInfo)
 
-				if not PROGRESS_TASK_TYPES[taskInfo.taskSubType] then
-					taskInfo.openTime = self:getTaskOpenTime(taskInfo)
-
-					if not taskInfo.openTime then
-						self.modeList = {}
-
-						return
-					end
+				if not taskInfo.openTime then
+					return
 				end
 
 				taskInfo.progress, taskInfo.target = self:getTaskProgress(taskInfo, taskCfg)
 
 				self:collectTaskConfigError(taskInfo, mode, configErrors)
 
-				local modeData = modeDataMap[mode]
+				local tabData = tabList[taskGroup.tab]
 
-				if not modeData then
-					modeData = {
-						completedCount = 0,
-						mode = mode,
-						textKey = MODE_TEXT_KEYS[mode],
-						taskList = {}
-					}
-					modeDataMap[mode] = modeData
+				tabData.taskList[#tabData.taskList + 1] = taskInfo
+
+				if taskInfo.taskState ~= ActivityConst.TaskState.UnFinished then
+					tabData.completedCount = tabData.completedCount + 1
 				end
 
-				if PROGRESS_TASK_TYPES[taskInfo.taskSubType] then
-					modeData.progressTask = taskInfo
-				else
-					modeData.taskList[#modeData.taskList + 1] = taskInfo
+				if taskGroup.tab == REWARD_TAB.ACHIEVEMENT then
+					local modeData = modeDataMap[mode]
 
-					if taskInfo.taskState ~= ActivityConst.TaskState.UnFinished then
-						modeData.completedCount = modeData.completedCount + 1
+					if not modeData then
+						modeData = {
+							mode = mode,
+							textKey = MODE_TEXT_KEYS[mode],
+							taskList = {}
+						}
+						modeDataMap[mode] = modeData
 					end
+
+					modeData.taskList[#modeData.taskList + 1] = taskInfo
 				end
 			end
 		end
 	end
 
-	self.modeList = {}
+	for _, tabData in ipairs(tabList) do
+		tabData.taskCount = #tabData.taskList
+	end
 
 	for _, mode in ipairs(MODE_ORDER) do
 		local modeData = modeDataMap[mode]
 
 		if modeData then
-			modeData.taskCount = #modeData.taskList
 			modeData.modeIndex = #self.modeList + 1
+			modeData.tIndex = mode == WorldRaceDungeonConst.MODE.SINGLE and 0 or 1
 			self.modeList[#self.modeList + 1] = modeData
 		end
 	end
+
+	self.tabList = tabList
 
 	if self.selectedModeIndex > #self.modeList then
 		self.selectedModeIndex = 1
@@ -373,10 +460,6 @@ function WorldRacingLimitedRewardCtrl:collectTaskConfigError(taskInfo, mode, con
 		return
 	end
 
-	if PROGRESS_TASK_TYPES[taskInfo.taskSubType] then
-		return
-	end
-
 	local complexArgType = TRACK_TRIGGER_COMPLEX_ARGS[triggerInfo.trigger]
 
 	if complexArgType == nil then
@@ -385,10 +468,12 @@ function WorldRacingLimitedRewardCtrl:collectTaskConfigError(taskInfo, mode, con
 		return
 	end
 
-	local trackConfig = triggerInfo.trackId and WorldRacingTrackData[triggerInfo.trackId]
+	if taskInfo.rewardTab == REWARD_TAB.ACHIEVEMENT and triggerInfo.trackId ~= TriggerConst.TRIGGER_ID_ANY then
+		local trackConfig = triggerInfo.trackId and WorldRacingTrackData[triggerInfo.trackId]
 
-	if not trackConfig or trackConfig.trackType ~= mode then
-		configErrors[#configErrors + 1] = string.format("%s:trackId=%s", taskId, tostring(triggerInfo.trackId))
+		if not trackConfig or trackConfig.trackType ~= mode then
+			configErrors[#configErrors + 1] = string.format("%s:trackId=%s", taskId, tostring(triggerInfo.trackId))
+		end
 	end
 
 	if complexArgType ~= COMPLEX_ARG_NONE and self:getComplexArgText(triggerInfo) == "" then
@@ -415,8 +500,10 @@ function WorldRacingLimitedRewardCtrl:refreshDataAndView()
 		return
 	end
 
+	self.weeklyResetTime = ClientActivityUtils.getWorldRaceNextWeeklyResetTime()
+
 	self:refreshData()
-	self:refreshSelectedMode()
+	self:refreshSelectedTab()
 end
 
 function WorldRacingLimitedRewardCtrl:getTaskStatePage(taskInfo)
@@ -446,27 +533,59 @@ function WorldRacingLimitedRewardCtrl:compareTaskOrder(a, b)
 	return a.taskId < b.taskId
 end
 
-function WorldRacingLimitedRewardCtrl:refreshSelectedMode()
-	local modeData = self.modeList[self.selectedModeIndex]
+function WorldRacingLimitedRewardCtrl:refreshSelectedTab()
+	local tabData = self.tabList[self.selectedTabIndex]
 
-	if not modeData then
-		self.view.tabListUList:SetList({})
-		self.view.taskListUList:SetList({})
-		self.view.summaryUButton:SetActive(false)
+	self.view.tabListUList:SetList(self.tabList)
+	self.view.weeklyResetUCountDown:Stop()
+	self.view.weeklyResetUWidget:SetActive(tabData ~= nil and self.selectedTabIndex == REWARD_TAB.WEEKLY)
+	self.view.modeTabUComponent:SetActive(tabData ~= nil and self.selectedTabIndex == REWARD_TAB.ACHIEVEMENT)
+
+	if not tabData then
+		self.view.modeTabListUList:SetList({})
+		self:refreshTaskList({})
 
 		return
 	end
 
-	for _, taskInfo in ipairs(modeData.taskList) do
+	self.view.rootUComponent:TryChangePage("Page", self.selectedTabIndex - 1)
+
+	if self.selectedTabIndex == REWARD_TAB.WEEKLY then
+		self.view.weeklyResetUCountDown.formatText = pg.getGameString("RANK_RESET_COUNTDOWN")
+
+		self.view.weeklyResetUCountDown:Play(self.weeklyResetTime - Time.secondCache)
+		self:refreshTaskList(tabData.taskList)
+		self:markWeeklyTasksViewed()
+	else
+		self:refreshSelectedMode()
+	end
+end
+
+function WorldRacingLimitedRewardCtrl:markWeeklyTasksViewed()
+	if self.selectedTabIndex == REWARD_TAB.WEEKLY and self:checkUIShow() then
+		ClientActivityUtils.clearWorldRaceWeeklyNew(self.eventId)
+	end
+end
+
+function WorldRacingLimitedRewardCtrl:refreshSelectedMode()
+	self.view.modeTabListUList:SetList(self.modeList)
+
+	local modeData = self.modeList[self.selectedModeIndex]
+
+	self:refreshTaskList(modeData and modeData.taskList or {})
+end
+
+function WorldRacingLimitedRewardCtrl:refreshTaskList(taskList)
+	self.selectedTaskList = taskList
+
+	for _, taskInfo in ipairs(taskList) do
 		taskInfo.statePage = self:getTaskStatePage(taskInfo)
 	end
 
-	table.sort(modeData.taskList, function(a, b)
+	table.sort(taskList, function(a, b)
 		return self:compareTaskOrder(a, b)
 	end)
-	self.view.tabListUList:SetList(self.modeList)
-	self.view.taskListUList:SetList(modeData.taskList)
-	self:refreshSummary(modeData.progressTask)
+	self.view.taskListUList:SetList(taskList)
 end
 
 function WorldRacingLimitedRewardCtrl:refreshTaskLockTime(button, taskInfo)
@@ -479,16 +598,27 @@ function WorldRacingLimitedRewardCtrl:refreshTaskLockTime(button, taskInfo)
 end
 
 function WorldRacingLimitedRewardCtrl:refreshTaskOpenState()
-	local modeData = self.modeList[self.selectedModeIndex]
+	local nextResetTime = ClientActivityUtils.getWorldRaceNextWeeklyResetTime()
 
-	if not modeData then
+	if nextResetTime ~= self.weeklyResetTime then
+		self.weeklyResetTime = nextResetTime
+
+		self:refreshDataAndView()
+		ClientActivityUtils.refreshWorldRaceRewardRedDotState(self.eventId)
+	end
+
+	if not self.selectedTaskList then
 		return
 	end
 
-	for index, taskInfo in ipairs(modeData.taskList) do
+	if self.tabList[self.selectedTabIndex] then
+		self:markWeeklyTasksViewed()
+	end
+
+	for index, taskInfo in ipairs(self.selectedTaskList) do
 		if taskInfo.statePage == STATE_PAGE_LOCKED then
 			if Time.secondCache >= taskInfo.openTime then
-				self:refreshSelectedMode()
+				self:refreshSelectedTab()
 
 				return
 			end
@@ -502,42 +632,7 @@ function WorldRacingLimitedRewardCtrl:refreshTaskOpenState()
 	end
 end
 
-function WorldRacingLimitedRewardCtrl:refreshSummary(taskInfo)
-	self.view.summaryUButton:SetActive(taskInfo ~= nil)
-
-	if not taskInfo then
-		return
-	end
-
-	ClientTextUtils.setText(self.view.summaryTitleUBaseText, self:getTaskDesText(taskInfo))
-	ClientTextUtils.setText(self.view.summaryProgressUBaseText, string.format("%d/%d", taskInfo.progress, taskInfo.target))
-
-	self.view.summaryProgressUImage.fillAmount = taskInfo.target > 0 and math.min(taskInfo.progress / taskInfo.target, 1) or 0
-
-	local received = taskInfo.taskState == ActivityConst.TaskState.Received or taskInfo.taskState == ActivityConst.TaskState.Received_SendMail
-	local canReceive = taskInfo.taskState == ActivityConst.TaskState.Finihed_CanRecv
-	local mode = self.modeList[self.selectedModeIndex].mode
-
-	function self.view.summaryRewardListUList.luaRenderItem(button, index, data)
-		LuaUIUtils.renderRewardItem(button, data)
-
-		local treePath = string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_PROGRESS_REWARD, self.eventId, mode, taskInfo.taskId, index)
-
-		pg.global.setRedDot(treePath, button, canReceive, RedDotConst.RedDotStyle.REWARD)
-	end
-
-	self.view.summaryRewardListUList:SetList(LuaUIUtils.getRewardItemByDropId(taskInfo.taskAward, received, canReceive))
-
-	self.view.summaryUButton.luaClick = nil
-
-	if canReceive then
-		function self.view.summaryUButton.luaClick()
-			pg.me:reqActReceiveGroupTaskReward(taskInfo.taskGroupId, self.eventId)
-		end
-	end
-end
-
-function WorldRacingLimitedRewardCtrl:renderModeTab(button, data)
+function WorldRacingLimitedRewardCtrl:renderRewardTab(button, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local nameUBaseText = objectReference:GetRefValue("txtNameUBaseText")
 	local progressUBaseText = objectReference:GetRefValue("txtProgressUBaseText")
@@ -545,10 +640,34 @@ function WorldRacingLimitedRewardCtrl:renderModeTab(button, data)
 	ClientTextUtils.setText(nameUBaseText, pg.getGameString(data.textKey))
 	ClientTextUtils.setText(progressUBaseText, string.format("%d/%d", data.completedCount, data.taskCount))
 
+	local treePath = string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_REWARD_TAB, self.eventId, data.tab)
+
+	pg.global.setPreViewRedDot(treePath, button, function()
+		return ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId, nil, data.tab)
+	end)
+	button:SetSelected(data.tab == self.selectedTabIndex)
+
+	function button.luaClick()
+		if self.selectedTabIndex == data.tab then
+			return
+		end
+
+		self.selectedTabIndex = data.tab
+
+		self:refreshSelectedTab()
+	end
+end
+
+function WorldRacingLimitedRewardCtrl:renderModeTab(button, data)
+	local objectReference = button:GetComponent("ObjectReference")
+	local nameUBaseText = objectReference:GetRefValue("txtNameUBaseText")
+
+	ClientTextUtils.setText(nameUBaseText, pg.getGameString(data.textKey))
+
 	local treePath = string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_MODE_TAB, self.eventId, data.mode)
 
 	pg.global.setPreViewRedDot(treePath, button, function()
-		return ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId, data.mode)
+		return ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId, data.mode, REWARD_TAB.ACHIEVEMENT)
 	end)
 	button:SetSelected(data.modeIndex == self.selectedModeIndex)
 
@@ -621,8 +740,13 @@ function WorldRacingLimitedRewardCtrl:renderTaskItem(button, data)
 
 	rewardListUList:SetList(LuaUIUtils.getRewardItemByDropId(data.taskAward, received, canReceive))
 
-	local mode = ClientActivityUtils.WORLD_RACE_TASK_MODES[data.taskSubType]
-	local treePath = string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_TASK, self.eventId, mode, data.taskId)
+	local treePath
+
+	if data.rewardTab == REWARD_TAB.WEEKLY then
+		treePath = string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_WEEKLY_TASK, self.eventId, data.taskId)
+	else
+		treePath = string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_TASK, self.eventId, data.mode, data.taskId)
+	end
 
 	pg.global.setRedDot(treePath, receiveUButton, canReceive, RedDotConst.RedDotStyle.REWARD)
 end
@@ -652,6 +776,7 @@ function WorldRacingLimitedRewardCtrl:onDestroy()
 
 	self.taskOpenStateTimerId = nil
 
+	self.view.weeklyResetUCountDown:Stop()
 	UICtrl.onDestroy(self)
 end
 

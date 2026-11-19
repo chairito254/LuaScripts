@@ -14,10 +14,11 @@ local SysConfigData = require("Data.sys_config_data")
 local ItemData = require("Data.item_data")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local PlayerForbidConst = require("Common.Const.PlayerForbidConst")
+local PLAYER_NAME_CHANGE_COOLDOWN_SECONDS = 5
 local EditType = {
-	Remark = 1,
 	Name = 0,
-	GroupName = 2
+	GroupName = 2,
+	Remark = 1
 }
 
 local function getPlainInputText(text)
@@ -26,6 +27,12 @@ end
 
 function ChangeNameCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+
+	local confirmObjectReference = self.view.btnConfirmUButton:GetComponent("ObjectReference")
+
+	if confirmObjectReference then
+		self.confirmButtonText = confirmObjectReference:GetRefValue("txtNameUText")
+	end
 
 	self.info = info or {}
 	self.editType = self.info.editType or EditType.Name
@@ -150,6 +157,10 @@ function ChangeNameCtrl:addListener()
 end
 
 function ChangeNameCtrl:onConfirmButtonClick()
+	if self.editType == EditType.Name and self.playerNameChangeCooldownTimer ~= nil then
+		return
+	end
+
 	if not self:normalizeInputText() then
 		return
 	end
@@ -188,6 +199,10 @@ function ChangeNameCtrl:changeChatGroupName()
 end
 
 function ChangeNameCtrl:changePlayerName()
+	if self.playerNameChangeCooldownTimer ~= nil then
+		return
+	end
+
 	self.newArgs = self.newArgs or self.view.inputFieldUTMPInputField.text
 
 	if LuaUIUtils.checkFeatureForbid(PlayerForbidConst.PLAYER_SWITCH.CHANGE_PLAYER_NAME) then
@@ -224,7 +239,42 @@ function ChangeNameCtrl:changePlayerName()
 		-- block empty
 	end
 
+	self:startPlayerNameChangeCooldown()
 	pg.me:serverMsg("RPC_CS_ChangePlayerName", self.newArgs, CallbackHandler(self, "changePlayerName"))
+end
+
+function ChangeNameCtrl:updatePlayerNameChangeCooldownView(remainSeconds)
+	self.view.btnConfirmUButton.interactable = remainSeconds <= 0
+
+	if self.confirmButtonText == nil then
+		return
+	end
+
+	local confirmText = pg.getGameString("ENSURE")
+
+	if remainSeconds > 0 then
+		confirmText = pg.getFormatText(pg.getGameString("CHANGENAME_BUTTON_UPDATE"), confirmText, remainSeconds)
+	end
+
+	ClientTextUtils.setText(self.confirmButtonText, confirmText)
+end
+
+function ChangeNameCtrl:startPlayerNameChangeCooldown()
+	self.playerNameChangeCooldownTimer = LuaUIUtils.startCountdown(PLAYER_NAME_CHANGE_COOLDOWN_SECONDS, function(remainSeconds)
+		self:updatePlayerNameChangeCooldownView(remainSeconds)
+	end, function()
+		self.playerNameChangeCooldownTimer = nil
+	end)
+end
+
+function ChangeNameCtrl:onDestroy()
+	if self.playerNameChangeCooldownTimer then
+		LuaUIUtils.stopCountdown(self.playerNameChangeCooldownTimer)
+
+		self.playerNameChangeCooldownTimer = nil
+	end
+
+	UICtrl.onDestroy(self)
 end
 
 function ChangeNameCtrl:createNameResult(errorCode)

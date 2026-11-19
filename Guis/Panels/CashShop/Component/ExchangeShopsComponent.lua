@@ -58,10 +58,6 @@ function ExchangeShopsComponent:addListener()
 end
 
 function ExchangeShopsComponent:refreshPage()
-	if self._groupSwitchEmpty then
-		return
-	end
-
 	local randomShopAvailable = self.ctrl.model:isRandomShopAvailable()
 
 	if self._randomShopAvailable ~= nil and self._randomShopAvailable ~= randomShopAvailable then
@@ -128,7 +124,7 @@ function ExchangeShopsComponent:_onGroupSelected(data)
 end
 
 function ExchangeShopsComponent:isRandomShopPageActive()
-	return not self._groupSwitchEmpty and self._showingRandomShop == true and self._currentGroupId == CashShopConst.ExchangeShopTabType.Random and self.ctrl and self.ctrl.curComponent == self
+	return self._showingRandomShop == true and self._currentGroupId == CashShopConst.ExchangeShopTabType.Random and self.ctrl and self.ctrl.curComponent == self
 end
 
 function ExchangeShopsComponent:exitRandomShopPage()

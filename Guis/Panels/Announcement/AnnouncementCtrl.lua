@@ -67,7 +67,7 @@ function AnnouncementCtrl:onInputDeviceChanged(deviceType)
 end
 
 function AnnouncementCtrl:_bindGamepadScroll(uList)
-	if uList == nil or IsNil(uList.gameObject) then
+	if IsNil(uList) or IsNil(uList.gameObject) then
 		return
 	end
 
@@ -86,7 +86,7 @@ function AnnouncementCtrl:_bindGamepadScroll(uList)
 				logger:info(string.format("[Announcement] right-stick scroll START: delta=(%.2f,%.2f)", self._scrollGamepadDelta.x, self._scrollGamepadDelta.y))
 
 				self._scrollTimer = self:startTimer(function()
-					if uList == nil or IsNil(uList.gameObject) then
+					if IsNil(uList) or IsNil(uList.gameObject) then
 						if self._scrollTimer then
 							self:killTimer(self._scrollTimer)
 
@@ -209,6 +209,9 @@ function AnnouncementCtrl:closePanel()
 end
 
 function AnnouncementCtrl:onShow()
+	self.model:markAnnouncementsViewed()
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.ANNOUNCEMENT)
+
 	local isEmpty = self.model:getCurEmpty()
 
 	self.view.rootCmp:TryChangePage("Empty", isEmpty)

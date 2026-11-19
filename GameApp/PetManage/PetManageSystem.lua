@@ -62,6 +62,10 @@ end
 function PetManageSystem:onInit()
 	PetManageSystem.super.onInit(self)
 
+	if pg.game then
+		pg.game:registerAfterNetworkUpdate(self)
+	end
+
 	self.m_warehouseTickTimerId = self:startTimer(function()
 		if self.petWarehouseManager then
 			self.petWarehouseManager:tick()
@@ -71,6 +75,14 @@ function PetManageSystem:onInit()
 			self:_flushWarehouseChanged()
 		end
 	end, WAREHOUSE_TICK_INTERVAL, true)
+end
+
+function PetManageSystem:afterNetworkUpdate()
+	local requester = self.recycleRequester
+
+	if requester and requester.visualContext then
+		requester:updateVisual()
+	end
 end
 
 function PetManageSystem:clearSeasonCrystalConsumePlan()
@@ -106,6 +118,10 @@ function PetManageSystem:setSeasonCrystalConsumePlan(excludeItemList)
 end
 
 function PetManageSystem:onDestroy()
+	if pg.game then
+		pg.game:unregisterAfterNetworkUpdate(self)
+	end
+
 	self.recycleRequester:clear("destroyed")
 	self.balanceResetRequester:clear("destroyed")
 
@@ -114,8 +130,6 @@ function PetManageSystem:onDestroy()
 
 		self.m_warehouseTickTimerId = nil
 	end
-
-	self.m_warehouseDirtyReason = nil
 
 	if self.petWarehouseManager then
 		self.petWarehouseManager:destroy()
@@ -142,8 +156,6 @@ function PetManageSystem:onBackToLogin()
 	self.recycleRequester:clear("logout")
 	self.balanceResetRequester:clear("logout")
 
-	self.m_warehouseDirtyReason = nil
-
 	if self.petWarehouseManager then
 		self.petWarehouseManager:clear("logout")
 	end
@@ -155,8 +167,6 @@ end
 function PetManageSystem:onClear()
 	self.recycleRequester:clear("cleared")
 	self.balanceResetRequester:clear("cleared")
-
-	self.m_warehouseDirtyReason = nil
 
 	if self.petWarehouseManager then
 		self.petWarehouseManager:clear("cleared")
@@ -244,6 +254,10 @@ function PetManageSystem:onWarehouseChanged(info)
 		self.m_warehouseDirtyReason = info and info.reason or "warehouseChanged"
 	end
 
+	if self:markRecycleVisualChanged(pg.me) then
+		return
+	end
+
 	if self.m_warehouseFlushPending then
 		return
 	end
@@ -255,8 +269,12 @@ function PetManageSystem:onWarehouseChanged(info)
 	end)
 end
 
-function PetManageSystem:_flushWarehouseChanged()
+function PetManageSystem:_flushWarehouseChanged(recycleCommit)
 	self.m_warehouseFlushPending = nil
+
+	if recycleCommit ~= true and self:isRecycleVisualHeld() then
+		return
+	end
 
 	local reason = self.m_warehouseDirtyReason
 
@@ -267,6 +285,11 @@ function PetManageSystem:_flushWarehouseChanged()
 	end
 
 	self.petWarehouseManager:onPlayerDataChanged(reason)
+end
+
+function PetManageSystem:clearWarehouseRefresh()
+	self.m_warehouseFlushPending = nil
+	self.m_warehouseDirtyReason = nil
 end
 
 function PetManageSystem:getMessageBindMap()
@@ -1707,9 +1730,37 @@ function PetManageSystem:onRecyclePetCompleted(player, releasedPetInfos, clientB
 	return self.recycleRequester:onCompleted(player, releasedPetInfos, clientBatch, completedItemDict)
 end
 
-function PetManageSystem:refreshRecyclePetList(player)
-	if player == pg.me and not player.isRecycling then
-		facade:SendMessageCommand(MessageName.ON_RECYCLE_PET, {})
+function PetManageSystem:refreshRecyclePetList(player, reason)
+	self.recycleRequester:queueVisualRefresh(player, reason)
+end
+
+function PetManageSystem:isRecycleVisualHeld()
+	return self.recycleRequester and self.recycleRequester:isVisualHeld() or false
+end
+
+function PetManageSystem:markRecycleVisualChanged(player, kind)
+	return self.recycleRequester and self.recycleRequester:markVisualChanged(player, kind) or false
+end
+
+function PetManageSystem:_replayHeldBoxMessages(boxChanged, sequenceChanged)
+	if boxChanged then
+		facade:SendMessageCommand(MessageName.PET_BOX_MAP_UPDATE, {})
+	end
+
+	if sequenceChanged then
+		facade:SendMessageCommand(MessageName.PET_BOX_MAP_SEQUENCE_UPDATE, {})
+	end
+end
+
+function PetManageSystem:_commitRecyclePetVisual(player, reason)
+	if player == pg.me and not player.destroyed and not player.isRecycling then
+		if reason == "success" then
+			facade:SendMessageCommand(MessageName.ON_RECYCLE_PET, {})
+		else
+			facade:SendMessageCommand(MessageName.PET_RECYCLE_INTERRUPTED, {
+				reason = reason
+			})
+		end
 	end
 end
 

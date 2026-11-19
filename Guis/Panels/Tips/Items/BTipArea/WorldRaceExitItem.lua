@@ -69,6 +69,7 @@ function WorldRaceExitItem:_renderItem(item, data)
 	data.countdownText = objectReference:GetRefValue("textUBaseText")
 	data.exitButton = objectReference:GetRefValue("btnExitUButton")
 
+	local keyUContainer = objectReference:GetRefValue("keyUContainer")
 	local exitText = objectReference:GetRefValue("txtNameUBaseText")
 
 	ClientTextUtils.setText(exitText, pg.getGameString("RACING_EXIT"))
@@ -76,6 +77,9 @@ function WorldRaceExitItem:_renderItem(item, data)
 	function data.exitButton.luaClick()
 		self:_onExitClick()
 	end
+
+	data.exitButton:SetGamepadAction("Raw/GamepadButtonNorth", keyUContainer.gameObject)
+	data.exitButton:SetPCAction("Hud/InteractSouth", keyUContainer.gameObject)
 
 	data.lastRemainSeconds = nil
 

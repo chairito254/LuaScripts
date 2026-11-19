@@ -79,7 +79,10 @@ function PvpInviteItem:refreshItem(item, data)
 	local pInfo = pg.game.chat:getPlayerInfo(data.uid)
 
 	if pInfo then
-		ClientTextUtils.setText(txtContent, string.format(pg.getGameString("PVP_COVENANT_TO_YOU"), LuaUIUtils.getPlayerDisplayName(data.uid, pInfo.playerName, true)))
+		local displayName = LuaUIUtils.getPlayerDisplayName(data.uid, pInfo.playerName)
+		local content = string.format(pg.getGameString("PVP_COVENANT_TO_YOU"), displayName)
+
+		ClientTextUtils.setText(txtContent, content)
 	end
 
 	data.tickLength = data.endTime - Time.secondCache

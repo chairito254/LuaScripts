@@ -178,20 +178,34 @@ function AccessoryPetPresetCtrl:addPetAttachWithJewelryData(entity, modelView, s
 	local attachInfo
 
 	if useOss then
-		attachInfo = PetJewelryOssCache.getSavedTransform(self.curPetId, accessoryId, slotInfo)
+		attachInfo = PetJewelryOssCache.getSavedTransform(self.curPetId, accessoryId, nil)
 	else
 		attachInfo = slotInfo
 	end
 
 	if attachInfo then
-		local localPos = Vector3.New(attachInfo.posX, attachInfo.posY, attachInfo.posZ)
-		local localRot = Vector3.New(attachInfo.rotX, attachInfo.rotY, attachInfo.rotZ)
-		local scale = Vector3.New(attachInfo.scale, attachInfo.scale, attachInfo.scale)
+		local scaleValue = tonumber(attachInfo.scale)
 
-		modelView.modelInfo:AddAttachInfo(cfg.res, instanceId, attachInfo.attachBone, localPos, localRot, scale, false)
-		AppearanceEffectUtils.setPetAccessory(entity, slot, accessoryId, instanceId, cfg.res)
+		if not useOss then
+			local ossInfo = PetJewelryOssCache.get(self.curPetId, accessoryId)
+			local ossScale = ossInfo and tonumber(ossInfo.scale)
 
-		return true
+			if ossScale and ossScale > 0 then
+				scaleValue = ossScale
+			end
+		end
+
+		if scaleValue and scaleValue > 0 then
+			local localPos = Vector3.New(attachInfo.posX, attachInfo.posY, attachInfo.posZ)
+			local localRot = Vector3.New(attachInfo.rotX, attachInfo.rotY, attachInfo.rotZ)
+			local scale = Vector3.New(scaleValue, scaleValue, scaleValue)
+
+			modelView.modelInfo:AddAttachInfo(cfg.res, instanceId, attachInfo.attachBone, localPos, localRot, scale, false)
+			ClientModelUtils.scheduleResetAttachBoneProxy(entity, attachInfo.attachBone)
+			AppearanceEffectUtils.setPetAccessory(entity, slot, accessoryId, instanceId, cfg.res)
+
+			return true
+		end
 	end
 
 	local pInfo = pg.me:getPetInfo(self.curPetId)
@@ -204,7 +218,7 @@ function AccessoryPetPresetCtrl:addPetAttachWithJewelryData(entity, modelView, s
 	end
 
 	if localCfg then
-		ClientModelUtils.addPetAttachInfo(modelView.modelInfo, cfg.res, instanceId, localCfg.attachHp, localCfg.localPosition, localCfg.localRotation, Vector3.New(localCfg.scale, localCfg.scale, localCfg.scale))
+		ClientModelUtils.addPetAttachInfo(modelView.modelInfo, cfg.res, instanceId, localCfg.attachHp, localCfg.localPosition, localCfg.localRotation, Vector3.New(localCfg.scale, localCfg.scale, localCfg.scale), entity)
 		AppearanceEffectUtils.setPetAccessory(entity, slot, accessoryId, instanceId, cfg.res)
 
 		return true

@@ -749,6 +749,8 @@ function InteractGestureUIComponent:handleTabChanged()
 end
 
 function InteractGestureUIComponent:openEmoticonPanel(info)
+	pg.game.social.interactGestureComponent:hideRecommendGesture()
+
 	info = info or self.pendingOpenEmoticonInfo
 	self.pendingOpenEmoticonInfo = nil
 	self.consoleSelectedData = nil

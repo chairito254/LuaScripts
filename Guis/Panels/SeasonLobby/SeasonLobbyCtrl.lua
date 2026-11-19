@@ -513,17 +513,20 @@ function SeasonLobbyCtrl:_checkSeasonActivityOpen()
 end
 
 function SeasonLobbyCtrl:_checkFirstOpen()
-	local seasonId = self.model:getSeasonId()
+	local seasonStageInfo = self.model:getSeasonStageInfo()
 
-	if not seasonId then
+	if not seasonStageInfo then
 		return
 	end
 
-	if self.model:hasOpenedSeasonLobbySeason(seasonId) then
+	local seasonId = seasonStageInfo.seasonId
+	local stageId = seasonStageInfo.stageId
+
+	if self.model:hasOpenedSeasonLobbyStage(seasonId, stageId) then
 		return
 	end
 
-	self.model:recordSeasonLobbySeasonOpened(seasonId)
+	self.model:recordSeasonLobbyStageOpened(seasonId, stageId)
 	pg.global.ui:open(UIConst.UI_ID_SEASON_HEAD_TIPS, nil, nil, function()
 		self:_replayEntryAnimation()
 	end)

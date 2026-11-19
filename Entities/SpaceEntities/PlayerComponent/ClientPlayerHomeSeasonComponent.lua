@@ -5,14 +5,28 @@ local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
 local PropertyTypes = require("Core.PropertySync.PropertyTypes")
 local CallbackHandler = require("Core.Common.CallbackHandler")
+local Utils = require("Common.Utils.Utils")
 local HOME_SEASON_CELEBRATION_INVITE_STATE_ATTRIBUTE = "homeSeasonCelebrationInviteState"
 local ClientPlayerHomeSeasonComponent = class.Component("ClientPlayerHomeSeasonComponent")
+
+function ClientPlayerHomeSeasonComponent:onEnterSpace()
+	self:refreshHomeCampSeasonScene()
+end
+
+function ClientPlayerHomeSeasonComponent:refreshHomeCampSeasonScene()
+	local space = self.space
+
+	if space and space:isHomeCamp() then
+		space:postComponentMethod("refreshHomeSeasonStationScene")
+	end
+end
 
 function ClientPlayerHomeSeasonComponent:notifyHomeSeasonChanged(ov, nv)
 	facade:sendMsgToUI(MessageName.HOME_SEASON_CHANGE, {
 		oldV = ov,
 		newV = nv
 	})
+	self:refreshHomeCampSeasonScene()
 end
 
 function ClientPlayerHomeSeasonComponent:onHomeSeasonId_changed(ov, nv)
@@ -28,6 +42,7 @@ function ClientPlayerHomeSeasonComponent:onHomeSeasonStageId_changed(ov, nv)
 		oldV = ov,
 		newV = nv
 	})
+	self:refreshHomeCampSeasonScene()
 end
 
 function ClientPlayerHomeSeasonComponent:onHomeSeasonOrderList_changed(ov, nv)
@@ -46,6 +61,60 @@ function ClientPlayerHomeSeasonComponent:reqSubmitHomeSeasonOrder(insId, onSucce
 			pg.global.showBubbleMessage(res)
 		end
 	end)
+end
+
+function ClientPlayerHomeSeasonComponent:reqSubmitHomeSeasonConstructionOrder(orderId, callback)
+	self:serverMsg("RPC_CS_SubmitHomeSeasonConstructionOrder", orderId, callback)
+end
+
+function ClientPlayerHomeSeasonComponent:reqRefreshHomeSeasonConstructionOrder(orderId, callback)
+	self:serverMsg("RPC_CS_RefreshHomeSeasonConstructionOrder", orderId, callback)
+end
+
+function ClientPlayerHomeSeasonComponent:reqReceiveHomeSeasonCombinedReward(rewardId, callback)
+	self:serverMsg("RPC_CS_ReceiveHomeSeasonCombinedConstructionReward", rewardId, callback)
+end
+
+function ClientPlayerHomeSeasonComponent:RPC_SC_ReceiveHomeSeasonCombinedConstructionRewardResult(response)
+	local result = response[1]
+
+	if result.flag then
+		self:notifyHomeSeasonStationBuildChanged()
+	else
+		pg.global.showBubbleMessage(result.noticeId or NoticeDef.GET_REWARD_FAIL)
+	end
+end
+
+function ClientPlayerHomeSeasonComponent:RPC_SC_RefreshHomeSeasonConstructionOrdersResult(response)
+	local result = response[1]
+
+	if result.flag then
+		facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_TASK_CHANGED, {
+			refreshState = result.state
+		})
+	else
+		pg.global.showBubbleMessage(NoticeDef.ERROR_INTERACT_EXEC_FAIL)
+	end
+end
+
+function ClientPlayerHomeSeasonComponent:RPC_SC_SubmitHomeSeasonConstructionOrderResult(response)
+	local result = response[1]
+
+	facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_ORDER_RESULT, {
+		isRefresh = false,
+		orderId = result.orderId,
+		response = result
+	})
+end
+
+function ClientPlayerHomeSeasonComponent:RPC_SC_RefreshHomeSeasonConstructionOrderResult(response)
+	local result = response[1]
+
+	facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_ORDER_RESULT, {
+		isRefresh = true,
+		orderId = result.orderId,
+		response = result
+	})
 end
 
 function ClientPlayerHomeSeasonComponent:notifyHomeSeasonProgressChanged()
@@ -189,6 +258,136 @@ end
 
 function ClientPlayerHomeSeasonComponent:reqReceiveHomeSeasonTaskReward(taskId, callback)
 	self:serverMsg("RPC_CS_ReceiveHomeSeasonTaskReward", taskId, callback)
+end
+
+function ClientPlayerHomeSeasonComponent:notifyHomeSeasonBuffChanged()
+	facade:sendMsgToUI(MessageName.HOME_SEASON_BUFF_CHANGE)
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffClaimTs_changed()
+	self:notifyHomeSeasonBuffChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffClaimBuffId_changed()
+	self:notifyHomeSeasonBuffChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffSyncDayKey_changed()
+	self:notifyHomeSeasonBuffChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffStateMap_changed(ov, nv)
+	self:notifyHomeSeasonBuffChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffState_changed(ov, nv, buffId)
+	self:notifyHomeSeasonBuffChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffEffectCount_changed(ov, nv, buffId)
+	self:notifyHomeSeasonBuffChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffTime_changed(ov, nv, buffId)
+	self:notifyHomeSeasonBuffChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffState_added(buffId, state)
+	self:notifyHomeSeasonBuffChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonBuffState_deleted(buffId, state)
+	self:notifyHomeSeasonBuffChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:notifyHomeSeasonStationTaskChanged(taskId)
+	facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_TASK_CHANGED, taskId)
+end
+
+function ClientPlayerHomeSeasonComponent:notifyHomeSeasonStationBuildChanged()
+	facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_BUILD_CHANGED)
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonCampFurnitureConstruction_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonSubmitConstruction_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonConstructionRewardStateMap_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonConstructionRewardState_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonConstructionRewardState_added()
+	self:notifyHomeSeasonStationBuildChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonConstructionRewardState_deleted()
+	self:notifyHomeSeasonStationBuildChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonCombinedRewardStateMap_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonCombinedRewardState_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonCombinedRewardState_added()
+	self:notifyHomeSeasonStationBuildChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonCombinedRewardState_deleted()
+	self:notifyHomeSeasonStationBuildChanged()
+
+	return PropertyTypes.CALLBACK_SWALLOW
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonConstructionState_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonMemberConstructionMap_changed()
+	self:notifyHomeSeasonStationBuildChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonSubmitClaimCount_changed()
+	self:notifyHomeSeasonStationTaskChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonSubmitRefreshCount_changed()
+	self:notifyHomeSeasonStationTaskChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonSubmitNextReceiveTs_changed()
+	self:notifyHomeSeasonStationTaskChanged()
 end
 
 return ClientPlayerHomeSeasonComponent

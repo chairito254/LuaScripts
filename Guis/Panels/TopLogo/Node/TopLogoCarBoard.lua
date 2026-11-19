@@ -39,6 +39,7 @@ function TopLogoCarBoard:findObjects()
 	local objectReference = self.objectReference
 
 	self.txtName = objectReference:GetRefValue("txtName")
+	self.txtName.supportRichText = false
 	self.rootComponent = objectReference:GetComponent("UComponent")
 	self.likedUComponent = objectReference:GetRefValue("likedUComponent")
 	self.likeNum = objectReference:GetRefValue("likeNum")

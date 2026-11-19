@@ -24,6 +24,9 @@ TempPetTeamConst.StrategyConfig = {
 	[Const.PET_TEAM_TYPE_TMP_ROBEGG] = {
 		useTempExplore = false
 	},
+	[Const.PET_TEAM_TYPE_TMP_ROBEGG_PVE] = {
+		useTempExplore = false
+	},
 	[Const.PET_TEAM_TYPE_TMP_PLAYER_DUEL] = {
 		useTempExplore = false
 	}
@@ -33,11 +36,11 @@ TempPetTeamConst.PVP_ROBEGG_GROUPID = 2
 TempPetTeamConst.PVP_BOSSRUSH_GROUPID = 3
 TempPetTeamConst.PVP_PLAYER_DUEL_GROUPID = TempPetTeamConst.PVP_DEFAULT_GROUPID
 TempPetTeamConst.DefaultConfig = {
+	useTempFormation = true,
 	recordCombatState = false,
 	bypassControlLevel = false,
 	forceDefaultCombat = true,
-	useTempExplore = true,
-	useTempFormation = true
+	useTempExplore = true
 }
 
 return TempPetTeamConst

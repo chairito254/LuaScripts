@@ -60,12 +60,12 @@ PetResearchUtils.COUNTRY_START_PAGE_COUNT = 6
 PetResearchUtils.TAB_IDX = {
 	ABILITY = 1,
 	SURVEY = 0,
-	EVOLUTION = 2,
-	TOPIC = 3
+	TOPIC = 3,
+	EVOLUTION = 2
 }
 PetResearchUtils.PET_SHOW_TAB = {
-	FORM = 1,
-	SPECIES = 0
+	SPECIES = 0,
+	FORM = 1
 }
 PetResearchUtils.DEFAULT_AREA_ID = 300001
 PetResearchUtils.COLLECTION_NATION = 1000
@@ -206,6 +206,36 @@ function PetResearchUtils.openBranchSelect(petId, callback, extraInfo)
 		isBranchSelect = true,
 		petId = petId
 	})
+end
+
+local petCatchBlockSet = {}
+
+function PetResearchUtils.isPetDistributedInBlock(petPrototypeId, blockId)
+	if not petPrototypeId or petPrototypeId == 0 or not blockId or blockId == 0 then
+		return false
+	end
+
+	local blockSet = petCatchBlockSet[petPrototypeId]
+
+	if blockSet == nil then
+		local blockIds = PetPrototypeToBlockMap[petPrototypeId]
+
+		if not blockIds then
+			petCatchBlockSet[petPrototypeId] = false
+
+			return false
+		end
+
+		blockSet = {}
+
+		for i = 1, #blockIds do
+			blockSet[blockIds[i]] = true
+		end
+
+		petCatchBlockSet[petPrototypeId] = blockSet
+	end
+
+	return blockSet and blockSet[blockId] == true
 end
 
 function PetResearchUtils.checkFriendCatch(petPrototypeId)
@@ -855,8 +885,8 @@ function PetResearchUtils.getPetResearchFullProgress(templateId)
 
 	if defaultReward then
 		ret.reward = {
-			tIndex = 0,
 			type = 0,
+			tIndex = 0,
 			id = defaultReward[1],
 			num = defaultReward[2]
 		}

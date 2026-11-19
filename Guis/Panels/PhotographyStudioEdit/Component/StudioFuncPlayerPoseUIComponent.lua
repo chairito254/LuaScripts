@@ -243,6 +243,7 @@ function StudioFuncPlayerPoseUIComponent:refreshSelectedPlayerPose()
 	self:refreshTargetPlayerBodyType()
 
 	self.curPlayPlayerPoseId = entity and entity.studioPlayerPoseId
+	self.curPlayPlayerExpressionId = entity and entity.studioPlayerExpressionId
 
 	local config = self.curPlayPlayerPoseId and AppearanceAction[self.curPlayPlayerPoseId]
 
@@ -561,6 +562,7 @@ function StudioFuncPlayerPoseUIComponent:saveToPreset(preset)
 	local selfEntity = self.ctrl:getSelfEntity()
 
 	preset.playerPoseId = selfEntity and selfEntity.studioPlayerPoseId
+	preset.playerExpressionId = selfEntity and selfEntity.studioPlayerExpressionId
 
 	local scene = self:getStudioScene()
 	local entityId = self:getPlayerEntityId(selfEntity)

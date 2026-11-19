@@ -49,7 +49,24 @@ function ClientStudioOrnamentVirtualEntity:onItemModelLoaded()
 	end
 
 	self.eModel:SetTag(CommonConst.COMPONENT_IDX_PHYSX, CommonConst.TAG_ACTOR, self.actorId, 0)
-	self.eModel:EnsureStudioSelectionBoxFromModelBounds(CommonConst.COMPONENT_IDX_PHYSX, 0.1)
+	self:ensureStudioSelectionBox(0.1)
+end
+
+function ClientStudioOrnamentVirtualEntity:ensureStudioSelectionBox(minSize)
+	local eModel = self.eModel
+	local scaleX, scaleY, scaleZ = eModel:GetPositionAgentLocalScaleEx()
+
+	eModel:SetPositionAgentLocalScaleEx(1, 1, 1)
+
+	local ok, result = pcall(eModel.EnsureStudioSelectionBoxFromModelBounds, eModel, CommonConst.COMPONENT_IDX_PHYSX, minSize)
+
+	eModel:SetPositionAgentLocalScaleEx(scaleX, scaleY, scaleZ)
+
+	if not ok then
+		error(result, 0)
+	end
+
+	return result
 end
 
 return ClientStudioOrnamentVirtualEntity

@@ -25,6 +25,14 @@ function ControlPanelItem:pushData(data)
 	end
 end
 
+function ControlPanelItem:onStart()
+	local data = self:firstRunItem()
+
+	if data and data.startTime and Time.realSecondCache < data.endTime then
+		self:initUContainer(data)
+	end
+end
+
 function ControlPanelItem:onUpdate()
 	self:tryPopupItem()
 	self:refreshRemainTime()

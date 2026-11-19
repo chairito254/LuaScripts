@@ -62,32 +62,6 @@ function WorldRaceFinishItem:refreshRemainTime()
 	self:recycleToast(data)
 end
 
-function WorldRaceFinishItem:recycleToast(data, force)
-	if data.removing then
-		return
-	end
-
-	data.removing = true
-
-	local item = self.uContainer.content
-
-	if not force and NotNil(item) and item:CheckHasEvent(CS.XGUI.EInvokeTime.Hide) then
-		item:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.Hide, function()
-			self:destroyContent(data)
-		end)
-	else
-		self:destroyContent(data)
-	end
-end
-
-function WorldRaceFinishItem:destroyContent(data)
-	if self:isQueueEmpty() then
-		self.uContainer:DestroyContent()
-	end
-
-	self:removeItem(data)
-end
-
 function WorldRaceFinishItem:initUContainer(data)
 	if not self.uContainer:CheckURLLoaded() then
 		self.uContainer:LoadDefaultUrlManually(function()
@@ -106,6 +80,18 @@ function WorldRaceFinishItem:renderItem(item, data)
 	if self.txtTimeGlodUBaseText then
 		ClientTextUtils.setText(self.txtTimeGlodUBaseText, pg.getGameString("RACING_REACH_FINISHING_LINE"))
 	end
+
+	self:_playFinishAudio("SFX_WorldRacing_SingleFinish_01")
+end
+
+function WorldRaceFinishItem:_playFinishAudio(eventName)
+	local space = pg.me and pg.me.space
+
+	if not space or not space:isRacingDungeon() then
+		return
+	end
+
+	pg.game.audio:playEvent(eventName)
 end
 
 return WorldRaceFinishItem

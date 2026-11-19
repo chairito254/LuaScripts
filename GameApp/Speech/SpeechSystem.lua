@@ -13,17 +13,18 @@ local UIConst = require("Const.UIConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("GMEManager")
+local NoticeDef = require("Common.NoticeDef")
 local SpeechSystem = Class.LightClass("SpeechSystem", SystemBase)
 local SpeechRoomStateIndex = {
-	Muted = 3,
 	Speaking = 2,
-	InRoom = 1
+	InRoom = 1,
+	Muted = 3
 }
 
 SpeechSystem.AudioPlaySourceType = {
-	ServerDownload = 2,
 	SelfRecord = 1,
-	Unknown = 0
+	Unknown = 0,
+	ServerDownload = 2
 }
 
 function SpeechSystem:toggleMembers(memberSet, uids, stateIndex, forceSet)
@@ -262,23 +263,9 @@ function SpeechSystem:joinSpeechChannel()
 	if hooks and hooks.joinSpeechChannel then
 		hooks.joinSpeechChannel(self)
 	end
-
-	facade:SendMessageCommand(MessageName.SPEECH_ROOM_STATE_CHANGE, {
-		inSpeechRoom = true
-	})
-	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE)
-	pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_SPEECH_SELF_ENTER_CHANNEL"))
 end
 
 function SpeechSystem:quitSpeechChannel()
-	local isInRoom = pg.me and self:checkMemberInRoom(pg.me.uid)
-
-	self:clearSpeechRoomState()
-	facade:SendMessageCommand(MessageName.SPEECH_ROOM_STATE_CHANGE, {
-		inSpeechRoom = false
-	})
-	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE)
-	pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_SPEECH_SELF_EXIT_CHANNEL"))
 	pg.global.ui.tips:refreshShortCutKey()
 end
 
@@ -419,10 +406,6 @@ function SpeechSystem:checkMemberSpeakingVisible(uid)
 end
 
 function SpeechSystem:checkMemberInRoom(uid)
-	if not pg.global.gmeManager:IsRoomEntered() then
-		return false
-	end
-
 	if self.speechRoomMembers[uid] then
 		return self.speechRoomMembers[uid][SpeechRoomStateIndex.InRoom] or false
 	end
@@ -444,6 +427,73 @@ end
 
 function SpeechSystem:getSpeechRoomMembers()
 	return self.speechRoomMembers
+end
+
+function SpeechSystem:updateServerSpeechRoomMembers(roomMembers)
+	roomMembers = roomMembers or {}
+
+	local activeUids = {}
+	local inactiveUids = {}
+	local enteredUids = {}
+	local leftUids = {}
+	local roomMemberKeyMap = {}
+
+	for uid in pairs(roomMembers) do
+		activeUids[#activeUids + 1] = uid
+		roomMemberKeyMap[tostring(uid)] = true
+
+		if not self:checkMemberInRoom(uid) then
+			enteredUids[#enteredUids + 1] = uid
+		end
+	end
+
+	for uid in pairs(self.speechRoomMembers) do
+		if self:checkMemberInRoom(uid) and not roomMemberKeyMap[tostring(uid)] then
+			inactiveUids[#inactiveUids + 1] = uid
+			leftUids[#leftUids + 1] = uid
+		end
+	end
+
+	self:updateSpeechRoomMembers(activeUids, true)
+	self:updateSpeechRoomMembers(inactiveUids, false)
+	facade:SendMessageCommand(MessageName.SPEECH_ROOM_STATE_CHANGE, {
+		inSpeechRoom = roomMembers[pg.me.uid] or false
+	})
+
+	return enteredUids, leftUids
+end
+
+function SpeechSystem:dispatchRtcRoomMemberNotice(enteredUids, leftUids, selfJoined)
+	local selfUid = pg.me and tostring(pg.me.uid)
+	local selfLeft = false
+
+	for _, uid in ipairs(leftUids or {}) do
+		if tostring(uid) == selfUid then
+			selfLeft = true
+
+			break
+		end
+	end
+
+	if selfLeft then
+		pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_SPEECH_SELF_EXIT_CHANNEL"))
+	elseif leftUids and #leftUids > 0 then
+		pg.global.showBubbleMessageById(NoticeDef.RTC_ROOM_MEMBER_LEAVE)
+	end
+
+	if selfJoined then
+		pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_SPEECH_SELF_ENTER_CHANNEL"))
+	elseif enteredUids and #enteredUids > 0 and pg.me and not self:checkMemberInRoom(pg.me.uid) then
+		if pg.global.ui:isFullScreenVisible() then
+			pg.global.ui.tips:showTextTip(pg.getGameString("SOMEONE_ENTER_SPEECH_ROOM"))
+		elseif pg.global.ui:runPlatformByMobile() then
+			pg.global.showBubbleMessageById(NoticeDef.RTC_ROOM_MEMBER_ENTER_MOBILE)
+		else
+			pg.global.showBubbleMessageById(NoticeDef.RTC_ROOM_MEMBER_ENTER)
+		end
+
+		facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_ENTER)
+	end
 end
 
 function SpeechSystem:setCurLocalAudioFile(fileID, filePath, fileSize, duration, text, auditResult)
@@ -642,17 +692,10 @@ function SpeechSystem:handlePlayerVoiceState(button, data)
 
 	btnVoiceUButton.luaClick = nil
 
-	if not self:checkMemberInRoom(pg.me.uid) then
-		button:TryChangePage("ChannelState", data.uid == pg.me.uid and 3 or 0)
-		button:TryChangePage("Voice", 0)
-
-		return
-	end
-
 	local isInSpeechRoom = self:checkMemberInRoom(data.uid)
 
 	if data.uid == pg.me.uid then
-		button:TryChangePage("ChannelState", isInSpeechRoom and 2 or 3)
+		button:TryChangePage("ChannelState", isInSpeechRoom and 0 or 3)
 
 		function btnVoiceUButton.luaClick()
 			pg.global.showBubbleMessageRaw(pg.getGameString("CANNOT_MUTE_MYSELF"))
@@ -701,7 +744,7 @@ function SpeechSystem:bindJoinSpeech(gameObject)
 		end
 
 		if inputInfo.phase == "Performed" then
-			pg.me:joinSpeechChannel({
+			pg.me:operateRtcRoomMember(true, {
 				notifyDenied = true
 			})
 		end

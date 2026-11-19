@@ -1,9 +1,11 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ImpChatMessage.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
+local json = require("json")
 local ChatSystem = require("GameApp.Chat.ChatSystem")
 local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
+local Utils = require("Common.Utils.Utils")
 local RedDotConst = require("Const.RedDotConst")
 local Time = require("Core.Common.Time")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -20,13 +22,12 @@ local UIConst = require("Const.UIConst")
 local HomelandDemoCmdImplement = require("GameApp.CmdSocket.HomelandDemoCmdImplement")
 local HomeSeasonMutationCollectionData = require("Data.home_season_mutation_collection_data")
 local demoChatLogger = require("Core.Log.LoggerManager").getLogger("ImpChatMessage")
-local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 
 ChatSystem.SHARE_REWARD_BLOCK_REASON = {
-	CLAIMED = 3,
-	FINISHED = 2,
 	EXPIRED = 1,
-	DAILY_LIMIT = 4
+	DAILY_LIMIT = 4,
+	CLAIMED = 3,
+	FINISHED = 2
 }
 
 function ChatSystem:getShareRewardBlockReason(shareData, gachaId)
@@ -65,28 +66,6 @@ function ChatSystem:getShareRewardBlockReason(shareData, gachaId)
 	return nil
 end
 
-local function fillTeamInvitePlayerSessionId(extraInfo)
-	if type(extraInfo) ~= "table" then
-		return
-	end
-
-	local inviteInfo = extraInfo[Const.CHAT_EXTRA_TYPE.TeamInvite]
-
-	if type(inviteInfo) ~= "table" or not string.isNilOrEmpty(inviteInfo.psnSessionId) then
-		return
-	end
-
-	if not PlatformBridgeLuaFacade or not PlatformBridgeLuaFacade.GetCurrentPlayerSessionId then
-		return
-	end
-
-	local psnSessionId = PlatformBridgeLuaFacade.GetCurrentPlayerSessionId()
-
-	if not string.isNilOrEmpty(psnSessionId) then
-		inviteInfo.psnSessionId = psnSessionId
-	end
-end
-
 function ChatSystem:sendMessage(originText, messageType, channelType, channelId, extraInfo, blockSwitchChannel)
 	if not CommonSwitch.CHAT then
 		pg.global.showBubbleMessage(NoticeDef.COMMON_SWITCH_CLOSE_TIP)
@@ -111,19 +90,25 @@ function ChatSystem:sendMessage(originText, messageType, channelType, channelId,
 	extraInfo = extraInfo or {}
 	extraInfo[Const.CHAT_EXTRA_TYPE.Language] = pg.game.setting:getLanguage()
 
-	fillTeamInvitePlayerSessionId(extraInfo)
-
-	local newMessageData = {
-		tIndex = pg.game.chat.messageType.SelfPlayer,
+	local isPersistentTip = extraInfo[Const.CHAT_EXTRA_TYPE.Tips] ~= nil
+	local var_2_0 = {
+		tIndex = isPersistentTip and pg.game.chat.messageType.Tips or pg.game.chat.messageType.SelfPlayer,
 		subType = messageType,
 		channelId = channelId,
-		textContent = originText,
-		playerId = pg.me.uid,
-		timeStamp = math.floor(Time.secondCache),
-		extraInfo = extraInfo,
-		channelType = channelType,
-		chatBubble = pg.me.chatBubble
+		textContent = originText
 	}
+
+	if isPersistentTip then
+		-- block empty
+	end
+
+	var_2_0.playerId = pg.me.uid
+	var_2_0.timeStamp = math.floor(Time.secondCache)
+	var_2_0.extraInfo = extraInfo
+	var_2_0.channelType = channelType
+	var_2_0.chatBubble = pg.me.chatBubble
+
+	local newMessageData = var_2_0
 	local text = messageType .. originText
 	local sent = true
 
@@ -375,7 +360,9 @@ function ChatSystem:recvChatHistory(extraParam, result, resp)
 			local buildHistoryCommonMessageData = ChatSystem.buildHistoryCommonMessageData
 
 			for _, message in ipairs(resp.Messages) do
-				if not self:checkBlackList(message.Sender) then
+				local isPersistentTip = message.ExtraInfo and message.ExtraInfo[Const.CHAT_EXTRA_TYPE.Tips] ~= nil
+
+				if isPersistentTip or not self:checkBlackList(message.Sender) then
 					if message.Type == Const.CHAT_TYPE.PRIVATE then
 						local channelId = message.Sender == pg.me.uid and message.Receiver or message.Sender
 						local messageData = buildHistoryCommonMessageData(self, message, channelId, pg.game.chat.channelType.Player)
@@ -571,8 +558,7 @@ end
 function ChatSystem:buildHistoryCommonMessageData(message, channelId, channelType)
 	local isSelfSend = message.Sender == pg.me.uid
 	local messageType, originText = self:getMessageTypeAndOriginText(message.Msg)
-
-	return {
+	local messageData = {
 		tIndex = isSelfSend and self.messageType.SelfPlayer or self.messageType.OtherPlayer,
 		subType = messageType,
 		textContent = originText,
@@ -586,6 +572,15 @@ function ChatSystem:buildHistoryCommonMessageData(message, channelId, channelTyp
 		channelId = channelId,
 		channelType = channelType
 	}
+
+	if message.ExtraInfo and message.ExtraInfo[Const.CHAT_EXTRA_TYPE.Tips] then
+		messageData.tIndex = self.messageType.Tips
+		messageData.subType = self.subMessageType.Text
+		messageData.playerId = nil
+		messageData.textContent = ""
+	end
+
+	return messageData
 end
 
 function ChatSystem:_addNewMessageImpl(messageData, blockSwitchChannel, skipTimeStamp)
@@ -1048,21 +1043,28 @@ function ChatSystem:trySwitchChannel(selectedChannelId)
 end
 
 function ChatSystem:refreshChannelList(playerId)
-	local playerInfo, channelInfo
+	local shouldNotify = false
 
 	for i = 1, #self.channelListData do
-		channelInfo = self.channelListData[i]
+		local channelInfo = self.channelListData[i]
 
-		if channelInfo.playerId == playerId then
-			playerInfo = self.playerDatas[playerId]
-			channelInfo.state = playerInfo.online and 0 or 1
-			channelInfo.loginTime = playerInfo.loginTime
-			channelInfo.lastLogoutTime = playerInfo.lastLogoutTime
+		if playerId == nil or channelInfo.playerId == playerId then
+			local channelPlayerId = channelInfo.playerId
+			local playerInfo = self.playerDatas[channelPlayerId]
 
-			facade:SendMessageCommand(MessageName.CHANNEL_LIST_UPDATE)
+			if playerInfo then
+				local state = playerInfo.online and 0 or 1
 
-			break
+				shouldNotify = shouldNotify or channelInfo.state ~= state or channelInfo.loginTime ~= playerInfo.loginTime or channelInfo.lastLogoutTime ~= playerInfo.lastLogoutTime
+				channelInfo.state = state
+				channelInfo.loginTime = playerInfo.loginTime
+				channelInfo.lastLogoutTime = playerInfo.lastLogoutTime
+			end
 		end
+	end
+
+	if shouldNotify then
+		facade:SendMessageCommand(MessageName.CHANNEL_LIST_UPDATE)
 	end
 end
 
@@ -1162,7 +1164,15 @@ function ChatSystem:recvChatSend(msgId, result, resp, extraInfo, messageData, bl
 		messageData.messageId = msgId
 		messageData.textContent = message
 
-		self:showEntityMessageBubbleByUid(pg.me.uid, messageData)
+		if messageData.extraInfo and messageData.extraInfo[Const.CHAT_EXTRA_TYPE.Tips] then
+			messageData.tIndex = self.messageType.Tips
+			messageData.subType = self.subMessageType.Text
+			messageData.playerId = nil
+			messageData.textContent = ""
+		else
+			self:showEntityMessageBubbleByUid(pg.me.uid, messageData)
+		end
+
 		self:addNewMessage(messageData, blockSwitchChannel)
 	elseif result.errmsg == Const.Friend.TID_MS_CHAT_SERVICE_CHATCONTENT_LENGTH then
 		pg.global.showBubbleMessageRaw(pg.getGameString("CHAT_CONTENT_LENGTH_LIMIT"))
@@ -1206,7 +1216,7 @@ function ChatSystem:buildReceivedPlayerMessageData(sender, senderInfo, message, 
 
 	self:syncDungeonInvitePlayerStateFromMessage(sender, messageType, extraInfo)
 
-	return {
+	local messageData = {
 		tIndex = self.messageType.OtherPlayer,
 		subType = messageType,
 		channelId = channelId,
@@ -1218,6 +1228,15 @@ function ChatSystem:buildReceivedPlayerMessageData(sender, senderInfo, message, 
 		extraInfo = extraInfo,
 		channelType = channelType
 	}
+
+	if extraInfo and extraInfo[Const.CHAT_EXTRA_TYPE.Tips] then
+		messageData.tIndex = self.messageType.Tips
+		messageData.subType = self.subMessageType.Text
+		messageData.playerId = nil
+		messageData.textContent = ""
+	end
+
+	return messageData
 end
 
 function ChatSystem:syncDungeonInvitePlayerStateFromMessage(sender, messageType, extraInfo)
@@ -1257,7 +1276,9 @@ function ChatSystem:recvPrivateChatPush(sender, senderInfo, target, message, ext
 end
 
 function ChatSystem:_recvGroupChatPushImpl(sender, senderInfo, groupId, message, extraInfo, channelType, msgId)
-	if pg.game.chat:checkBlackList(sender) then
+	local isPersistentTip = extraInfo and extraInfo[Const.CHAT_EXTRA_TYPE.Tips] ~= nil
+
+	if not isPersistentTip and pg.game.chat:checkBlackList(sender) then
 		return
 	end
 
@@ -1274,7 +1295,11 @@ function ChatSystem:_recvGroupChatPushImpl(sender, senderInfo, groupId, message,
 	end
 
 	self:addNewMessage(messageData)
-	pg.game.chat:showEntityMessageBubbleByUid(messageData.playerId, messageData)
+
+	if not isPersistentTip then
+		pg.game.chat:showEntityMessageBubbleByUid(messageData.playerId, messageData)
+	end
+
 	facade:SendMessageCommand(MessageName.CHAT_RED_DOT_UPDATE)
 end
 
@@ -1567,8 +1592,8 @@ function ChatSystem:getChatNoticePlayerName(uid, playerInfo, rawName)
 	return playerName
 end
 
-function ChatSystem:formatChatNoticePlayerLink(uid, playerInfo)
-	local playerName = self:getChatNoticePlayerName(uid, playerInfo)
+function ChatSystem:formatChatNoticePlayerLink(uid, playerInfo, rawName)
+	local playerName = self:getChatNoticePlayerName(uid, playerInfo, rawName)
 
 	return string.format("<link=\"%s\"><color=#5d90eb><u>%s</u></color></link>", uid, playerName)
 end
@@ -1650,26 +1675,12 @@ function ChatSystem:updateChatGroup(operatorUid, groupId, uids, chatGroupName)
 	pg.me:queryPlayerInfoList(uids, nil, true, nil, function()
 		self:handleMemberChanged(operatorUid, groupId, uids, isNewGroup)
 		self:prefetchGroupMemberPsnBlockStates(uids)
-
-		if shouldNoticeGroupNameChange then
-			local operatorInfo = self:getPlayerInfo(uids[1])
-			local playerName = self:formatChatNoticePlayerLink(uids[1], operatorInfo)
-			local displayGroupName = self:getChatGroupDisplayName(self:getFriendChatGroup(groupId), chatGroupName)
-			local noticeText = pg.getFormatText(pg.getGameString("CHANGE_GROUP_NAME_MESSAGE"), playerName, displayGroupName)
-
-			self:recvTipNotice(groupId, self.channelType.Group, noticeText, nil, function(action, content)
-				if not action then
-					return
-				end
-
-				LuaUIUtils.openInfoPlayerCard({
-					playerId = action,
-					openType = ClientConst.PlayerInfoOpenType.Chat
-				})
-			end, "other")
-		end
 	end)
 	facade:SendMessageCommand(MessageName.FRIEND_CHAT_GROUP_UPDATE)
+
+	if shouldNoticeGroupNameChange and operatorUid == pg.me.uid then
+		self:sendGroupNameChangeTip(groupId, operatorUid, chatGroupName)
+	end
 
 	if operatorUid == pg.me.uid and isNewGroup then
 		pg.global.ui.chat:createNewGroupChat(groupId)
@@ -1696,48 +1707,70 @@ function ChatSystem:saveChatGroupCache()
 	local chatGroupForCache = {}
 
 	for _, group in ipairs(self.friendChatGroupList) do
-		local isNormalGroup = not self:isWorldChatGroupId(group.groupId) and not self:isHomeCampGroupId(group.groupId)
+		local isNormalGroup = not self:isWorldChatGroupId(group.groupId) and not self:isHomeCampGroupId(group.groupId) and not group.markForRemove
 
 		if isNormalGroup then
-			local info = string.format("%s|%s|%s|%s", group.groupId, group.chatGroupName, group.master, group.headIconKey)
-
-			chatGroupForCache[#chatGroupForCache + 1] = info
+			chatGroupForCache[#chatGroupForCache + 1] = {
+				groupId = group.groupId,
+				chatGroupName = group.chatGroupName,
+				master = group.master,
+				headIconKey = group.headIconKey
+			}
 		end
 	end
 
-	pg.global.prefsCacheUtils:setString(pg.me.uid .. ClientConst.PrefKey.ChatGroupBasicInfo, table.concat(chatGroupForCache, ","))
+	pg.global.prefsCacheUtils:setString(pg.me.uid .. ClientConst.PrefKey.ChatGroupBasicInfo, json.encode(chatGroupForCache))
 end
 
 function ChatSystem:loadCachedChatGroup()
-	local chatGroupForCache = pg.global.prefsCacheUtils:getString(pg.me.uid .. ClientConst.PrefKey.ChatGroupBasicInfo, ""):split(",")
+	local cacheKey = pg.me.uid .. ClientConst.PrefKey.ChatGroupBasicInfo
+	local cacheText = pg.global.prefsCacheUtils:getString(cacheKey, "")
 
-	for _, group in ipairs(chatGroupForCache) do
-		if not string.isNilOrEmpty(group) then
-			local groupInfo = group:split("|")
-			local groupId = groupInfo[1]
-			local cachedGroupKey = pg.me.uid .. ClientConst.PrefKey.ChatGroupMember .. groupId
-			local cachedUids = pg.global.prefsCacheUtils:getString(cachedGroupKey, ""):split("|")
-			local label = groupInfo[2] .. pg.getFormatText(pg.getGameString("COUNT_OF_TOTAL"), #cachedUids, Const.CHAT.CHAT_GROUP_MAX_MEMBER_COUNT)
-			local groupIndex = #self.friendChatGroupList + 1
+	if string.isNilOrEmpty(cacheText) then
+		return
+	end
 
-			self.friendChatGroupList[groupIndex] = {
-				groupId = groupId,
-				uids = cachedUids,
-				chatGroupName = groupInfo[2],
-				label = label,
-				master = groupInfo[3],
-				headIconKey = tonumber(groupInfo[4])
-			}
+	local decodeSuccess, chatGroupForCache = pcall(json.decode, cacheText)
 
-			for index, key in ipairs(self.chatGroupHeadIconAvailableKeys) do
-				if key == tonumber(groupInfo[4]) then
-					table.remove(self.chatGroupHeadIconAvailableKeys, index)
+	if not decodeSuccess or not Utils.isTable(chatGroupForCache) then
+		pg.global.prefsCacheUtils:setString(cacheKey, "[]")
 
-					break
+		return
+	end
+
+	for _, groupInfo in ipairs(chatGroupForCache) do
+		if Utils.isTable(groupInfo) then
+			local groupId = groupInfo.groupId
+			local chatGroupName = groupInfo.chatGroupName
+			local headIconKey = tonumber(groupInfo.headIconKey)
+			local isValidGroupInfo = not string.isNilOrEmpty(groupId) and not string.isNilOrEmpty(chatGroupName) and groupInfo.master ~= nil and headIconKey ~= nil
+
+			if isValidGroupInfo then
+				local cachedGroupKey = pg.me.uid .. ClientConst.PrefKey.ChatGroupMember .. groupId
+				local cachedGroupValue = pg.global.prefsCacheUtils:getString(cachedGroupKey, "")
+				local cachedUids = cachedGroupValue:split("|")
+				local label = chatGroupName .. pg.getFormatText(pg.getGameString("COUNT_OF_TOTAL"), #cachedUids, Const.CHAT.CHAT_GROUP_MAX_MEMBER_COUNT)
+				local groupIndex = #self.friendChatGroupList + 1
+
+				self.friendChatGroupList[groupIndex] = {
+					groupId = groupId,
+					uids = cachedUids,
+					chatGroupName = chatGroupName,
+					label = label,
+					master = groupInfo.master,
+					headIconKey = headIconKey
+				}
+
+				for index, key in ipairs(self.chatGroupHeadIconAvailableKeys) do
+					if key == headIconKey then
+						table.remove(self.chatGroupHeadIconAvailableKeys, index)
+
+						break
+					end
 				end
-			end
 
-			self.friendChatGroupId2Index[groupId] = groupIndex
+				self.friendChatGroupId2Index[groupId] = groupIndex
+			end
 		end
 	end
 end
@@ -1753,6 +1786,10 @@ function ChatSystem:checkHasRemoved(groupIds)
 end
 
 function ChatSystem:handleChatGroupNotExist(groupId)
+	local cachedGroupKey = pg.me.uid .. ClientConst.PrefKey.ChatGroupMember .. groupId
+
+	pg.global.prefsCacheUtils:deleteKey(cachedGroupKey)
+
 	local groupIndex = self.friendChatGroupId2Index[groupId]
 
 	if not groupIndex then
@@ -1773,6 +1810,7 @@ function ChatSystem:handleChatGroupNotExist(groupId)
 		self:recvSystemNotice(noticeText)
 	end
 
+	self:saveChatGroupCache()
 	facade:SendMessageCommand(MessageName.FRIEND_CHAT_GROUP_UPDATE)
 end
 
@@ -1843,9 +1881,32 @@ function ChatSystem:getFriendChatGroup(groupId)
 	return self.friendChatGroupList[self.friendChatGroupId2Index[groupId]]
 end
 
+function ChatSystem:sendGroupNameChangeTip(groupId, operatorUid, chatGroupName)
+	return self:sendMessage("", self.subMessageType.Text, self.channelType.Group, groupId, {
+		[Const.CHAT_EXTRA_TYPE.Tips] = {
+			tipType = Const.CHAT_TIP_TYPE.GroupNameChange,
+			operatorUid = operatorUid,
+			groupId = groupId,
+			groupName = chatGroupName
+		},
+		[Const.CHAT_EXTRA_TYPE.ChatType] = Const.CHAT_MESSAGE_TYPE.System
+	})
+end
+
+function ChatSystem:sendGroupMemberInviteTip(groupId, operatorUid, addedUids)
+	return self:sendMessage("", self.subMessageType.Text, self.channelType.Group, groupId, {
+		[Const.CHAT_EXTRA_TYPE.Tips] = {
+			tipType = Const.CHAT_TIP_TYPE.GroupMemberInvite,
+			operatorUid = operatorUid,
+			addedUids = addedUids
+		},
+		[Const.CHAT_EXTRA_TYPE.ChatType] = Const.CHAT_MESSAGE_TYPE.System
+	})
+end
+
 function ChatSystem:handleMemberChanged(operatorUid, groupId, uids, isNewGroup)
 	local cachedGroupKey = pg.me.uid .. ClientConst.PrefKey.ChatGroupMember .. groupId
-	local addedPlayerName = {}
+	local addedPlayerUids = {}
 	local originUids = pg.global.prefsCacheUtils:getString(cachedGroupKey, ""):split("|")
 	local hasCachedMember = false
 
@@ -1867,11 +1928,7 @@ function ChatSystem:handleMemberChanged(operatorUid, groupId, uids, isNewGroup)
 		end
 
 		if isAddedMember then
-			local playerInfo = self:getPlayerInfo(uid)
-
-			if playerInfo then
-				addedPlayerName[#addedPlayerName + 1] = self:formatChatNoticePlayerLink(uid, playerInfo)
-			end
+			addedPlayerUids[#addedPlayerUids + 1] = uid
 		end
 	end
 
@@ -1901,24 +1958,8 @@ function ChatSystem:handleMemberChanged(operatorUid, groupId, uids, isNewGroup)
 		end
 	end
 
-	if #addedPlayerName > 0 then
-		local operatorInfo = self:getPlayerInfo(operatorUid)
-
-		if operatorInfo then
-			local operatorName = self:formatChatNoticePlayerLink(operatorUid, operatorInfo)
-			local noticeText = pg.getFormatText(pg.getGameString("CHAT_GROUP_INVITE_MEMBERS"), operatorName, table.concat(addedPlayerName, pg.getGameString("INTERVAL_SYMBOL")))
-
-			self:recvTipNotice(groupId, self.channelType.Group, noticeText, nil, function(action, content)
-				if not action then
-					return
-				end
-
-				LuaUIUtils.openInfoPlayerCard({
-					playerId = action,
-					openType = ClientConst.PlayerInfoOpenType.Chat
-				})
-			end, "other")
-		end
+	if #addedPlayerUids > 0 and operatorUid == pg.me.uid then
+		self:sendGroupMemberInviteTip(groupId, operatorUid, addedPlayerUids)
 	end
 
 	pg.global.prefsCacheUtils:setString(pg.me.uid .. ClientConst.PrefKey.ChatGroupMember .. groupId, table.concat(uids, "|"))

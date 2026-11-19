@@ -4,6 +4,7 @@ local logger = require("Core.Log.LoggerManager").getLogger("CashCartModel")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
 local CommodityData = require("Data.shopmall_commodity_data")
+local ItemData = require("Data.item_data")
 local ShopmallTabGroupData = require("Data.shopmall_tab_group_data")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local CashCartModel = Class.LightClass("CashCartModel", UIModel)
@@ -102,9 +103,9 @@ function CashCartModel:setCommodityList(commodityList)
 
 	if #unavailableItems > 0 then
 		self._listData[#self._listData + 1] = {
+			isUnavailableGroup = true,
 			gameStringKey = "SHOP_CART_LOCK",
-			tIndex = 1,
-			isUnavailableGroup = true
+			tIndex = 1
 		}
 
 		for _, item in ipairs(unavailableItems) do
@@ -201,13 +202,17 @@ function CashCartModel:setCommodityCount(commodityId, count)
 	end
 end
 
-function CashCartModel:getSelectedCostList()
+function CashCartModel:getSelectedCostList(strict)
 	local costByItemId = {}
 	local itemIdOrder = {}
 
 	for _, data in ipairs(self._listData or {}) do
 		if data.tIndex == 0 and self._selectedByCommodityId[data.commodityId] and self:isCommodityPurchasable(data) then
 			local costs = ClientCashShopUtils.getCommodityCostList(data.commodityId, self._countByCommodityId[data.commodityId] or data.buyCount or 1)
+
+			if strict and not costs then
+				return nil
+			end
 
 			for _, cost in ipairs(costs or {}) do
 				if not costByItemId[cost.itemId] then
@@ -230,6 +235,78 @@ function CashCartModel:getSelectedCostList()
 	end
 
 	return result
+end
+
+function CashCartModel:getPurchaseConfirmationData()
+	local commodityIds = self:getSelectedCommodityIds(true)
+	local cart = pg.me and pg.me.shopMallCart
+
+	if #commodityIds == 0 or not cart then
+		return nil
+	end
+
+	local confirmation = {
+		commodityIds = commodityIds,
+		counts = {},
+		items = {}
+	}
+	local gender = ClientCashShopUtils.getPlayerGender()
+
+	for _, commodityId in ipairs(commodityIds) do
+		local commodity = CommodityData[commodityId]
+		local count = self._countByCommodityId[commodityId]
+		local cartItem = cart[commodityId]
+
+		if not commodity or not count or not cartItem or tonumber(cartItem.num) ~= count then
+			return nil
+		end
+
+		local itemId = ClientCashShopUtils.getGenderConvertedItemId(commodity.itemId, gender)
+
+		itemId = itemId and ItemData[itemId] and itemId or commodity.itemId
+
+		if not ItemData[itemId] then
+			return nil
+		end
+
+		confirmation.counts[commodityId] = count
+		confirmation.items[#confirmation.items + 1] = {
+			ownNum = 1,
+			hideOwnNum = true,
+			id = itemId,
+			sourceItemId = commodity.itemId,
+			skipConditionConvert = itemId ~= commodity.itemId,
+			num = (commodity.num or 1) * count
+		}
+	end
+
+	confirmation.costs = self:getSelectedCostList(true)
+
+	return confirmation.costs and confirmation or nil
+end
+
+function CashCartModel:isPurchaseConfirmationValid(confirmation)
+	local current = self:getPurchaseConfirmationData()
+
+	if not current or #current.commodityIds ~= #confirmation.commodityIds or #current.costs ~= #confirmation.costs then
+		return false
+	end
+
+	for index, commodityId in ipairs(current.commodityIds) do
+		if commodityId ~= confirmation.commodityIds[index] or current.counts[commodityId] ~= confirmation.counts[commodityId] or current.items[index].id ~= confirmation.items[index].id or current.items[index].num ~= confirmation.items[index].num then
+			return false
+		end
+	end
+
+	for index, cost in ipairs(current.costs) do
+		local previous = confirmation.costs[index]
+
+		if cost.itemId ~= previous.itemId or cost.itemCount ~= previous.itemCount then
+			return false
+		end
+	end
+
+	return true
 end
 
 return CashCartModel

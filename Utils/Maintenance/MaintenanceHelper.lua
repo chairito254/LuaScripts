@@ -12,24 +12,20 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local logger = LoggerManager.getLogger("MaintenanceHelper")
 local API_PATH = "/api/server-maintenance/status"
 local REQUEST_TIMEOUT_MS = 5000
-local QUERY_COOLDOWN_SECONDS = 10
 local HOST = {
-	GLOBAL_PUBLISH = "worldx-office-api.aniimo.com",
-	CN_TEST = "worldx-office-api-stage.yimo.com",
+	CN_PUBLISH = "worldx-office-api.yimo.com",
 	GLOBAL_TEST = "worldx-office-api-stage.aniimo.com",
-	CN_PUBLISH = "worldx-office-api.yimo.com"
+	CN_TEST = "worldx-office-api-stage.yimo.com",
+	GLOBAL_PUBLISH = "worldx-office-api.aniimo.com"
 }
 local OFFICIAL_WEB_URL = {
 	GLOBAL = "https://www.aniimo.com/",
 	CN = "https://www.yimo.com/"
 }
 local MaintenanceHelper = {
-	_lastSuccessTime = 0,
-	_dialogShowing = false,
 	_requestSeq = 0,
 	_requesting = false,
-	_maintenanceCheckRequired = false,
-	_lastMaintenance = false
+	_dialogShowing = false
 }
 
 function MaintenanceHelper.getRequestLanguage()
@@ -89,8 +85,8 @@ function MaintenanceHelper:openOfficialWebsite()
 	pg.global.sdkManager:openUrl("MaintenanceHelper", "OfficialWebsite", MaintenanceHelper.getOfficialWebUrl())
 end
 
-function MaintenanceHelper.showMaintenanceDialog(description, requestKey)
-	if MaintenanceHelper._dialogShowing or MaintenanceHelper._dialogShownKey == requestKey then
+function MaintenanceHelper.showMaintenanceDialog(description)
+	if MaintenanceHelper._dialogShowing then
 		return
 	end
 
@@ -101,7 +97,6 @@ function MaintenanceHelper.showMaintenanceDialog(description, requestKey)
 	end
 
 	MaintenanceHelper._dialogShowing = true
-	MaintenanceHelper._dialogShownKey = requestKey
 
 	ui:open(UIConst.UI_ID_LOGIN_SERVER_MAINTENANCE, {
 		description = MaintenanceHelper.normalizeDescription(description),
@@ -123,12 +118,8 @@ function MaintenanceHelper.parseReply(reply)
 	return response.data
 end
 
-function MaintenanceHelper.requestMaintenanceStatus(force)
-	if force then
-		MaintenanceHelper._dialogShownKey = nil
-	end
-
-	if not MaintenanceHelper._maintenanceCheckRequired then
+function MaintenanceHelper.requestMaintenanceStatus(ownerUid)
+	if UNITY_EDITOR then
 		return
 	end
 
@@ -143,24 +134,12 @@ function MaintenanceHelper.requestMaintenanceStatus(force)
 		return
 	end
 
-	local requestKey = string.format("%s|%s", language, tostring(utcOffsetSeconds))
+	ownerUid = ownerUid or UIConst.UI_ID_LOGIN
+
+	local requestKey = string.format("%s|%s|%s", language, tostring(utcOffsetSeconds), tostring(ownerUid))
 
 	if MaintenanceHelper._requesting and MaintenanceHelper._requestKey == requestKey then
 		return
-	end
-
-	if not force and MaintenanceHelper._lastSuccessKey == requestKey then
-		if MaintenanceHelper._lastMaintenance then
-			MaintenanceHelper.showMaintenanceDialog(MaintenanceHelper._lastDescription, requestKey)
-
-			return
-		end
-
-		local now = Time.secondCache or Time.getSecond()
-
-		if now - MaintenanceHelper._lastSuccessTime < QUERY_COOLDOWN_SECONDS then
-			return
-		end
 	end
 
 	MaintenanceHelper._requestSeq = MaintenanceHelper._requestSeq + 1
@@ -175,10 +154,10 @@ function MaintenanceHelper.requestMaintenanceStatus(force)
 		Accept = "application/json"
 	}, nil, true)
 
-	HttpClientProxy():httpRequest(request, REQUEST_TIMEOUT_MS, CallbackHandler(MaintenanceHelper, "onMaintenanceResponse", requestSeq, requestKey), false)
+	HttpClientProxy():httpRequest(request, REQUEST_TIMEOUT_MS, CallbackHandler(MaintenanceHelper, "onMaintenanceResponse", requestSeq, ownerUid), false)
 end
 
-function MaintenanceHelper:onMaintenanceResponse(requestSeq, requestKey, reply)
+function MaintenanceHelper:onMaintenanceResponse(requestSeq, ownerUid, reply)
 	if requestSeq ~= MaintenanceHelper._requestSeq then
 		return
 	end
@@ -196,98 +175,9 @@ function MaintenanceHelper:onMaintenanceResponse(requestSeq, requestKey, reply)
 		return
 	end
 
-	MaintenanceHelper._lastSuccessKey = requestKey
-	MaintenanceHelper._lastSuccessTime = Time.secondCache or Time.getSecond()
-	MaintenanceHelper._lastMaintenance = data.maintenance == true
-	MaintenanceHelper._lastDescription = data.description
-
-	if MaintenanceHelper._lastMaintenance and MaintenanceHelper._maintenanceCheckRequired then
-		MaintenanceHelper.showMaintenanceDialog(data.description, requestKey)
+	if data.maintenance == true and pg.global.ui:checkUIOpen(ownerUid) then
+		MaintenanceHelper.showMaintenanceDialog(data.description)
 	end
-end
-
-function MaintenanceHelper.isServerListEmpty(dirConf)
-	local serverList = dirConf and dirConf.localDirData
-
-	return type(serverList) ~= "table" or #serverList == 0
-end
-
-function MaintenanceHelper.areAllServersUnavailable(dirConf)
-	local serverList = dirConf and dirConf.localDirData
-
-	if MaintenanceHelper.isServerListEmpty(dirConf) then
-		return false
-	end
-
-	for _, serverInfo in ipairs(serverList) do
-		local status = type(serverInfo) == "table" and tonumber(serverInfo.Status) or nil
-
-		if status == nil or status == 1 then
-			return false
-		end
-	end
-
-	return true
-end
-
-function MaintenanceHelper.isSelectedServerUnavailable(dirConf, serverId, serverName)
-	if MaintenanceHelper.isServerListEmpty(dirConf) then
-		return true
-	end
-
-	for _, serverInfo in ipairs(dirConf.localDirData) do
-		local hasServerName = not string.isNilOrEmpty(serverName)
-		local matched
-
-		if hasServerName then
-			matched = tostring(serverInfo.ClusterName or "") == tostring(serverName)
-		else
-			matched = tostring(serverInfo.ClusterId or "") == tostring(serverId or "")
-		end
-
-		if matched then
-			local status = tonumber(serverInfo.Status)
-
-			return status ~= nil and status ~= 1
-		end
-	end
-
-	return false
-end
-
-function MaintenanceHelper.resetMaintenanceState()
-	MaintenanceHelper._maintenanceCheckRequired = false
-	MaintenanceHelper._requestSeq = MaintenanceHelper._requestSeq + 1
-	MaintenanceHelper._requesting = false
-	MaintenanceHelper._requestKey = nil
-	MaintenanceHelper._lastSuccessKey = nil
-	MaintenanceHelper._lastMaintenance = false
-	MaintenanceHelper._lastDescription = nil
-	MaintenanceHelper._dialogShownKey = nil
-end
-
-function MaintenanceHelper.onServerListUpdated(dirConf)
-	local maintenanceCheckRequired = MaintenanceHelper.isServerListEmpty(dirConf) or MaintenanceHelper.areAllServersUnavailable(dirConf)
-
-	if not maintenanceCheckRequired then
-		MaintenanceHelper.resetMaintenanceState()
-
-		return
-	end
-
-	MaintenanceHelper._maintenanceCheckRequired = true
-
-	MaintenanceHelper.requestMaintenanceStatus(false)
-end
-
-function MaintenanceHelper.checkBeforeEnterGame(dirConf, serverId, serverName)
-	if not MaintenanceHelper.isSelectedServerUnavailable(dirConf, serverId, serverName) then
-		return
-	end
-
-	MaintenanceHelper._maintenanceCheckRequired = true
-
-	MaintenanceHelper.requestMaintenanceStatus(true)
 end
 
 return MaintenanceHelper

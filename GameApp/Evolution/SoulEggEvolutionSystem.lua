@@ -1208,6 +1208,40 @@ function SoulEggEvolutionSystem:_closeEvolutionSceneHost()
 	end
 end
 
+function SoulEggEvolutionSystem:_collectOpenEvolutionWidgets()
+	local widgets = {}
+
+	local function collect(uiId)
+		local ctrl = pg.global.ui:tryGetCtrlByUid(uiId)
+
+		if not ctrl or not ctrl:checkUIOpen() and not ctrl._inloadUIScene then
+			return
+		end
+
+		local widget = ctrl.view and ctrl.view.widget
+
+		if NotNil(widget) then
+			widgets[#widgets + 1] = widget
+		end
+	end
+
+	for _, uiId in ipairs(HATCH_OVERLAY_UI_IDS) do
+		collect(uiId)
+	end
+
+	collect(UIConst.UI_ID_PET_FERTILITY_HATCH_SCENE_HOST)
+
+	return widgets
+end
+
+function SoulEggEvolutionSystem:_hideClosedEvolutionWidgets(widgets)
+	for _, widget in ipairs(widgets) do
+		if NotNil(widget) then
+			widget.visibility = CS.XGUI.EVisibility.Hidden
+		end
+	end
+end
+
 function SoulEggEvolutionSystem:resetSoulEggSystem(skipPreviewCameraRestore, deferRecordedTips)
 	local previousRunToken = self._runToken
 
@@ -1222,8 +1256,6 @@ function SoulEggEvolutionSystem:resetSoulEggSystem(skipPreviewCameraRestore, def
 	if skipPreviewCameraRestore ~= true then
 		pg.game.petBall:setPreviewCameraEnabled(true)
 	end
-
-	self:setUIVisible(true)
 
 	self._sourceJumpTargetUIId = nil
 	self._sourceJumpRunToken = nil
@@ -1265,8 +1297,12 @@ function SoulEggEvolutionSystem:resetSoulEggSystem(skipPreviewCameraRestore, def
 	self._soulEggBreakFinishedRunToken = nil
 	self._petEvolutionStartedRunToken = nil
 
+	local evolutionWidgets = self:_collectOpenEvolutionWidgets()
+
 	self:_closeEvolutionOverlays()
 	self:_closeEvolutionSceneHost()
+	self:_hideClosedEvolutionWidgets(evolutionWidgets)
+	self:setUIVisible(true)
 	pg.game.audio:playBgm(nil, AudioConst.BgmPriority.Cutscene)
 
 	if self._soulEggInfo and self._soulEggInfo.closeAction then
@@ -1300,8 +1336,8 @@ end
 
 function SoulEggEvolutionSystem:_getSourceTargetUIId(sourceData)
 	local sourceEvent = LuaUIUtils.findItemSourceEvent(sourceData and sourceData.param, {
-		openUI = true,
-		shop = true
+		shop = true,
+		openUI = true
 	})
 
 	if not sourceEvent then

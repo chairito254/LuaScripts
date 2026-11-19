@@ -48,23 +48,23 @@ PetComponent.messages = {
 PetComponent.MAPPING_LENGTH = 200
 
 local ADJUST_OPTION_TYPE = {
-	SNAP_POINT = 3,
 	ALL_POINTS = 2,
-	LOCK_POINT = 1
+	LOCK_POINT = 1,
+	SNAP_POINT = 3
 }
 local ATTACH_POINT_POSITION_EPSILON_SQR = 1e-06
 local PET_ACCESSORY_HIGHLIGHT_DURATION = 3
 local PET_ACCESSORY_HIGHLIGHT_VOLUME_PRIORITY = 7
 local ADJUST_MODE_LIST = {
 	{
-		mode = 1,
 		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_NORMAL",
-		tIndex = 0
+		tIndex = 0,
+		mode = 1
 	},
 	{
-		mode = 2,
 		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_ADVANCED",
-		tIndex = 2
+		tIndex = 2,
+		mode = 2
 	}
 }
 local ADJUST_OPTION_LIST = {
@@ -247,8 +247,8 @@ function PetComponent:getFilterRule()
 
 	lume.sort(res, "order")
 	table.insert(res, 1, {
-		order = -1,
 		filterBy = -1,
+		order = -1,
 		text = pg.getGameString("ALL")
 	})
 
@@ -256,6 +256,8 @@ function PetComponent:getFilterRule()
 end
 
 function PetComponent:onEnterPage()
+	self.ctrl:notifyUIPageContext("Pet")
+
 	if self.ctrl.curComponentName == "pet" then
 		self.btnAdsorptionSiteUButton:SetActive(false)
 	end
@@ -1646,6 +1648,12 @@ function PetComponent:setVitalityPrefs(id)
 end
 
 function PetComponent:onOptionClicked(slotData, oldData, data, button)
+	local isReplace = data.state == LuaUIUtils.SELECT_STATE.HAVE or data.state == LuaUIUtils.SELECT_STATE.PET_WEAR and (data.refPetId ~= self.curPetId or data.slot ~= self.selectTabIdx)
+
+	if isReplace and not self.model:checkCanReplacePetAccessory(data.genId) then
+		return
+	end
+
 	self:clearSubListSelect()
 
 	local extraInfo = {}
@@ -2289,6 +2297,16 @@ function PetComponent:refreshVitalityAccessoryShowState()
 end
 
 function PetComponent:getCurrentPetAccessoryData()
+	local tabData = self.selectTabIdx and self.model:getTabInTabDataList(self.selectTabIdx)
+
+	if tabData and tabData.isPreview then
+		local previewData = self.model:getAccessDataInDataListWithInstId(tabData.previewInstId)
+
+		if previewData then
+			return previewData
+		end
+	end
+
 	local petJewelryInfo = pg.me.petJewelryInfos and pg.me.petJewelryInfos[self.curPetId]
 	local customShow = petJewelryInfo and petJewelryInfo.customShow
 
@@ -2849,6 +2867,7 @@ function PetComponent:showPartAccessInternal(modelInfo, attachInfo, slot, isPrev
 	local scale = Vector3.New(safeScale, safeScale, safeScale)
 
 	modelInfo:AddAttachInfo(attachInfo.resId, attachInfo.instanceId, attachInfo.attachHp, attachInfo.localPosition, attachInfo.localRotation, scale, false)
+	ClientModelUtils.scheduleResetAttachBoneProxy(self.avatarScene:getCurEntity(), attachInfo.attachHp)
 	AppearanceEffectUtils.setPetAccessory(self.avatarScene:getCurEntity(), slot, attachInfo.accessoryId, attachInfo.instanceId, attachInfo.resId)
 
 	if self.inVitality then

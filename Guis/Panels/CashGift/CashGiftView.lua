@@ -104,17 +104,19 @@ function CashGiftView:refreshCommodityInfo(model)
 
 	local displayItemId = model:getItemId()
 	local receiverGender = model:getReceiverGender()
+	local convertedItemId, genderConverted = ClientCashShopUtils.getGenderConvertedItemId(displayItemId, receiverGender)
 
-	displayItemId = ClientCashShopUtils.getGenderConvertedItemId(displayItemId, receiverGender) or displayItemId
+	displayItemId = convertedItemId or displayItemId
 
 	if kindPage == 0 then
-		self.ImgAvatar.url = LuaUIUtils.getIconByItemId(displayItemId)
+		self.ImgAvatar.url = LuaUIUtils.getIconByItemId(displayItemId, nil, genderConverted == true)
 	elseif kindPage == 1 then
-		self.imgItem.url = model:getProductDisplayIcon() or LuaUIUtils.getIconByItemId(displayItemId)
+		self.imgItem.url = model:getProductDisplayIcon() or LuaUIUtils.getIconByItemId(displayItemId, nil, genderConverted == true)
 	else
 		local data = {
 			id = displayItemId,
-			num = commodityInfo.num or 1
+			num = commodityInfo.num or 1,
+			skipConditionConvert = genderConverted == true
 		}
 
 		LuaUIUtils.renderRewardItem(self.itemUComponent, data)
@@ -211,7 +213,7 @@ function CashGiftView:refreshItemList(itemList)
 		local itemNum = data.num or 1
 
 		if itemIconUImage then
-			itemIconUImage.url = LuaUIUtils.getIconByItemId(itemId)
+			itemIconUImage.url = LuaUIUtils.getIconByItemId(itemId, nil, data.skipConditionConvert)
 		end
 
 		if txtNumUText then
@@ -225,7 +227,8 @@ function CashGiftView:refreshItemList(itemList)
 		function button.luaClick()
 			LuaUIUtils.onRewardItemClick(button, {
 				id = itemId,
-				num = itemNum
+				num = itemNum,
+				skipConditionConvert = data.skipConditionConvert
 			})
 		end
 	end

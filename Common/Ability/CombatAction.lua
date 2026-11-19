@@ -11,6 +11,7 @@ local CombatContext = require("Common.Ability.CombatContext")
 local CombatLogger = require("Common.Ability.CombatLogger")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local Utils = require("Common.Utils.Utils")
+local PetIntimacyUtils = require("Common.Utils.PetIntimacyUtils")
 local Const = require("Common.Const.Const")
 local AttributeConst = require("Common.Const.AttributeConst")
 local GuardValue = require("Common.Ability.GuardValue")
@@ -7527,7 +7528,15 @@ function CombatAction:removeExtraTempPet(actionData, combatContext)
 
 	local petEnt = pg.getEntity(player.extraTempPetId)
 
-	if not petEnt or petEnt.isAbilityEndRemoveExtraTempPet then
+	if not petEnt then
+		if pg.component == "game" then
+			player:setExtraTempPetTemplateId(0)
+		end
+
+		return
+	end
+
+	if petEnt.isAbilityEndRemoveExtraTempPet then
 		return
 	end
 
@@ -8579,6 +8588,20 @@ function CombatAction:registerAbilityDisableReturnEvent(actionData, combatContex
 		self:doActions(actionData, copyCombatContext)
 		copyCombatContext:clearEventData(AbilityConst.COMBAT_EVENT_ON_ABILITY_DISABLE_RETURN)
 	end)
+end
+
+function CombatAction:getPetIntimacyLevel(actionData, combatContext)
+	local targetEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER))
+
+	if not targetEntity or not targetEntity.actorCombatAttribute then
+		CombatActionTool.logError(combatContext, actionData, "target not found, return intimacy level 0", actionData.target)
+
+		return 0
+	end
+
+	local intimacy = targetEntity.actorCombatAttribute:getAttribValue(AttributeConst.fetter)
+
+	return PetIntimacyUtils.getLevelByIntimacy(intimacy)
 end
 
 return CombatAction

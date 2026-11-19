@@ -15,7 +15,7 @@ local AppearanceVariableData = require("Data.appearance_variable_data")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local Utils = require("Common.Utils.Utils")
-local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
+local PhotographyStudioSettingService = require("Guis.Panels.PhotographyStudioSetting.PhotographyStudioSettingService")
 local STUDIO_NAME_MAX_LEN = 7
 local STUDIO_DEFAULT_COVER_URL = AppearanceVariableData.STUDIO_DEFAULT_IMAGE
 local PhotoStudioEditComponent = Class.LightClass("PhotoStudioEditComponent", UIComponent)
@@ -35,13 +35,13 @@ PhotoStudioEditComponent.messages = {
 	}
 }
 PhotoStudioEditComponent.TINDEX = {
-	STUDIO = 0,
 	ADDABLE = 2,
-	LOCKED = 1
+	LOCKED = 1,
+	STUDIO = 0
 }
 PhotoStudioEditComponent.TAG = {
-	MINE = 0,
-	JOINED = 1
+	JOINED = 1,
+	MINE = 0
 }
 
 local function getUidKey(uid)
@@ -56,6 +56,7 @@ local IMPORT_PLAYER_LAYOUT_FIELDS = {
 	"playerPos",
 	"playerRot",
 	"playerPoseId",
+	"playerExpressionId",
 	"visible",
 	"gazeType",
 	"gazePos"
@@ -108,75 +109,6 @@ local function getOrderedStudioPlayerSegments(content, masterUid)
 	return result
 end
 
-local function buildImportedStudioPets(sourcePets)
-	local importedPets = {}
-
-	if type(sourcePets) ~= "table" or type(pg.me.pets) ~= "table" then
-		return importedPets
-	end
-
-	local ownedPetsByTemplateId = {}
-
-	for petId, petInfo in pairs(pg.me.pets) do
-		local templateId = petInfo and petInfo.templateId
-
-		if templateId then
-			local templateKey = tostring(templateId)
-			local ownedPets = ownedPetsByTemplateId[templateKey]
-
-			if not ownedPets then
-				ownedPets = {}
-				ownedPetsByTemplateId[templateKey] = ownedPets
-			end
-
-			ownedPets[#ownedPets + 1] = {
-				petId = petId,
-				petInfo = petInfo
-			}
-		end
-	end
-
-	for _, ownedPets in pairs(ownedPetsByTemplateId) do
-		table.sort(ownedPets, function(left, right)
-			return tostring(left.petId) < tostring(right.petId)
-		end)
-	end
-
-	local usedCountByTemplateId = {}
-
-	for _, sourcePetData in ipairs(sourcePets) do
-		local templateId = type(sourcePetData) == "table" and sourcePetData.templateId or nil
-		local templateKey = templateId and tostring(templateId) or nil
-		local ownedPets = templateKey and ownedPetsByTemplateId[templateKey] or nil
-
-		if ownedPets then
-			local usedCount = usedCountByTemplateId[templateKey] or 0
-			local ownedPet = ownedPets[usedCount + 1]
-
-			if ownedPet then
-				usedCountByTemplateId[templateKey] = usedCount + 1
-
-				local importedPetData = Utils.deepCopyTable(sourcePetData)
-				local petId = ownedPet.petId
-				local petInfo = ownedPet.petInfo
-				local petJewelryInfo = pg.me.petJewelryInfos and pg.me.petJewelryInfos[petId]
-
-				importedPetData.petId = petId
-				importedPetData.ownerUid = pg.me.uid
-				importedPetData.templateId = petInfo.templateId
-				importedPetData.label = petInfo.label
-				importedPetData.gender = petInfo.gender
-				importedPetData.shinyStyle = petInfo.shinyStyle
-				importedPetData.petJewelryInfo = PhotographyStudioUtils.serializePetJewelryInfo(petJewelryInfo, petId)
-				importedPetData.selectTransmogScheme = PhotographyStudioUtils.toRawTable(PetTransmogUtils.getSelectedScheme(petInfo))
-				importedPets[#importedPets + 1] = importedPetData
-			end
-		end
-	end
-
-	return importedPets
-end
-
 local function buildImportedStudioPlayers(sourceContent, targetContent, targetMasterUid)
 	local targetPlayers = {}
 
@@ -206,7 +138,7 @@ local function buildImportedStudioPlayers(sourceContent, targetContent, targetMa
 		end
 
 		if index == 1 and getUidKey(targetMasterUid) == getUidKey(pg.me.uid) then
-			targetPlayerData.pets = buildImportedStudioPets(sourcePlayerData.pets)
+			targetPlayerData.pets = PhotographyStudioUtils.buildImportedStudioPets(sourcePlayerData.pets)
 		end
 	end
 
@@ -214,15 +146,18 @@ local function buildImportedStudioPlayers(sourceContent, targetContent, targetMa
 end
 
 function PhotoStudioEditComponent:findObjects()
-	self.objectReference = self.transform:GetComponent("ObjectReference")
-	self.listPlanUList = self.objectReference:GetRefValue("listPlanUList")
-	self.btnImportUButton = self.objectReference:GetRefValue("btnImportUButton")
-	self.txtBtnImportNameUBaseText = self.objectReference:GetRefValue("txtBtnImportNameUBaseText")
-	self.btnEditUButton = self.objectReference:GetRefValue("btnEditUButton")
-	self.txtBtnEditUBaseText = self.objectReference:GetRefValue("txtBtnEditUBaseText")
-	self.btnRenameUButton = self.objectReference:GetRefValue("btnRenameUButton")
-	self.btnShareUButton = self.objectReference:GetRefValue("btnShareUButton")
-	self.dIYPreviewRootRectTransform = self.objectReference:GetRefValue("dIYPreviewRootRectTransform")
+	local objectReference = self.transform:GetComponent("ObjectReference")
+
+	self.listPlanUList = objectReference:GetRefValue("listPlanUList")
+	self.btnImportUButton = objectReference:GetRefValue("btnImportUButton")
+	self.btnEditUButton = objectReference:GetRefValue("btnEditUButton")
+	self.btnRenameUButton = objectReference:GetRefValue("btnRenameUButton")
+	self.btnShareUButton = objectReference:GetRefValue("btnShareUButton")
+	self.txtBtnImportNameUBaseText = objectReference:GetRefValue("txtBtnImportNameUBaseText")
+	self.txtBtnEditUBaseText = objectReference:GetRefValue("txtBtnEditUBaseText")
+	self.dIYPreviewRootRectTransform = objectReference:GetRefValue("dIYPreviewRootRectTransform")
+	self.btnSettingUButton = objectReference:GetRefValue("btnSettingUButton")
+	self.txtSettingNameUBaseText = objectReference:GetRefValue("txtSettingNameUBaseText")
 end
 
 function PhotoStudioEditComponent:initView()
@@ -238,10 +173,13 @@ function PhotoStudioEditComponent:initView()
 
 	ClientTextUtils.setText(self.txtBtnImportNameUBaseText, pg.getGameString("PHOTO_STUDIO_IMPORT"))
 	ClientTextUtils.setText(self.txtBtnEditUBaseText, pg.getGameString("PHOTO_STUDIO_EDIT"))
+	ClientTextUtils.setText(self.txtSettingNameUBaseText, pg.getGameString("APPEARANCE_OUTFIT_SETTING_TITLE"))
 	self:initList()
 end
 
 function PhotoStudioEditComponent:onEnterPage()
+	self.ctrl:notifyUIPageContext("Photo")
+
 	self.isPageActive = true
 	self.previewRequestId = self.previewRequestId + 1
 	self.studioActiveRequested = {}
@@ -252,6 +190,7 @@ function PhotoStudioEditComponent:onEnterPage()
 
 	if scene then
 		scene:setPhotographyStudioCharactersVisible(true)
+		self.ctrl:setFootprintEffectVisible(true)
 
 		local enterStudioUid = self.ctrl.enterPhotographyStudioUid
 
@@ -359,6 +298,8 @@ function PhotoStudioEditComponent:restorePlayerBackgroundSelection(scene)
 end
 
 function PhotoStudioEditComponent:cleanupStudioPreview(scene, restoreBackground)
+	scene:restorePhotographyStudioMainPlayerPreview(restoreBackground)
+
 	local curEntityId = scene:getCurEntityId()
 
 	if curEntityId then
@@ -404,7 +345,7 @@ end
 
 function PhotoStudioEditComponent:buildListData()
 	local selfUid = pg.me.uid
-	local studios = pg.me:getAllStudios() or {}
+	local studios = pg.me:getAllStudios() or EMPTY_TABLE
 	local mineBySlot = {}
 	local joinedStudios = {}
 
@@ -456,7 +397,7 @@ function PhotoStudioEditComponent:buildListData()
 				slotId = slotId
 			}
 		elseif #locked == 0 then
-			local slotCfg = PhotographyStudioSlotData[slotId] or {}
+			local slotCfg = PhotographyStudioSlotData[slotId] or EMPTY_TABLE
 
 			locked[#locked + 1] = {
 				tIndex = self.TINDEX.LOCKED,
@@ -803,10 +744,34 @@ end
 function PhotoStudioEditComponent:applyStudioPreview(scene, studioUid, content)
 	local curEntityId = scene:getCurEntityId()
 	local memberSet = self:getStudioMemberSet(studioUid)
+	local settings = {
+		applyAppearance = PhotographyStudioSettingService.getApplyAppearance(),
+		applyMakeup = PhotographyStudioSettingService.getApplyMakeup(),
+		applyFace = PhotographyStudioSettingService.getApplyFace()
+	}
+	local entity = scene:getEntity(curEntityId)
+
+	if entity and entity.eModel then
+		local ok, customData = pcall(AvatarUtils.getCustomDataStringForSave)
+
+		if ok and not string.isNilOrEmpty(customData) then
+			settings.avatarConfig = compressToStr(customData)
+		end
+	end
+
+	local mainPlayerData
+
+	if settings.applyAppearance or settings.applyMakeup or settings.applyFace then
+		mainPlayerData = PhotographyStudioUtils.buildStudioPreviewPlayerData(content, scene:getEntity(curEntityId), settings)
+	else
+		scene:restorePhotographyStudioMainPlayerPreview()
+	end
+
 	local common = scene:applyPhotographyStudioFullPreview(studioUid, content, {
 		mainPlayerUid = pg.me.uid,
 		mainEntityId = curEntityId,
-		memberSet = memberSet
+		memberSet = memberSet,
+		mainPlayerData = mainPlayerData
 	})
 
 	self:refreshPreviewDIY(common.diyInfo)
@@ -836,6 +801,13 @@ function PhotoStudioEditComponent:restoreSelfEntityTransform(scene)
 	if curEntityId then
 		scene:setStudioEntityLocalPos(curEntityId, Vector3.zero)
 		scene:setStudioEntityLocalRotY(curEntityId, 0)
+
+		local entity = scene:getEntity(curEntityId)
+
+		if entity then
+			entity:setPositionAgentScale(1, 1, 1)
+		end
+
 		scene:setEntityPos(curEntityId, Vector3.zero)
 		scene:setEntityRot(curEntityId, 0)
 	end
@@ -869,6 +841,10 @@ function PhotoStudioEditComponent:addListener()
 	function self.btnShareUButton.luaClick()
 		self:onClickShare()
 	end
+
+	function self.btnSettingUButton.luaClick()
+		self:onClickSetting()
+	end
 end
 
 function PhotoStudioEditComponent:removeListener()
@@ -876,6 +852,15 @@ function PhotoStudioEditComponent:removeListener()
 	self.btnEditUButton.luaClick = nil
 	self.btnRenameUButton.luaClick = nil
 	self.btnShareUButton.luaClick = nil
+	self.btnSettingUButton.luaClick = nil
+end
+
+function PhotoStudioEditComponent:onClickSetting()
+	pg.global.ui:open(UIConst.UI_ID_PHOTOGRAPHY_STUDIO_SETTING, {
+		applySettingChanged = function()
+			self:previewSelectedStudio()
+		end
+	})
 end
 
 function PhotoStudioEditComponent:isImportSupported()
@@ -892,6 +877,7 @@ function PhotoStudioEditComponent:refreshButtons()
 	self.btnEditUButton:SetActive(hasStudio)
 	self.btnRenameUButton:SetActive(hasStudio and self.selectedIsMine)
 	self.btnShareUButton:SetActive(hasStudio and self.selectedIsMine)
+	self.btnSettingUButton:SetActive(hasStudio)
 end
 
 function PhotoStudioEditComponent:canImportStudioContent(studioUid)
@@ -1033,7 +1019,14 @@ function PhotoStudioEditComponent:checkImportStudioOverwrite(targetStudioUid, so
 		pg.global.ui:close(UIConst.UI_ID_PHOTO_SCAN_CODE)
 
 		local function importFunc()
-			self:confirmImportedStudioLockedAssets(targetStudioUid, sourceStudioUid, sourceContent, targetContent, currentVersion)
+			pg.global.ui:open(UIConst.UI_ID_PHOTOGRAPHY_STUDIO_IMPORT, {
+				sourceStudioUid = sourceStudioUid,
+				targetStudioUid = targetStudioUid,
+				sourceContent = sourceContent,
+				targetContent = targetContent,
+				currentVersion = currentVersion,
+				studioComponent = self
+			})
 		end
 
 		if currentVersion > PhotographyStudioUtils.CONTENT_VERSION then
@@ -1063,14 +1056,14 @@ function PhotoStudioEditComponent:confirmImportedStudioLockedAssets(targetStudio
 		itemList[#itemList + 1] = {
 			assetId,
 			1,
-			ownNum = 1,
-			hideNum = true
+			hideNum = true,
+			ownNum = 1
 		}
 	end
 
 	pg.global.ui.commonUseConfirm:open({
-		muteCheckEnough = true,
 		hideCurrency = true,
+		muteCheckEnough = true,
 		title = pg.getGameString("PHOTO_STUDIO_LOCKED_CONTENT_TITLE"),
 		tipTop = pg.getGameString("PHOTO_STUDIO_LOCKED_CONTENT_DESC"),
 		data = itemList,
@@ -1170,6 +1163,29 @@ function PhotoStudioEditComponent:selectStudioByUid(studioUid)
 	return true
 end
 
+function PhotoStudioEditComponent:playStudioAppliedEffect(studioUid)
+	self:startFrameTimer(function()
+		if self.isDestroyed or not self.isPageActive or self.selectedStudioUid ~= studioUid then
+			return
+		end
+
+		self.listPlanUList:GoToIndex(self.listPlanUList.selectedIndex, true)
+
+		local buttons = self.listPlanUList:GetAllButtons()
+
+		for index = 0, buttons.Length - 1 do
+			local button = buttons[index]
+			local data = button.dataFromUList
+
+			if data and data.studioUid == studioUid then
+				button:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
+
+				return
+			end
+		end
+	end, 1)
+end
+
 function PhotoStudioEditComponent:onClickRename()
 	local studioUid = self.selectedStudioUid
 
@@ -1210,7 +1226,7 @@ function PhotoStudioEditComponent:onClickShare()
 end
 
 function PhotoStudioEditComponent:buildShareTemplateInfo(studioUid)
-	local info = pg.me:getStudioInfo(studioUid) or {}
+	local info = pg.me:getStudioInfo(studioUid) or EMPTY_TABLE
 	local cachedContent = pg.me:getCachedPhotographyStudioContent(studioUid)
 	local coverVersion = 0
 

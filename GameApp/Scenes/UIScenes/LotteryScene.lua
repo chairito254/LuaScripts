@@ -5,10 +5,10 @@ local AvatarScene = require("GameApp.Scenes.UIScenes.AvatarScene")
 local UIScenePreviewController = require("GameApp.Scenes.UIScenes.UIScenePreviewController")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local ClientVirtualEntityUtils = require("Utils.ClientVirtualEntityUtils")
-local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
+local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
-local PlayableConst = require("Const.PlayableConst")
+local PlayableConst = require("Common.Const.PlayableConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Utils = require("Common.Utils.Utils")
 local PetData = require("Data.pet_data")
@@ -589,8 +589,8 @@ function LotteryScene:createEntranceTimelineEntity(sourceEntity)
 		avatarManager:InitWorkSpace(pg.game.avatar:getPresetKey(sourceEntity), sourceEntity.templateId, "")
 
 		local timelineEntity = ClientVirtualEntityUtils.copySimpleVirtualPlayerFrom({
-			isIgnoreEffectLod = true,
 			syncLoad = true,
+			isIgnoreEffectLod = true,
 			copyEntity = sourceEntity,
 			avatarManager = avatarManager
 		})

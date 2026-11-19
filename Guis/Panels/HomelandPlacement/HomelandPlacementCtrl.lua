@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlacement\\HomelandPlacementCtrl.lua
 
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandPlacementCtrl")
 local Class = require("Core.Framework.Class")
@@ -35,8 +37,8 @@ local HomelandPlacementCtrl = Class.LightClass("HomelandPlacementCtrl", UICtrl)
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeEditorUtils = CS.FunPlus.WorldX.Home.HomeEditorUtils
 local HomelandPlacemenSliderMode = {
-	Scale = 2,
-	Rotation = 1
+	Rotation = 1,
+	Scale = 2
 }
 
 HomelandPlacementCtrl.messages = {
@@ -78,6 +80,12 @@ function HomelandPlacementCtrl:onCreate(info)
 			local objectReference = obj:GetComponent("ObjectReference")
 
 			self.moveJoyStick = objectReference:GetRefValue("joyStickUJoyStick")
+
+			local joystickRoot = objectReference:GetRefValue("joystickRootUWidget")
+
+			self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
+				group = HudDistanceConst.GROUPS[1]
+			})
 
 			local cameraCtrlUWidget = objectReference:GetRefValue("cameraCtrlUWidget")
 
@@ -1036,8 +1044,8 @@ function HomelandPlacementCtrl:requireRedeemOrnament(buyNum)
 		local ornamentText = pg.getFormatText(" <style=Hint_BgL>{0}</style>", ornamentName)
 
 		pg.global.ui.commonUseConfirm:open({
-			type = 1,
 			hideCurrency = 1,
+			type = 1,
 			showHint = true,
 			title = pg.getGameString("CONFIRM_BUY"),
 			tipTop = pg.getFormatText(pg.getGameString("HOME_PLACE_REDEEM_DESC"), ornamentText, buyNum),
@@ -1233,8 +1241,8 @@ function HomelandPlacementCtrl:doConfirm(isBuy, isSaveCompose)
 	end
 
 	GlobalData.BILogger:customeLog("home_build_mode", {
-		is_multiple_choice = 0,
 		action_type = "edit_confirm",
+		is_multiple_choice = 0,
 		is_multiple_edit = self.isFromMultiSelect and 1 or 0,
 		is_continuous_place = is_continuous_place and 1 or 0,
 		is_continuous_buy = isBuy and is_continuous_place and 1 or 0

@@ -3,6 +3,7 @@
 local Class = require("Core.Framework.Class")
 local LevelItem = require("GameApp.Sandbox.LevelItem")
 local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
+local DungeonConst = require("Common.Const.DungeonConst")
 local RacingDungeonGoldCoin = Class.LightClass("Sandbox.RacingDungeonGoldCoin", LevelItem)
 
 function RacingDungeonGoldCoin:onSandboxReady()
@@ -17,6 +18,10 @@ function RacingDungeonGoldCoin:onRacingDungeonPlayerEnter(actorId)
 		return false
 	end
 
+	if space.status ~= DungeonConst.STATUS.PLAYING or space.isWorldRacePlayerFinished and space:isWorldRacePlayerFinished(pg.me.id) then
+		return false
+	end
+
 	if not self.syncInfo or self.syncInfo.state ~= WorldRaceDungeonConst.GOLD_COIN_STATE.READY then
 		return false
 	end
@@ -24,6 +29,17 @@ function RacingDungeonGoldCoin:onRacingDungeonPlayerEnter(actorId)
 	self:serverMsg("RPC_CS_TryPickupCoins")
 
 	return true
+end
+
+function RacingDungeonGoldCoin:RPC_SC_OnRacingGoldCoinPickupSuccess()
+	local space = self.sandbox and self.sandbox.space
+
+	if not space or space ~= pg.space or not pg.me or space ~= pg.me.space or not space:isRacingDungeon() then
+		return
+	end
+
+	pg.game.audio:playEvent("SFX_SceneObject_WorldRacingCake")
+	space:onWorldRaceCakePicked()
 end
 
 function RacingDungeonGoldCoin:onLevelItemValueChange(key, oldValue, value)

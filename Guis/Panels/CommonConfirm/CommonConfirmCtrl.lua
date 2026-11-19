@@ -169,6 +169,14 @@ function CommonConfirmCtrl:showConfirm(title, desc, okCb, hideCancel, cancelCb, 
 		self:bindHotKeyPerform("Common/ClosePanelCommon", function()
 			self:close()
 
+			if extraInfo and extraInfo.escToNext then
+				if nextBtnCb then
+					nextBtnCb()
+				end
+
+				return
+			end
+
 			if cancelCb and not extraInfo.escSpecial then
 				cancelCb()
 			end
@@ -331,6 +339,14 @@ function CommonConfirmCtrl:showConfirmByConfig(config)
 	else
 		self:bindHotKeyPerform("Common/ClosePanelCommon", function()
 			self:close()
+
+			if extraInfo and extraInfo.escToNext then
+				if nextBtnCb then
+					nextBtnCb()
+				end
+
+				return
+			end
 
 			if cancelCb and (not extraInfo or not extraInfo.escSpecial) then
 				cancelCb()

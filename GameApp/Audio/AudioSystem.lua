@@ -70,6 +70,8 @@ function AudioSystem:onCtor()
 	self.mgrInst = appFacade.audioManager
 	self.currBgm = nil
 	self.bgmStack = {}
+	self.clientEventBgmInfo = {}
+	self.areaBgmEntities = {}
 	self.currAmb = nil
 	self.ambStack = {}
 	self.auxStack = {}
@@ -148,6 +150,9 @@ function AudioSystem:onPlayerDestroy(player)
 	AudioSystem.super.onPlayerDestroy(self, player)
 
 	self.playerSexSwitchState = nil
+
+	self:clearAreaBgm()
+
 	self.combatBgmInfo = {}
 
 	self:stopBgm(AudioConst.BgmPriority.BossDeath)
@@ -1339,6 +1344,70 @@ end
 function AudioSystem:resetTimelineClipDisabledAudio()
 	self:playBgm(nil, AudioConst.BgmPriority.TimelineClip)
 	self:playAmb(nil, AudioConst.BgmPriority.TimelineClip)
+end
+
+function AudioSystem:setClientEventBgm(bgmStr, areaId)
+	if areaId and bgmStr and not self.areaBgmEntities[areaId] then
+		return
+	end
+
+	if not areaId and not bgmStr then
+		self.clientEventBgmInfo = {}
+	else
+		for i = #self.clientEventBgmInfo, 1, -1 do
+			if self.clientEventBgmInfo[i].areaId == areaId then
+				table.remove(self.clientEventBgmInfo, i)
+			end
+		end
+
+		if bgmStr then
+			self.clientEventBgmInfo[#self.clientEventBgmInfo + 1] = {
+				areaId = areaId,
+				bgm = bgmStr
+			}
+		end
+	end
+
+	self:refreshClientEventBgm()
+end
+
+function AudioSystem:refreshClientEventBgm()
+	local info = self.clientEventBgmInfo[#self.clientEventBgmInfo]
+
+	self:playBgm(info and info.bgm, AudioConst.BgmPriority.ClientEvent)
+end
+
+function AudioSystem:setAreaBgmActive(entityId, areaId, active)
+	local entities = self.areaBgmEntities[areaId]
+
+	if active then
+		if not entities then
+			entities = {}
+			self.areaBgmEntities[areaId] = entities
+		end
+
+		entities[entityId] = true
+	elseif entities then
+		entities[entityId] = nil
+
+		if not next(entities) then
+			self.areaBgmEntities[areaId] = nil
+
+			self:setClientEventBgm(nil, areaId)
+		end
+	end
+end
+
+function AudioSystem:clearAreaBgm()
+	self.areaBgmEntities = {}
+
+	for i = #self.clientEventBgmInfo, 1, -1 do
+		if self.clientEventBgmInfo[i].areaId then
+			table.remove(self.clientEventBgmInfo, i)
+		end
+	end
+
+	self:refreshClientEventBgm()
 end
 
 function AudioSystem:playBgmByLevel(reasonKey, bgmStr, priority, restart)

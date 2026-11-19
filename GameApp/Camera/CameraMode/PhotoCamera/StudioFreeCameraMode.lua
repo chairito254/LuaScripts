@@ -264,6 +264,14 @@ function StudioFreeCameraMode:setEnableCameraLookAt(enable, entity)
 		return
 	end
 
+	if enable and entity.studioSelfAppearanceRefreshPending then
+		entity.hasPendingStudioSelfGaze = true
+		entity.pendingStudioSelfGazeType = 2
+		entity.pendingStudioSelfGazePos = nil
+
+		return
+	end
+
 	local lookAtComponent = entity.eModel.ikLookAtComponent
 
 	if lookAtComponent then

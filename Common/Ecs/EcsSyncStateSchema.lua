@@ -19,16 +19,32 @@ EcsSyncStateSchema.MAX_BUFF_CHANGES_PER_BATCH = 128
 EcsSyncStateSchema.MAX_FULL_STATE_SYNC_IDS = 128
 EcsSyncStateSchema.MAX_REMOVE_INFOS_PER_PUSH = 128
 EcsSyncStateSchema.REMOVE_RETENTION_SECONDS = 60
+EcsSyncStateSchema.UPLOAD_WIRE_FIELDS = {
+	"syncId",
+	"partId",
+	"authorityVersion",
+	"baseServerVersion",
+	"elements",
+	"state",
+	"elementMask",
+	"hasBattery",
+	"battery",
+	"hasExplosive",
+	"explosionType",
+	"explosionSequence",
+	"explosionRemainingMs",
+	"explosionCooldownRemainingMs"
+}
 
 local SCALAR_FIELDS = {
 	{
-		name = "state",
 		min = 0,
+		name = "state",
 		max = EcsSyncStateSchema.STATE_MASK
 	},
 	{
-		name = "elementMask",
 		min = 0,
+		name = "elementMask",
 		appendElements = true,
 		max = EcsSyncStateSchema.ELEMENT_MASK
 	},
@@ -37,8 +53,8 @@ local SCALAR_FIELDS = {
 		boolean = true
 	},
 	{
-		name = "battery",
 		min = 0,
+		name = "battery",
 		max = EcsSyncStateSchema.MAX_UINT16
 	},
 	{
@@ -46,26 +62,26 @@ local SCALAR_FIELDS = {
 		boolean = true
 	},
 	{
-		name = "explosionType",
 		min = 0,
+		name = "explosionType",
 		max = EcsSyncStateSchema.MAX_EXPLOSION_TYPE
 	},
 	{
+		min = 0,
+		unsigned = true,
 		name = "explosionSequence",
-		min = 0,
-		unsigned = true,
 		max = EcsSyncStateSchema.MAX_UINT32
 	},
 	{
+		min = 0,
+		unsigned = true,
 		name = "explosionRemainingMs",
-		min = 0,
-		unsigned = true,
 		max = EcsSyncStateSchema.MAX_UINT32
 	},
 	{
-		name = "explosionCooldownRemainingMs",
 		min = 0,
 		unsigned = true,
+		name = "explosionCooldownRemainingMs",
 		max = EcsSyncStateSchema.MAX_UINT32
 	}
 }
@@ -135,11 +151,11 @@ end
 EcsSyncStateSchema.LAYOUT_FINGERPRINT = layoutFingerprint
 
 local UPLOAD_ALLOWED_FIELDS = {
+	partId = true,
 	syncId = true,
 	elements = true,
 	baseServerVersion = true,
-	authorityVersion = true,
-	partId = true
+	authorityVersion = true
 }
 
 for _, field in ipairs(SCALAR_FIELDS) do
@@ -147,31 +163,31 @@ for _, field in ipairs(SCALAR_FIELDS) do
 end
 
 local UPLOAD_REQUEST_FIELDS = {
+	syncSessionId = true,
 	states = true,
-	batchId = true,
-	syncSessionId = true
+	batchId = true
 }
 local FULL_STATE_REQUEST_FIELDS = {
-	syncIds = true,
-	syncSessionId = true
+	syncSessionId = true,
+	syncIds = true
 }
 local AUTHORITY_READY_REQUEST_FIELDS = {
-	readyObjects = true,
-	syncSessionId = true
+	syncSessionId = true,
+	readyObjects = true
 }
 local AUTHORITY_READY_ITEM_FIELDS = {
-	syncId = true,
-	authorityVersion = true
+	authorityVersion = true,
+	syncId = true
 }
 local BUFF_CHANGE_REQUEST_FIELDS = {
-	changes = true,
-	syncSessionId = true
+	syncSessionId = true,
+	changes = true
 }
 local BUFF_CHANGE_ITEM_FIELDS = {
+	element = true,
 	actorId = true,
 	srcActorId = true,
-	layer = true,
-	element = true
+	layer = true
 }
 
 local function isIntegerInRange(value, minValue, maxValue)
@@ -226,6 +242,44 @@ function EcsSyncStateSchema.createUploadRequest(syncSessionId, batchId, states)
 		batchId = batchId,
 		states = states
 	}
+end
+
+function EcsSyncStateSchema.encodeUploadRequest(request)
+	local states = {}
+
+	for index, state in ipairs(request.states) do
+		local values = {}
+
+		for slot, name in ipairs(EcsSyncStateSchema.UPLOAD_WIRE_FIELDS) do
+			if name == "elements" then
+				values[slot] = EcsSyncStateSchema.copyElements(state.elements)
+			else
+				values[slot] = state[name]
+			end
+		end
+
+		states[index] = values
+	end
+
+	return EcsSyncStateSchema.createUploadRequest(request.syncSessionId, request.batchId, states)
+end
+
+function EcsSyncStateSchema.decodeUploadedState(value)
+	if type(value) ~= "table" or value.syncId ~= nil then
+		return value
+	end
+
+	if EcsSyncStateSchema.getDenseArrayLength(value, #EcsSyncStateSchema.UPLOAD_WIRE_FIELDS) ~= #EcsSyncStateSchema.UPLOAD_WIRE_FIELDS then
+		return value
+	end
+
+	local state = {}
+
+	for slot, name in ipairs(EcsSyncStateSchema.UPLOAD_WIRE_FIELDS) do
+		state[name] = value[slot]
+	end
+
+	return state
 end
 
 function EcsSyncStateSchema.createFullStateRequest(syncSessionId, syncIds)

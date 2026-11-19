@@ -36,11 +36,21 @@ local ID_MAIN_PET_POS = "mainPetPos"
 local ID_ROUND_PET = "roundPet"
 local ID_ENT_TO_ZERO = "entToZero"
 local PAGE_ID = UIConst.HANDBOOK_PAGE_IDX
+local EVOLUTION_REFERENCE_ASPECT = 1.7777777777777777
+
+local function evolutionClickDistanceScale(aspect)
+	if not aspect or aspect <= 0 or aspect >= EVOLUTION_REFERENCE_ASPECT then
+		return 1
+	end
+
+	return EVOLUTION_REFERENCE_ASPECT / aspect
+end
+
 local UI_SELECT_MODEL = AddressDataConst.UI_SELECT_MODEL
 local UI_SELECT_MODEL_2 = AddressDataConst.UI_SELECT_MODEL_2
 local SCENE_ID = {
-	Grass = 2,
-	Water = 1
+	Water = 1,
+	Grass = 2
 }
 
 function PetManagementTrainingScene:getPetPreviewExtraData(templateId, petInfo)
@@ -131,9 +141,50 @@ function PetManagementTrainingScene:onStart()
 
 	self:initTempScene()
 	self:initVirtualCameraGroup()
+	self:syncEvolutionCameraFraming()
 
 	self.originPointKey = "originPoint"
 	self.resLoadInst = {}
+end
+
+function PetManagementTrainingScene:applySingleCameraParam(ins)
+	local height = pg.game.setting:getUISceneResolutionHeight(self.mobileHighQuality)
+
+	pg.global.cameraMgr:SetUISceneCameraParam(ins, false, height, self.mobileHighQuality)
+end
+
+function PetManagementTrainingScene:syncEvolutionCameraFraming()
+	if not self.cameraGoDict or self.evolutionCameraBaseZ == nil or IsNil(self.uiSceneCamera) then
+		return
+	end
+
+	local cameraGo = self.cameraGoDict[PAGE_ID.EVOLUTION]
+
+	if IsNil(cameraGo) then
+		return
+	end
+
+	local targetZ = self.evolutionCameraBaseZ * evolutionClickDistanceScale(self.uiSceneCamera.aspect)
+
+	if math.abs(cameraGo.transform.localPosition.z - targetZ) < 0.001 then
+		return
+	end
+
+	cameraGo.transform.localPosition = Vector3(self.evolutionCameraBaseX, self.evolutionCameraBaseY, targetZ)
+end
+
+function PetManagementTrainingScene:restoreEvolutionCameraFraming()
+	if not self.cameraGoDict or self.evolutionCameraBaseZ == nil then
+		return
+	end
+
+	local cameraGo = self.cameraGoDict[PAGE_ID.EVOLUTION]
+
+	if IsNil(cameraGo) then
+		return
+	end
+
+	cameraGo.transform.localPosition = Vector3(self.evolutionCameraBaseX, self.evolutionCameraBaseY, self.evolutionCameraBaseZ)
 end
 
 function PetManagementTrainingScene:initTempScene()
@@ -173,7 +224,15 @@ function PetManagementTrainingScene:initVirtualCameraGroup()
 
 		self.cameraGoDict[vcId]:SetActiveEx(false)
 
-		self.cameraPosDict[vcId] = vc.transform.localPosition
+		local basePos = vc.transform.localPosition
+
+		self.cameraPosDict[vcId] = basePos
+
+		if pid == PAGE_ID.EVOLUTION then
+			self.evolutionCameraBaseX = basePos.x
+			self.evolutionCameraBaseY = basePos.y
+			self.evolutionCameraBaseZ = basePos.z
+		end
 	end
 
 	self.evolutionLightGoDict = {}
@@ -303,6 +362,8 @@ function PetManagementTrainingScene:TweenPetRotation(pageId)
 end
 
 function PetManagementTrainingScene:refreshEvolutionGraph()
+	self:syncEvolutionCameraFraming()
+
 	local petData = PetProtoTypeData[self.curShowPetTemplateId]
 	local evolveData = PetEvolveData[self.curShowPetTemplateId][1]
 
@@ -332,6 +393,8 @@ function PetManagementTrainingScene:refreshEvolutionGraph()
 end
 
 function PetManagementTrainingScene:generalPetEvolutionBranchGraph(petId)
+	self:syncEvolutionCameraFraming()
+
 	self.evolutionPetDict = {}
 
 	local petInfo = pg.me:getPetInfo(petId)
@@ -1305,6 +1368,7 @@ function PetManagementTrainingScene:_refreshPetJewelryWhenReady(ent, petId)
 end
 
 function PetManagementTrainingScene:onDestroy()
+	self:restoreEvolutionCameraFraming()
 	pg.global.uiMgr:ClearHandbookEvolveLine()
 
 	for idx, res in ipairs(self.resLoadInst) do

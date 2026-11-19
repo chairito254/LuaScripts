@@ -6,6 +6,7 @@ local class = require("Core.Framework.Class")
 local AbilityConst = require("Common.Const.AbilityConst")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
+local ClientConst = require("Const.ClientConst")
 local NotNil = NotNil
 local Vector3 = Vector3
 local PhysxComponent = CS.FunPlus.WorldX.Entities.Components.PhysxComponent
@@ -66,6 +67,10 @@ function ClientTrapComponent:addTrigger(id, shapeKind, offsetXYZ, shapeArgs, isP
 		physxComponent = PhysxComponent.AddSphereTrigger(self.eModel, triggerCallback, offsetXYZ, shapeArgs[1])
 	elseif shapeKind == "Box" then
 		physxComponent = PhysxComponent.AddBoxTrigger(self.eModel, triggerCallback, offsetXYZ, shapeArgs)
+	end
+
+	if physxComponent and Utils.isPet(self) and self.space and (self.space:isPlayerDuel() or self.space:isGrabEgg()) then
+		physxComponent.gameObject.layer = ClientConst.LayerDefine.LAYER_ENTITY
 	end
 
 	physxComponent.isNotifyWhenDisable = isNotifyWhenDisable

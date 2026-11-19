@@ -1201,7 +1201,7 @@ function DialogueGraphUtils.tryAttachOnVehicle(cmd, entId, vehicleEntId, seatId)
 	local attachData = {
 		isPhysics = false,
 		offset = seatData.offset,
-		rotate = seatData.rotationOffset,
+		rotate = seatData.rotate,
 		actorId = vehicleEnt.actorId,
 		targetHP = seatData.seatHP,
 		selfHP = seatData.passengerHP,
@@ -2153,6 +2153,7 @@ end
 
 function DialogueGraphUtils.applyVolume(cmd, nodeId, data)
 	if data ~= nil then
+		data = Utils.deepCopyTable(data)
 		data.disableDof = not DialogueGraphUtils.canApplyDof(cmd)
 	end
 
@@ -2544,14 +2545,14 @@ local function applyDialogsetEntity(cmd, param, ent, slotInfo, callback, task)
 
 	local moveConfig = {
 		moveMode = 0,
+		staticId = 0,
+		speed = 1,
 		duration = 0,
+		maxLimitTime = -1,
 		finishToSteer = true,
 		faceMoveDirection = true,
 		autoPathfinding = false,
 		moveType = 1,
-		staticId = 0,
-		maxLimitTime = -1,
-		speed = 1,
 		taskId = param.taskId,
 		entityId = ent.id,
 		targetPosition = targetPos,

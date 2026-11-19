@@ -8,6 +8,7 @@ local UIConst = require("Const.UIConst")
 local AbilityConst = require("Common.Const.AbilityConst")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
+local PetIntimacyUtils = require("Common.Utils.PetIntimacyUtils")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
 local PetResonaceStarComponent = require("Guis.Panels.PetTrainingNew.Component.SubNodeComps.PetResonaceStarComponent")
@@ -160,6 +161,8 @@ function NpcDuelStartPetDetail:refreshPetInfoDetail(data, force)
 
 		return
 	end
+
+	PetIntimacyUtils.syncLiveIntimacy(data)
 
 	self.petId = data.id
 	self.templateId = data.templateId
@@ -1139,6 +1142,24 @@ function NpcDuelStartPetDetail:refreshInfo(data, force)
 	self:tryRefreshPetPreview(force)
 	self:refreshGiftInfoList(data)
 	self:refreshSource(data)
+end
+
+function NpcDuelStartPetDetail:onPetIntimacyChanged(info)
+	if not info or info.petId ~= self.petId then
+		return
+	end
+
+	if not self.petData or self.petData.empty or self.petData.isEmpty then
+		return
+	end
+
+	self.petData.fetter = info.intimacy
+
+	if not self.panelInfoUContainer or IsNil(self.panelInfoUContainer) or not self.panelInfoUContainer:CheckURLLoaded() or not self.panelInfoUContainerObjectReference then
+		return
+	end
+
+	LuaUIUtils.refreshPetIntimacy(self.panelInfoUContainerObjectReference, self.petData)
 end
 
 function NpcDuelStartPetDetail:onHomelandWishStarChanged()

@@ -28,8 +28,13 @@ return {
 		{
 			kind = 11,
 			fields = {
-				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = false,
+					hideTopLogo = false,
+					hideMarkShare = false,
+					hideInteractionSign = false,
+					showHud = false,
+					hideAllUI = false,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
@@ -37,43 +42,17 @@ return {
 					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
-					modeType = 0,
-					blockCameraZoom = false,
-					hideTopLogo = false,
-					hideMarkShare = false,
-					hideInteractionSign = false,
-					showHud = false,
-					hideAllUI = false
+					modeType = 0
 				}
 			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
-				OnSkipStart = {
+				Out = {
 					{
 						portId = "In",
 						nodeId = 3
-					}
-				},
-				Out = {
-					{
-						portId = "In",
-						nodeId = 4
-					}
-				}
-			}
-		},
-		{
-			kind = 10,
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				Out = {
-					{
-						portId = "End",
-						nodeId = 0
 					}
 				}
 			}
@@ -90,7 +69,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 5
+						nodeId = 4
 					}
 				},
 				["2"] = {
@@ -131,7 +110,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 6
+						nodeId = 5
 					}
 				}
 			}
@@ -166,7 +145,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 7
+						nodeId = 6
 					}
 				}
 			}
@@ -201,7 +180,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 8
+						nodeId = 7
 					}
 				}
 			}
@@ -236,7 +215,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 9
+						nodeId = 8
 					}
 				}
 			}
@@ -253,7 +232,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 10
+						nodeId = 9
 					}
 				},
 				["1"] = {
@@ -294,7 +273,7 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 11
+						nodeId = 10
 					}
 				}
 			}
@@ -311,7 +290,21 @@ return {
 				Out = {
 					{
 						portId = "In",
-						nodeId = 3
+						nodeId = 11
+					}
+				}
+			}
+		},
+		{
+			kind = 10,
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				Out = {
+					{
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -346,15 +339,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "EnvBehav_Point",
-				staticIdVInput = 91427979
+				staticIdVInput = 91427979,
+				playableStateVInput = "EnvBehav_Point"
 			},
 			fields = {
-				entityType = 2,
 				templateId = 5160004,
 				processingTime = 2.35,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -371,9 +364,9 @@ return {
 		{
 			kind = 19,
 			inputs = {
+				staticIdVInput = -363091849,
 				speedVInput = 1.02,
 				maxLimitTimeVInput = 10,
-				staticIdVInput = -363091849,
 				targetEulerAngleVInput = {
 					0,
 					189.736,
@@ -389,25 +382,25 @@ return {
 				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
-							inTangent = 0,
 							time = 0,
-							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 1,
+							inTangent = 0,
 							value = 0
 						},
 						{
-							outTangent = 0,
-							inTangent = 1,
 							time = 1,
-							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 1,
 							value = 1
 						}
 					}
@@ -437,10 +430,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
+				moveTypeVInput = 2,
+				staticIdVInput = 91427979,
 				speedVInput = 1.129,
 				maxLimitTimeVInput = 20,
-				staticIdVInput = 91427979,
-				moveTypeVInput = 2,
 				targetEulerAngleVInput = {
 					0,
 					183.113,
@@ -456,25 +449,25 @@ return {
 				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
-							inTangent = 0,
 							time = 0,
-							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 1,
+							inTangent = 0,
 							value = 0
 						},
 						{
-							outTangent = 0,
-							inTangent = 1,
 							time = 1,
-							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 1,
 							value = 1
 						}
 					}
@@ -495,10 +488,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
+				moveTypeVInput = 2,
+				staticIdVInput = 91427979,
 				speedVInput = 1.055,
 				maxLimitTimeVInput = 20,
-				staticIdVInput = 91427979,
-				moveTypeVInput = 2,
 				targetEulerAngleVInput = {
 					0,
 					320.582,
@@ -514,25 +507,25 @@ return {
 				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
-							inTangent = 0,
 							time = 0,
-							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 1,
+							inTangent = 0,
 							value = 0
 						},
 						{
-							outTangent = 0,
-							inTangent = 1,
 							time = 1,
-							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 1,
 							value = 1
 						}
 					}

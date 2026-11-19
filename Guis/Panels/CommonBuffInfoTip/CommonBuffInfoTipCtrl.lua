@@ -15,10 +15,15 @@ local BuffUIUtils = require("Utils.BuffUIUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIConst = require("Const.UIConst")
 local SysConfigData = require("Data.sys_config_data")
+local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 
 CommonBuffInfoTipCtrl.messages = {
 	[MessageName.BUFF_LAYER_CHANGE] = {
 		"onBuffLayerChange",
+		true
+	},
+	[MessageName.HOME_SEASON_BUFF_CHANGE] = {
+		"onHomeSeasonBuffChange",
 		true
 	}
 }
@@ -65,6 +70,10 @@ end
 
 function CommonBuffInfoTipCtrl:refreshBuffInfo()
 	local data = self.iData
+
+	if data.isHomeSeasonBuff then
+		return self:refreshHomeSeasonBuffInfo(data)
+	end
 
 	if data.isNewbieBuff then
 		return self:refreshNewbieBuffInfo(data)
@@ -130,6 +139,71 @@ function CommonBuffInfoTipCtrl:refreshBuffInfo()
 	ClientTextUtils.setText(self.view.buffDetailUText, pg.getLocalizationText(ClientAbilityUtils.getBuffDesc(templateId, data.layer, data.level, petInfo)))
 end
 
+function CommonBuffInfoTipCtrl:refreshHomeSeasonBuffInfo(data)
+	self.view.rootCmp:TryChangePage("InfoState", 1)
+	self.view.rootCmp:TryChangePage("BuffType", "None")
+	self.view.rootCmp:TryChangePage("Info", 1)
+	ClientTextUtils.setText(self.view.buffNameUText, data.name or "")
+	ClientTextUtils.setText(self.view.buffNumUText, "")
+	ClientTextUtils.setText(self.view.buffDetailUText, data.desc or "")
+
+	if self.view.iconUImage then
+		self.view.iconUImage.url = data.icon
+	end
+
+	local countDownUCountDown = self.view.countDownUCountDown
+
+	countDownUCountDown.luaFinished = nil
+
+	countDownUCountDown:Stop()
+
+	if data.isCountBuff then
+		self.view.rootCmp:TryChangePage("source", 0)
+		ClientTextUtils.setText(self.view.textNameUSDFText, data.remainText or "")
+
+		return
+	end
+
+	if data.pendingDuration then
+		self.view.rootCmp:TryChangePage("source", 0)
+		ClientTextUtils.setText(self.view.textNameUSDFText, LuaUIUtils.getCountDownString(data.pendingDuration, UIConst.TimeType.Full, true))
+
+		return
+	end
+
+	self.view.rootCmp:TryChangePage("source", 1)
+	ClientTextUtils.setText(self.view.textNameUSDFText, "")
+
+	function countDownUCountDown.luaFinished()
+		self:close()
+	end
+
+	LuaUIUtils.setCountDownTime(countDownUCountDown, data.expiredTime, UIConst.TimeType.Full)
+end
+
+function CommonBuffInfoTipCtrl:onHomeSeasonBuffChange()
+	local data = self.iData
+
+	if not data or not data.isHomeSeasonBuff then
+		return
+	end
+
+	local info = HomeSeasonBuffUIUtils.getBuffInfo(pg.me, data.buffId)
+
+	if not info then
+		self:close()
+
+		return
+	end
+
+	info.targetRect = data.targetRect
+	info.autoVer = data.autoVer
+	info.autoHor = data.autoHor
+	self.iData = info
+
+	self:refreshHomeSeasonBuffInfo(info)
+end
+
 function CommonBuffInfoTipCtrl:refreshNewbieBuffInfo(data)
 	self.view.rootCmp:TryChangePage("InfoState", 1)
 	self.view.rootCmp:TryChangePage("BuffType", "None")
@@ -161,7 +235,7 @@ function CommonBuffInfoTipCtrl:onBuffLayerChange(info)
 		return
 	end
 
-	if data.isNewbieBuff then
+	if data.isNewbieBuff or data.isHomeSeasonBuff then
 		return
 	end
 

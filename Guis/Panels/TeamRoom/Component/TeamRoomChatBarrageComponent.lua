@@ -144,6 +144,7 @@ function TeamRoomChatBarrageComponent:_playChatMessage(msg)
 		if playerInfo then
 			button:TryChangePage("Avatar", 1)
 			LuaUIUtils.renderPlayerAvatarButton(avatarUButton, {
+				showTeamInfo = true,
 				playerId = playerId,
 				playerInfo = playerInfo
 			})

@@ -439,12 +439,7 @@ function ClientEggModeComponent:switchToEgg(needAnim)
 	if needAnim and self.isModelLoaded and pg.pawn:checkCanChangeModelBeforeInteract() then
 		self:playPlayerToEggAnim(eggEnt)
 	else
-		self:setActive(ClientConst.MODEL_VISIBLE_KEY.EGG_MODE, false)
-
-		if self.isMainPlayer and eggEnt.eModel then
-			eggEnt:addEModelComponent(Const.COMPONENT_PHYSIC_CONTROLLER)
-			eggEnt.eModel:SetupController(Const.COMPONENT_PHYSIC_CONTROLLER, self.eModel, 0)
-		end
+		self:completeSwitchToEgg(eggEnt)
 	end
 
 	self:calcAndRefreshModelScale(true)
@@ -466,6 +461,41 @@ function ClientEggModeComponent:switchToEgg(needAnim)
 			self.eggStruggleNeedButton = carriedEnt and self:isEggCarrierTeammate(carriedEnt.actorId) or false
 		end
 	end
+end
+
+function ClientEggModeComponent:completeSwitchToEgg(eggEnt)
+	eggEnt = eggEnt or self:getCurControllingEgg()
+
+	if not self:isControllingEgg() or not eggEnt or eggEnt.id ~= self.controlEggId then
+		return false
+	end
+
+	self:setActive(ClientConst.MODEL_VISIBLE_KEY.EGG_MODE, false)
+
+	if self.isMainPlayer then
+		self:setupRobEggPhysicsController(eggEnt)
+	end
+
+	return true
+end
+
+function ClientEggModeComponent:setupRobEggPhysicsController(eggEnt)
+	if not self.isMainPlayer or not self:isControllingEgg() or not self.eModel then
+		return false
+	end
+
+	eggEnt = eggEnt or self:getCurControllingEgg()
+
+	if not eggEnt or not eggEnt.eModel or eggEnt.id ~= self.controlEggId then
+		return false
+	end
+
+	if not eggEnt:hasEModelComponent(Const.COMPONENT_PHYSIC_CONTROLLER) then
+		eggEnt:addEModelComponent(Const.COMPONENT_PHYSIC_CONTROLLER)
+		eggEnt.eModel:SetupController(Const.COMPONENT_PHYSIC_CONTROLLER, self.eModel, 0)
+	end
+
+	return true
 end
 
 function ClientEggModeComponent:recoverToPlayer(eggEntId)
@@ -744,8 +774,8 @@ function ClientEggModeComponent:tryDeformToEggMan(templateId)
 	end
 
 	self:deformTo(eggManData, {
-		isPuppet = true,
 		isEggManMode = true,
+		isPuppet = true,
 		templateId = templateId
 	})
 

@@ -38,11 +38,14 @@ local ItemConst = require("Common.Const.ItemConst")
 local HomelandConfigData = require("Data.homeland_config_data")
 local HomelandFormulaRandomReverseData = require("Data.homeland_formula_random_reverse_data")
 local SuitData = require("Data.appearance_suit_data")
+local HairSuitData = require("Data.avatar_hair_suit_data")
+local MakeupPresetData = require("Data.appearance_makeup_preset_data")
 local GameEventData = require("Data.game_event_data")
 local ActivityConst = require("Common.Const.ActivityConst")
 local AppearanceActionData = require("Data.appearance_action_data")
 local QuestMain = require("Data.quest_main")
 local PayProductData = require("Data.shopmall_recharge_data")
+local ElementNameToId = require("Data.element_name_to_id")
 local getBit = Bitset.getBit
 local bit = bit
 local TriggerUtils = {}
@@ -2501,6 +2504,86 @@ function TriggerUtils._getSimulationTrainUnlockedMerits(playerEnt, arg, extraArg
 	return count
 end
 
+local COLLECT_SET_FIELDS = {
+	makeup = true,
+	kit = true,
+	jewelryList = true,
+	hair = true,
+	appearanceList = true
+}
+
+function TriggerUtils._hasPermanentAppearance(playerEnt, configId)
+	local unit = playerEnt.appearanceInfo and playerEnt.appearanceInfo[configId]
+
+	return unit ~= nil and (unit.expiredTime or 0) == 0 and (unit.nonStackExpiredTime or 0) == 0
+end
+
+function TriggerUtils._hasPermanentParts(playerEnt, parts, anyPart)
+	if not parts or #parts == 0 then
+		return false
+	end
+
+	for _, configId in ipairs(parts) do
+		local owned = TriggerUtils._hasPermanentAppearance(playerEnt, configId)
+
+		if anyPart and owned then
+			return true
+		elseif not anyPart and not owned then
+			return false
+		end
+	end
+
+	return not anyPart
+end
+
+function TriggerUtils._getCollectSet(playerEnt, arg, extraArg)
+	local data = SuitData[arg]
+
+	if not data or not extraArg then
+		return 0
+	end
+
+	local hasParts = false
+
+	for _, field in ipairs(extraArg) do
+		if not COLLECT_SET_FIELDS[field] then
+			ALARM("COLLECT_SET invalid field, suit=%s field=%s", tostring(arg), tostring(field))
+
+			return 0
+		end
+
+		local value = data[field]
+
+		if value and value ~= 0 then
+			if field == "hair" then
+				hasParts = true
+
+				local hairData = HairSuitData[value]
+
+				if not hairData or not TriggerUtils._hasPermanentParts(playerEnt, hairData.appearanceList, true) then
+					return 0
+				end
+			elseif field == "makeup" then
+				hasParts = true
+
+				local makeupData = MakeupPresetData[value]
+
+				if not makeupData or not playerEnt.avatarSuitUnlockMap or playerEnt.avatarSuitUnlockMap[value] ~= true or not TriggerUtils._hasPermanentParts(playerEnt, makeupData.makeupList, false) then
+					return 0
+				end
+			elseif #value > 0 then
+				hasParts = true
+
+				if not TriggerUtils._hasPermanentParts(playerEnt, value, false) then
+					return 0
+				end
+			end
+		end
+	end
+
+	return hasParts and 1 or 0
+end
+
 function TriggerUtils._getOutfitCount(playerEnt, arg, extraArg)
 	if extraArg == nil or not Utils.isTable(extraArg) then
 		return 0
@@ -3886,6 +3969,9 @@ TriggerUtils.TRIGGER_CONDITION_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_PLAYER_TITLE] = function(playerEnt, arg, extraArg)
 		return playerEnt.starTitle
 	end,
+	[TriggerConst.TRIGGER_TARGET_LINK_WECHAT] = function(playerEnt, arg, extraArg)
+		return playerEnt._h5LinkWechat and 1 or 0
+	end,
 	[TriggerConst.TRIGGER_TARGET_CONTROL_PET_TMPL] = function(playerEnt, arg, extraArg)
 		return #playerEnt.petTmplControledMap
 	end,
@@ -4185,6 +4271,7 @@ TriggerUtils.TRIGGER_CONDITION_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_PET_UNLOCK] = TriggerUtils._checkHasCatchedPetById,
 	[TriggerConst.TRIGGER_TARGET_ROBEGG_GET_EGG_COUNT] = TriggerUtils._getRobEggGetEggCount,
 	[TriggerConst.TRIGGER_TARGET_ROBEGG_MAINPET_ELEM] = TriggerUtils._getRobEggMainPuppetElem,
+	[TriggerConst.TRIGGER_TARGET_COLLECT_SET] = TriggerUtils._getCollectSet,
 	[TriggerConst.PET_TRIGGER_TARGET_LEVEL] = function(petInfo)
 		return petInfo.level
 	end,
@@ -4426,6 +4513,50 @@ function TriggerUtils._checkCatchCountByScene(extraArg, triggerParams)
 	return bit.band(petLabel, needLabel) > 0
 end
 
+function TriggerUtils._checkTrackPetCompleteRace(extraArg, triggerParams, isElement)
+	if type(extraArg) ~= "table" or type(triggerParams) ~= "table" then
+		return false
+	end
+
+	local petTypeId, requiredSeconds = extraArg[1], extraArg[2]
+
+	if isElement and type(petTypeId) == "string" then
+		petTypeId = ElementNameToId[petTypeId]
+	end
+
+	if type(petTypeId) ~= "number" or petTypeId <= 0 or petTypeId % 1 ~= 0 or type(requiredSeconds) ~= "number" or requiredSeconds < 0 or requiredSeconds ~= requiredSeconds or requiredSeconds == math.huge then
+		return false
+	end
+
+	local seconds = triggerParams[2]
+
+	return triggerParams[1] == petTypeId and type(seconds) == "number" and requiredSeconds <= seconds
+end
+
+function TriggerUtils._checkTrackPetFamilyCompleteRace(extraArg, triggerParams)
+	return TriggerUtils._checkTrackPetCompleteRace(extraArg, triggerParams)
+end
+
+function TriggerUtils._checkTrackPetElementCompleteRace(extraArg, triggerParams)
+	return TriggerUtils._checkTrackPetCompleteRace(extraArg, triggerParams, true)
+end
+
+function TriggerUtils._checkTrackPetIdCompleteRace(extraArg, triggerParams)
+	return TriggerUtils._checkTrackPetCompleteRace(extraArg, triggerParams)
+end
+
+function TriggerUtils._checkExtraArgInclude(extraArg, triggerParams)
+	if type(extraArg) ~= "table" or type(triggerParams) ~= "number" then
+		return false
+	end
+
+	if lume.findInList(extraArg, triggerParams) then
+		return true
+	end
+
+	return false
+end
+
 TriggerUtils.COUNT_TRIGGER_EXTARG_COMP_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_ATTRIBUTE_KILL_PUPPET] = TriggerUtils._checkExtraArgAttributeKillPuppet,
 	[TriggerConst.TRIGGER_TARGET_COMBAT_COOPERATE] = TriggerUtils._checkExtraArgCombatCooperate,
@@ -4498,7 +4629,11 @@ TriggerUtils.COUNT_TRIGGER_EXTARG_COMP_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_ROBEGG_GET_DAY_REWARD] = checkMatchOrZero,
 	[TriggerConst.TRIGGER_TARGET_ROBEGG_GET_PROFIT] = TriggerUtils._checkRobEggAccumulateProfit,
 	[TriggerConst.TRIGGER_TARGET_EGG_EVACUATE] = TriggerUtils._checkRobEggEvacuateHardLevel,
-	[TriggerConst.TRIGGER_TARGET_CATCH_COUNT_BY_SCENE] = TriggerUtils._checkCatchCountByScene
+	[TriggerConst.TRIGGER_TARGET_CATCH_COUNT_BY_SCENE] = TriggerUtils._checkCatchCountByScene,
+	[TriggerConst.TRIGGER_TARGET_TRACK_PET_COMPLETE_RACE_COUNT] = TriggerUtils._checkTrackPetFamilyCompleteRace,
+	[TriggerConst.TRIGGER_TARGET_TRACK_PET_ELEMENT_COMPLETE_RACE_COUNT] = TriggerUtils._checkTrackPetElementCompleteRace,
+	[TriggerConst.TRIGGER_TRACK_UNIQUE_PET_COMPLETE_RACE_COUNT] = TriggerUtils._checkTrackPetIdCompleteRace,
+	[TriggerConst.TRIGGER_TARGET_PHOTO_PET_SPEC_SHINY_STYLE] = TriggerUtils._checkExtraArgInclude
 }
 
 local TRIGGER_CONDITION_FUNC_CLIENT_ONLY = TriggerUtils.TRIGGER_CONDITION_FUNC_CLIENT_ONLY

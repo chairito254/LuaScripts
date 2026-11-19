@@ -1433,6 +1433,24 @@ function UIAdapter:tryRefreshModelWidget()
 
 		self:refreshModelWidget()
 	end
+
+	if self.retiringModalRoot then
+		self:refreshHotkeysAfterModalDestroy()
+	end
+end
+
+function UIAdapter:refreshHotkeysAfterModalDestroy(retiringRoot)
+	if self.retiringModalRoot and IsNil(self.retiringModalRoot) then
+		self.retiringModalRoot = nil
+
+		if pg.global.navMgr then
+			pg.global.navMgr:UpdateHotkeyActivationState()
+		end
+	end
+
+	if retiringRoot then
+		self.retiringModalRoot = retiringRoot
+	end
 end
 
 function UIAdapter:refreshLockCursor()

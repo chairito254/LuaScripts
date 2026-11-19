@@ -3,6 +3,7 @@
 local Const = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
 local AbilityConst = require("Common.Const.AbilityConst")
+local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local SysConfigData = require("Data.sys_config_data")
@@ -42,6 +43,8 @@ function ExplorePetComponent:initSlotIdRecordTable()
 end
 
 function ExplorePetComponent:refreshExploreList()
+	self.exploreListRendered = false
+
 	local selectGroupId = self.model:getSelectGroupId()
 	local petInfos = self.model:getExploreGroupInfoById(selectGroupId)
 
@@ -53,9 +56,37 @@ function ExplorePetComponent:refreshExploreList()
 		for k, v in pairs(petInfos) do
 			self.slotIdRecordTable[selectGroupId][k] = v.empty and "empty" or v.id
 		end
+
+		self.exploreListRendered = true
+
+		self:trySelectInitialSlot()
 	end
 
 	self.listCharUList:SetList(petInfos)
+end
+
+function ExplorePetComponent:selectSlotOnOpen(slotIndex)
+	assert(slotIndex == nil or self.model.worldRacingExploreList and self.model.worldRacingExploreList[slotIndex] ~= nil, "ExplorePetComponent: invalid world racing exploreSlotIndex=" .. tostring(slotIndex))
+
+	self.initialSelectSlotIndex = slotIndex
+
+	self:trySelectInitialSlot()
+end
+
+function ExplorePetComponent:trySelectInitialSlot()
+	local slotIndex = self.initialSelectSlotIndex
+
+	if slotIndex == nil or not self.exploreListRendered or self.ctrl.currentPage ~= UIConst.PetMgrTabType.EXPLORE then
+		return
+	end
+
+	local _, button = self.listCharUList:TryGetChildAt(slotIndex - 1)
+
+	assert(NotNil(button) and button.luaPress, "ExplorePetComponent: rendered explore slot is unavailable, slotIndex=" .. tostring(slotIndex))
+
+	self.initialSelectSlotIndex = nil
+
+	button.luaPress()
 end
 
 function ExplorePetComponent:setExplorePetListData(button, index, data)

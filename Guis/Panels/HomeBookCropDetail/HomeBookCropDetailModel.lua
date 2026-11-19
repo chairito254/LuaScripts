@@ -41,7 +41,9 @@ function HomeBookCropDetailModel:sortCropEntryIds(leftEntryId, rightEntryId)
 end
 
 function HomeBookCropDetailModel:getFormulaData(entry, itemConfig)
-	return HomelandFormulaData[itemConfig.fomulaId] or HomelandFormulaData[entry.formulaId] or HomelandFormulaData[entry.id]
+	local formulaId = HomeBookDataUtils.getFormulaId(entry)
+
+	return HomelandFormulaData[formulaId]
 end
 
 function HomeBookCropDetailModel:getSourceInfo(entry, itemConfig)
@@ -214,7 +216,7 @@ function HomeBookCropDetailModel:buildInfoList(entry, itemConfig, formulaData)
 end
 
 function HomeBookCropDetailModel:selectEntry(entryId, navigationEntryIds)
-	if not entryId or not self:isCropEntry(entryId) then
+	if not entryId or not self:isCropEntry(entryId) or not HomeBookDataUtils.isEntryReleased(entryId, "item") then
 		return false
 	end
 
@@ -229,7 +231,7 @@ function HomeBookCropDetailModel:selectEntry(entryId, navigationEntryIds)
 		end
 	else
 		for _, sibling in ipairs(HomeBookDataUtils.getEntriesByThirdType(entry.thirdType)) do
-			if self:isCropEntry(sibling.id) then
+			if self:isCropEntry(sibling.id) and HomeBookDataUtils.isEntryReleased(sibling.id, "item") then
 				entryIds[#entryIds + 1] = sibling.id
 			end
 		end

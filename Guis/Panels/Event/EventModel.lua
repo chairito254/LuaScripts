@@ -61,11 +61,14 @@ local EventCommonGuideData = require("Data.event_common_guide_data")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local EventGrowthGiftData = require("Data.event_growth_gitf_data")
 local EventHalloweenData = require("Data.event_halloween_data")
+local EventRainbowPhotoData = require("Data.event_rainbow_photo_data")
 local ActivateTasksData = require("Data.activate_tasks_data")
+local PetShinyStyleData = require("Data.pet_shiny_style_data")
+local PetShinyFunctionStyleData = require("Data.pet_shiny_function_style_data")
 
 EventModel.TitleColor = {
-	White = 1,
-	Black = 0
+	Black = 0,
+	White = 1
 }
 
 function EventModel:getEventIdByEventType(eventType)
@@ -436,10 +439,10 @@ function EventModel:isWeekWishEggRewardCanGet(curPhase)
 end
 
 EventModel.PuppetCatchState = {
-	Reward = 2,
 	Track = 1,
 	Normal = 0,
-	Finish = 3
+	Finish = 3,
+	Reward = 2
 }
 
 function EventModel:getCurPuppetCatchActivityId()
@@ -908,9 +911,9 @@ function EventModel:getArkPartyVoteInfo(voteKey)
 end
 
 EventModel.PuppetPhotoState = {
-	Reward = 1,
 	Normal = 0,
-	Finish = 2
+	Finish = 2,
+	Reward = 1
 }
 
 function EventModel:getPhotoPuppet(eventId)
@@ -1082,8 +1085,8 @@ function EventModel:getPuppetPhotoDailyExtraRewardDataList()
 end
 
 EventModel.OFFICIAL_GROUP_SHOW_TYPE = {
-	URL = 1,
-	QR_CODE = 2
+	QR_CODE = 2,
+	URL = 1
 }
 
 function EventModel:getOfficialGroupInfo()
@@ -1245,8 +1248,8 @@ function EventModel:getCurEcoTraceSearched()
 end
 
 EventModel.AREA_TASK_STATE = {
-	FINISH = 1,
-	OPEN = 0
+	OPEN = 0,
+	FINISH = 1
 }
 
 function EventModel:getSubTaskState(eventId, subTaskIndex)
@@ -1573,10 +1576,10 @@ function EventModel:getEventCurrency(eventType)
 end
 
 EventModel.SeasonHubFuncKey = {
-	SpecialTrain = "specialTrain",
 	SchoolGuide = "schoolGuide",
 	BattlePass = "battlePass",
-	JourneyTrial = "journeyTrial"
+	JourneyTrial = "journeyTrial",
+	SpecialTrain = "specialTrain"
 }
 EventModel.SEASON_HUB_JOURNEY_TRIAL_EVENT_ID = 10000020
 EventModel.SeasonHubFuncNameMap = {
@@ -1780,30 +1783,30 @@ end
 
 EventModel.FishingCaptureStageContentFields = {
 	[FishingCaptureConst.ActivityStage.FlowerGathering] = {
+		desc = "trainDesc",
 		title = "trainTab",
-		rule = "trainRule",
-		desc = "trainDesc"
+		rule = "trainRule"
 	},
 	[FishingCaptureConst.ActivityStage.IrisCompanion] = {
+		desc = "trainDesc2",
 		title = "trainTab2",
-		rule = "trainRule2",
-		desc = "trainDesc2"
+		rule = "trainRule2"
 	},
 	[FishingCaptureConst.ActivityStage.WindkissCompanion] = {
+		desc = "trainDesc3",
 		title = "trainTab3",
-		rule = "trainRule3",
-		desc = "trainDesc3"
+		rule = "trainRule3"
 	}
 }
 EventModel.FishingCaptureExchangeState = {
-	Exchanged = 3,
 	NotEnough = 2,
-	Normal = 1
+	Normal = 1,
+	Exchanged = 3
 }
 EventModel.FishingCaptureEntranceState = {
-	Completed = 3,
 	Available = 2,
-	Locked = 1
+	Locked = 1,
+	Completed = 3
 }
 
 function EventModel:getFishingCaptureActivityConfig(eventPhase)
@@ -1998,6 +2001,136 @@ function EventModel:getHalloweenOverviewData(eventId)
 		rewardDropId = activityConfig and activityConfig.showReward,
 		dailyItemData = self:getHalloweenDailyItemData(eventId),
 		pageRedDot = self:getHalloweenPageRedDotData(eventId)
+	}
+end
+
+EventModel.RainbowPhotoNormalSlotCount = 5
+EventModel.RainbowPhotoImageFormat = "$UI_Img_Rainbow_%d_%d.png"
+
+function EventModel:getRainbowPhotoConfig(eventId)
+	local eventConfig = GameEventData[eventId]
+	local phase = eventConfig and eventConfig.phase
+
+	if not eventConfig or eventConfig.eventType ~= ActivityConst.EventType.RainbowPhoto then
+		return nil, phase
+	end
+
+	local config = EventRainbowPhotoData[phase]
+
+	if not Utils.isTable(config) or not config.petId then
+		return nil, phase
+	end
+
+	return config, phase
+end
+
+function EventModel:_getRainbowPhotoStyleConfig(style)
+	if not style or style == 0 or not PetShinyFunctionStyleData[style] then
+		return nil
+	end
+
+	return PetShinyStyleData[style]
+end
+
+function EventModel:getRainbowPhotoImageUrl(eventId, style)
+	local config = self:getRainbowPhotoConfig(eventId)
+
+	if not config or not self:_getRainbowPhotoStyleConfig(style) then
+		return nil
+	end
+
+	return string.format(self.RainbowPhotoImageFormat, config.petId, style)
+end
+
+function EventModel:_makeRainbowPhotoSlot(eventId, index, record)
+	local style = record and record.shinyStyle
+	local styleConfig = style and PetShinyStyleData[style]
+
+	return {
+		index = index,
+		shinyStyle = style,
+		styleNameId = styleConfig and styleConfig.name,
+		imageUrl = self:getRainbowPhotoImageUrl(eventId, style),
+		recorded = record ~= nil
+	}
+end
+
+function EventModel:getRainbowPhotoTaskGroupId(eventId)
+	local config = self:getRainbowPhotoConfig(eventId)
+	local taskConfig = config and ActivateTasksData[eventId]
+	local taskGroups = taskConfig and taskConfig.foreverTaskGroup
+
+	return taskGroups and taskGroups[1]
+end
+
+function EventModel:getRainbowPhotoTaskInfo(eventId, taskId)
+	local taskGroupId = self:getRainbowPhotoTaskGroupId(eventId)
+
+	if not taskGroupId or not taskId then
+		return
+	end
+
+	local taskConfig = EventTaskData[taskId]
+
+	if not taskConfig or taskConfig.activityId ~= eventId or taskConfig.groupId ~= taskGroupId then
+		return
+	end
+
+	local taskInfo = ClientActivityUtils.getTaskInfoByTaskId(ActivityConst.EventType.RainbowPhoto, taskId)
+
+	if taskInfo and taskInfo.taskId then
+		return taskInfo
+	end
+
+	return {
+		taskId = taskId,
+		taskDes = taskConfig.taskDes,
+		taskAward = taskConfig.award
+	}
+end
+
+function EventModel:getRainbowPhotoTaskList(eventId)
+	local taskGroupId = self:getRainbowPhotoTaskGroupId(eventId)
+	local groupTasks = ClientActivityUtils.getTaskInfoList(taskGroupId, true)
+	local taskList = {}
+
+	for index, groupTask in ipairs(groupTasks) do
+		local taskInfo = self:getRainbowPhotoTaskInfo(eventId, groupTask.taskId)
+
+		if taskInfo then
+			taskInfo.isSpecial = index == 2
+			taskList[#taskList + 1] = taskInfo
+		end
+	end
+
+	return taskList
+end
+
+function EventModel:getRainbowPhotoPageData(eventId)
+	local config, phase = self:getRainbowPhotoConfig(eventId)
+	local snapshot = config and pg.me:getRainbowPhotoProgress(eventId, phase)
+	local normalRecords = snapshot and snapshot.normalRecords or EMPTY_TABLE
+	local slots = {}
+
+	for index = 1, self.RainbowPhotoNormalSlotCount do
+		slots[index] = self:_makeRainbowPhotoSlot(eventId, index, normalRecords[index])
+	end
+
+	local normalCount = #normalRecords
+
+	return {
+		eventId = eventId,
+		phase = phase,
+		configReady = config ~= nil,
+		progressReady = snapshot ~= nil,
+		petId = config and config.petId,
+		eventTitle = config and config.eventTitle,
+		singleRewardId = config and config.singleRewardId,
+		normalSlots = slots,
+		normalCount = normalCount,
+		normalLimit = self.RainbowPhotoNormalSlotCount,
+		taskList = self:getRainbowPhotoTaskList(eventId),
+		hiddenSlot = self:_makeRainbowPhotoSlot(eventId, 1, snapshot and snapshot.hiddenRecord)
 	}
 end
 

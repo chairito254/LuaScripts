@@ -30,6 +30,7 @@ local PetDispatchHomeComponent = require("Guis.Panels.Event.Component.PetDispatc
 local FirstTopupComponent = require("Guis.Panels.Event.Component.FirstTopupComponent")
 local CrossPlatformComponent = require("Guis.Panels.Event.Component.CrossPlatformComponent")
 local HalloweenComponent = require("Guis.Panels.Event.Component.HalloweenComponent")
+local RainbowPhotoComponent = require("Guis.Panels.Event.Component.RainbowPhotoComponent")
 local GameEventData = require("Data.game_event_data")
 local GameEventTypeData = require("Data.game_event_type_data")
 local PetSaveManualData = require("Data.event_petsave_manual_data")
@@ -210,6 +211,10 @@ EventCtrl.EventTypeInfo = {
 	[ActivityConst.EventType.Halloween] = {
 		container = "halloweenUContainer",
 		cls = HalloweenComponent
+	},
+	[ActivityConst.EventType.RainbowPhoto] = {
+		container = "petPhotoUContainer",
+		cls = RainbowPhotoComponent
 	}
 }
 EventCtrl.UI_CLOSE_ID_WHITE_LIST = {
@@ -348,6 +353,9 @@ function EventCtrl:refreshConsoleBarState()
 			isSelectVisible = true
 		elseif eventType == ActivityConst.EventType.PuppetPhoto then
 			isSelectVisible = true
+		elseif eventType == ActivityConst.EventType.RainbowPhoto then
+			isSelectVisible = false
+			isCanGet, isCanCheck = self.curComponent:getConsoleBarState()
 		elseif eventType == ActivityConst.EventType.EnergyMatch then
 			isSelectVisible = true
 		elseif eventType == ActivityConst.EventType.Creator then

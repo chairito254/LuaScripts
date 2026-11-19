@@ -418,6 +418,7 @@ end
 
 function PetResearchCardComponent:onDestroy()
 	self:clearCardSequence()
+	self:clearPendingCardFocus()
 	self:saveListScrollPos()
 
 	if self.listPetUList then
@@ -487,6 +488,8 @@ function PetResearchCardComponent:refreshPetRewardRedDot()
 end
 
 function PetResearchCardComponent:setUpCardList()
+	self:clearPendingCardFocus()
+
 	local focusIdx
 	local startIdx = 0
 
@@ -547,7 +550,72 @@ function PetResearchCardComponent:setUpCardList()
 	self:showCardSequence(self.cardStartIdx)
 end
 
+function PetResearchCardComponent:getPetListNavGroupWidget()
+	local widget = self.listPetUList
+
+	while NotNil(widget) do
+		if widget.enableNavGroup then
+			return widget
+		end
+
+		widget = widget.parentWidget
+	end
+
+	return nil
+end
+
+function PetResearchCardComponent:restorePendingCardFocus()
+	if NotNil(self.pendingCardNavGroupWidget) then
+		self.pendingCardNavGroupWidget.navGroupForceNonInteractable = false
+		self.pendingCardNavGroupWidget = nil
+	end
+
+	local snapshot = self.pendingCardFocusSnapshot
+
+	self.pendingCardFocusSnapshot = nil
+	self.pendingCardFocusIdx = nil
+
+	if snapshot and pg.global.navMgr then
+		pg.global.navMgr:RestoreFocusStackSnapshot(snapshot)
+	end
+end
+
+function PetResearchCardComponent:clearPendingCardFocus()
+	if NotNil(self.pendingCardNavGroupWidget) then
+		self.pendingCardNavGroupWidget.navGroupForceNonInteractable = false
+		self.pendingCardNavGroupWidget = nil
+	end
+
+	self.pendingCardFocusSnapshot = nil
+	self.pendingCardFocusIdx = nil
+end
+
 function PetResearchCardComponent:playCardAnimationSequence()
+	local navMgr = pg.global.navMgr
+
+	if not self.pendingCardFocusSnapshot and navMgr then
+		local focusedContent = navMgr.CurrentFocusedUContent
+
+		if NotNil(focusedContent) then
+			self.pendingCardFocusSnapshot = navMgr:SaveFocusStackSnapshot()
+
+			local focusedCardIdx = self.listPetUList:GetChildIndex(focusedContent)
+
+			self.pendingCardFocusIdx = focusedCardIdx >= 0 and focusedCardIdx or nil
+			self.pendingCardNavGroupWidget = self:getPetListNavGroupWidget()
+		end
+	end
+
+	if self.pendingCardFocusSnapshot then
+		if self.pendingCardFocusIdx ~= nil and navMgr then
+			navMgr:ClearFocus()
+		end
+
+		if NotNil(self.pendingCardNavGroupWidget) then
+			self.pendingCardNavGroupWidget.navGroupForceNonInteractable = true
+		end
+	end
+
 	for _, data in ipairs(self.handleBookInfos) do
 		data.hasShow = false
 	end
@@ -585,6 +653,7 @@ function PetResearchCardComponent:showCardSequence(idx)
 
 	if not ret then
 		self:setAllCardIsShow()
+		self:restorePendingCardFocus()
 
 		return
 	end
@@ -597,6 +666,10 @@ function PetResearchCardComponent:showCardSequence(idx)
 
 	if not self.focusIdx or idx ~= self.focusIdx - 1 then
 		btn:InvokeCallback(CS.XGUI.EInvokeTime.Custom2)
+	end
+
+	if self.pendingCardFocusIdx ~= nil and idx >= self.pendingCardFocusIdx then
+		self:restorePendingCardFocus()
 	end
 
 	self.showCardTimer = self:startTimer(function()

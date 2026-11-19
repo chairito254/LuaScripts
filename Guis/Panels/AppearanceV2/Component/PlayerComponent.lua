@@ -10,6 +10,7 @@ local PlayerAccessoryComponent = require("Guis.Panels.AppearanceV2.Component.Pla
 local PlayerHandheldComponent = require("Guis.Panels.AppearanceV2.Component.PlayerHandheldComponent")
 local PlayerClothesComponent = require("Guis.Panels.AppearanceV2.Component.PlayerClothesComponent")
 local PlayerHairComponent = require("Guis.Panels.AppearanceV2.Component.PlayerHairComponent")
+local PlayerFaceComponent = require("Guis.Panels.AppearanceV2.Component.PlayerFaceComponent")
 local SlotOptionComponent = require("Guis.Panels.AppearanceV2.Component.Common.SlotOptionComponent")
 local SliderBubbleComponent = require("Guis.Panels.AppearanceV2.Component.Common.SliderBubbleComponent")
 local HotkeyConst = require("Const.HotkeyConst")
@@ -58,6 +59,7 @@ function PlayerComponent:initComponents()
 	self.components.clothes = PlayerClothesComponent.new(self, self.rightTransform)
 	self.components.accessory = PlayerAccessoryComponent.new(self, self.rightTransform)
 	self.components.hair = PlayerHairComponent.new(self, self.rightTransform)
+	self.components.face = PlayerFaceComponent.new(self)
 	self.components.handheld = PlayerHandheldComponent.new(self, self.rightTransform)
 	self.bubbleComponent = SliderBubbleComponent.new(self, self.bubbleUComponent.transform, {
 		type = 0
@@ -65,6 +67,7 @@ function PlayerComponent:initComponents()
 end
 
 function PlayerComponent:onEnterPage()
+	self.ctrl:notifyUIPageContext("Player")
 	self.slotOptionComponent:addListener()
 	self.slotOptionComponent.hideUIUButton:SetActiveFastest(true)
 	self.slotOptionComponent.roleHideUButton:SetActiveFastest(false)
@@ -72,6 +75,10 @@ function PlayerComponent:onEnterPage()
 	self.bottomTabUComponent:TryChangePage("Switch", "Role")
 	self.avatarScene:showAvatar(self.curPresetKey, function()
 		self.avatarScene:applyStudioPlayerPose(self.avatarScene:getCurEntityId(), nil)
+
+		if self.components and self.ctrl.curComponent == self and self.curComponent == self.components.face then
+			self.components.face:focusFace()
+		end
 	end)
 
 	self.avatarScene.waitLoadEntity = false
@@ -82,6 +89,7 @@ function PlayerComponent:onEnterPage()
 end
 
 function PlayerComponent:onLeavePage()
+	self.components.face:removeListener()
 	self.view.btnHairTieUButton.gameObject:SetActiveEx(false)
 	self.slotOptionComponent:removeListener()
 	self:removeListener()
@@ -305,17 +313,24 @@ function PlayerComponent:refreshTabList(tabName)
 	local tabList = {}
 
 	table.insert(tabList, {
-		tabName = "APPEARANCE_CLOTHES",
-		name = "clothes"
+		name = "clothes",
+		tabName = "APPEARANCE_CLOTHES"
 	})
 	table.insert(tabList, {
-		tabName = "APPEARANCE_ACCESSORY",
-		name = "accessory"
+		name = "accessory",
+		tabName = "APPEARANCE_ACCESSORY"
 	})
 	table.insert(tabList, {
-		tabName = "APPEARANCE_HAIR",
-		name = "hair"
+		name = "hair",
+		tabName = "APPEARANCE_HAIR"
 	})
+
+	if CommonSwitch.APPEARANCE_FACE then
+		table.insert(tabList, {
+			name = "face",
+			tabName = PlayerFaceComponent.TEXT_KEY.FACE_TAB
+		})
+	end
 
 	if CommonSwitch.APPEARANCE_KIT then
 		table.insert(tabList, {
@@ -450,6 +465,14 @@ function PlayerComponent:onAvatarFashionScoreChanged(info)
 		if self.components.clothes then
 			self.components.clothes:onAvatarFashionScoreChanged(info)
 		end
+	end
+end
+
+function PlayerComponent:setFootprintEffectVisible(visible)
+	local handheldComponent = self.components and self.components.handheld
+
+	if handheldComponent then
+		handheldComponent:setFootprintEffectVisible(visible)
 	end
 end
 

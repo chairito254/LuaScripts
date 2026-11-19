@@ -131,6 +131,7 @@ function GameApp:ctor()
 	self.systemRefs = {}
 	self.tickSystems = {}
 	self.tickBeforeAnimationSystems = {}
+	self.afterNetworkUpdateSystems = {}
 	self.gameState = ClientConst.GS_NONE
 	self.globalTimeScale = 1
 	self.baseTimeScale = 1
@@ -685,6 +686,56 @@ function GameApp:tick()
 	self:tickAllSystem()
 end
 
+function GameApp:registerAfterNetworkUpdate(system)
+	local systems = self.afterNetworkUpdateSystems
+
+	for i = 1, #systems do
+		if systems[i] == system then
+			return
+		end
+	end
+
+	systems[#systems + 1] = system
+end
+
+function GameApp:unregisterAfterNetworkUpdate(system)
+	local systems = self.afterNetworkUpdateSystems
+
+	if not systems then
+		return
+	end
+
+	for i = #systems, 1, -1 do
+		if systems[i] == system then
+			table.remove(systems, i)
+		end
+	end
+end
+
+function GameApp:afterNetworkUpdate()
+	local systems = self.afterNetworkUpdateSystems
+
+	if not systems then
+		return
+	end
+
+	local sampleOn = SampleUtils.sampleOn()
+
+	for i = 1, #systems do
+		local system = systems[i]
+
+		if sampleOn then
+			SampleUtils.beginSample(string.format("%s.afterNetworkUpdate", system.name))
+		end
+
+		system:afterNetworkUpdate()
+
+		if sampleOn then
+			SampleUtils.endSample()
+		end
+	end
+end
+
 function GameApp:beforeAnimation()
 	local systems = self.tickBeforeAnimationSystems
 	local sampleOn = SampleUtils.sampleOn()
@@ -742,6 +793,7 @@ function GameApp:onGameEnd()
 
 	self.tickSystems = {}
 	self.tickBeforeAnimationSystems = {}
+	self.afterNetworkUpdateSystems = {}
 
 	self:setGameState(ClientConst.GS_NONE)
 
@@ -872,6 +924,12 @@ end
 
 function GameApp:onSceneLoaded(sceneId, sceneName)
 	pg.global.gameMgr:OnSceneLoaded(sceneId, sceneName)
+
+	if UNITY_OPENHARMONY == true then
+		local turnOff = sceneId == 1002
+
+		CS.FunPlus.WorldX.Setting.VideoSetting.SetCameraShowFlagBool("m_EnableHeightFog", false, turnOff)
+	end
 
 	if FREE_WALK then
 		return

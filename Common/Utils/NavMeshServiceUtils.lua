@@ -4,6 +4,7 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local Class = require("Core.Framework.Class")
 local AiConst = require("Common.Const.AiConst")
+local SceneData = require("Data.scene_data")
 local NavMeshServiceUtils = Class.OldLightClass("NavMeshServiceUtils", nil, true)
 local Utils = require("Common.Utils.Utils")
 local bit = require("bit")
@@ -121,8 +122,12 @@ function NavMeshServiceUtils.findPath(sceneId, startPos, endPosList, callback, d
 		end
 
 		NavMeshServiceUtils.ensureAreaMaskNotNil(singleton)
+
+		local sceneConfig = SceneData[sceneId]
+		local navMeshSceneId = sceneConfig and sceneConfig.navmeshDataRefID or sceneId
+
 		mainPlayer:callService("NavmeshService", "findPath", {
-			sceneId,
+			navMeshSceneId,
 			startPos,
 			endPosList,
 			disableMultiPassPoint,
@@ -130,7 +135,7 @@ function NavMeshServiceUtils.findPath(sceneId, startPos, endPosList, callback, d
 			singleton.areaMask
 		}, function(status, response)
 			if AiConst.AI_DEBUG.NAVMESH_LOG and LoggerManager.checkLogger(LoggerConst.INFO) then
-				logger:info("###### sceneId=%s, startPos=%s, endPosList=%s, disableMultiPassPoint=%s, areaCosts=%s, areaMask=%s, status=%s, response=%s", sceneId, inspect(startPos), inspect(endPosList), disableMultiPassPoint, inspect(singleton.areaCosts), inspect(singleton.areaMask), inspect(status), inspect(response))
+				logger:info("###### sceneId=%s, navMeshSceneId=%s, startPos=%s, endPosList=%s, disableMultiPassPoint=%s, areaCosts=%s, areaMask=%s, status=%s, response=%s", sceneId, navMeshSceneId, inspect(startPos), inspect(endPosList), disableMultiPassPoint, inspect(singleton.areaCosts), inspect(singleton.areaMask), inspect(status), inspect(response))
 			end
 
 			local GlobalData = require("Core.Client.GlobalData")
@@ -185,7 +190,7 @@ function NavMeshServiceUtils.isResponseStateSuccess(state)
 	return state == AiConst.AUTO_PATH_REQ_STATE.Success or state == AiConst.AUTO_PATH_REQ_STATE.PartialSuccess
 end
 
-function NavMeshServiceUtils.findHighestNavMeshPoint(sceneId, startPos, callback)
+function NavMeshServiceUtils.findHighestNavMeshPoint(sceneId, startPos, callback, allowDifferentScene)
 	if AiConst.AI_DEBUG.NAVMESH_LOG and LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("====== findHighestNavMeshPoint: ", startPos)
 	end
@@ -201,21 +206,22 @@ function NavMeshServiceUtils.findHighestNavMeshPoint(sceneId, startPos, callback
 			sceneId,
 			startPos
 		}, function(status, response)
-			local curSceneId = require("Core.Client.GlobalData").Space.sceneId
+			local curSpace = require("Core.Client.GlobalData").Space
+			local curSceneId = curSpace and curSpace.sceneId
 
 			if status.status ~= true then
 				if LoggerManager.checkLogger(LoggerConst.WARN) then
 					logger:warn("====== findHighestNavMeshPoint service error: ", status.errmsg)
 				end
 
-				callback(AiConst.AUTO_PATH_REQ_STATE.ServiceError, response.HighestPoint)
-			elseif not response.HighestPoint or #response.HighestPoint == 0 then
+				callback(AiConst.AUTO_PATH_REQ_STATE.ServiceError, response and response.HighestPoint)
+			elseif not response or not response.HighestPoint or #response.HighestPoint == 0 then
 				if LoggerManager.checkLogger(LoggerConst.WARN) then
 					logger:warn("====== findHighestPointInNavMesh service path error...: ", inspect(startPos))
 				end
 
-				callback(AiConst.AUTO_PATH_REQ_STATE.ServicePathNotFound, response.HighestPoint)
-			elseif sceneId ~= curSceneId then
+				callback(AiConst.AUTO_PATH_REQ_STATE.ServicePathNotFound, response and response.HighestPoint)
+			elseif not allowDifferentScene and sceneId ~= curSceneId then
 				if LoggerManager.checkLogger(LoggerConst.INFO) then
 					logger:info("====== findHighestPointInNavMesh scene has changed ", curSceneId, sceneId)
 				end

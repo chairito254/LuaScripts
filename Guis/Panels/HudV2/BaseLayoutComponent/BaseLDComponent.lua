@@ -125,7 +125,7 @@ function BaseLDComponent:onClickPhotoBtn(preset, snapshot)
 	self:openPhotoPanel(preset, snapshot)
 end
 
-function BaseLDComponent:openPhotoPanel(preset, snapshot)
+function BaseLDComponent:openPhotoPanel(preset, snapshot, photoType)
 	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
 		return
 	end
@@ -157,7 +157,8 @@ function BaseLDComponent:openPhotoPanel(preset, snapshot)
 	photo:open({
 		photoMode = photo.ModeType.NORMAL_MODE,
 		preset = preset,
-		snapshot = snapshot
+		snapshot = snapshot,
+		photoType = photoType
 	})
 end
 
@@ -247,6 +248,17 @@ function BaseLDComponent:bindBtnChatEvents()
 	self:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKey)
 end
 
+function BaseLDComponent:isQuickChatVisible()
+	if not self.quickChat then
+		return false
+	end
+
+	local quickChatGameObject = self.quickChat.gameObject
+	local isQuickChatVisible = not IsNil(quickChatGameObject) and quickChatGameObject.activeInHierarchy
+
+	return isQuickChatVisible
+end
+
 function BaseLDComponent:tryOpenChatByHotKey(openChatByHotKey)
 	if not pg.me:checkFunctionUnlock("CHAT") or not CommonSwitch.CHAT then
 		return true
@@ -320,7 +332,7 @@ function BaseLDComponent:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKe
 
 				self:tryOpenChatByHotKey(openChatByHotKey)
 				progress:ProgressToValue(0, nil, 0)
-			end, self.btnChat.gameObject, progress, function()
+			end, self.view.gameObject, progress, function()
 				progress:ProgressToValue(0, nil, 0)
 
 				if not longPressTriggered and not releasedAfterLongPressStart then
@@ -330,8 +342,8 @@ function BaseLDComponent:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKe
 				longPressTriggered = false
 				releasedAfterLongPressStart = false
 			end, {
-				passThrough = true,
 				priority = 1,
+				passThrough = true,
 				startTriggerPressTime = longPressStartTime
 			})
 			local progressTrigger = hotKeyBind.luaTrigger
@@ -394,7 +406,7 @@ function BaseLDComponent:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKe
 		self:tryOpenChatByHotKey(openChatByHotKey)
 	end)
 	self:bindHotKeyPerform("Hud/OpenChat", function()
-		if pg.game.input:isUsingGamepad() and not self.btnChat.gameObject.activeInHierarchy then
+		if pg.game.input:isUsingGamepad() and not self.btnChat.gameObject.activeInHierarchy and not self:isQuickChatVisible() then
 			self.ctrl:tryOpenMapByHotKey()
 
 			return false
@@ -700,7 +712,7 @@ function BaseLDComponent:showRecommendGesture(show, data)
 	local emoRecommendRectTransform = objectReference:GetRefValue("emoRecommendRectTransform")
 	local iconUImage = objectReference:GetRefValue("iconUImage")
 	local btnPoseUButton = objectReference:GetRefValue("btnPoseUButton")
-	local emoRecommendAnimation = objectReference:GetRefValue("emoRecommendAnimation")
+	local emoRecommendUWidget = emoRecommendRectTransform:GetComponent("UWidget")
 
 	if show then
 		btnPoseUButton.gameObject:SetActiveEx(true)
@@ -718,7 +730,7 @@ function BaseLDComponent:showRecommendGesture(show, data)
 		emoRecommendRectTransform.gameObject:SetActiveEx(true)
 	else
 		btnPoseUButton.gameObject:SetActiveEx(false)
-		UIUtils.PlayAnimation(emoRecommendAnimation, "VX_Pb_Hud_Frame_EmoRecommend_Out", function()
+		emoRecommendUWidget:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.User1, function()
 			emoRecommendRectTransform.gameObject:SetActiveEx(false)
 		end)
 	end

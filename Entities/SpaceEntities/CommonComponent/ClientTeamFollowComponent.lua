@@ -364,6 +364,7 @@ function ClientTeamFollowComponent:init(avtDict)
 end
 
 function ClientTeamFollowComponent:preDestroy()
+	self:stopConflictRestore()
 	self:clearAwayState(true)
 	self:restoreAttachStunnedCheck()
 
@@ -387,6 +388,10 @@ function ClientTeamFollowComponent:onSkeletonLoaded()
 end
 
 function ClientTeamFollowComponent:on_followState_changed(oldV, newV)
+	if self.updateStateCache then
+		self:updateStateCache("SPACE_FOLLOW_ST")
+	end
+
 	local leaderUid = self.space and self.space:getSpaceFollowLeader(self.uid) or nil
 	local myLeaderUid = ClientTeamFollowComponent.getMySpaceFollowLeaderUid()
 
@@ -467,7 +472,7 @@ function ClientTeamFollowComponent:hasKeepAwayState()
 	return next(self.keepAwayStateMap) ~= nil
 end
 
-function ClientTeamFollowComponent:setKeepAwayState(reason, isKeepAway)
+function ClientTeamFollowComponent:setKeepAwayState(reason, isKeepAway, event)
 	if not self.isMainPlayer then
 		return
 	end
@@ -480,6 +485,10 @@ function ClientTeamFollowComponent:setKeepAwayState(reason, isKeepAway)
 		local hasKeepAwayState = self:hasKeepAwayState()
 
 		self.keepAwayStateMap[reason] = true
+
+		if reason == ClientConst.SpaceFollowKeepAwayReason.StateConflict then
+			self:startConflictRestore(event)
+		end
 
 		if hasKeepAwayState or not self.space or not self.space:isSpaceFollowMember(self.uid) then
 			return
@@ -497,9 +506,75 @@ function ClientTeamFollowComponent:setKeepAwayState(reason, isKeepAway)
 
 	self.keepAwayStateMap[reason] = nil
 
+	if reason == ClientConst.SpaceFollowKeepAwayReason.StateConflict then
+		self:stopConflictRestore()
+	end
+
 	if not self:hasKeepAwayState() and self.space and self.space:isSpaceFollowMember(self.uid) and self.followState == Const.SpaceFollowMemberState.Moving then
 		self:setFollowState(Const.SpaceFollowMemberState.Away)
 	end
+end
+
+function ClientTeamFollowComponent:startConflictRestore(event)
+	local stat = event and event .. "_ST"
+
+	if stat then
+		self._conflictStateMap = self._conflictStateMap or {}
+
+		if self._conflictStateMap[stat] == nil then
+			self._conflictStateMap[stat] = true
+		end
+	end
+
+	if self._conflictRestoreTimer then
+		self:removeTimer(self._conflictRestoreTimer)
+
+		self._conflictRestoreTimer = nil
+	end
+
+	self._conflictRestoreTimer = self:addTimer(0.5, function()
+		self._conflictRestoreTimer = nil
+
+		self:_checkConflictRestore()
+	end)
+end
+
+function ClientTeamFollowComponent:_checkConflictRestore()
+	local map = self._conflictStateMap
+
+	for stat, _ in pairs(map) do
+		if not self:checkInState(stat) then
+			map[stat] = nil
+		end
+	end
+
+	if next(map) ~= nil then
+		if self._conflictRestoreTimer then
+			self:removeTimer(self._conflictRestoreTimer)
+
+			self._conflictRestoreTimer = nil
+		end
+
+		self._conflictRestoreTimer = self:addTimer(0.5, function()
+			self._conflictRestoreTimer = nil
+
+			self:_checkConflictRestore()
+		end)
+
+		return
+	end
+
+	self:setKeepAwayState(ClientConst.SpaceFollowKeepAwayReason.StateConflict, false)
+end
+
+function ClientTeamFollowComponent:stopConflictRestore()
+	if self._conflictRestoreTimer then
+		self:removeTimer(self._conflictRestoreTimer)
+
+		self._conflictRestoreTimer = nil
+	end
+
+	self._conflictStateMap = nil
 end
 
 function ClientTeamFollowComponent:tryInterruptAwayQuitTimer()
@@ -677,8 +752,8 @@ function ClientTeamFollowComponent:attachToTeamFollowLeader(isAttached)
 	self:stopTeamFollowButterflyEffect()
 
 	local effectInfo = {
-		bone = "",
 		neverHide = true,
+		bone = "",
 		position = ClientTeamFollowComponent.getAttachEffectPosition(leaderEnt, self),
 		rotation = Vector3.zero,
 		mountType = EffectConst.MountType.PositionAgent,
@@ -699,10 +774,10 @@ function ClientTeamFollowComponent:attachToTeamFollowLeader(isAttached)
 
 		for _, attachEnt in ipairs(attachEntList) do
 			attachEnt:attachByTable({
-				freeRotation = true,
-				ignoreEntityCollide = true,
 				ignoreGroundWall = true,
 				isPhysics = false,
+				freeRotation = true,
+				ignoreEntityCollide = true,
 				entId = leaderEnt.id,
 				targetHP = ClientTeamFollowComponent.getTeamFollowAttachHp(),
 				selfHP = ClientTeamFollowComponent.getTeamFollowAttachHp(),
@@ -771,8 +846,8 @@ function ClientTeamFollowComponent:refreshTeamFollowButterflyEffects(ent)
 
 			local ownEnt = pg.getEntityByUid(uid) or self
 			local effectInfo = {
-				bone = "",
 				neverHide = true,
+				bone = "",
 				position = ClientTeamFollowComponent.getAttachEffectPosition(ent, ownEnt),
 				rotation = Vector3.zero,
 				mountType = EffectConst.MountType.PositionAgent,

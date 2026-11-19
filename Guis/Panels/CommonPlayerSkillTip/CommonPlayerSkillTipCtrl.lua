@@ -174,6 +174,7 @@ function CommonPlayerSkillTipCtrl:refreshView()
 	end
 
 	self.view.rootCmp:TryChangePage("IsRare", data.isRare and 1 or 0)
+	self.view.btnNotEnoughUButton:TryChangePage("button", "disabled")
 end
 
 function CommonPlayerSkillTipCtrl:onRenderElementItem(button, data)

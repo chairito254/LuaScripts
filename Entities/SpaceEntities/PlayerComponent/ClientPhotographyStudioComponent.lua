@@ -659,6 +659,18 @@ function ClientPhotographyStudioComponent:RPC_SC_SyncPhotographyStudio(studioUid
 		pg.global.showBubbleMessageRaw(pg.getGameString("PHOTO_STUDIO_CREATE_SUCCESS_TIP"))
 	end
 
+	local cachedContent = self.contentCache[studioUid]
+
+	if info and type(cachedContent) == "table" and type(cachedContent.players) == "table" then
+		local members = getStudioMemberMap(info)
+
+		for uid in pairs(cachedContent.players) do
+			if not isSameUid(uid, info.masterUid) and not members[tostring(uid)] then
+				cachedContent.players[uid] = nil
+			end
+		end
+	end
+
 	self.studioMap[studioUid] = info
 
 	if createdStudioUid then
@@ -775,29 +787,46 @@ function ClientPhotographyStudioComponent:initializeSelfStudioSegment(studioUid,
 		return
 	end
 
-	self:fetchStudioContent(studioUid, function(content, ok)
-		if not ok then
-			return
-		end
+	local retried = false
 
-		local players
+	local function initialize()
+		local studioInfo = self.studioMap[studioUid]
 
-		if type(content) == "table" and type(content.players) == "table" then
-			players = content.players
+		self:fetchStudioContent(studioUid, function(content, ok)
+			if not ok then
+				local currentInfo = self.studioMap[studioUid]
+				local stillJoined = currentInfo and (isSameUid(currentInfo.masterUid, self.uid) or getStudioMemberMap(currentInfo)[tostring(self.uid)] ~= nil)
 
-			if players[self.uid] or players[tostring(self.uid)] then
+				if not retried and currentInfo ~= studioInfo and stillJoined then
+					retried = true
+
+					initialize()
+				end
+
 				return
 			end
-		end
 
-		local playerDelta = {}
+			local players
 
-		playerDelta[self.uid] = self:buildSelfDefaultSegment(defaultPos)
+			if type(content) == "table" and type(content.players) == "table" then
+				players = content.players
 
-		self:saveStudioIncrementalContent(studioUid, {
-			players = playerDelta
-		})
-	end)
+				if players[self.uid] or players[tostring(self.uid)] then
+					return
+				end
+			end
+
+			local playerDelta = {}
+
+			playerDelta[self.uid] = self:buildSelfDefaultSegment(defaultPos)
+
+			self:saveStudioIncrementalContent(studioUid, {
+				players = playerDelta
+			})
+		end)
+	end
+
+	initialize()
 end
 
 function ClientPhotographyStudioComponent:buildSelfDefaultSegment(defaultPos)
@@ -886,7 +915,17 @@ function ClientPhotographyStudioComponent:fetchStudioContent(studioUid, callback
 		return
 	end
 
+	local studioInfo = self.studioMap[studioUid]
+
 	ServiceUtils.kvServiceFind(studioUid, function(status, response)
+		if self.studioMap[studioUid] ~= studioInfo then
+			if callback then
+				callback(nil, false)
+			end
+
+			return
+		end
+
 		local requestOk = status and status.status and true or false
 		local contentStr = requestOk and response and response.value
 		local content

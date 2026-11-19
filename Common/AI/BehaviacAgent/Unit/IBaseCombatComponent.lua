@@ -155,7 +155,7 @@ end
 function IBaseCombatComponent:checkIsBreakST(tgtActorId)
 	local lockedEnt = pg.getEntityByActorId(tgtActorId)
 
-	if lockedEnt and lockedEnt:inBreak() then
+	if lockedEnt and lockedEnt.inBreak and lockedEnt:inBreak() then
 		return true
 	end
 
@@ -261,7 +261,7 @@ function IBaseCombatComponent:getHpPercent(tgtActorId)
 		tgtEnt = pg.getEntityByActorId(tgtActorId)
 	end
 
-	return tgtEnt == nil and 0 or tgtEnt.actorCombatAttribute:getHpRatio()
+	return (tgtEnt == nil or tgtEnt.actorCombatAttribute == nil) and 0 or tgtEnt.actorCombatAttribute:getHpRatio()
 end
 
 function IBaseCombatComponent:getEp(tgtActorId)
@@ -711,7 +711,7 @@ function IBaseCombatComponent:checkCanUseSkill(tgtActorId, skillId)
 
 	local tgtEnt = pg.getEntityByActorId(tgtActorId)
 
-	return tgtEnt ~= nil and not tgtEnt:isDead() and AbilityUtils.checkCanUseSkillByCost(skillId, self.ent, true) and AbilityUtils.checkAbilityNotInCd(skillId, self.ent)
+	return tgtEnt ~= nil and tgtEnt.isDead ~= nil and not tgtEnt:isDead() and AbilityUtils.checkCanUseSkillByCost(skillId, self.ent, true) and AbilityUtils.checkAbilityNotInCd(skillId, self.ent)
 end
 
 function IBaseCombatComponent:checkSkillNotInCd(skillId, tgtActorId)
@@ -1314,7 +1314,7 @@ function IBaseCombatComponent:checkNormalAttackByTags(actorId, tag)
 	local skillId = ent.normalAtkAbilityList[1] or 0
 	local abilityParamData = pg.global.abilityMgr:getAbilityParamData(skillId)
 
-	if not abilityParamData then
+	if not abilityParamData or not abilityParamData.tags then
 		return false
 	end
 

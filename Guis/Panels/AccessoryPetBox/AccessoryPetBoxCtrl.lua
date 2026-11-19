@@ -129,6 +129,21 @@ function AccessoryPetBoxCtrl:onShow()
 	end
 
 	self:refreshCurrencyList()
+	self:syncGamepadSelectPet()
+end
+
+function AccessoryPetBoxCtrl:syncGamepadSelectPet()
+	if pg.game.input:isUsingGamepad() then
+		local navMgr = pg.global.navMgr
+		local focused = navMgr and navMgr.CurrentFocusedUContent
+		local data = focused and focused.dataFromUList
+
+		if not data or data.isEmpty or string.isNilOrEmpty(data.id) then
+			return
+		end
+
+		self:onSelectedChanged(data)
+	end
 end
 
 function AccessoryPetBoxCtrl:initUI()

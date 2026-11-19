@@ -680,8 +680,8 @@ function ClientCache.delete(clientKey, recordKey)
 	return true, true
 end
 
-function ClientCache.flushEntrySync(entry)
-	if not entry.localDirty then
+function ClientCache.flushEntrySync(entry, force)
+	if not force and not entry.localDirty then
 		return
 	end
 
@@ -699,12 +699,12 @@ function ClientCache.flushEntrySync(entry)
 	pcall(AsyncFileWriter.WriteSync, relativePath, raw)
 end
 
-function ClientCache.flush(player)
+function ClientCache.flush(player, force)
 	if player ~= activePlayer then
 		return false
 	end
 
-	ClientCache.flushEntrySync(activeEntry)
+	ClientCache.flushEntrySync(activeEntry, force)
 
 	return true
 end

@@ -32,12 +32,12 @@ local GME_ERROR_MESSAGE = {
 	[32769] = "ERR_VOICE_S2T_SYSTEM_INTERNAL_ERROR"
 }
 local ITMG_EVENT_ID_USER_UPDATE = {
-	NO_AUDIO = 6,
 	HAS_AUDIO = 5,
 	MIC_CLOSED = 4,
 	MIC_OPENED = 3,
 	EXIT = 2,
-	ENTER = 1
+	ENTER = 1,
+	NO_AUDIO = 6
 }
 
 function GMEManager:ctor()
@@ -1576,15 +1576,9 @@ function GMEManager:onRoomUpdateInfo(userIDList, eventID)
 	end
 
 	if eventID == ITMG_EVENT_ID_USER_UPDATE.ENTER then
-		facade:SendMessageCommand(MessageName.GME_ROOM_MEMBERS_CHANGE, {
-			forceSet = true,
-			uids = userIDList
-		})
+		-- block empty
 	elseif eventID == ITMG_EVENT_ID_USER_UPDATE.EXIT then
-		facade:SendMessageCommand(MessageName.GME_ROOM_MEMBERS_CHANGE, {
-			forceSet = false,
-			uids = userIDList
-		})
+		-- block empty
 	elseif eventID == ITMG_EVENT_ID_USER_UPDATE.MIC_OPENED then
 		-- block empty
 	elseif eventID == ITMG_EVENT_ID_USER_UPDATE.MIC_CLOSED then

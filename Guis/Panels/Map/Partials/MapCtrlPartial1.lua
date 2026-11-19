@@ -97,6 +97,9 @@ return function(MapCtrl)
 
 	function MapCtrl:renderBossPanelInfo(objectReference, locationInfo, spawnerId)
 		local bossInfoUWidget = objectReference:GetRefValue("bossInfoUWidget")
+		local selectIconUComponent = objectReference:GetRefValue("selectIconUComponent")
+		local markCache = self.markCaches and self.markCaches[spawnerId]
+		local markStatus = markCache and markCache.markStatus
 
 		bossInfoUWidget.gameObject:SetActiveEx(true)
 
@@ -106,6 +109,16 @@ return function(MapCtrl)
 
 		ClientTextUtils.setText(txtLvUSDFText, locationInfo.maxLevelRequire and ClientTextUtils.formatShortLevel(locationInfo.maxLevelRequire) or pg.getGameString("LEVEL_NOT_VALID"))
 
+		if markStatus ~= nil and markStatus <= Const.MAP_MARK_STATUS_LOCKED then
+			selectIconUComponent:TryChangePage("ColorSwitch", 3)
+		else
+			local page = self:getMarkLevelThreatPage(locationInfo.maxLevelRequire, 4, 0, 1, 2)
+
+			if page then
+				selectIconUComponent:TryChangePage("ColorSwitch", page)
+			end
+		end
+
 		if locationInfo.idInType then
 			LuaUIUtils.requestMapPuppetLevel(locationInfo.idInType, function(level)
 				if locationInfo.entityId then
@@ -113,6 +126,16 @@ return function(MapCtrl)
 				end
 
 				ClientTextUtils.setText(txtLvUSDFText, ClientTextUtils.formatShortLevel(level))
+
+				if markStatus ~= nil and markStatus <= Const.MAP_MARK_STATUS_LOCKED then
+					selectIconUComponent:TryChangePage("ColorSwitch", 3)
+				else
+					local page = self:getMarkLevelThreatPage(level, 4, 0, 1, 2)
+
+					if page then
+						selectIconUComponent:TryChangePage("ColorSwitch", page)
+					end
+				end
 			end)
 		end
 
@@ -1061,19 +1084,13 @@ return function(MapCtrl)
 					self:openLocationPanel(true)
 					self:setLocationInfo(root, spawnerId, spawnerTable, spawnerTable.infoTitle, AddressDataConst.UI_MAP_RAINBOW_PET_PREVIEW, spawnerTable.infoText, false)
 				elseif spawnerTable.markType == Const.MAP_MARK_QUEST then
-					if self.view:isLocationInfoActive() then
+					if self:isLocationDetailOpened() then
 						self.chooseListClick = false
 					end
 
-					self:openLocationPanel(true)
-
-					local title = spawnerTable.questMarkInfo.chapter and string.format("%s", spawnerTable.questMarkInfo.title) or spawnerTable.questMarkInfo.title
-					local infoImage = spawnerTable.questMarkInfo.image
-					local infoText = spawnerTable.questMarkInfo.chapter and string.format("%s\n%s", spawnerTable.questMarkInfo.desc, spawnerTable.questMarkInfo.subDesc) or spawnerTable.questMarkInfo.desc
-
-					self:setLocationInfo(root, spawnerId, spawnerTable, title, infoImage, infoText, false, spawnerTable.questMarkInfo.rewardTable)
+					self:setQuestPerformanceInfo(root, spawnerId, spawnerTable, spawnerTable.questMarkInfo, false)
 				elseif spawnerTable.markType == Const.MAP_MARK_CLUE then
-					if self.view:isLocationInfoActive() then
+					if self:isLocationDetailOpened() then
 						self.chooseListClick = false
 					end
 
@@ -1081,13 +1098,11 @@ return function(MapCtrl)
 						return
 					end
 
-					self:openLocationPanel(true)
-
-					local title = spawnerTable.questMarkInfo.title
-					local infoImage = spawnerTable.infoImageNot
-					local infoText = string.format("%s\n%s", spawnerTable.questMarkInfo.desc, spawnerTable.questMarkInfo.subDesc)
-
-					self:setLocationInfo(root, spawnerId, spawnerTable, title, infoImage, infoText, false, spawnerTable.questMarkInfo.rewardTable)
+					self:setQuestPerformanceInfo(root, spawnerId, spawnerTable, spawnerTable.questMarkInfo, false)
+				elseif self:tryOpenActivatedLeylineClusterArea(spawnerId, spawnerTable, cache.markStatus) then
+					if self.view:isLocationInfoActive() then
+						self.chooseListClick = false
+					end
 				elseif spawnerTable.markType == Const.MAP_MARK_CUSTOM then
 					if self.view:isLocationInfoActive() then
 						self.chooseListClick = false

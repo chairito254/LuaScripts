@@ -13,10 +13,10 @@ local Const = require("Common.Const.Const")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local TrackId = 8469778076
 local TemplateType = {
-	Official = 1,
 	Saved = 4,
 	Liked = 3,
-	Hot = 2
+	Hot = 2,
+	Official = 1
 }
 local TabConfig = {
 	{
@@ -110,6 +110,8 @@ function PhotoFuncTemplateUIComponent:initView()
 end
 
 function PhotoFuncTemplateUIComponent:onDestroy()
+	self:refreshConsoleBarState(false)
+
 	for k, v in ipairs(TabConfig) do
 		v.selected = nil
 	end
@@ -235,6 +237,20 @@ function PhotoFuncTemplateUIComponent:refreshUI()
 
 		self.haveRefreshed = true
 	end
+
+	self:refreshConsoleBarState(true)
+end
+
+function PhotoFuncTemplateUIComponent:onDeselected()
+	self:refreshConsoleBarState(false)
+end
+
+function PhotoFuncTemplateUIComponent:refreshConsoleBarState(active)
+	if not pg.game.input:isUsingGamepad() then
+		return
+	end
+
+	pg.global.navMgr:SetConsoleBarState("CanCollectTemplate", active)
 end
 
 function PhotoFuncTemplateUIComponent:setTemplateList(list)

@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BigWhiteBall\\BigWhiteBallCtrl.lua
 
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local PetCharacterData = require("Data.pet_character_data")
@@ -122,6 +124,12 @@ function BigWhiteBallCtrl:initMobileInteract()
 	local operateUComponentRef = self.view.operateUComponent:GetComponent("ObjectReference")
 
 	self.joystick = operateUComponentRef:GetRefValue("joyStickUJoyStick")
+
+	local joystickRoot = operateUComponentRef:GetRefValue("joystickRootUWidget")
+
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
+		group = HudDistanceConst.GROUPS[1]
+	})
 	self.cameraGestureGesture = operateUComponentRef:GetRefValue("cameraCtrlUWidget")
 
 	function self.joystick.luaValueChanged(x, y, z)

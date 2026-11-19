@@ -43,6 +43,9 @@ local PET_HEAD_ANIMATION_SCALE_RESET_PATHS = {
 }
 
 function BoxPetComponent:findObjects()
+	self.petInfos = {}
+	self.inFightPetInfos = {}
+	self.inExplorePetInfos = {}
 	self.root = self.view.root
 	self.boxPetFilterList = self.view.boxPetFilterList
 	self.boxPetNew = self.view.boxPetNewList
@@ -196,6 +199,10 @@ function BoxPetComponent:isReleaseForbidden()
 end
 
 function BoxPetComponent:isManagementForbidden()
+	if self.ctrl and self.ctrl:shouldHoldRecycleRefresh() then
+		return true
+	end
+
 	if self.model.worldRacingTrackId then
 		return true
 	end
@@ -377,6 +384,11 @@ function BoxPetComponent:exitHomePetMode(skipRestoreSelection)
 	self.ctrl.boxLists:muteBoxButtons(false)
 	self.root:TryChangePage("State", 0)
 	self.ctrl:showNormalList(true)
+
+	if self.boxPetFilterList then
+		self.boxPetFilterList.renderOpacity = 0
+	end
+
 	self.ctrl:refreshPetBox()
 
 	if not skipRestoreSelection then
@@ -709,7 +721,21 @@ function BoxPetComponent:endNavSwitchBoxFocusKeep(slot, navConfirm)
 	self:restoreBoxNavFocusSlot(slot, navConfirm and not isDragging, isDragging)
 end
 
-function BoxPetComponent:refreshPetList(isHoverIn, isManual)
+function BoxPetComponent:refreshPetList(isHoverIn, isManual, patchUnchangedSlots)
+	self._patchUnchangedPetSlots = nil
+
+	if self.ctrl:shouldHoldRecycleRefresh() then
+		return
+	end
+
+	local reloadHeldHeadIcons = self._recycleHeadReloadPending == true
+
+	self._recycleHeadReloadPending = nil
+
+	if patchUnchangedSlots ~= true then
+		patchUnchangedSlots = false
+	end
+
 	if self.ctrl.petWarehouse then
 		self.ctrl.petWarehouse:clearPetSelection(PetWarehouseConst.DOMAIN.BAG)
 	end
@@ -736,7 +762,13 @@ function BoxPetComponent:refreshPetList(isHoverIn, isManual)
 	self.petInfos = petInfos
 
 	if self.ctrl.inFilterMode then
-		self.boxPetFilterList:SetList(petInfos)
+		local warehouse = self.ctrl.petWarehouse
+
+		if warehouse and warehouse.paintBagFilterList then
+			warehouse:paintBagFilterList(self.boxPetFilterList, petInfos)
+		else
+			self.boxPetFilterList:SetList(petInfos)
+		end
 	end
 
 	if self._navMoveFocusPending and self._navFocusSlot == nil and pg.game.input:isUsingGamepad() then
@@ -782,7 +814,7 @@ function BoxPetComponent:refreshPetList(isHoverIn, isManual)
 			pg.global.navMgr:ClearFocus()
 		end
 
-		container.url = newUrl
+		local slotUrlChanged = self:assignPetSlotUrlIfChanged(container, newUrl)
 
 		if data then
 			local uBtn = container.content:GetComponent("UButton")
@@ -791,7 +823,26 @@ function BoxPetComponent:refreshPetList(isHoverIn, isManual)
 				self.normalListBtnCaches[data.id] = uBtn
 			end
 
-			self:setBoxPetListData(uBtn, i, data, isManual)
+			self:setBoxPetListData(uBtn, i, data, isManual, patchUnchangedSlots)
+
+			if (slotUrlChanged or reloadHeldHeadIcons) and data.isEmpty ~= true and data.id ~= nil then
+				self:reloadBagSlotHeadIcon(uBtn, data)
+
+				local slotIndex = i
+				local petId = data.id
+
+				self:startFrameTimer(function()
+					local containerNow = self.boxPetNewListContainers and self.boxPetNewListContainers[slotIndex]
+					local buttonNow = containerNow and containerNow.content and containerNow.content:GetComponent("UButton")
+					local current = buttonNow and buttonNow.dataFromUList
+
+					if not current or current.id ~= petId or current.isEmpty == true then
+						return
+					end
+
+					self:reloadBagSlotHeadIcon(buttonNow, current)
+				end, 1)
+			end
 
 			uBtn.dataFromUList = data
 
@@ -838,6 +889,10 @@ function BoxPetComponent:refreshPetList(isHoverIn, isManual)
 end
 
 function BoxPetComponent:selectSlot(index)
+	if self.ctrl:shouldHoldRecycleRefresh() then
+		return
+	end
+
 	if self.ctrl.inFilterMode then
 		local btns = self.boxPetFilterList:GetAllButtons()
 
@@ -888,6 +943,12 @@ function BoxPetComponent:disablePetsDrag()
 end
 
 function BoxPetComponent:enablePetsDrag()
+	if self.ctrl:shouldHoldRecycleRefresh() then
+		self:disablePetsDrag()
+
+		return
+	end
+
 	for i = 0, 23 do
 		local container = self.boxPetNewListContainers[i]
 
@@ -965,7 +1026,150 @@ function BoxPetComponent:refreshPetHomeState(button, data)
 	end
 end
 
-function BoxPetComponent:setBoxPetListData(button, index, data, isManual)
+function BoxPetComponent:boxPetSlotKey(data)
+	if data and data.isEmpty ~= true and data.id ~= nil then
+		return data.id
+	end
+
+	return false
+end
+
+function BoxPetComponent:sameShownPetSlot(button, data)
+	local shown = self._shownPetSlotKey and self._shownPetSlotKey[button]
+
+	if shown == nil then
+		return false
+	end
+
+	return shown == self:boxPetSlotKey(data)
+end
+
+function BoxPetComponent:rememberShownPetSlot(button, data)
+	self._shownPetSlotKey = self._shownPetSlotKey or {}
+	self._shownPetSlotKey[button] = self:boxPetSlotKey(data)
+end
+
+function BoxPetComponent:skipUnchangedBoxPetSlot(button, data, patchUnchangedSlots)
+	if patchUnchangedSlots ~= true then
+		return false
+	end
+
+	if not self:sameShownPetSlot(button, data) then
+		return false
+	end
+
+	button.dataFromUList = data
+
+	return true
+end
+
+function BoxPetComponent:shouldKeepBoxPetSelectedVisual(button, data)
+	if not data or data.isEmpty == true or data.id == nil then
+		return false
+	end
+
+	if button.isSelected ~= true then
+		return false
+	end
+
+	return data.id == self.model.curSelectPetId
+end
+
+function BoxPetComponent:replayBoxPetSelectedPage(button, data, suppressRestoreAni)
+	if self:shouldKeepBoxPetSelectedVisual(button, data) then
+		return false
+	end
+
+	button.isSelected = false
+
+	button:TryChangePage("button", 0, suppressRestoreAni)
+
+	return true
+end
+
+function BoxPetComponent:showBoxPetSelectedPage(button, data, suppressRestoreAni)
+	local shouldSelect = false
+
+	if data and data.isEmpty ~= true and data.id ~= nil then
+		shouldSelect = data.id == self.model.curSelectPetId
+
+		if self:canConsumePendingSelectByDrop(data.id) then
+			shouldSelect = true
+		end
+	end
+
+	if not shouldSelect then
+		return false
+	end
+
+	if self:shouldKeepBoxPetSelectedVisual(button, data) then
+		button.isSelected = true
+
+		return false
+	end
+
+	button.isSelected = true
+
+	button:TryChangePage("button", 5, suppressRestoreAni)
+
+	return true
+end
+
+function BoxPetComponent:assignPetSlotUrlIfChanged(container, newUrl)
+	if container.url == newUrl then
+		return false
+	end
+
+	container.url = newUrl
+
+	return true
+end
+
+function BoxPetComponent:reloadBagSlotHeadIcon(button, data)
+	if IsNil(button) or not data or data.isEmpty == true or data.id == nil then
+		return
+	end
+
+	if self.ctrl:shouldHoldRecycleRefresh() then
+		self._recycleHeadReloadPending = true
+
+		return
+	end
+
+	local objectReference = button:GetComponent("ObjectReference")
+
+	if not objectReference or not objectReference.GetRefValue then
+		return
+	end
+
+	local iconUImage = objectReference:GetRefValue("iconUImage")
+
+	if IsNil(iconUImage) then
+		return
+	end
+
+	local iconUrl = LuaUIUtils.getPetIcon(data.iconName, LuaUIUtils.PET_ICON, data.label, data.gender)
+
+	if iconUrl == nil or iconUrl == "" then
+		return
+	end
+
+	if NotNil(iconUImage.gameObject) then
+		iconUImage.gameObject:SetActiveEx(true)
+	end
+
+	iconUImage.forceSyncLoad = true
+
+	iconUImage:SetUrlWithCallback(iconUrl, nil)
+end
+
+function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchUnchangedSlots)
+	if self:skipUnchangedBoxPetSlot(button, data, patchUnchangedSlots) then
+		return
+	end
+
+	self:rememberShownPetSlot(button, data)
+
 	button.name = index + 1
 	button.dataFromUList = data
 	button.enabledTooltip = false
@@ -980,9 +1184,7 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual)
 		button.disableAllTweenEffect = true
 	end
 
-	button.isSelected = false
-
-	button:TryChangePage("button", 0, suppressRestoreAni)
+	self:replayBoxPetSelectedPage(button, data, suppressRestoreAni)
 
 	local boxId
 
@@ -1031,17 +1233,7 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual)
 		self.model:redDot_SetPetRedDot(boxId, data.id, button, isNewPet)
 	end
 
-	local shouldSelect = data.id == self.model.curSelectPetId
-
-	if self:canConsumePendingSelectByDrop(data.id) then
-		shouldSelect = true
-	end
-
-	if shouldSelect then
-		button.isSelected = true
-
-		button:TryChangePage("button", 5, suppressRestoreAni)
-	end
+	self:showBoxPetSelectedPage(button, data, suppressRestoreAni)
 
 	if not self.btnFunctionCache then
 		self.btnFunctionCache = {}
@@ -1341,12 +1533,10 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual)
 
 	if abilityContentUContainer then
 		local pData = inRacingPetList and PetData[data.templateId] or nil
-		local exploreAbilityDefine
+		local exploreAbilityType, exploreAbilityDefine
 
 		if pData then
-			local _, define = self.model:getVisibleExploreAbilityType(data.templateId)
-
-			exploreAbilityDefine = define
+			exploreAbilityType, exploreAbilityDefine = self.model:getVisibleExploreAbilityType(data.templateId)
 		end
 
 		abilityContentUContainer:SetActive(exploreAbilityDefine ~= nil)
@@ -1357,15 +1547,16 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual)
 			local abilityComponent = abilityContentUContainer.content and abilityContentUContainer.content:GetComponent("UComponent")
 
 			if abilityComponent then
-				local iconUImage = abilityComponent.icon
+				local abilityObjectReference = abilityContentUContainer.content:GetComponent("ObjectReference")
+				local iconGroupUImage = abilityObjectReference:GetRefValue("iconGroupUImage")
+				local iconUImage = abilityObjectReference:GetRefValue("iconUImage")
+				local exploreAbilityList = pData.exploreAbilityList
+				local exploreAbilityId = exploreAbilityList and exploreAbilityList[1]
+				local isClimbWaterfall = exploreAbilityType == PetManagementDataHelper.RACING_CLIMB_WATERFALL_ABILITY_TYPE
 
-				if iconUImage then
-					local exploreAbilityList = pData.exploreAbilityList
-					local exploreAbilityId = exploreAbilityList and exploreAbilityList[1]
+				iconUImage.url = not isClimbWaterfall and exploreAbilityId and LuaUIUtils.getSkillIconByAbilityId(exploreAbilityId) or ""
 
-					iconUImage.url = exploreAbilityId and LuaUIUtils.getSkillIconByAbilityId(exploreAbilityId) or ""
-				end
-
+				iconGroupUImage.gameObject:SetActiveEx(not isClimbWaterfall)
 				ClientTextUtils.setTextWithId(abilityComponent.title, exploreAbilityDefine.exploreAbilityName)
 			end
 		end
@@ -1439,13 +1630,27 @@ function BoxPetComponent:refreshBoxPetGamepadAction(button)
 		return
 	end
 
-	button:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth, nil, function()
-		if self.ctrl.inReleaseMode then
-			if button.luaClick then
-				button.luaClick()
+	if button.RemoveLuaGamepadHotkey then
+		button:RemoveLuaGamepadHotkey()
+	end
+
+	if self.ctrl.inReleaseMode or self.ctrl.isDragging then
+		return
+	end
+
+	button:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickPress, nil, function()
+		if self.ctrl and self.ctrl.isDragging then
+			if self.ctrl.cancelNavDragExplicit then
+				self.ctrl:cancelNavDragExplicit()
 			end
-		elseif button.luaPress then
-			button.luaPress()
+
+			return false
+		end
+
+		local warehouse = self.ctrl and self.ctrl.petWarehouse
+
+		if warehouse and warehouse.switchGamepadFocusSide then
+			warehouse:switchGamepadFocusSide()
 		end
 
 		return false
@@ -1817,6 +2022,10 @@ function BoxPetComponent:tryConsumePendingSelectByDrop()
 end
 
 function BoxPetComponent:refreshBoxSelector()
+	if self.ctrl:shouldHoldRecycleRefresh() then
+		return
+	end
+
 	local petBoxMap = pg.me.petBoxMap
 	local boxInfos = self.model:getBoxInfos()
 	local selectBoxId = self.model:getSelectBoxId()
@@ -1934,6 +2143,14 @@ function BoxPetComponent:refreshBoxSelector()
 	end
 end
 
+function BoxPetComponent:_restoreHomeFilterListOpacity()
+	if not self.model:isHomePetMode() or IsNil(self.boxPetFilterList) then
+		return
+	end
+
+	self.boxPetFilterList.renderOpacity = 1
+end
+
 function BoxPetComponent:refreshHomeSelectorState()
 	if IsNil(self.boxSelector) then
 		return
@@ -1945,6 +2162,10 @@ function BoxPetComponent:refreshHomeSelectorState()
 
 	if isHomePetMode then
 		self.root:TryChangePage("State", self.homePetFilterActive and 1 or 0)
+
+		if not self.homePetFilterActive then
+			self:_restoreHomeFilterListOpacity()
+		end
 	end
 
 	local warehouseBatch = self.ctrl.petWarehouse and self.ctrl.petWarehouse.batch
@@ -2205,7 +2426,14 @@ function BoxPetComponent:activeDragReleaseArea(active)
 			end
 
 			self:tryReleaseDraggingPet()
-			pg.global.navMgr:CancelNavDrag()
+
+			if self.ctrl and self.ctrl.cancelNavDragExplicit then
+				self.ctrl:cancelNavDragExplicit()
+			end
+		end
+
+		if self.ctrl and self.ctrl.bindDragReleaseAreaX then
+			self.ctrl:bindDragReleaseAreaX(self.dragAreaUButton)
 		end
 
 		self:refreshDragReleaseCompanions()
@@ -2379,7 +2607,31 @@ function BoxPetComponent:restoreSourceButtonAfterDragCancel(button, data)
 	self:tryOpenWarehouseBagTipAfterCancelDrag(button, data)
 end
 
+function BoxPetComponent:markExplicitNavDragCancel()
+	self._explicitNavDragCancel = true
+end
+
+function BoxPetComponent:shouldReopenBagTipAfterDragCancel()
+	if self._explicitNavDragCancel then
+		self._explicitNavDragCancel = nil
+
+		return false
+	end
+
+	local input = pg.game and pg.game.input
+
+	if input and input.isUsingGamepad and input:isUsingGamepad() then
+		return false
+	end
+
+	return true
+end
+
 function BoxPetComponent:tryOpenWarehouseBagTipAfterCancelDrag(button, data)
+	if not self:shouldReopenBagTipAfterDragCancel() then
+		return
+	end
+
 	if not self.ctrl then
 		return
 	end
@@ -2422,6 +2674,8 @@ function BoxPetComponent:isSourceDragStateApplied(petId)
 end
 
 function BoxPetComponent:beginDrag(button, data)
+	self._explicitNavDragCancel = nil
+	self._filterManageDragRejected = false
 	self._warehouseTipPressToken = (self._warehouseTipPressToken or 0) + 1
 
 	self:closeAllPetTooltips()
@@ -2734,6 +2988,10 @@ function BoxPetComponent:tryReleaseDraggingPet()
 		return
 	end
 
+	if self:rejectFilterManageDrag(self.draggingSourceData) then
+		return
+	end
+
 	if self.ctrl.inReleaseMode then
 		local ids = self:getDragBatchReleasePetIds(self.draggingPetId)
 
@@ -2865,6 +3123,10 @@ function BoxPetComponent:endDrag(button, dropWidget, rayBox, data)
 	end
 
 	if self.ctrl.currentPage == UIConst.PetMgrTabType.WAREHOUSE and self.ctrl.petWarehouse and self.ctrl.petWarehouse:isWarehouseDropTarget(dropWidget, rayBox) then
+		if self:rejectFilterManageDrag(data) then
+			return
+		end
+
 		self.ctrl.petWarehouse:handlePetDrop(draggingPetPetId, dropWidget)
 
 		return
@@ -3536,7 +3798,13 @@ function BoxPetComponent:doBatchRelease(isContextValid, petIdMap)
 	local selectedSnapshot = {}
 
 	for petId, order in pairs(petIdMap or self.batchReleasePetIds) do
-		if not self.model:isPetInLockedBox(petId) then
+		local skipLockedBox = false
+
+		if self:isBoxLockReleaseBlocked() and self.model:isPetInLockedBox(petId) then
+			skipLockedBox = true
+		end
+
+		if not skipLockedBox then
 			infos.petList[#infos.petList + 1] = petId
 			selectedSnapshot[petId] = order
 		end
@@ -3722,6 +3990,10 @@ function BoxPetComponent:endFilter()
 
 	self.ctrl:showNormalList(not isHomePetMode)
 
+	if isHomePetMode then
+		self:_restoreHomeFilterListOpacity()
+	end
+
 	if self.ctrl.refreshBaseNavigationSubArea then
 		self.ctrl:refreshBaseNavigationSubArea(1)
 	end
@@ -3783,8 +4055,13 @@ end
 
 function BoxPetComponent:refreshMidPanelFilterState()
 	local filterPage = self.ctrl.inFilterMode and 1 or 0
+	local page = self.showAutoFilter and filterPage + 2 or filterPage
 
-	self.midPanelUComponent:TryChangePage("State", self.showAutoFilter and filterPage + 2 or filterPage)
+	self.midPanelUComponent:TryChangePage("State", page)
+
+	if page == 0 or page == 2 then
+		self:_restoreHomeFilterListOpacity()
+	end
 end
 
 function BoxPetComponent:refreshAutoFilterBtnTip()
@@ -4698,7 +4975,7 @@ function BoxPetComponent:modifyBatchReleasePetIds(key, value, clear, skipRefresh
 		end
 
 		if not skipRefresh then
-			if self.model:containsAllElements(self.petInfos, self.batchReleasePetIds) then
+			if self.model:containsAllElements(self.petInfos, self.batchReleasePetIds, self:isBoxLockReleaseBlocked()) then
 				self.btnDisplayUButton:TryChangePage("Display", 1)
 			else
 				self.btnDisplayUButton:TryChangePage("Display", 0)
@@ -4783,7 +5060,7 @@ function BoxPetComponent:refreshSelectAllBtn()
 	end
 
 	if atLeastOneValid then
-		self.btnDisplayUButton:TryChangePage("Display", self.model:containsAllElements(self.petInfos, self.batchReleasePetIds) and 1 or 0)
+		self.btnDisplayUButton:TryChangePage("Display", self.model:containsAllElements(self.petInfos, self.batchReleasePetIds, self:isBoxLockReleaseBlocked()) and 1 or 0)
 	else
 		self.btnDisplayUButton:TryChangePage("Display", 0)
 	end
@@ -4861,6 +5138,10 @@ function BoxPetComponent:isPetInBlockedFormation(data)
 	return set[data.id] == true
 end
 
+function BoxPetComponent:isBoxLockReleaseBlocked()
+	return self.ctrl ~= nil and self.ctrl.inFilterMode == true and self.ctrl.inReleaseMode == true
+end
+
 function BoxPetComponent:getIsInUse(data)
 	if self:isPetInBlockedFormation(data) then
 		return true
@@ -4872,7 +5153,73 @@ function BoxPetComponent:getIsInUse(data)
 		return false
 	end
 
-	return lockStatus.isValidFavorite or lockStatus.inBattle or lockStatus.inExplore or lockStatus.isSpecial or lockStatus.isInHomeland or lockStatus.isInHomeCamp or lockStatus.isActivityDipatching or lockStatus.inRogue or lockStatus.isSealed or lockStatus.isBoxLocked
+	local boxLockCounts = false
+
+	if self:isBoxLockReleaseBlocked() and lockStatus.isBoxLocked then
+		boxLockCounts = true
+	end
+
+	return lockStatus.isValidFavorite or lockStatus.inBattle or lockStatus.inExplore or lockStatus.isSpecial or lockStatus.isInHomeland or lockStatus.isInHomeCamp or lockStatus.isActivityDipatching or lockStatus.inRogue or lockStatus.isSealed or boxLockCounts
+end
+
+function BoxPetComponent:getManageBlockedTextKey(data)
+	if not data or not self.model then
+		return ""
+	end
+
+	local lockStatus = self.model:getLockStatus(data)
+
+	if not lockStatus then
+		return ""
+	end
+
+	if lockStatus.inBattle or lockStatus.inRogue then
+		return "NOT_CAN_REALSE_INBATTLE"
+	elseif lockStatus.isSealed then
+		return "PET_IN_STORING"
+	elseif lockStatus.isSpecial then
+		return "NOT_CAN_REALSE_INFORBID"
+	elseif lockStatus.isInHomeland then
+		return "NOT_CAN_REALSE_INHOMELAND"
+	elseif lockStatus.isActivityDipatching then
+		return "NOT_CAN_REALSE_INACTIVITY_DISPATCH"
+	elseif lockStatus.inExplore then
+		return "NOT_CAN_REALSE_INEXPLORE"
+	elseif lockStatus.isValidFavorite then
+		return "NOT_CAN_REALSE_INFAVORITE"
+	elseif lockStatus.isBoxLocked then
+		return "RANDOM_SHOP_SAVED"
+	end
+
+	return ""
+end
+
+function BoxPetComponent:notifyManageBlocked(data)
+	local usedTxtKey = self:getManageBlockedTextKey(data)
+
+	if usedTxtKey ~= "" then
+		pg.global.showBubbleMessageRaw(pg.getGameString(usedTxtKey))
+	end
+end
+
+function BoxPetComponent:rejectFilterManageDrag(data)
+	if self._filterManageDragRejected == true then
+		return true
+	end
+
+	if not self:isBoxLockReleaseBlocked() then
+		return false
+	end
+
+	if not data or data.isEmpty or not self:getIsInUse(data) then
+		return false
+	end
+
+	self._filterManageDragRejected = true
+
+	self:notifyManageBlocked(data)
+
+	return true
 end
 
 function BoxPetComponent:bindFilterListBtnCache(button, data)
@@ -4967,7 +5314,7 @@ function BoxPetComponent:refreshVisibleBatchSelectPages()
 end
 
 function BoxPetComponent:onClickDisplay()
-	if self.model:isHomePetMode() then
+	if self:isReleaseForbidden() then
 		return
 	end
 

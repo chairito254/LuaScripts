@@ -15,6 +15,7 @@ local NpcDuelData = require("Data.npc_duel_data")
 local RiftLevelData = require("Data.rift_level_data")
 local RiftBuffData = require("Data.rift_buff_data")
 local RogueUtils = require("Utils.RogueUtils")
+local UIConst = require("Const.UIConst")
 
 function FightPetComponent:findObjects()
 	self.fightPetList = self.view.fightPetList
@@ -290,6 +291,46 @@ function FightPetComponent:refreshFightList()
 	self:refreshNpcDuelRecommendLv(petInfos)
 end
 
+function FightPetComponent:_crownStateOfPetId(petId)
+	if not petId or petId == "empty" then
+		return UIConst.PET_CROWN_STATE.NONE
+	end
+
+	local player = pg.me
+	local pet = player and player:getPetInfo(petId)
+
+	if not pet or pet:isCatchReporting() then
+		return UIConst.PET_CROWN_STATE.NONE
+	end
+
+	local propLevels = pg.game.petManage:getPetPropLevels(pet)
+
+	return LuaUIUtils.getPetCrownState(propLevels)
+end
+
+function FightPetComponent:_applyButtonCrown(button, petId, replay)
+	if IsNil(button) then
+		return
+	end
+
+	local objectReference = button:GetComponent("ObjectReference")
+
+	if IsNil(objectReference) then
+		return
+	end
+
+	local crownUComponent = objectReference:GetRefValue("crownUComponent")
+
+	if not crownUComponent then
+		return
+	end
+
+	local crownState = self:_crownStateOfPetId(petId)
+	local replayCrown = replay == true and crownState ~= UIConst.PET_CROWN_STATE.NONE
+
+	LuaUIUtils.applyPetCrownPage(crownUComponent, crownState, replayCrown)
+end
+
 function FightPetComponent:setFightPetListData(button, index, data)
 	button:TryChangePage("select", 0)
 	button:TryChangePage("button", 0)
@@ -329,6 +370,7 @@ function FightPetComponent:setFightPetListData(button, index, data)
 
 		button:TryChangePage("empty", 1)
 		LuaUIUtils.tryClearPetHeadIconInUBUtton(button)
+		self:_applyButtonCrown(button, nil)
 
 		button.draggable = false
 
@@ -341,6 +383,8 @@ function FightPetComponent:setFightPetListData(button, index, data)
 
 		button.isSelected = true
 	end
+
+	local previousPetId = button.name
 
 	button.name = data.id
 
@@ -370,20 +414,13 @@ function FightPetComponent:setFightPetListData(button, index, data)
 	local bossUButton = objectReference:GetRefValue("bossUButton")
 	local praiseUWidget = objectReference:GetRefValue("praiseUWidget")
 	local umbralUContainer = objectReference:GetRefValue("umbralUContainer")
-	local crownUComponent = objectReference:GetRefValue("crownUComponent")
 	local pet = pg.me:getPetInfo(data.id)
 
 	LuaUIUtils.disablePetTagIconNav(objectReference)
 
-	if crownUComponent then
-		local propLevels
+	local replay = previousPetId ~= nil and previousPetId ~= "" and previousPetId ~= "empty" and previousPetId ~= data.id
 
-		if pet and not pet:isCatchReporting() then
-			propLevels = pg.game.petManage:getPetPropLevels(pet)
-		end
-
-		LuaUIUtils.applyPetCrownPage(crownUComponent, LuaUIUtils.getPetCrownState(propLevels))
-	end
+	self:_applyButtonCrown(button, data.id, replay)
 
 	function elementsUList.luaRenderItem(btn, idx, eleData)
 		LuaUIUtils.setElementButtonNew(btn, eleData.element, false)
@@ -842,6 +879,8 @@ function FightPetComponent:beginDrag(button, data)
 
 	button:TryChangePage("DragState", 2)
 	button.replicaWidget:TryChangePage("DragState", 1)
+	self:_applyButtonCrown(button, nil)
+	self:_applyButtonCrown(button.replicaWidget, data.id, true)
 
 	if pg.global.navMgr then
 		pg.global.navMgr:SetBKeyCancelTarget(button.gameObject.transform.position)
@@ -852,7 +891,9 @@ function FightPetComponent:endDrag(button, dropWidget, rayBox)
 	button:TryChangePage("DragState", 0)
 
 	if not dropWidget then
-		self.model:modifyPrepareFormation(button.name)
+		if not self.model:modifyPrepareFormation(button.name) then
+			self:_applyButtonCrown(button, button.name)
+		end
 
 		return
 	end
@@ -860,14 +901,18 @@ function FightPetComponent:endDrag(button, dropWidget, rayBox)
 	local dropName = dropWidget.gameObject.name
 
 	if self.model.worldRacingTrackId and dropName == "empty" then
-		self:markPendingSelectByDrop(button.name)
-		self.model:modifyPrepareFormation("empty", button.name, dropWidget.dataFromUList.index)
+		if self.model:modifyPrepareFormation("empty", button.name, dropWidget.dataFromUList.index) then
+			self:markPendingSelectByDrop(button.name)
+		else
+			self:_applyButtonCrown(button, button.name)
+		end
 
 		return
 	end
 
 	if button.name == dropName or dropName == "empty" then
 		self:resetDragState()
+		self:_applyButtonCrown(button, button.name)
 
 		return
 	end
@@ -875,10 +920,13 @@ function FightPetComponent:endDrag(button, dropWidget, rayBox)
 	local isFightPet = self.model:checkInCurrentFight(dropName)
 
 	if isFightPet then
-		self:markPendingSelectByDrop(button.name)
-		self.model:switchPreparePet(button.name, dropName)
-	else
-		self.model:modifyPrepareFormation(button.name)
+		if self.model:switchPreparePet(button.name, dropName) then
+			self:markPendingSelectByDrop(button.name)
+		else
+			self:_applyButtonCrown(button, button.name)
+		end
+	elseif not self.model:modifyPrepareFormation(button.name) then
+		self:_applyButtonCrown(button, button.name)
 	end
 end
 
@@ -1204,11 +1252,19 @@ function FightPetComponent:switchGroupToIdx(index)
 		return
 	end
 
+	if not self.isRogueMode and not self.isBossRushMode and self.ctrl:checkInCombat() then
+		return
+	end
+
 	self.model:setSelectGroupId(index)
 
 	if self.isRogueMode then
 		self:switchRogueGroupToIdx(index)
 	else
+		if not self.isBossRushMode then
+			self.model:syncFightGroup()
+		end
+
 		self.ctrl:onPetFormationUpdate()
 	end
 
@@ -1235,18 +1291,11 @@ function FightPetComponent:refreshFightBtn(petLen)
 		return
 	end
 
-	self.fightBtnCtrl.gameObject:SetActiveEx(true)
-
-	if self.ctrl:checkInCombat() then
+	if pg.pawn:isInCombat() then
+		self.fightBtnCtrl.gameObject:SetActiveEx(true)
 		self.fightBtnCtrl:TryChangePage("fightBtn", 2)
-
-		return
-	end
-
-	if self.model:checkSelectGroupIdIsFight() then
-		self.fightBtnCtrl:TryChangePage("fightBtn", 1)
 	else
-		self.fightBtnCtrl:TryChangePage("fightBtn", 0)
+		self.fightBtnCtrl.gameObject:SetActiveEx(false)
 	end
 end
 
@@ -1519,29 +1568,29 @@ end
 function FightPetComponent:getRoguePetListData()
 	local data = {
 		{
-			index = 1,
-			isEmpty = true,
-			tIndex = 0
-		},
-		{
-			index = 2,
-			isEmpty = true,
-			tIndex = 0
-		},
-		{
-			index = 3,
-			isEmpty = true,
-			tIndex = 0
-		},
-		{
-			index = 4,
-			isEmpty = true,
-			tIndex = 0
-		},
-		{
-			index = 5,
-			isEmpty = true,
 			tIndex = 0,
+			isEmpty = true,
+			index = 1
+		},
+		{
+			tIndex = 0,
+			isEmpty = true,
+			index = 2
+		},
+		{
+			tIndex = 0,
+			isEmpty = true,
+			index = 3
+		},
+		{
+			tIndex = 0,
+			isEmpty = true,
+			index = 4
+		},
+		{
+			tIndex = 0,
+			isEmpty = true,
+			index = 5,
 			isLock = not RogueTalentUtils.func(pg.me, "rogueExtraSlot")
 		}
 	}

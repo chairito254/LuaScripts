@@ -22,7 +22,7 @@ function M.bindHomeCarBoardName(board, ownerUid, rawName)
 		return PlatformDisplayNameInjector.getDisplayName({
 			playerInfo = ownerPlayerInfo,
 			config = M.CONFIG,
-			rawName = rawName
+			rawName = string.gsub(tostring(rawName or ""), "<", "<noparse><</noparse>")
 		})
 	end
 
@@ -36,7 +36,7 @@ function M.bindHomeCarBoardName(board, ownerUid, rawName)
 	return PlatformDisplayNameInjector.getDisplayName({
 		playerInfo = ownerPlayerInfo,
 		config = M.CONFIG,
-		rawName = displayText
+		rawName = string.gsub(tostring(displayText or ""), "<", "<noparse><</noparse>")
 	})
 end
 

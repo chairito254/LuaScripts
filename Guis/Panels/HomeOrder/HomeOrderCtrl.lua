@@ -49,6 +49,10 @@ HomeOrderCtrl.messages = {
 		"onHomeOrderRefresh",
 		true
 	},
+	[MessageName.HOME_SEASON_BUFF_CHANGE] = {
+		"onHomeSeasonBuffChanged",
+		true
+	},
 	[MessageName.CURRENCY_CHANGE] = {
 		"onItemCountChanged",
 		true
@@ -181,6 +185,26 @@ function HomeOrderCtrl:onOpen(info)
 	self:refreshCountdown()
 	self:refreshOrderNum()
 	self:refreshHomeMoney()
+
+	self._hasFreeSeasonOrderBuff = self.model.hasFreeSeasonOrderBuff()
+
+	self:startTimer(function()
+		self:onHomeSeasonBuffChanged()
+	end, 1, true)
+end
+
+function HomeOrderCtrl:onHomeSeasonBuffChanged()
+	local hasFreeBuff = self.model.hasFreeSeasonOrderBuff()
+
+	if hasFreeBuff ~= self._hasFreeSeasonOrderBuff then
+		self._hasFreeSeasonOrderBuff = hasFreeBuff
+
+		self:onHomeOrderChanged()
+	end
+
+	if self._totalRefreshCnt <= pg.me.orderRefreshCount and self:_getCurPayCost() ~= self._payRefreshCost then
+		self:refreshCount()
+	end
 end
 
 function HomeOrderCtrl:setOrderList(data)
@@ -311,6 +335,8 @@ function HomeOrderCtrl:refreshCount()
 		self.view.refreshUComponent:TryChangePage("Type", 1)
 
 		local payCost = self:_getCurPayCost()
+
+		self._payRefreshCost = payCost
 
 		ClientTextUtils.setText(self.view.txtCostUSDFText, payCost)
 	else
@@ -509,14 +535,10 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 		LuaUIUtils.setRewardListByDropIdsBatch(listAwardUList, data.rewardData, multiNum, true)
 		self:_registerRenderedOrderItem(button, data, listNeedUList, btnSubmitUButton)
 
-		if self:_checkCanSubmit(data.needItemData) then
-			btnSubmitUButton.visualInteractable = true
-		else
-			btnSubmitUButton.visualInteractable = false
-		end
+		btnSubmitUButton.visualInteractable = self.model._checkCanSubmit(data.needItemData)
 
 		function btnSubmitUButton.luaClick()
-			if self:_checkCanSubmit(data.needItemData) then
+			if self.model._checkCanSubmit(data.needItemData) then
 				local flyCurrencies = self:_collectRewardCurrencies(data)
 
 				if data.isSeasonOrder then
@@ -529,9 +551,10 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 					end)
 				end
 			else
+				listNeedUList:SetList(data.needItemData)
+
 				btnSubmitUButton.visualInteractable = false
 
-				listNeedUList:SetList(data.needItemData)
 				pg.global.showBubbleMessage(NoticeDef.ITEM_COUNT_LACK)
 			end
 		end
@@ -632,9 +655,9 @@ function HomeOrderCtrl:_openNeedItemTip(itemId, targetRect)
 	local formulaData = formulaId and HomelandFormulaData[formulaId]
 	local hasHomeFormula = formulaData ~= nil
 	local tipParam = {
-		num = 1,
 		autoHor = true,
 		padding = 8,
+		num = 1,
 		id = itemId,
 		targetRect = targetRect,
 		formulaTracking = hasHomeFormula
@@ -773,7 +796,7 @@ function HomeOrderCtrl:_refreshRenderedOrderNeed(insId)
 	end
 
 	if renderedInfo.btnSubmitUButton then
-		renderedInfo.btnSubmitUButton.visualInteractable = self:_checkCanSubmit(data.needItemData)
+		renderedInfo.btnSubmitUButton.visualInteractable = self.model._checkCanSubmit(data.needItemData)
 	end
 end
 
@@ -909,19 +932,6 @@ function HomeOrderCtrl:reqRefreshOrder(insId)
 	end
 end
 
-function HomeOrderCtrl:_checkCanSubmit(itemData)
-	for _, v in ipairs(itemData or EMPTY_TABLE) do
-		local id, num = v[1], v[2]
-		local hasCnt = self._getItemCount(id)
-
-		if hasCnt < num then
-			return false
-		end
-	end
-
-	return true
-end
-
 function HomeOrderCtrl._getItemCount(itemId)
 	local bagNum = ClientUtils.getItemCountById(itemId)
 	local invNum = ClientUtils.getHomelandItemCountById(itemId)
@@ -942,7 +952,11 @@ function HomeOrderCtrl:_getCurPayCost()
 		end
 	end
 
-	return payCost
+	local reduction = self.model.getSeasonOrderBuffValue(self.model.ORDER_REFRESH_BUFF_TYPE) or 0
+
+	reduction = math.max(0, math.min(100, reduction))
+
+	return math.max(0, math.floor(payCost * (100 - reduction) / 100))
 end
 
 function HomeOrderCtrl:_collectRewardCurrencies(data)

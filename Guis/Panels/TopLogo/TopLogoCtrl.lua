@@ -56,6 +56,10 @@ TopLogoCtrl.messages = {
 		"onNewKnowChanged",
 		true
 	},
+	[MessageName.PET_AREA_REWARD_CHANGE] = {
+		"onPetAreaRewardChange",
+		true
+	},
 	[MessageName.QUEST_ON_TAB_SWITCH] = {
 		"onQuestTabSwitch",
 		true
@@ -454,12 +458,40 @@ end
 
 function TopLogoCtrl:onNewKnowChanged(info)
 	for _, topLogoItem in pairs(self.topLogoHelper.topLogos) do
+		local entity = topLogoItem and topLogoItem.entity
 		local combat = topLogoItem and topLogoItem:getToplogoComponent(UIConst.TOPLOGO_COMPONENT.COMBAT)
 
-		if combat and combat:checkContainerLoaded() and info.templateId == topLogoItem.entity.petPrototypeId then
+		if combat and entity and info.templateId == entity.petPrototypeId then
 			if combat.onNewKnowChanged then
 				combat:onNewKnowChanged()
 			else
+				if combat.refreshCatchState then
+					combat:refreshCatchState()
+				end
+
+				if combat:checkContainerLoaded() then
+					combat:refreshName(true)
+				end
+			end
+		end
+	end
+end
+
+function TopLogoCtrl:onPetAreaRewardChange()
+	local player = pg.me
+
+	if not player or not self.topLogoHelper then
+		return
+	end
+
+	for _, topLogoItem in pairs(self.topLogoHelper.topLogos) do
+		local entity = topLogoItem and topLogoItem.entity
+		local combat = topLogoItem and topLogoItem:getToplogoComponent(UIConst.TOPLOGO_COMPONENT.COMBAT)
+
+		if combat and combat._isPuppet and entity and Utils.isEnemy(entity, player) then
+			combat:refreshCatchState()
+
+			if combat:checkContainerLoaded() then
 				combat:refreshName(true)
 			end
 		end

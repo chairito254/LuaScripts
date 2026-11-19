@@ -2,6 +2,7 @@
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local SwitchChannelComponent = Class.LightClass("SwitchChannelComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -12,9 +13,9 @@ local MessageName = require("Const.MessageName")
 local Utils = require("Common.Utils.Utils")
 local LanguageAssociateData = require("Data.language_associate_data")
 local ChannelStatus = {
+	Free = 0,
 	Full = 2,
-	Busy = 1,
-	Free = 0
+	Busy = 1
 }
 local HistoryListCapacity = 5
 local HistoryCacheCapacity = HistoryListCapacity + 1
@@ -45,6 +46,8 @@ function SwitchChannelComponent:findObjects()
 end
 
 function SwitchChannelComponent:initView()
+	self.channelStatusRequestSerial = 0
+
 	function self.bgCloseUButton.luaClick()
 		self.view.panelUComponent:TryChangePage("ShowPopup", 0)
 	end
@@ -197,23 +200,30 @@ function SwitchChannelComponent:recordChannelHistory(lineId)
 end
 
 function SwitchChannelComponent:refreshChannelList(channelType, currentGroupId)
+	self.channelStatusRequestSerial = self.channelStatusRequestSerial + 1
 	self.channelType = channelType
 	self.currentGroupId = currentGroupId
+	self.historyChannels = {}
+	self.recommendChannels = {}
+	self.lineIds = {}
 
+	self.historyList:SetList(EMPTY_TABLE)
+	self.recommendList:SetList(EMPTY_TABLE)
+	self.uWidget:TryChangePage("Empty", 1)
 	self.view.panelUComponent:TryChangePage("ShowPopup", 7)
-	self:chatChannelStatus()
+	self:chatChannelStatus(self.channelStatusRequestSerial, channelType, currentGroupId)
 end
 
-function SwitchChannelComponent:chatChannelStatus()
+function SwitchChannelComponent:chatChannelStatus(requestSerial, channelType, currentGroupId)
 	local groupTags = {}
 
-	if self.channelType == Const.CHAT_ATTR_CLASS.group_base then
-		local classNo = string.match(self.currentGroupId, CLASS_CHANNEL_CLASS_NO_PATTERN)
+	if channelType == Const.CHAT_ATTR_CLASS.group_base then
+		local classNo = string.match(currentGroupId, CLASS_CHANNEL_CLASS_NO_PATTERN)
 
 		groupTags = {
 			classNo
 		}
-	elseif self.channelType == Const.CHAT_ATTR_LANGUAGE.group_base then
+	elseif channelType == Const.CHAT_ATTR_LANGUAGE.group_base then
 		local areaNo, languageNo = Utils.parseClassId(pg.me.uid)
 		local languageConfig = LanguageAssociateData[areaNo][languageNo]
 		local mainLanguageNo = languageConfig.mainLanguageId or languageNo
@@ -224,10 +234,10 @@ function SwitchChannelComponent:chatChannelStatus()
 		}
 	end
 
-	local callback = CallbackHandler(self, "_chatChannelStatusCallback", self.channelType, self.currentGroupId)
+	local callback = CallbackHandler(self, "_chatChannelStatusCallback", requestSerial, channelType, currentGroupId)
 
 	pg.me:callService("ChatService", "getGroupStatus", {
-		self.channelType,
+		channelType,
 		groupTags
 	}, callback, {
 		callerId = self.uid
@@ -251,8 +261,10 @@ function SwitchChannelComponent:sortChatChannels()
 	table.sort(self.historyChannels, sortByEnterTime)
 end
 
-function SwitchChannelComponent:_chatChannelStatusCallback(channelType, currentGroupId, result, resp)
-	if not self.view or channelType ~= self.channelType then
+function SwitchChannelComponent:_chatChannelStatusCallback(requestSerial, channelType, currentGroupId, result, resp)
+	local isStaleRequest = requestSerial ~= self.channelStatusRequestSerial or channelType ~= self.channelType or currentGroupId ~= self.currentGroupId
+
+	if not self.view or isStaleRequest then
 		return
 	end
 

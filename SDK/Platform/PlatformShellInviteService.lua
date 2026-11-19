@@ -6,16 +6,19 @@ local Const = require("Common.Const.Const")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformShellTokenUtils = require("SDK.Platform.PlatformShellTokenUtils")
 local PlatformInviteTokenService = require("SDK.Platform.PlatformInviteTokenService")
+local PlayStationPlayerSessionService = require("SDK.Platform.PlayStationPlayerSessionService")
 local PlatformShellConst = require("Common.Const.PlatformShellConst")
 local ClientConst = require("Const.ClientConst")
 local PlatformNoticeUtils = require("SDK.Platform.PlatformNoticeUtils")
 local NoticeDef = require("Common.NoticeDef")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
+local PlayStationSessionLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlayStationSessionLuaFacade
+local XboxActivityLuaFacade = CS.FunPlus.WorldX.SDK.Platform.XboxActivityLuaFacade
 local PlatformShellInviteService = {}
 
 PlatformShellInviteService.state = {
-	ownerUserId = "",
 	initialized = false,
+	ownerUserId = "",
 	inFlightShellInvitesByTokenType = {}
 }
 
@@ -23,8 +26,18 @@ function PlatformShellInviteService.isPlatformSupported()
 	return PlatformBridgeLuaFacade and PlatformBridgeLuaFacade.IsSupported and PlatformBridgeLuaFacade.IsSupported()
 end
 
-function PlatformShellInviteService.supportsMultiplayerActivity()
-	return PlatformBridgeLuaFacade and PlatformBridgeLuaFacade.SupportsMultiplayerActivity and PlatformBridgeLuaFacade.SupportsMultiplayerActivity() == true
+function PlatformShellInviteService.supportsShellInvites()
+	local family = PlatformBridgeLuaFacade.GetPlatformFamily()
+
+	if family == PlatformIdentityUtils.Family.PlayStation then
+		return PlayStationSessionLuaFacade.IsSupported() == true
+	end
+
+	if family == PlatformIdentityUtils.Family.Xbox then
+		return XboxActivityLuaFacade.IsSupported() == true
+	end
+
+	return false
 end
 
 function PlatformShellInviteService.isRuntimeReady()
@@ -157,7 +170,7 @@ function PlatformShellInviteService.resolveTargetKey(playerInfo)
 end
 
 function PlatformShellInviteService:isSupported()
-	return PlatformShellInviteService.isPlatformSupported() and PlatformShellInviteService.supportsMultiplayerActivity()
+	return PlatformShellInviteService.isPlatformSupported() and PlatformShellInviteService.supportsShellInvites()
 end
 
 function PlatformShellInviteService:init(runtimeReady)
@@ -262,7 +275,7 @@ function PlatformShellInviteService.sendShellActivityInviteWithToken(tokenType, 
 		return
 	end
 
-	PlatformBridgeLuaFacade.SendMultiplayerActivityInvite(targetPlatformUserId, connectionString, true, tokenType, 0, function(success, result, message)
+	local function callback(success, result, message)
 		if inflight then
 			inflight[targetPlatformUserId] = nil
 		end
@@ -280,10 +293,38 @@ function PlatformShellInviteService.sendShellActivityInviteWithToken(tokenType, 
 		if pg and pg.global and pg.global.ui and pg.global.ui.tips then
 			pg.global.ui.tips:showTextTip(pg.getGameString("SEND_INVITE_SUCCESS"))
 		end
-	end)
+	end
+
+	if PlatformBridgeLuaFacade.GetPlatformFamily() == PlatformIdentityUtils.Family.PlayStation then
+		PlayStationSessionLuaFacade.SendInvitation(targetPlatformUserId, connectionString, 0, callback)
+	else
+		XboxActivityLuaFacade.SendMultiplayerActivityInvite(targetPlatformUserId, connectionString, true, tokenType, 0, callback)
+	end
 end
 
 function PlatformShellInviteService.dispatchShellActivityPublish(tokenType, targetPlatformUserId, targetKey, options)
+	if PlatformBridgeLuaFacade.GetPlatformFamily() ~= PlatformIdentityUtils.Family.PlayStation then
+		return PlatformShellInviteService.dispatchShellActivityToken(tokenType, targetPlatformUserId, targetKey, options)
+	end
+
+	local owner = PlatformBridgeLuaFacade.GetSignedInUserId()
+
+	PlayStationPlayerSessionService:prepareForInvite(function(success)
+		if not success or owner ~= PlatformBridgeLuaFacade.GetSignedInUserId() then
+			local inflight = PlatformShellInviteService.state.inFlightShellInvitesByTokenType[tokenType]
+
+			if inflight ~= nil then
+				inflight[targetPlatformUserId] = nil
+			end
+
+			return
+		end
+
+		PlatformShellInviteService.dispatchShellActivityToken(tokenType, targetPlatformUserId, targetKey, options)
+	end)
+end
+
+function PlatformShellInviteService.dispatchShellActivityToken(tokenType, targetPlatformUserId, targetKey, options)
 	PlatformInviteTokenService:ensureToken(tokenType, targetKey, function(inviteToken, errCode)
 		if errCode ~= PlatformInviteTokenService.ErrorCode.SUCCESS or string.isNilOrEmpty(inviteToken) then
 			local inflight = PlatformShellInviteService.state.inFlightShellInvitesByTokenType[tokenType]
@@ -302,7 +343,7 @@ function PlatformShellInviteService.dispatchShellActivityPublish(tokenType, targ
 end
 
 function PlatformShellInviteService:sendShellActivityInvite(tokenType, playerInfo, options)
-	if not PlatformShellInviteService.isPlatformSupported() or not PlatformShellInviteService.supportsMultiplayerActivity() then
+	if not PlatformShellInviteService.isPlatformSupported() or not PlatformShellInviteService.supportsShellInvites() then
 		return false
 	end
 

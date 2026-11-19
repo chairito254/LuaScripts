@@ -259,12 +259,7 @@ function HomelandFacilityInfoTipCtrl:refreshPower()
 	elseif self.facilityType == Const.HOMELAND_FACILITY_TYPE.Electric then
 		ClientTextUtils.setText(self.view.electricText, string.format("%sW/%sW", self.extraInfo.realProduce, self.extraInfo.maxProduce))
 
-		local workRate = 0
-
-		if self.extraInfo.realProduce > 0 then
-			workRate = self.extraInfo.realProduce / self.extraInfo.totalCost
-		end
-
+		local workRate = self.extraInfo.electricSupplyRate
 		local buffType = ClientConst.HOME_BUFF_TYPE.Buff
 
 		if workRate >= 1 then
@@ -277,16 +272,11 @@ function HomelandFacilityInfoTipCtrl:refreshPower()
 
 		self.view.electricBuff:TryChangePage("BuffType", buffType)
 		self.view.electricInfo:TryChangePage("BuffType", buffType)
-		ClientTextUtils.setText(self.view.electricWorkRatio, string.format("%s%%", math.floor(workRate * 100)))
+		ClientTextUtils.setText(self.view.electricWorkRatio, string.format("%s%%", math.floor(workRate * 100 + 1e-07)))
 	elseif self.facilityType == Const.HOMELAND_FACILITY_TYPE.ElectricLink then
 		ClientTextUtils.setText(self.view.electricText, string.format("%sW/%sW", self.extraInfo.realProduce, self.extraInfo.maxProduce))
 
-		local workRate = 0
-
-		if self.extraInfo.realProduce > 0 then
-			workRate = self.extraInfo.realProduce / self.extraInfo.totalCost
-		end
-
+		local workRate = self.extraInfo.electricSupplyRate
 		local buffType = ClientConst.HOME_BUFF_TYPE.Buff
 
 		if workRate >= 1 then
@@ -299,7 +289,7 @@ function HomelandFacilityInfoTipCtrl:refreshPower()
 
 		self.view.electricBuff:TryChangePage("BuffType", buffType)
 		self.view.electricInfo:TryChangePage("BuffType", buffType)
-		ClientTextUtils.setText(self.view.electricWorkRatio, string.format("%s%%", math.floor(workRate * 100)))
+		ClientTextUtils.setText(self.view.electricWorkRatio, string.format("%s%%", math.floor(workRate * 100 + 1e-07)))
 	else
 		self.view.electric:SetActive(false)
 	end

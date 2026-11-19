@@ -1,6 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\ExploreBtnComponent.lua
 
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local MessageName = require("Const.MessageName")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -14,16 +16,16 @@ local Utils = require("Common.Utils.Utils")
 local WorldRaceItemButtonUIComponent = require("Guis.Panels.HudV2.WorldRace.WorldRaceItemButtonUIComponent")
 local ExploreBtnComponent = Class.LightClass("ExploreBtnComponent", HudBaseComponent)
 local EXPLORE_TYPE = {
+	InteractGesture = 7,
+	SpaceFollow = 6,
+	InExploreEnt = 5,
+	DelayExit = 4,
 	Glide = 3,
 	Swim = 2,
 	Climb = 1,
 	None = 0,
 	WaterfallClimb = 9,
-	Fly = 8,
-	InteractGesture = 7,
-	SpaceFollow = 6,
-	InExploreEnt = 5,
-	DelayExit = 4
+	Fly = 8
 }
 
 ExploreBtnComponent.EXPLORE_TYPE = EXPLORE_TYPE
@@ -128,6 +130,12 @@ function ExploreBtnComponent:bindComponent()
 end
 
 function ExploreBtnComponent:initView()
+	if pg.global.ui:runPlatformByMobile() then
+		self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
+			group = HudDistanceConst.GROUPS[2]
+		})
+	end
+
 	self.checkExploreState = false
 	self.isInExploreMode = false
 	self.normalBtnVisible = false

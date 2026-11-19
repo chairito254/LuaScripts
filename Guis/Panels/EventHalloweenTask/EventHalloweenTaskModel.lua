@@ -8,6 +8,12 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local ItemSourceData = require("Data.item_source_data")
 local EventHalloweenTaskModel = Class.LightClass("EventHalloweenTaskModel", EventHalloweenModel)
 
+function EventHalloweenTaskModel:getDailyTaskGroupId()
+	local taskGroupConfig = self:getTaskGroupConfig()
+
+	return taskGroupConfig and taskGroupConfig.dailyTaskGroup
+end
+
 function EventHalloweenTaskModel:getTaskStatePage(taskState)
 	if taskState == ActivityConst.TaskState.Finihed_CanRecv then
 		return 1

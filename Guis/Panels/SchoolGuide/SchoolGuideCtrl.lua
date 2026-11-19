@@ -292,6 +292,7 @@ function SchoolGuideCtrl:renderFirstTab(button, index, data)
 			self.curComponent:enter(data.tabType, groupIndex)
 			self.view.listCurrencyUList:SetActive(SchoolData[data.tabType].energySwitch == 1)
 			self:refreshRuleButtonShow(data.tabType)
+			self:notifyUIPageContext("SchoolGuide" .. data.tabType)
 		end
 	end
 

@@ -3,9 +3,25 @@
 local ServiceUtils = require("Common.Utils.ServiceUtils")
 local GlobalData = require("Core.Client.GlobalData")
 local LoggerManager = require("Core.Log.LoggerManager")
+local CommonSwitch = require("Common.CommonSwitch")
 local RankUtils = {}
 local EMPTY_LIST = {}
 local logger = LoggerManager.getLogger("RankUtils")
+
+local function callRankService(methodName, args, callback, options)
+	if not CommonSwitch.GLOBAL_RANK then
+		if callback then
+			callback({
+				errmsg = "global_rank_disabled",
+				status = false
+			}, nil)
+		end
+
+		return false
+	end
+
+	return ServiceUtils.callService("RankService", methodName, args, callback, options)
+end
 
 local function getRankClusterId()
 	local serverId = GlobalData.ServerId
@@ -38,7 +54,7 @@ local function findMemberRankData(rankList, memberId)
 end
 
 function RankUtils.queryRankMembers(rankId, memberIds, callback)
-	ServiceUtils.callService("RankService", "queryRankMembers", {
+	callRankService("queryRankMembers", {
 		rankId,
 		memberIds
 	}, callback, {
@@ -50,15 +66,15 @@ function RankUtils.queryRankMemberExtraInfo(rankId, memberIds, callback)
 	if memberIds == nil or #memberIds ~= 1 then
 		if callback then
 			callback({
-				status = false,
-				errmsg = "memberIds must contain exactly one member id"
+				errmsg = "memberIds must contain exactly one member id",
+				status = false
 			}, nil)
 		end
 
 		return
 	end
 
-	ServiceUtils.callService("RankService", "queryRankMemberExtraInfo", {
+	callRankService("queryRankMemberExtraInfo", {
 		rankId,
 		memberIds
 	}, callback, {
@@ -67,7 +83,7 @@ function RankUtils.queryRankMemberExtraInfo(rankId, memberIds, callback)
 end
 
 function RankUtils.rangeRankMembers(rankId, low, high, callback)
-	ServiceUtils.callService("RankService", "rangeRankMembers", {
+	callRankService("rangeRankMembers", {
 		rankId,
 		low,
 		high
@@ -77,7 +93,7 @@ function RankUtils.rangeRankMembers(rankId, low, high, callback)
 end
 
 function RankUtils.getRankTabMapping(rankId, tab1, tab2, callback)
-	ServiceUtils.callService("RankService", "getRankTabMapping", {
+	callRankService("getRankTabMapping", {
 		rankId,
 		tab1,
 		tab2,
@@ -88,7 +104,7 @@ function RankUtils.getRankTabMapping(rankId, tab1, tab2, callback)
 end
 
 function RankUtils.getRankTabMappingList(callback)
-	ServiceUtils.callService("RankService", "getRankTabMappingList", {
+	callRankService("getRankTabMappingList", {
 		getRankClusterId()
 	}, callback, {
 		hint = "rank_tab_mapping_list"

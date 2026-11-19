@@ -87,8 +87,8 @@ function PiecesItemTipCtrl:onOpen(info)
 
 	self.data = info
 
-	if self.openType == 1 then
-		pg.me:serverMsg("RPC_CS_OnShowPieces", self.piecesId)
+	if self.openType == 1 and not info.knowledgeReportHandled then
+		pg.me:reportShowPiecesKnowledge(self.piecesId)
 	end
 end
 

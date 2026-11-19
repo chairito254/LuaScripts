@@ -2,7 +2,7 @@
 
 local LuaTimeline = require("GameApp.Timeline.LuaTimeline")
 local Const = require("Common.Const.Const")
-local PlayableConst = require("Const.PlayableConst")
+local PlayableConst = require("Common.Const.PlayableConst")
 local Class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
@@ -66,6 +66,12 @@ function PetSwitchAnim:stopCurTimeline()
 
 		self.switchTimeline = nil
 	end
+end
+
+function PetSwitchAnim:isPlayingSwitchToEggAnim()
+	local timeline = self.switchToEggTimeline
+
+	return timeline ~= nil and timeline == self.switchTimeline and not timeline.isStop
 end
 
 function PetSwitchAnim:beginControlPositionAlignment(toPet)
@@ -912,6 +918,7 @@ function PetSwitchAnim:playSwitchToEggAnimSpecial(eggEnt, playerEnt)
 	local timeline = LuaTimeline.new()
 
 	self.switchTimeline = timeline
+	self.switchToEggTimeline = timeline
 
 	local initPlayerPos = self.curPlayerEnt:getPosition():Clone()
 	local initPlayerRot = self.curPlayerEnt:getRotation()
@@ -968,14 +975,9 @@ function PetSwitchAnim:playSwitchToEggAnimSpecial(eggEnt, playerEnt)
 				duration = moveDuration
 			}
 
-			self.curPlayerEnt:setActive(ClientConst.MODEL_VISIBLE_KEY.EGG_MODE, false)
+			self.curPlayerEnt:completeSwitchToEgg(eggEnt)
 			self.curPlayerEnt:playEffect(switchingEffectResId, extraConfig)
 			self.curPlayerEnt:setSwitchEndTime(nil)
-
-			if isMainPlayer and eggEnt and eggEnt.eModel then
-				eggEnt:addEModelComponent(Const.COMPONENT_PHYSIC_CONTROLLER)
-				eggEnt.eModel:SetupController(Const.COMPONENT_PHYSIC_CONTROLLER, self.curPlayerEnt.eModel, 0)
-			end
 		end
 	end)
 
@@ -1008,7 +1010,13 @@ function PetSwitchAnim:playSwitchToEggAnimSpecial(eggEnt, playerEnt)
 		end
 	end)
 	timeline:setStopCallback(function()
+		if self.switchToEggTimeline == timeline then
+			self.switchToEggTimeline = nil
+		end
+
 		if self:isCurPlayerValid() then
+			self.curPlayerEnt:completeSwitchToEgg(eggEnt)
+
 			if isMainPlayer then
 				pg.game.camera.playerCameraMode:cancelFovBlend(0.2)
 				pg.game.camera:setTempTargetPlayer(nil)

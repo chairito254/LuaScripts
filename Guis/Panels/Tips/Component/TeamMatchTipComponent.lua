@@ -10,6 +10,8 @@ local MessageName = require("Const.MessageName")
 local BaseTipComponent = require("Guis.Panels.Tips.Component.BaseTipComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Utils = require("Common.Utils.Utils")
+local UIConst = require("Const.UIConst")
+local ClientConst = require("Const.ClientConst")
 local TeamMatchTipComponent = Class.LightClass("TeamMatchTipComponent", BaseTipComponent)
 local UI_MATCH_SUCCESS_POP = AddressDataConst.UI_MATCH_SUCCESS_POP
 
@@ -51,6 +53,10 @@ function TeamMatchTipComponent:initViewManual()
 	end
 
 	function self.countDownUCountDown.luaFinished()
+		if self.worldRacingWaitingEnterSceneId then
+			return
+		end
+
 		self:setCountDownPlaying(false)
 		self:closeTeamMatchTip()
 	end
@@ -121,7 +127,10 @@ function TeamMatchTipComponent:confirmStateChanged()
 		local isAllTeamReady = self:isAllTeamReady()
 
 		if isAllTeamReady then
-			self:closeTeamMatchTip()
+			if not self:tryWaitWorldRacingEnter() then
+				self:closeTeamMatchTip()
+			end
+
 			pg.global.ui.activeDungeon:close()
 		else
 			local ret = {}
@@ -157,6 +166,56 @@ function TeamMatchTipComponent:confirmStateChanged()
 	else
 		self:closeTeamMatchTip()
 		pg.global.ui.activeDungeon:close()
+	end
+end
+
+function TeamMatchTipComponent:tryWaitWorldRacingEnter()
+	if not pg.global.ui:checkUIVisible(UIConst.UI_ID_WORLD_RACING_MAP) or not pg.global.ui.worldRacingMap:isTrackMatching() then
+		return false
+	end
+
+	local sceneId = self:getCurrentDungeonSceneId()
+
+	if not Utils.isWorldRacingDungeonMultiScene(sceneId) or not self:isAllTeamReady() then
+		return false
+	end
+
+	self.worldRacingWaitingEnterSceneId = sceneId
+
+	self:killTimer(self.closeTimer)
+
+	self.closeTimer = nil
+
+	self.countDownUCountDown:Stop()
+
+	self.isCountDownPlaying = false
+
+	self.countDownUCountDown.gameObject:SetActiveEx(false)
+	self.uWidget:TryChangePage("SelfReady", 2)
+	ClientTextUtils.setText(self.txtNameUSDFText, pg.getGameString("RACING_WAITING_ENTER"))
+	self.listPlayerUList:SetList(self:getMemberInfo())
+
+	return true
+end
+
+function TeamMatchTipComponent:updateWorldRacingEnter()
+	local gameState = pg.game.gameState
+
+	if gameState == ClientConst.GS_DISCONNECT or gameState == ClientConst.GS_CONNECT or gameState == ClientConst.GS_LOGIN then
+		self:closeTeamMatchTip()
+
+		return
+	end
+
+	local scene = pg.global.scene
+	local loadingShown = scene.targetSceneId == self.worldRacingWaitingEnterSceneId and pg.global.ui:checkUIVisible(UIConst.UI_ID_LOADING)
+	local sceneReady = scene.curScene and scene.curScene.sceneId == self.worldRacingWaitingEnterSceneId and scene.isSceneReady
+
+	if loadingShown or sceneReady then
+		pg.global.ui:close(UIConst.UI_ID_WORLD_RACING_MAP)
+		self:closeTeamMatchTip()
+	elseif pg.me and (pg.me.matchState == Const.PLAYER_MATCH_STATUS.MATCH_TEAM or pg.me.matchState == Const.PLAYER_MATCH_STATUS.MATCH_DUNGEON) then
+		self:closeTeamMatchTip()
 	end
 end
 
@@ -277,6 +336,10 @@ function TeamMatchTipComponent:showTeamMatchTip()
 end
 
 function TeamMatchTipComponent:setMatchInfo()
+	if self.worldRacingWaitingEnterSceneId then
+		return
+	end
+
 	if (not self.matchTime or self.matchTime ~= pg.me.matchStartTime or self.matchTime == 0) and not self.isCountDownPlaying then
 		pg.game.audio:playEvent(AudioConst.EVENT_TEAM_INVITE)
 
@@ -308,6 +371,13 @@ function TeamMatchTipComponent:setMatchInfo()
 end
 
 function TeamMatchTipComponent:closeTeamMatchTip()
+	if self.worldRacingWaitingEnterSceneId then
+		self.worldRacingWaitingEnterSceneId = nil
+
+		self.countDownUCountDown.gameObject:SetActiveEx(true)
+		facade:sendMsgToUI(MessageName.TEAM_MATCH_ENTRY_INTERACTABLE_CHANGE, true)
+	end
+
 	self.matchTime = nil
 
 	self:setCountDownPlaying(false)

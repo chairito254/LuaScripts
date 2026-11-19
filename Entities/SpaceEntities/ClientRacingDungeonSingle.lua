@@ -14,6 +14,16 @@ function ClientRacingDungeonSingle:racingDungeonGetMode()
 	return WorldRaceDungeonConst.MODE.SINGLE
 end
 
+function ClientRacingDungeonSingle:onHideLoadingPanel()
+	if not pg.global.scene.isSceneReady or pg.space ~= self or not pg.me or pg.me.space ~= self then
+		return
+	end
+
+	if self.racingRetryUid == pg.me.uid and (self.status == DungeonConst.STATUS.CREATING or self.status == DungeonConst.STATUS.INIT) then
+		self:onWorldRaceTrackShowcaseFinished()
+	end
+end
+
 function ClientRacingDungeonSingle:onStatusPlayerReady(params)
 	ClientRacingDungeonSingle.super.onStatusPlayerReady(self, params)
 	self:_refreshWorldRaceReadyTips()

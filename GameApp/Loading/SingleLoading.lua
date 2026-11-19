@@ -28,6 +28,10 @@ function SingleLoading:startLoading()
 
 	self.loadingRequest = pg.global.resMgr:LoadLevel(loadingSceneId, levelName, false)
 
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("[loading] SingleLoading:startLoading", loadingSceneId, levelName, self.loadingRequest)
+	end
+
 	function self.loadingRequest.loadedCallback(isSucc)
 		if isSucc then
 			self:onLoadingSceneLoaded(loadingSceneId)
@@ -132,6 +136,10 @@ function SingleLoading:enterLoadingScene()
 		self.request = pg.global.resMgr:StreamLoadLevel(levelName)
 	else
 		self.request = pg.global.resMgr:LoadLevel(self.sceneId, levelName, false)
+	end
+
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("[loading] SingleLoading:enterLoadingScene", levelName, self.request)
 	end
 
 	function self.request.loadedCallback(isSucc)

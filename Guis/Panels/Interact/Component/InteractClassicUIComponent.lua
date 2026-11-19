@@ -11,6 +11,8 @@ local Utils = require("Common.Utils.Utils")
 local InteractClassicUIComponent = Class.LightClass("InteractClassicUIComponent", UIComponent)
 local SafeCallback = require("Core.Framework.SafeCallback")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local InteractFocusUtils = require("Guis.Panels.Interact.InteractFocusUtils")
+local InteractContentUtils = require("Guis.Panels.Interact.InteractContentUtils")
 local EventConst = require("Const.EventConst")
 local UIConst = require("Const.UIConst")
 local pg = pg
@@ -19,12 +21,10 @@ local Pg_Global_UI = pg.global.ui
 local Pg_Global_UI_UIMgr = Pg_Global_UI.uiMgr
 local ITEM_MAX_QUALITY = 6
 
-local function getInteractListId(interactUnit, styleIndex)
-	if interactUnit.globalId then
-		return string.format("%s_%s_%s", interactUnit.globalId, interactUnit.actionPrototypeId, styleIndex)
-	end
+function InteractClassicUIComponent:onCtor()
+	self.interactTypeList = {}
 
-	return string.format("%s_%s", interactUnit.interactId, styleIndex)
+	Lume.append(self.interactTypeList, InteractionConst.NO_TARGET_POS_LIST, InteractionConst.INTERACTION_PRIORITY_LIST)
 end
 
 function InteractClassicUIComponent:findObjects()
@@ -32,6 +32,18 @@ function InteractClassicUIComponent:findObjects()
 end
 
 function InteractClassicUIComponent:initView()
+	if self.focusProtectionFrameId then
+		self:killFrameTimer(self.focusProtectionFrameId)
+	end
+
+	self:refreshEntityFocus(self.selectData, false)
+
+	self.interactData = nil
+	self.selectData = nil
+	self.focusProtectionFrameId = nil
+	self.isRebuildingInteractList = false
+	self.interactList.luaSetToPool = InteractContentUtils.clearButton
+
 	function self.interactList.luaRenderItem(button, index, data)
 		button.customData = data
 
@@ -45,13 +57,8 @@ function InteractClassicUIComponent:initView()
 	function self.interactList.luaSelectedChanged(uList)
 		local selectData = self.interactList.selectedItem
 
-		if selectData and self.selectedListId ~= selectData.listId then
-			self:refreshEntityFocus(self.selectData, false)
-			self:refreshEntityFocus(selectData, true)
-
-			self.selectedListId = selectData.listId
-
-			self:setSelectData(selectData or {})
+		if selectData and not InteractFocusUtils.isSameOption(self.selectData, selectData) then
+			self:syncSelectData(selectData)
 
 			if not self.isRebuildingInteractList then
 				self.interactList:RefreshList()
@@ -68,18 +75,14 @@ function InteractClassicUIComponent:initView()
 			data.interactUnit:tryInteractive(data.interactIdx)
 		end
 	end
-
-	self.interactTypeList = {}
-
-	Lume.append(self.interactTypeList, InteractionConst.NO_TARGET_POS_LIST, InteractionConst.INTERACTION_PRIORITY_LIST)
 end
 
-function InteractClassicUIComponent:onInteractChange()
-	self:refreshInteractList()
+function InteractClassicUIComponent:onInteractChange(info, interactData)
+	self:refreshInteractList(interactData)
 	self:refreshEquipmentName()
 end
 
-function InteractClassicUIComponent:refreshEquipmentName()
+function InteractClassicUIComponent:getEquipmentName()
 	local currentUnitMap = pg.game.interaction.currentUnitMap
 	local equipmentName
 
@@ -102,6 +105,12 @@ function InteractClassicUIComponent:refreshEquipmentName()
 			break
 		end
 	end
+
+	return equipmentName
+end
+
+function InteractClassicUIComponent:refreshEquipmentName()
+	local equipmentName = self:getEquipmentName()
 
 	if equipmentName then
 		self.view.equipmentWidget:SetActive(true)
@@ -139,15 +148,13 @@ function InteractClassicUIComponent:refreshEntityFocus(selectData, isSelect)
 	end
 end
 
-function InteractClassicUIComponent:refreshInteractList()
-	local interactData, quickCaptureData = self:getCurrentInteractInfo()
+function InteractClassicUIComponent:refreshInteractList(interactData)
+	interactData = interactData or self:getCurrentInteractInfo()
+
+	local selectIdx = self:getSelectIndex(interactData)
 
 	if #interactData <= 0 then
-		self:refreshEntityFocus(self.selectData, false)
-
-		self.selectedListId = nil
-
-		self:setSelectData({})
+		self:syncSelectData(nil)
 	end
 
 	self.interactDataCount = #interactData
@@ -159,8 +166,6 @@ function InteractClassicUIComponent:refreshInteractList()
 	if not Pg_Global_UI_UIMgr:CheckIsMobileInteract() then
 		self.interactList.EnableDrag = false
 	end
-
-	local selectIdx = self:getSelectIndex(interactData)
 
 	for index, data in ipairs(interactData) do
 		data.selected = selectIdx ~= nil and index - 1 == selectIdx
@@ -175,17 +180,23 @@ function InteractClassicUIComponent:refreshInteractList()
 	LuaUIUtils.setUIViewVisible(self.interactList, self.interactList.itemCount > 0)
 
 	if selectIdx then
-		self.interactList:SelectItem(selectIdx)
+		self.interactList:SelectItem(selectIdx, false)
 
 		local ret, btn = self.interactList:TryGetChildAt(selectIdx)
 
 		if ret then
 			self:refreshBtnSelectState(btn, selectIdx, interactData[selectIdx + 1])
 		end
+
+		self:syncSelectData(interactData[selectIdx + 1])
 	elseif #interactData > 0 then
-		self:refreshEntityFocus(self.selectData, false)
-		self:refreshEntityFocus(interactData[1], true)
-		self:setSelectData(interactData[1])
+		self:syncSelectData(interactData[1])
+	end
+
+	self.interactData = interactData
+
+	if selectIdx then
+		self:scheduleFocusProtection()
 	end
 
 	LuaUIUtils.setUIViewVisible(self.view.multiSelectHintUWidget, self.interactList.itemCount > 1)
@@ -206,23 +217,44 @@ function InteractClassicUIComponent:getSelectIndex(interactData)
 		return
 	end
 
-	if self.selectedListId then
-		for i, data in ipairs(interactData) do
-			if data.listId == self.selectedListId then
-				return i - 1
-			end
-		end
-	end
-
-	if #interactData > 0 then
-		return 0
-	end
+	return InteractFocusUtils.getSelectIndex(interactData, self.interactData, self.selectData)
 end
 
 function InteractClassicUIComponent:setSelectData(data)
 	self.selectData = data
 
 	self.ctrl:onSelectItemChange()
+end
+
+function InteractClassicUIComponent:syncSelectData(selectData)
+	local previousSelectData = self.selectData
+
+	if previousSelectData == selectData then
+		return
+	end
+
+	if not InteractFocusUtils.isSameOption(previousSelectData, selectData) then
+		self:refreshEntityFocus(previousSelectData, false)
+		self:refreshEntityFocus(selectData, true)
+	end
+
+	self:setSelectData(selectData or {})
+end
+
+function InteractClassicUIComponent:scheduleFocusProtection()
+	if self.focusProtectionFrameId then
+		return
+	end
+
+	self.focusProtectionFrameId = self:startFrameTimer(function()
+		self.focusProtectionFrameId = nil
+
+		if not self.ctrl or self.ctrl.interact ~= self or not NotNil(self.interactList) then
+			return
+		end
+
+		InteractFocusUtils.protectFocusVisible(self.interactList)
+	end, 1)
 end
 
 function InteractClassicUIComponent:getCurInteractItem()
@@ -388,7 +420,6 @@ function InteractClassicUIComponent:getCurrentInteractInfo()
 					temp.interactIdx = btnStyleIdInfo.index or idx
 					temp.index = #ret
 					temp.interactId = interactUnit.interactId
-					temp.listId = getInteractListId(interactUnit, idx)
 					temp.tIndex = btnStyleIdInfo.tIndex or 0
 					temp.interactUnit = interactUnit
 					temp.disableButton = btnStyleIdInfo.disableButton
@@ -446,6 +477,13 @@ function InteractClassicUIComponent:setupMultInteractBtn(button, idx, data)
 	local keybind = button:GetComponent("KeyBindingPro")
 
 	keybind.actionPath = data.actionPath
+	keybind.isVirtual = false
+
+	local lvUpUImage = objectReference:GetRefValue("lvUpUImage")
+
+	if lvUpUImage then
+		lvUpUImage:SetActive(false)
+	end
 
 	if data.itemDisplayInfo then
 		local displayInfo = data.itemDisplayInfo
@@ -464,7 +502,11 @@ function InteractClassicUIComponent:setupMultInteractBtn(button, idx, data)
 		function button.luaHover()
 			self.skipGotoIndex = true
 
-			self.interactList:SelectItem(idx)
+			local index = self.interactList:GetChildIndex(button)
+
+			if index >= 0 then
+				self.interactList:SelectItem(index)
+			end
 
 			self.skipGotoIndex = nil
 		end
@@ -505,18 +547,35 @@ function InteractClassicUIComponent:setupMultInteractBtn(button, idx, data)
 	function button.luaHover()
 		self.skipGotoIndex = true
 
-		self.interactList:SelectItem(idx)
+		local index = self.interactList:GetChildIndex(button)
+
+		if index >= 0 then
+			self.interactList:SelectItem(index)
+		end
 
 		self.skipGotoIndex = nil
 	end
 end
 
 function InteractClassicUIComponent:onDestroy()
+	self:releaseView()
 	UIComponent.onDestroy(self)
 end
 
-function InteractClassicUIComponent:onInputDeviceChange()
-	self.interactList:RefreshList()
+function InteractClassicUIComponent:releaseView()
+	if self.focusProtectionFrameId then
+		self:killFrameTimer(self.focusProtectionFrameId)
+
+		self.focusProtectionFrameId = nil
+	end
+
+	self:refreshEntityFocus(self.selectData, false)
+
+	self.selectData = nil
+	self.interactData = nil
+	self.interactDataCount = 0
+	self.interactList = nil
+	self.skipGotoIndex = nil
 end
 
 function InteractClassicUIComponent:getBtnHierarchyName(interactUnit, styleId)

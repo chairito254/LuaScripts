@@ -26,6 +26,14 @@ function M:prepareDialogue(dialogueGraphId, mode, npcStr, param, callback)
 
 	self.beforeEntityRotationDic = {}
 
+	if self.initEntityRotationDic then
+		for id, rot in pairs(self.initEntityRotationDic) do
+			self.beforeEntityRotationDic[id] = rot
+		end
+
+		self.initEntityRotationDic = nil
+	end
+
 	local getEntity = pg.getEntity
 	local firstEntity
 
@@ -36,7 +44,10 @@ function M:prepareDialogue(dialogueGraphId, mode, npcStr, param, callback)
 
 		if npcEntity ~= nil then
 			npcEntity.isInDialogue = true
-			self.beforeEntityRotationDic[npcEntity.id] = npcEntity:getRotation():Clone()
+
+			if self.beforeEntityRotationDic[npcEntity.id] == nil then
+				self.beforeEntityRotationDic[npcEntity.id] = npcEntity:getRotation():Clone()
+			end
 		end
 
 		if firstEntity == nil then
@@ -151,7 +162,24 @@ function M:__computeDurationIfNeeded(chatType, dialogueId, dialogueDataSet, inde
 	if chatType == DialogueConst.ChatType.BLACK_SCREEN or chatType == DialogueConst.ChatType.WHITE_SCREEN then
 		local dialogCount = dialogueDataSet ~= nil and table.getCount(dialogueDataSet) or 1
 
-		duration = extraInfo.intervalTime * dialogCount
+		if dialogueDataSet ~= nil then
+			duration = 0
+
+			local getAudioDuration = DialogueUtils.getAudioDuration
+			local max = math.max
+
+			for dialogueIndex, dialogueData in ipairs(dialogueDataSet) do
+				if dialogueData.audioName ~= nil and dialogueData.audioName ~= false then
+					local audioDuration = getAudioDuration(dialogueId, dialogueIndex)
+
+					duration = duration + max(extraInfo.intervalTime, audioDuration)
+				else
+					duration = duration + extraInfo.intervalTime
+				end
+			end
+		else
+			duration = extraInfo.intervalTime * dialogCount
+		end
 	else
 		if extraInfo.matchAudioDuration then
 			duration = DialogueUtils.getAudioDuration(dialogueId, index, extraInfo.audioName)

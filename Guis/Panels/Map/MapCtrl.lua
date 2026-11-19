@@ -51,10 +51,12 @@ local TeleportMarkEventData = require("Data.teleport_mark_event_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local MapLevelConfigData = require("Data.map_level_config_data")
 local MapBlockConfigData = require("Data.map_block_config_data")
+local MapSmallAreaIdToIndex = require("Data.map_small_area_id_to_index")
 local SceneLeylineTreeAreaData = require("Data.scene_leylineTree_area_data")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ItemData = require("Data.item_data")
+local ItemSourceData = require("Data.item_source_data")
 local RedDotConst = require("Const.RedDotConst")
 local CommonSwitch = require("Common.CommonSwitch")
 local GmToolUtils = require("Utils.GmToolUtils")
@@ -64,6 +66,7 @@ local Utils = require("Common.Utils.Utils")
 local HomeCampUtils = require("Utils.HomeCampUtils")
 local NoticeDef = require("Common.NoticeDef")
 local MapHelper = require("GameApp.Map.MapHelper")
+local CustomMapMarkHelper = require("GameApp.Map.CustomMapMarkHelper")
 local PuppetData = require("Data.puppet_data")
 local Time = require("Core.Common.Time")
 local EventConst = require("Const.EventConst")
@@ -74,6 +77,7 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 
 require("Guis.Panels.Map.Partials.MapCtrlPartial1")(MapCtrl)
 require("Guis.Panels.Map.Partials.MapCtrlPartialInputLockFallback")(MapCtrl)
+require("Guis.Panels.Map.Partials.MapCtrlPartialQuestPerformance")(MapCtrl)
 
 local SceneUtils = require("Common.Utils.SceneUtils")
 local AudioConst = require("Const.AudioConst")
@@ -89,6 +93,7 @@ local MAP_GAMEPAD_SCROLL_SLACK_EPSILON = 0.001
 local ROB_EGG_PVP_INITIAL_MAP_ZOOM = 2
 local GameObject = GameObject
 local TEA_PARTY_MAP_POINT_ID = 90882417
+local TEA_PARTY_MAP_SOURCE_ID = 793
 local SOCIAL_PARTY_VOXEL_ITEM_ID = 700034
 local VISIBLE_MARK_LOAD_BATCH = 64
 local MAP_MARK_FRAME_LOAD_MAX_COUNT = 10
@@ -251,45 +256,6 @@ function MapCtrl:getFocusSmallAreaInfo(info)
 	return smallAreaId, sceneId
 end
 
-function MapCtrl:checkOpenExtra(info)
-	local notOpenFuncInfo = pg.getGameString("FUNC_NOT_AVAILABLE")
-
-	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
-		return false, notOpenFuncInfo
-	end
-
-	local currentSceneId = pg.me and pg.me.space and pg.me.space.sceneId
-
-	if currentSceneId == nil then
-		return false, notOpenFuncInfo
-	end
-
-	local currentConvertedId = pg.game.map:convertSceneId(currentSceneId)
-	local currentHasMap = currentConvertedId and pg.game.map:checkValidScene(currentConvertedId)
-
-	if not currentHasMap and not MapHelper.checkMapForceOpen(currentSceneId) then
-		return false, notOpenFuncInfo
-	end
-
-	local _, focusSceneId = self:getFocusSmallAreaInfo(info)
-
-	if info and info.focusSmallArea ~= nil and not focusSceneId then
-		return false, ClientUtils.getSysNoticeStr(NoticeDef.MAP_AREA_LOCATION_UNKNOWN)
-	end
-
-	local targetSceneId = focusSceneId or info and info.forceSceneId
-
-	if targetSceneId ~= nil then
-		local targetConvertedId = pg.game.map:convertSceneId(targetSceneId)
-
-		if not targetConvertedId or not pg.game.map:checkValidScene(targetConvertedId) then
-			return false, notOpenFuncInfo
-		end
-	end
-
-	return true
-end
-
 function MapCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
@@ -446,16 +412,11 @@ function MapCtrl:onMapRainbowChanged()
 	end
 
 	local mark = self.sceneMarkPointData[self.locationInfoPanelCurMarkId]
-	local cache = self.markCaches[self.locationInfoPanelCurMarkId]
 
-	if mark and cache and self.view:isLocationInfoActive() and mark.markConfigId == Const.MAP_MARK_LEYLINETREE_TRANSMIT and cache.markStatus >= Const.MAP_MARK_STATUS_UNLOCKED and pg.game.leylineTree:checkLeylineTreeUnlockedBySmallAreaId(mark.largeAreaId) then
-		self.weatherTaskContainer = self.weatherTaskContainer or {}
-
-		local locationRef = self.view:getLocationInfoObjectReference()
-
-		if NotNil(locationRef) then
-			MapUtils.renderLeylineClusterMapInfoPanel(locationRef, mark, self.weatherTaskContainer, self)
-		end
+	if mark and mark.markConfigId == Const.MAP_MARK_LEYLINETREE_TRANSMIT then
+		self:refreshLeylineClusterPresentation(self.locationInfoPanelCurMarkId, mark)
+	elseif self.mapPetAreaComponent and self.view:isPetAreaFloatActive() then
+		self.mapPetAreaComponent:applySidebar()
 	end
 end
 
@@ -686,6 +647,7 @@ function MapCtrl:create(info, sceneId)
 	self.trackTaskTable = {}
 	self.trackTaskObjTable = {}
 	self.chooseListEggNodes = {}
+	self.questPerformanceTrackIntent = nil
 
 	function self._onMapMarkUpdated(updateInfo)
 		if self:tryHandleGrabEggMarkUpdate(updateInfo) then
@@ -1227,8 +1189,9 @@ function MapCtrl:listener()
 		end
 
 		if inputInfo.phase == "Performed" then
-			if self.view:isLocationInfoActive() then
+			if self:isLocationDetailOpened() then
 				self.view:setLocationInfoActive(false)
+				self.view:setTaskPerformanceActive(false)
 				self:refreshMapLayerSwitchHotkeyVisible()
 
 				return
@@ -1262,7 +1225,7 @@ function MapCtrl:listener()
 			local originalLuaTrigger = self.mapLayerSwitchBindingOriginalLuaTrigger
 
 			function self.mapLayerSwitchBinding.luaTrigger(inputInfo)
-				if self.view:isLocationInfoActive() then
+				if self:isLocationDetailOpened() then
 					return true
 				end
 
@@ -1296,7 +1259,7 @@ function MapCtrl:listener()
 				end
 			end
 
-			if self.view:isLocationInfoActive() then
+			if self:isLocationDetailOpened() then
 				local _h = MapCtrl._platformHooks
 
 				if _h and _h.handleCancelOnLocationInfo and _h.handleCancelOnLocationInfo(self) then
@@ -1658,8 +1621,81 @@ function MapCtrl:listener()
 		self.mapScaleTimer = self:startTimer(scaleMapFunc, 0.2, true)
 	end
 
+	local function updateMapPanByRightStick(stickValue, deltaTime)
+		if IsNil(self.view) or IsNil(self.view.mapScroll) then
+			return
+		end
+
+		if not self:isQuestPerformanceOpened() then
+			return
+		end
+
+		local stick = Vector2(math.abs(stickValue.x) > MAP_GAMEPAD_MOVE_DEADZONE and stickValue.x or 0, math.abs(stickValue.y) > MAP_GAMEPAD_MOVE_DEADZONE and stickValue.y or 0)
+
+		if stick.x == 0 and stick.y == 0 then
+			return
+		end
+
+		local targetPos = self.view.mapScroll.normalizedScrollPosition
+		local scrollRangeX = (self.maxMapAnchoredPosX or 0) - (self.minMapAnchoredPosX or 0)
+		local scrollRangeY = (self.maxMapAnchoredPosY or 0) - (self.minMapAnchoredPosY or 0)
+		local frameDelta = stick * MAP_GAMEPAD_MOVE_SPEED * deltaTime
+
+		if scrollRangeX > 1e-06 then
+			targetPos.x = math.clamp(targetPos.x + frameDelta.x / scrollRangeX, 0, 1)
+		end
+
+		if scrollRangeY > 1e-06 then
+			targetPos.y = math.clamp(targetPos.y + frameDelta.y / scrollRangeY, 0, 1)
+		end
+
+		self.view.mapScroll:SetNormalizedScrollPosition(targetPos)
+		self:onMapVisionChanged()
+	end
+
+	local function stopMapPanByRightStick()
+		if self.mapPanRightStickTimer then
+			self:killTimer(self.mapPanRightStickTimer)
+
+			self.mapPanRightStickTimer = nil
+		end
+
+		self.mapPanRightStickValue = nil
+	end
+
+	local function startMapPanByRightStick(stickValue)
+		self.mapPanRightStickValue = stickValue
+
+		updateMapPanByRightStick(stickValue, CS.UnityEngine.Time.unscaledDeltaTime)
+
+		if self.mapPanRightStickTimer == nil and self.mapPanRightStickValue ~= nil then
+			self.mapPanRightStickTimer = self:startTimer(function()
+				if self.mapPanRightStickValue == nil then
+					return
+				end
+
+				if not self:isQuestPerformanceOpened() then
+					stopMapPanByRightStick()
+
+					return
+				end
+
+				updateMapPanByRightStick(self.mapPanRightStickValue, CS.UnityEngine.Time.unscaledDeltaTime)
+			end, 0, true)
+		end
+	end
+
 	local function handleRightStickScale(inputInfo)
 		if inputInfo.phase == "Performed" then
+			if self:isQuestPerformanceOpened() then
+				stopMapScale()
+				startMapPanByRightStick(inputInfo.valueVec2)
+
+				return
+			end
+
+			stopMapPanByRightStick()
+
 			local stickY = inputInfo.valueVec2.y
 
 			if stickY > MAP_GAMEPAD_SCALE_DEADZONE then
@@ -1671,6 +1707,7 @@ function MapCtrl:listener()
 			end
 		elseif inputInfo.phase == "Canceled" then
 			stopMapScale()
+			stopMapPanByRightStick()
 		end
 	end
 
@@ -2471,15 +2508,23 @@ function MapCtrl:checkMarkDisplay(button, refreshLogicTimes)
 end
 
 function MapCtrl:onPinBtnClick(eventData, forceWorldX, forceWorldZ)
-	if self.view:isLocationInfoActive() then
-		local objectReference = self.view:getLocationInfoObjectReference()
-		local closeBtn = NotNil(objectReference) and objectReference:GetRefValue("closeBtn")
+	if self:isLocationDetailOpened() then
+		local closeHandler = self.currentLocationInfoCloseHandler
 
-		if closeBtn and closeBtn.luaClick then
-			closeBtn.luaClick()
+		if closeHandler == nil then
+			local objectReference = self.view:getLocationInfoObjectReference()
+			local closeBtn = NotNil(objectReference) and objectReference:GetRefValue("closeBtn")
+
+			closeHandler = closeBtn and closeBtn.luaClick
 		end
 
-		return
+		if closeHandler then
+			closeHandler()
+		end
+
+		if forceWorldX == nil or forceWorldZ == nil then
+			return
+		end
 	end
 
 	if self.enableMultiDeleteMode then
@@ -2520,7 +2565,7 @@ function MapCtrl:onPinBtnClick(eventData, forceWorldX, forceWorldZ)
 		self:selectMark("FakeCustomMark")
 		self:centralizeMark("FakeCustomMark")
 
-		if self.view:isLocationInfoActive() then
+		if self:isLocationDetailOpened() then
 			self.chooseListClick = false
 		end
 
@@ -3027,12 +3072,26 @@ function MapCtrl:isMarkInRobEggPvpOpenArea(markPointData, spawnerId)
 	return areaId ~= nil and LuaUIUtils.tableContains(cleanAreas, areaId)
 end
 
+function MapCtrl:isMarkSceneAllowed(markPointData)
+	local markSceneId = markPointData.sceneId
+
+	if not markSceneId or markSceneId == self.sceneId then
+		return true
+	end
+
+	if markPointData.markType ~= Const.MAP_MARK_QUEST and markPointData.markType ~= Const.MAP_MARK_CLUE then
+		return false
+	end
+
+	return MapHelper.getRootScene(markSceneId) == MapHelper.getRootScene(self.sceneId)
+end
+
 function MapCtrl:canLoadMark(markPointData, spawnerId)
 	if not markPointData then
 		return false
 	end
 
-	if markPointData.sceneId and markPointData.sceneId ~= self.sceneId then
+	if not self:isMarkSceneAllowed(markPointData) then
 		return false
 	end
 
@@ -3403,7 +3462,7 @@ function MapCtrl:addMarks(markPointData, spawnerId)
 		return
 	end
 
-	if markPointData.sceneId and markPointData.sceneId ~= self.sceneId then
+	if not self:isMarkSceneAllowed(markPointData) then
 		return
 	end
 
@@ -3485,45 +3544,54 @@ function MapCtrl:diffSceneTrack(spawnerId, spawnerTable, isSwitchingMap)
 	end)
 end
 
+function MapCtrl:onCustomMapMarkPositionResolved(me, space, markId, markTex, sceneId, point)
+	if pg.me ~= me or me.space ~= space then
+		return
+	end
+
+	if not point then
+		pg.global.showBubbleMessageById(NoticeDef.ERROR_POSITION_VALID)
+
+		return
+	end
+
+	me:serverMsg("RPC_CS_AddCustomMapMark", sceneId, markId, {
+		point[1],
+		point[2],
+		point[3]
+	}, markTex)
+end
+
 function MapCtrl:addCustomMapMark(mapX, mapY, markTex)
 	if self:checkFogBlocked(mapX, mapY) then
 		return
 	end
 
-	local x, z = pg.game.map:convertPos(mapX, mapY, self.sceneId, false)
-
-	local function inner(highestPoint)
-		local markId = LuaUIUtils.checkFastTargetMark() and self.uid or self.selectedMarkIndex == nil and 0 or self.selectedMarkIndex
-
-		pg.me:serverMsg("RPC_CS_AddCustomMapMark", self.sceneId, markId, {
-			highestPoint[1],
-			highestPoint[2],
-			highestPoint[3]
-		}, markTex)
-	end
-
-	local spaceType
 	local me = pg.me
+	local space = me and me.space
 
-	if me ~= nil then
-		local space = me.space
-
-		if space ~= nil then
-			spaceType = space.spaceType
-		end
+	if not space then
+		return
 	end
 
-	if spaceType ~= nil and Utils.isRobEggUnderGround(spaceType) then
+	local mapSceneId = self.sceneId
+	local markId = LuaUIUtils.checkFastTargetMark() and self.uid or self.selectedMarkIndex or 0
+
+	if Utils.isRobEggUnderGround(space.spaceType) then
+		local x, z = pg.game.map:convertPos(mapX, mapY, mapSceneId, false)
 		local _, playerY, _ = self.playerEModel:GetPositionAgentPosEx()
 
-		inner({
+		self:onCustomMapMarkPositionResolved(me, space, markId, markTex, mapSceneId, {
 			x,
 			playerY,
 			z
 		})
 	else
-		pg.game.map:findHighestNavMeshPoint(self.sceneId, x, z, function(highestPoint)
-			inner(highestPoint)
+		local layer = self.mapLayerData
+		local preferredSceneId = layer and layer[2] ~= 0 and layer[1] or nil
+
+		CustomMapMarkHelper.findPosition(pg.game.map, mapSceneId, mapX, mapY, preferredSceneId, space.sceneId, function(sceneId, point)
+			self:onCustomMapMarkPositionResolved(me, space, markId, markTex, sceneId, point)
 		end)
 	end
 end
@@ -3765,7 +3833,7 @@ function MapCtrl:setPinInfo(markButton, spawnerId, selectedPin, objInfo, mapX, m
 
 		miniMap:addTrackMark(Const.MAP_MARK_CUSTOM, spawnerId, function()
 			trackInner()
-		end)
+		end, nil, nil, spawnerTable)
 	end
 
 	function pinUnTrackBtn.luaClick()
@@ -4062,10 +4130,6 @@ function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle,
 
 		if pg.game.map.extraSharedInfoByMarkId[spawnerId].isUnKnownImg and self:markTypeProcessed(spawnerId, spawnerTable.markType) == Const.MAP_MARK_STATUS_LOCKED then
 			iconImg.url = pg.game.map.extraSharedInfoByMarkId[spawnerId].isUnKnownImg
-		elseif spawnerTable and spawnerTable.markType == Const.MAP_MARK_QUEST then
-			local questIcon = QuestUtils.getQuestTypeIcon(spawnerTable.questId)
-
-			iconImg.url = questIcon
 		else
 			iconImg.url = pg.game.map.extraSharedInfoByMarkId[spawnerId].locationImgPath
 		end
@@ -4097,7 +4161,9 @@ function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle,
 	if spawnerTable.type == Const.MAP_CONST.TYPE.DUEL then
 		locationInfo = self.model:getDuelMarkInfo(spawnerId) or {}
 	else
-		locationInfo = self.model:getLocationInfo(self.sceneId, spawnerId, spawnerTable.markConfigId)
+		local markSceneId = spawnerTable.realSceneId or self.sceneId
+
+		locationInfo = self.model:getLocationInfo(markSceneId, spawnerId, spawnerTable.markConfigId)
 	end
 
 	self:renderDetailLocationInfo(objectReference, locationInfo, spawnerId, spawnerTable.markType)
@@ -4105,22 +4171,11 @@ function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle,
 	local photoData = spawnerTable.photoData
 	local havePhotoSprite = photoData and photoData.imgKey
 	local isLocked = markStatus <= Const.MAP_MARK_STATUS_LOCKED
-	local titleText
-	local prefixText = ""
-	local showTitleType = false
-
-	if spawnerTable.markType == Const.MAP_MARK_QUEST or spawnerTable.markType == Const.MAP_MARK_CLUE then
-		local titleKey = isLocked and (spawnerTable.infoTitleNot or "") or infoTitle or ""
-
-		titleText = pg.getLocalizationText(titleKey)
-	else
-		local titleDisplayInfo = MapHelper.getMapMarkTitleDisplayInfo(spawnerTable, MapHelper.MapMarkTitleDisplayType.Split)
-		local titleData = isLocked and titleDisplayInfo.locked or titleDisplayInfo.normal
-
-		titleText = titleData.displayText
-		prefixText = titleData.prefixText
-		showTitleType = titleData.withTitleType
-	end
+	local titleDisplayInfo = MapHelper.getMapMarkTitleDisplayInfo(spawnerTable, MapHelper.MapMarkTitleDisplayType.Split)
+	local titleData = isLocked and titleDisplayInfo.locked or titleDisplayInfo.normal
+	local titleText = titleData.displayText
+	local prefixText = titleData.prefixText
+	local showTitleType = titleData.withTitleType
 
 	ClientTextUtils.setText(titleTxt, titleText)
 	ClientTextUtils.setText(txtTitleNameUSDFText, prefixText)
@@ -4208,25 +4263,7 @@ function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle,
 	self.dynamicMarkComponent:renderLocationPanelInfo(spawnerId, objectReference)
 
 	function locationTeleportBtn.luaClick()
-		if TeleportMarkEventData[spawnerId] and TeleportMarkEventData[spawnerId].defaultEnabled then
-			local eventType = TeleportMarkEventData[spawnerId].eventType
-			local eventParam = {}
-
-			for k, v in pairs(TeleportMarkEventData[spawnerId].eventParam) do
-				eventParam[k] = v
-			end
-
-			pg.me:doEventByData({
-				eventType,
-				eventParam,
-				0
-			})
-		else
-			ClientUtils.playTeleportDissolveEffectAndTeleport(pg.game.map:convertSceneId(spawnerTable.realSceneId), spawnerId)
-		end
-
-		self:closePanel(true)
-		pg.global.ui:closeAllNormalPanel()
+		self:teleportToMark(spawnerId, spawnerTable)
 	end
 
 	self.localtionTeleportBtn = locationTeleportBtn
@@ -4284,7 +4321,13 @@ end
 
 function MapCtrl:trackMark(spawnerId, spawnerTable, enableTeleportBtn)
 	local function trackInner(noNeedMinimap)
-		self:changeTrackedMarkButtonState(spawnerTable, enableTeleportBtn)
+		if spawnerTable.markType == Const.MAP_MARK_TRACE or spawnerTable.markType == Const.MAP_MARK_QUEST and spawnerTable.questId and QuestUtils.isMainQuestType(spawnerTable.questId) then
+			self.view:changeLocationInfoPage("MapMarkButtonStates", 5)
+		else
+			self.view:changeLocationInfoPage("MapMarkButtonStates", enableTeleportBtn and 0 or 3)
+		end
+
+		self:refreshQuestPerformanceTrackState(spawnerId)
 		self:swapMarkLayer(spawnerId, 99, nil)
 
 		if self.markCaches[spawnerId] and self.markCaches[spawnerId].lowerDynamicLoadTransform then
@@ -4359,13 +4402,15 @@ function MapCtrl:trackMark(spawnerId, spawnerTable, enableTeleportBtn)
 
 		miniMap:addTrackMark(spawnerTable.markType, spawnerId, function()
 			trackInner()
-		end)
+		end, nil, nil, spawnerTable)
+		self:refreshQuestPerformanceTrackState(spawnerId)
 	end
 end
 
 function MapCtrl:unTrackMark(markButton, spawnerId, spawnerTable, enableTeleportBtn)
 	local function unTrackInner()
 		self.view:changeLocationInfoPage("MapMarkButtonStates", enableTeleportBtn and 0 or 1)
+		self:refreshQuestPerformanceTrackState(spawnerId)
 
 		if self.markCaches[spawnerId] and self.markCaches[spawnerId].trackTaskId then
 			self.view:cancelUIAsyncTask(self.markCaches[spawnerId].trackTaskId)
@@ -4401,6 +4446,8 @@ function MapCtrl:unTrackMark(markButton, spawnerId, spawnerTable, enableTeleport
 
 			self.mapNavLineComponent:drawNavEffLine()
 		end
+
+		self:refreshQuestPerformanceTrackState(spawnerId)
 	else
 		local miniMap = self:_getMiniMapComponent()
 
@@ -4823,6 +4870,10 @@ function MapCtrl:onMapMarkStatusUpdated(updateInfo)
 
 	if not spawnerTable then
 		return
+	end
+
+	if spawnerTable.markConfigId == Const.MAP_MARK_LEYLINETREE_TRANSMIT then
+		self:refreshLeylineClusterPresentation(spawnerId, spawnerTable)
 	end
 
 	if GrabEggPvpNestMark.isMark(spawnerId, spawnerTable.markConfigId, self.sceneId) then
@@ -6737,6 +6788,26 @@ function MapCtrl:renderDetailScrollRect(scrollRect, info)
 		ClientTextUtils.setText(textLocationUBaseText, sceneName)
 		ClientTextUtils.setText(textUserNameUBaseText, userName)
 	end
+
+	CS.XGUI.LayoutMgr.ForceRebuildLayoutImmediate(scrollRect)
+end
+
+function MapCtrl:getMarkLevelThreatPage(level, weakPage, normalPage, dangerousPage, veryDangerousPage)
+	if not level then
+		return nil
+	end
+
+	local threatState = LuaUIUtils.getThreatLevelState(level)
+
+	if threatState == "weak" then
+		return weakPage
+	elseif threatState == "normal" then
+		return normalPage
+	elseif threatState == "dangerous" then
+		return dangerousPage
+	elseif threatState == "veryDangerous" then
+		return veryDangerousPage
+	end
 end
 
 function MapCtrl:renderDetailLocationInfo(objectReference, locationInfo, spawnerId, markType)
@@ -6787,7 +6858,17 @@ function MapCtrl:renderDetailLocationInfo(objectReference, locationInfo, spawner
 		end
 	end
 
+	local isBossPanel = locationInfo.markConfigId and Const.MAP_INFO_BOSS_PANEL[locationInfo.markConfigId]
+
 	ClientTextUtils.setText(txtLevelUSDFText, locationInfo.maxLevelRequire and ClientTextUtils.formatShortLevel(locationInfo.maxLevelRequire) or pg.getGameString("LEVEL_NOT_VALID"))
+
+	if not isBossPanel then
+		local page = self:getMarkLevelThreatPage(locationInfo.maxLevelRequire, 0, 0, 1, 2)
+
+		if page then
+			recommendUComponent:TryChangePage("BattleWarning", page)
+		end
+	end
 
 	if locationInfo.idInType then
 		LuaUIUtils.requestMapPuppetLevel(locationInfo.idInType, function(level)
@@ -6796,10 +6877,18 @@ function MapCtrl:renderDetailLocationInfo(objectReference, locationInfo, spawner
 			end
 
 			ClientTextUtils.setText(txtLevelUSDFText, ClientTextUtils.formatShortLevel(level))
+
+			if not isBossPanel then
+				local page = self:getMarkLevelThreatPage(level, 0, 0, 1, 2)
+
+				if page then
+					recommendUComponent:TryChangePage("BattleWarning", page)
+				end
+			end
 		end)
 	end
 
-	if locationInfo.markConfigId and Const.MAP_INFO_BOSS_PANEL[locationInfo.markConfigId] then
+	if isBossPanel then
 		selectIconUComponent:TryChangePage("DungenLimit", 0)
 		self:renderBossPanelInfo(objectReference, locationInfo, spawnerId)
 
@@ -7116,7 +7205,7 @@ function MapCtrl:restoreMapLayerSwitchHotkeyDisplay()
 end
 
 function MapCtrl:refreshMapLayerSwitchHotkeyVisible()
-	local tipsOpened = self.view:isLocationInfoActive()
+	local tipsOpened = self:isLocationDetailOpened()
 
 	self.view.btnDistributionUButton:SetHotkeyForceHidden(tipsOpened)
 
@@ -7147,6 +7236,60 @@ function MapCtrl:refreshMapLayerSwitchHotkeyVisible()
 	keyBoardContent:SetHotKeyActive(not tipsOpened, 1, 0)
 end
 
+function MapCtrl:isActivatedLeylineCluster(spawnerTable, markStatus)
+	return spawnerTable and spawnerTable.markConfigId == Const.MAP_MARK_LEYLINETREE_TRANSMIT and markStatus >= Const.MAP_MARK_STATUS_UNLOCKED and pg.game.leylineTree:checkLeylineTreeUnlockedBySmallAreaId(spawnerTable.largeAreaId)
+end
+
+function MapCtrl:tryOpenActivatedLeylineClusterArea(spawnerId, spawnerTable, markStatus)
+	if not self:isActivatedLeylineCluster(spawnerTable, markStatus) or not self.mapPetAreaComponent then
+		return false
+	end
+
+	return self.mapPetAreaComponent:openFromLeylineCluster(spawnerId, spawnerTable)
+end
+
+function MapCtrl:teleportToMark(spawnerId, spawnerTable)
+	if not spawnerId or not spawnerTable then
+		return
+	end
+
+	if TeleportMarkEventData[spawnerId] and TeleportMarkEventData[spawnerId].defaultEnabled then
+		local eventType = TeleportMarkEventData[spawnerId].eventType
+		local eventParam = {}
+
+		for k, v in pairs(TeleportMarkEventData[spawnerId].eventParam) do
+			eventParam[k] = v
+		end
+
+		pg.me:doEventByData({
+			eventType,
+			eventParam,
+			0
+		})
+	else
+		ClientUtils.playTeleportDissolveEffectAndTeleport(pg.game.map:convertSceneId(spawnerTable.realSceneId), spawnerId)
+	end
+
+	self:closePanel(true)
+	pg.global.ui:closeAllNormalPanel()
+end
+
+function MapCtrl:refreshLeylineClusterPresentation(spawnerId, spawnerTable)
+	if self.mapPetAreaComponent and self.view:isPetAreaFloatActive() then
+		self.mapPetAreaComponent:applySidebar()
+	end
+
+	if not spawnerTable then
+		return
+	end
+
+	local markStatus = self:markTypeProcessed(spawnerId, spawnerTable.markType)
+
+	if self.locationInfoPanelCurMarkId == spawnerId and self.view:isLocationInfoActive() and self:isActivatedLeylineCluster(spawnerTable, markStatus) then
+		self:tryOpenActivatedLeylineClusterArea(spawnerId, spawnerTable, markStatus)
+	end
+end
+
 function MapCtrl:openLocationPanel(enable)
 	if not enable then
 		self.currentLocationInfoCloseBtn = nil
@@ -7154,6 +7297,13 @@ function MapCtrl:openLocationPanel(enable)
 	end
 
 	self.view:setLocationInfoActive(enable)
+	self.view:setTaskPerformanceActive(false)
+
+	if not enable then
+		self.questPerformanceCtx = nil
+		self.questPerformanceTrackIntent = nil
+	end
+
 	self:refreshMapLayerSwitchHotkeyVisible()
 
 	if enable then
@@ -7169,7 +7319,7 @@ function MapCtrl:openLocationPanel(enable)
 end
 
 function MapCtrl:isRightInfoPanelOpen()
-	local locationPanelEnable = self.view:isLocationInfoActive()
+	local locationPanelEnable = self:isLocationDetailOpened()
 	local petAreaEnable = self.view:isPetAreaFloatActive()
 
 	return locationPanelEnable or petAreaEnable
@@ -7262,7 +7412,7 @@ function MapCtrl:GetMapVirtualMouseState()
 		return false
 	end
 
-	local locationPanelEnable = self.view:isLocationInfoActive()
+	local locationPanelEnable = self:isLocationDetailOpened()
 	local chooseListEnable = self.view.chooseList.gameObject and self.view.chooseList.gameObject.activeSelf
 	local sortFloatEnable = self.view.sortFloatUComponent.gameObject and self.view.sortFloatUComponent.gameObject.activeSelf
 	local petAreaEnable = self.view:isPetAreaFloatActive()
@@ -7429,19 +7579,12 @@ function MapCtrl:onPetAreaRewardChange()
 	if self.view:isLocationInfoActive() then
 		local spawnerId = self.locationInfoPanelCurMarkId
 		local spawnerTable = spawnerId and self:getMarkInfo(spawnerId)
-		local markCache = spawnerId and self.markCaches and self.markCaches[spawnerId]
 
-		if spawnerTable and markCache and spawnerTable.markConfigId == Const.MAP_MARK_LEYLINETREE_TRANSMIT and markCache.markStatus >= Const.MAP_MARK_STATUS_UNLOCKED and pg.game.leylineTree:checkLeylineTreeUnlockedBySmallAreaId(spawnerTable.largeAreaId) then
-			local objectReference = self.view:getLocationInfoObjectReference()
-
-			if NotNil(objectReference) then
-				if not self.weatherTaskContainer then
-					self.weatherTaskContainer = {}
-				end
-
-				MapUtils.renderLeylineClusterMapInfoPanel(objectReference, spawnerTable, self.weatherTaskContainer, self)
-			end
+		if spawnerTable and spawnerTable.markConfigId == Const.MAP_MARK_LEYLINETREE_TRANSMIT then
+			self:refreshLeylineClusterPresentation(spawnerId, spawnerTable)
 		end
+	elseif self.mapPetAreaComponent and self.view:isPetAreaFloatActive() then
+		self.mapPetAreaComponent:applySidebar()
 	end
 
 	for areaId, redDotUButton in pairs(self.petAreaRedDots) do
@@ -7494,42 +7637,7 @@ function MapCtrl:_onTeaPartyMapHintClick(eventId, dailyKey)
 	self._teaPartyMapHintActive = false
 
 	self:_hideTeaPartyMapHint()
-
-	if self.sceneId ~= nil and pg.game.map:convertSceneId(self.sceneId) ~= pg.game.map:convertSceneId(SocialConst.ARK_SCENE_ID) then
-		self:onChangeMapBtnClick()
-	end
-
-	local sceneMarkPointData = SceneUtils and SceneUtils.getSceneMarkPointData(SocialConst.ARK_SCENE_ID)
-	local point = sceneMarkPointData and sceneMarkPointData[TEA_PARTY_MAP_POINT_ID]
-
-	if point == nil then
-		LuaUIUtils.locateMark(SocialConst.ARK_SCENE_ID, TEA_PARTY_MAP_POINT_ID)
-
-		return
-	end
-
-	local status = pg.me:getSpaceOwnerMapMarkStatus(SocialConst.ARK_SCENE_ID, point.markType, TEA_PARTY_MAP_POINT_ID)
-
-	if status < Const.MAP_MARK_STATUS_LOCKED then
-		LuaUIUtils.locateMark(SocialConst.ARK_SCENE_ID, TEA_PARTY_MAP_POINT_ID)
-
-		return
-	end
-
-	pg.game.map:openMapAndLocateMark(SocialConst.ARK_SCENE_ID, point.markType, TEA_PARTY_MAP_POINT_ID, nil, 1, function()
-		local mapCtrl = pg.global.ui.map
-
-		if mapCtrl == nil or mapCtrl.view == nil or mapCtrl.view.locationInfoUContainer == nil then
-			return
-		end
-
-		if mapCtrl.view:isLocationInfoActive() then
-			return
-		end
-
-		mapCtrl:selectMark(nil)
-		mapCtrl:selectMark(string.format("mark_%s_%s", point.markType, TEA_PARTY_MAP_POINT_ID), true)
-	end)
+	LuaUIUtils.clueSeek(ItemSourceData[TEA_PARTY_MAP_SOURCE_ID], nil, nil, TEA_PARTY_MAP_SOURCE_ID)
 end
 
 function MapCtrl:_hideTeaPartyMapHint()
@@ -8205,6 +8313,95 @@ function MapCtrl:addActivatedVX(spawnerId, isTree, show)
 	UIUtils.PlayAnimation(ani, clip, function()
 		self:addActivatedVX(spawnerId, isTree, false)
 	end)
+end
+
+function MapCtrl:checkOpenExtra(info)
+	local currentSceneId = pg.me and pg.me.space and pg.me.space.sceneId
+
+	if currentSceneId == nil then
+		return false, pg.getGameString("FUNC_NOT_AVAILABLE")
+	end
+
+	local canOpen, tipText = self:checkMapOpenRacing()
+
+	if not canOpen then
+		return false, tipText
+	end
+
+	local smallAreaId, focusSceneId = self:getFocusSmallAreaInfo(info)
+
+	canOpen, tipText = self:checkMapOpenArea(info, smallAreaId, focusSceneId)
+
+	if not canOpen then
+		return false, tipText
+	end
+
+	canOpen, tipText = self:checkMapOpenCurrentScene(currentSceneId)
+
+	if not canOpen then
+		return false, tipText
+	end
+
+	local targetSceneId = focusSceneId or info and info.forceSceneId
+
+	return self:checkMapOpenTargetScene(targetSceneId)
+end
+
+function MapCtrl:checkMapOpenRacing()
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
+		return false, pg.getGameString("FUNC_NOT_AVAILABLE")
+	end
+
+	return true
+end
+
+function MapCtrl:checkMapOpenArea(info, smallAreaId, focusSceneId)
+	if info and info.focusSmallArea ~= nil then
+		if info.focusSmallArea == -1 then
+			local smallAreaCfg = MapBlockConfigData[smallAreaId]
+			local hasCollectionConfig = MapSmallAreaIdToIndex[smallAreaId] and smallAreaCfg and smallAreaCfg.desc
+
+			if not hasCollectionConfig then
+				return false, pg.getGameString("SCHOOL_GUIDE_TRACK_FAIL")
+			end
+
+			local areaMapSceneId = focusSceneId and pg.game.map:convertSceneId(focusSceneId)
+			local areaHasMap = areaMapSceneId and pg.game.map:checkValidScene(areaMapSceneId)
+			local areaSceneCfg = areaMapSceneId and SceneData[areaMapSceneId]
+
+			if not areaHasMap or not areaSceneCfg or areaSceneCfg.hideNormalMapInfo then
+				return false, pg.getGameString("SCHOOL_GUIDE_TRACK_FAIL")
+			end
+		elseif not focusSceneId then
+			return false, ClientUtils.getSysNoticeStr(NoticeDef.MAP_AREA_LOCATION_UNKNOWN)
+		end
+	end
+
+	return true
+end
+
+function MapCtrl:checkMapOpenCurrentScene(currentSceneId)
+	local currentMapSceneId = pg.game.map:convertSceneId(currentSceneId)
+	local currentHasMap = currentMapSceneId and pg.game.map:checkValidScene(currentMapSceneId)
+
+	if not currentHasMap and not MapHelper.checkMapForceOpen(currentSceneId) then
+		return false, pg.getGameString("FUNC_NOT_AVAILABLE")
+	end
+
+	return true
+end
+
+function MapCtrl:checkMapOpenTargetScene(targetSceneId)
+	if targetSceneId ~= nil then
+		local targetMapSceneId = pg.game.map:convertSceneId(targetSceneId)
+		local targetHasMap = targetMapSceneId and pg.game.map:checkValidScene(targetMapSceneId)
+
+		if not targetHasMap then
+			return false, pg.getGameString("FUNC_NOT_AVAILABLE")
+		end
+	end
+
+	return true
 end
 
 return MapCtrl

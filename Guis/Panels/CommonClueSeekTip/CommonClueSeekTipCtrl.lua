@@ -148,7 +148,7 @@ function CommonClueSeekTipCtrl:refreshClueSeekInfo()
 	LuaUIUtils.customRichTextData.petInfo = nil
 
 	ClientTextUtils.setText(self.view.textUBaseText, tips)
-	LuaUIUtils.setUIViewVisible(self.view.btnDetailUButton, showToSeeBtn)
+	self.view.btnDetailUButton:SetActive(showToSeeBtn)
 end
 
 return CommonClueSeekTipCtrl

@@ -317,7 +317,15 @@ function PetEvolutionCtrl:onRenderTabItem(button, data)
 end
 
 function PetEvolutionCtrl:onDestroy()
+	self:_handHandbookCameraRestore("ui_destroy")
+
 	self._evolutionCameraRestoreToken = (self._evolutionCameraRestoreToken or 0) + 1
+
+	local management = pg.global and pg.global.ui and pg.global.ui.petManagement
+
+	if management and management.flushPreviewSceneAfterEvolution then
+		management:flushPreviewSceneAfterEvolution()
+	end
 
 	UICtrl.onDestroy(self)
 end
@@ -373,6 +381,12 @@ function PetEvolutionCtrl:onProcessEvolution(processState)
 			return
 		end
 
+		local evolution = pg.game and pg.game.evolution
+
+		if evolution and evolution.markHandbookCameraHidden then
+			evolution:markHandbookCameraHidden()
+		end
+
 		self.uiScene:setHandBookCameraVisible(false)
 
 		return
@@ -381,8 +395,24 @@ function PetEvolutionCtrl:onProcessEvolution(processState)
 	self:_restoreEvolutionCamera(restoreToken, 0)
 end
 
+function PetEvolutionCtrl:_handHandbookCameraRestore(reason)
+	local evolution = pg.game and pg.game.evolution
+
+	if not evolution or not evolution.scheduleHandbookCameraRestore then
+		return
+	end
+
+	evolution:scheduleHandbookCameraRestore(reason)
+end
+
 function PetEvolutionCtrl:_scheduleEvolutionCameraRestore(restoreToken, retryCount)
+	if restoreToken ~= self._evolutionCameraRestoreToken then
+		return
+	end
+
 	if retryCount >= EVOLUTION_CAMERA_RESTORE_MAX_RETRY then
+		self:_handHandbookCameraRestore("retry_exhausted")
+
 		return
 	end
 
@@ -392,7 +422,13 @@ function PetEvolutionCtrl:_scheduleEvolutionCameraRestore(restoreToken, retryCou
 end
 
 function PetEvolutionCtrl:_restoreEvolutionCamera(restoreToken, retryCount)
-	if restoreToken ~= self._evolutionCameraRestoreToken or not self:checkUIOpen() or self:checkUIClosing() then
+	if restoreToken ~= self._evolutionCameraRestoreToken then
+		return
+	end
+
+	if not self:checkUIOpen() or self:checkUIClosing() then
+		self:_handHandbookCameraRestore("ui_closing")
+
 		return
 	end
 
@@ -450,6 +486,12 @@ function PetEvolutionCtrl:_restoreEvolutionCamera(restoreToken, retryCount)
 	local cameraRestored = scene:setHandBookCameraVisible(true)
 
 	if cameraRestored and retryCount >= EVOLUTION_CAMERA_RESTORE_CONFIRM_RETRY then
+		local evolution = pg.game and pg.game.evolution
+
+		if evolution and evolution.noteHandbookCameraRestored then
+			evolution:noteHandbookCameraRestored()
+		end
+
 		return
 	end
 

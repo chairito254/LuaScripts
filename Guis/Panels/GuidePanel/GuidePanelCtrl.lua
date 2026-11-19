@@ -26,7 +26,6 @@ local TOUCH_PHASE_CANCELED = 4
 local VIRTUAL_BTN_WAIT_RELEASE_EXTRA_SECONDS = 5
 local VIRTUAL_BTN_WAIT_RELEASE_FALLBACK_SECONDS = 30
 local ANIM_SHOW_DELAY_TIME = 0.083
-local INFERIOR_GUIDE_GAMEPAD_ACTION = "Hud/OpenTeam"
 
 GuidePanelCtrl.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
@@ -155,11 +154,7 @@ function GuidePanelCtrl:onOpen(info)
 	self.groupSkipInputBlocked = info.canSkipGroup == true
 	self.groupSkipEnabled = false
 
-	LuaUIUtils.setUIViewVisible(self.view.inferiorNode, false)
-
-	if info.inferiorGuide then
-		self:showInferiorGuide(info)
-	elseif info.toastGuidePanel then
+	if info.toastGuidePanel then
 		self:refreshToastGuidePanel()
 	elseif info.showMask then
 		self:refreshGuideMaskPanel()
@@ -1018,9 +1013,7 @@ end
 
 function GuidePanelCtrl:onHide()
 	self:clearVirtualBtnInputProxy(true)
-	self.view.uGuide:CloseCustomPopup()
 
-	self.view.uGuide.onRenderCustomPopup = nil
 	self.guidePopupKeyHotKeyContent = nil
 	self.guidePopupMainCom = nil
 	self.guidePopupStepId = nil
@@ -1681,62 +1674,6 @@ function GuidePanelCtrl:setVirtualBtnInputProxy(targetBtn)
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("[GuideInputProxy] enabled stepId[%s] actionTarget[%s] visualTarget[%s]", tostring(self.curStepId), tostring(targetBtn.name), self.stepInfo and NotNil(self.stepInfo.targetBtnTrans) and tostring(self.stepInfo.targetBtnTrans.name) or "nil")
 	end
-end
-
-function GuidePanelCtrl:showInferiorGuide(info)
-	self:setIsModel(false)
-	self.view.uGuide:PauseGuide(true)
-	self:changeMaskPage(0)
-	self.view.mainCom:TryChangePage("GuideType", 0)
-	self.view.mainCom:TryChangePage("ShowAICall", 0)
-	LuaUIUtils.setUIViewVisible(self.view.virtualBtn, false)
-
-	local targetWidget = self.view.uGuide
-	local popupParent = self.view.inferiorNode
-	local popupDirection = CS.XGUI.EPopupDirection.FixedCenter
-
-	if info.groupDirectionMethod == Const.GUIDE_DIRECTION_TYPE.GUIDE_PORINT_TYPE_CONTROL then
-		targetWidget = NotNil(info.targetBtnTrans) and info.targetBtnTrans:GetComponent(typeof(CS.XGUI.UWidget)) or nil
-		popupParent = self.view.uGuide.rectTransform
-		popupDirection = self:getGuidePopupDirection(info.groupOrientation or 0)
-	else
-		LuaUIUtils.setUIViewVisible(self.view.inferiorNode, true)
-	end
-
-	if IsNil(targetWidget) then
-		if LoggerManager.checkLogger(LoggerConst.WARN) then
-			logger:warn("[GuideInferior] popup target widget missing", info.guideId)
-		end
-
-		return
-	end
-
-	function self.view.uGuide.onRenderCustomPopup(content)
-		if self.view == nil or self.stepInfo ~= info or IsNil(content) then
-			return
-		end
-
-		local objectReference = content:GetComponent("ObjectReference")
-		local textName = objectReference:GetRefValue("textName")
-		local textContent = objectReference:GetRefValue("textContent")
-		local keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
-		local startGuideBtn = objectReference:GetRefValue("closeBtn")
-		local textTips = objectReference:GetRefValue("textTips")
-
-		ClientTextUtils.setText(textTips, pg.getLocalizationText(pg.getGameString("START_GROUP_GUIDE")))
-		ClientTextUtils.setText(textName, pg.getLocalizationText(info.groupName))
-		ClientTextUtils.setText(textContent, pg.getLocalizationText(info.groupMsg))
-
-		function startGuideBtn.luaClick()
-			if self.stepInfo == info and info.onStartGuide then
-				info.onStartGuide(info.guideId)
-			end
-		end
-
-		startGuideBtn:SetGamepadAction(INFERIOR_GUIDE_GAMEPAD_ACTION, keyHotKeyContent.gameObject)
-	end
-
-	self.view.uGuide:OpenCustomPopupWithUrl(targetWidget, popupParent, "$UI_Node_Guide_Inferior.prefab", popupDirection)
 end
 
 return GuidePanelCtrl

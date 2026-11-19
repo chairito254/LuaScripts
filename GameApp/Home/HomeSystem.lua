@@ -39,8 +39,8 @@ local HomeSystem = Class.LightClass("HomeSystem", SystemBase)
 
 HomeSystem.ENABLE_WALL_HOLE = true
 HomeSystem.WORLD_FURNITURE_CLASS_NAMES = {
-	ClientSpaceFurniture = true,
-	ClientSpaceFurnitureVehicle = true
+	ClientSpaceFurnitureVehicle = true,
+	ClientSpaceFurniture = true
 }
 HomeSystem.WORLD_FURNITURE_PHYSX_COMPONENT = CS.FunPlus.WorldX.Entities.Components.PhysxComponent
 HomeSystem.WORLD_FURNITURE_PLACE_CHECK_GROUND_GAP = 0.05
@@ -62,6 +62,7 @@ function HomeSystem:getMessageBindMap()
 	return {
 		[MessageName.HOMELAND_FACILITY_ALLOCATE_CHANGED] = "onHomelandFacilityAllocateChanged",
 		[MessageName.ON_PLAYER_ENTER_SPACE] = "onPlayerEnterSpace",
+		[MessageName.ON_PLAYER_LEAVE_SPACE] = "onPlayerLeaveSpace",
 		[MessageName.ON_MULTISELECT_ENT_DESTROY] = "onMutiSelectEntityDestroy"
 	}
 end
@@ -105,6 +106,7 @@ function HomeSystem:onCtor(name)
 	self.curLoginShowConfirmHint = true
 	self.curLoginPlaceShowConfirmHint = true
 	self.curLoginShowOrderPayRefreshHint = true
+	self.curLoginShowSeasonOrderRefreshHint = true
 	self.curLoginShowElectricModeHint = true
 	self.curDelFacilityConfirmHint = true
 	self.curLoginShowPetHint = true
@@ -132,6 +134,7 @@ function HomeSystem:onClear()
 	self.curLoginShowConfirmHint = true
 	self.curLoginPlaceShowConfirmHint = true
 	self.curLoginShowOrderPayRefreshHint = true
+	self.curLoginShowSeasonOrderRefreshHint = true
 	self.curLoginShowElectricModeHint = true
 	self.lastSyncWorkEffectTime = nil
 	self.lastCheckAIWorkStateTime = nil
@@ -2284,6 +2287,19 @@ function HomeSystem:onPlayerEnterSpace()
 	HomelandDemoCmdImplement._onPlayerEnterHomeland()
 end
 
+function HomeSystem:onPlayerLeaveSpace()
+	local space = pg.me and pg.me.space
+
+	if not space or not space:isHomeland() then
+		return
+	end
+
+	pg.global.ui:closeImmediately(UIConst.UI_ID_HOMELAND_PLACE_EDITOR)
+	pg.global.ui:closeImmediately(UIConst.UI_ID_HOMELAND_MULTI_SELECT)
+	pg.global.ui:closeImmediately(UIConst.UI_ID_HOMELAND_EDITOR)
+	self.editor:clear()
+end
+
 function HomeSystem:tryShowChangeFormulaConfirm(ornamentId, okCallback)
 	local facilityInfo = pg.space.facility[ornamentId]
 
@@ -2525,6 +2541,8 @@ function HomeSystem:showEditorFitRecommendEffect()
 end
 
 function HomeSystem:checkHomePetWorkState()
+	pg.space:checkFoodBuffChanged()
+
 	for petEntId, _ in pairs(pg.space.pets) do
 		local petEnt = pg.getEntity(petEntId)
 

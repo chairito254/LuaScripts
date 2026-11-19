@@ -6,6 +6,7 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local AddressDataConst = require("Const.AddressDataConst")
 local Class = require("Core.Framework.Class")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local DialogueReviewLog = require("GameApp.Communication.DialogueReviewLog")
 local DialogueBranchUIComponent = Class.LightClass("DialogueBranchUIComponent", UIComponent)
 
 function DialogueBranchUIComponent:findObjects()
@@ -210,12 +211,6 @@ function DialogueBranchUIComponent:setupMultiDialogueBranchBtn(button, idx, data
 
 	local iconUrl = data.btnIcon
 
-	if iconUrl and iconUrl:match("^%$(.+)%.png$") then
-		local iconName = iconUrl:match("^%$(.+)%.png$")
-
-		iconUrl = string.format("%s[%s]", iconUrl, iconName)
-	end
-
 	icon:SetUrlWithCallback(iconUrl, function()
 		local width = icon:GetSpriteSize()[1]
 
@@ -263,7 +258,9 @@ function DialogueBranchUIComponent:setupMultiDialogueBranchBtn(button, idx, data
 			return false
 		end
 
-		pg.game.communication:addPlayerChoiceReviewLog(data.btnTitle, data.dialogueId)
+		if pg.game.dialogue:inMode() then
+			DialogueReviewLog.addPlayerChoiceReviewLog(data.btnTitle, data.dialogueId)
+		end
 
 		if data.callback then
 			data.callback(data.id)

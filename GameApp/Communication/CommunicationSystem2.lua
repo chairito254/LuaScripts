@@ -30,6 +30,7 @@ local NpcDialogueData = require("Data.npc_dialogue_data")
 local NpcSpecialStateData = require("Data.npc_special_state_data")
 local PuppetData = require("Data.puppet_data")
 local DialogueUIBridge = require("GameApp.Communication.DialogueUIBridge")
+local DialogueReviewLog = require("GameApp.Communication.DialogueReviewLog")
 local DialogueQuery = require("GameApp.Communication.DialogueQuery")
 local DialogueVoice = require("GameApp.Communication.DialogueVoice")
 local DialogueNodeEvents = require("GameApp.Communication.DialogueNodeEvents")
@@ -63,8 +64,8 @@ local Quaternion = Quaternion
 local string = string
 local table = table
 local TIMER_KEY = {
-	READY_ROTATION = "ready_rotation",
-	WAIT_LOADING = "wait_loading"
+	WAIT_LOADING = "wait_loading",
+	READY_ROTATION = "ready_rotation"
 }
 local timerDic = {}
 
@@ -85,7 +86,6 @@ function CommunicationSystem:onCtor()
 	self.curDuration = nil
 	self.cameraPresetType = 0
 	self.targetEntity = nil
-	self.reviewLog = {}
 	self.chatTypePriority = {}
 	self.isInDialogueGraphControl = false
 	self.dialogueGraphTargetEntityActorId = nil
@@ -99,6 +99,7 @@ function CommunicationSystem:onCtor()
 	self.srcPriority = -1
 	self.dialogueEventContext = {}
 	self.triggeredLookAtEntIds = {}
+	self.initEntityRotationDic = nil
 	self._timerDic = timerDic
 	self._removeTimer = removeTimer
 	self._TIMER_KEY = TIMER_KEY
@@ -121,7 +122,7 @@ function CommunicationSystem:onInit()
 	self.chatTypePriority = DialogueUtils.getDialoguePriority()
 end
 
-function CommunicationSystem:onClearData(isInterrupted)
+function CommunicationSystem:onClearData(isInterrupted, key)
 	self.curDialogueId = nil
 	self.curDialogueIndex = nil
 	self.overrideDialogVoice = nil
@@ -133,7 +134,9 @@ function CommunicationSystem:onClearData(isInterrupted)
 	if self.isInDialogueGraphControl and not isInterrupted or not self.isInDialogueGraphControl then
 		self.targetEntity = nil
 
-		Lume.clear(self.reviewLog)
+		if key == nil then
+			DialogueReviewLog.clearLog()
+		end
 
 		self.isInDialogueGraphControl = false
 		self.dialogueGraphTargetEntityActorId = nil
@@ -161,7 +164,9 @@ function CommunicationSystem:onDestroy()
 	self:onClearData()
 
 	self.chatTypePriority = nil
-	self.reviewLog = nil
+
+	DialogueReviewLog.clearLog()
+
 	self.toplogoShowConfig = nil
 	self.onDialogueGraphStartMsg = nil
 
@@ -253,7 +258,7 @@ end
 function CommunicationSystem:finishNpcDialog(noResumeNpc, key, customInfo)
 	SafeCallback(self.onDialogueFinish, self, noResumeNpc, customInfo)
 	SafeCallback(DialogueUIBridge.closeDialogUI, key)
-	SafeCallback(self.onClearData, self, noResumeNpc)
+	SafeCallback(self.onClearData, self, noResumeNpc, key)
 	SafeCallback(DialogueUIBridge.invokeFinishCallbacks)
 
 	return true
@@ -408,11 +413,14 @@ function CommunicationSystem:showNextDialogInfo(dialogueId, index, npcEntityId, 
 	local normalChatTypeHandleFunc = DialogueConst.CHAT_TYPE_FUNC_MAP[self.curChatType]
 
 	if normalChatTypeHandleFunc and self[normalChatTypeHandleFunc] then
-		self.reviewLog[#self.reviewLog + 1] = {
-			dialogId = dialogueId,
-			dialogIndex = index,
-			chatType = self.curChatType
-		}
+		if pg.game.dialogue:inMode() then
+			DialogueReviewLog.addChoiceReviewLog({
+				dialogId = dialogueId,
+				dialogIndex = index,
+				chatType = self.curChatType,
+				audioName = self.curDialogVoice
+			})
+		end
 
 		return self[normalChatTypeHandleFunc](self, dialogueId, index, npcEntityId, extraInfo, customInfo)
 	end

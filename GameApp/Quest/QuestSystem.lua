@@ -561,7 +561,19 @@ function QuestSystem:onQuestTraceChange(tracingQuestId, untracingQuestId)
 	self:refreshTracingQuestMapMark(tracingQuestId, untracingQuestId)
 
 	if tracingQuestId > 0 and not QuestUtils.isInCourseScene() then
-		-- block empty
+		local pageType = QuestUtils.getPageType(tracingQuestId)
+
+		if pageType and pageType > QuestConst.QUEST_HUD_PAGE_TYPE.EMPTY then
+			if self:getCurTab() ~= pageType then
+				self:setCurTab(pageType, true)
+			end
+
+			local questHud = pg.global.ui and pg.global.ui.tips and pg.global.ui.tips.quest
+
+			if questHud and questHud.showTab ~= pageType then
+				questHud:switchQuestPageType(pageType)
+			end
+		end
 	end
 
 	pg.game.entityCount:markEntityTracingQuestDirty()

@@ -14,8 +14,6 @@ local ItemData = require("Data.item_data")
 local PetBallComponent = Class.LightClass("PetBallComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
-local PetRenameValidator = require("Utils.PetRenameValidator")
-local NoticeDef = require("Common.NoticeDef")
 
 function PetBallComponent:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
@@ -403,6 +401,10 @@ function PetBallComponent:onAddPetClick()
 	self.numCPUText = self.subObjectReference:GetRefValue("numCPUText")
 	self.btnFavoriteUButton = self.subObjectReference:GetRefValue("btnFavoriteUButton")
 	self.btnRenameUButton = self.subObjectReference:GetRefValue("btnRenameUButton")
+	self.btnRenameUButton.luaClick = nil
+
+	self.btnRenameUButton:SetActive(false)
+
 	self.numLevelUText = self.subObjectReference:GetRefValue("numLevelUText")
 	self.expSlider = self.subObjectReference:GetRefValue("expSlider")
 	self.featureUWidget = self.subObjectReference:GetRefValue("featureUWidget")
@@ -732,29 +734,6 @@ function PetBallComponent:refreshInfoPanelState(data)
 
 	function self.btnFavoriteUButton.luaClick()
 		PetManagementUtils.setRenderFavoriteToolTips(self.btnFavoriteUButton, self.infoPanelPetId)
-	end
-
-	function self.btnRenameUButton.luaClick()
-		if not PetRenameValidator.canRenamePet() then
-			pg.global.showBubbleMessage(NoticeDef.FORBID_CHANGE_PET_NAME)
-
-			return
-		end
-
-		local title = pg.getGameString("RENAME_TIPS_PET")
-		local id = data.id
-		local text = self.model:getPetName(data.id)
-
-		pg.global.ui.tips:setIsModel(true)
-		pg.global.ui.tips:showCommonInput(title, function(newName)
-			pg.me:serverMsg("RPC_CS_CustomPetName", id, newName)
-			pg.global.ui.tips:setIsModel(false)
-		end, function()
-			pg.global.ui.tips:setIsModel(false)
-		end, {
-			characterLimit = 14,
-			text = text or ""
-		})
 	end
 
 	self:setTotalAttribute(data.id)

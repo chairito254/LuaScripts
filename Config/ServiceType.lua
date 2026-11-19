@@ -1,6 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Config\\ServiceType.lua
 
 local ServiceType = {
+	FriendService = "GLOBAL",
 	PetWarehouseService = "GLOBAL",
 	HandBookService = "GLOBAL",
 	TeamService = "CLUSTER",
@@ -17,9 +18,9 @@ local ServiceType = {
 	RoleService = "GLOBAL",
 	KvService = "GLOBAL",
 	NavmeshService = "GLOBAL",
+	EngageService = "GLOBAL",
 	MailService = "GLOBAL",
 	ChatService = "GLOBAL",
-	FriendService = "GLOBAL",
 	UserDataService = "GLOBAL",
 	PushService = "GLOBAL",
 	QueueService = "GLOBAL",

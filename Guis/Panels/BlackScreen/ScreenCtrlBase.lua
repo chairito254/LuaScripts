@@ -134,6 +134,14 @@ function ScreenCtrlBase:onShow()
 	UICtrl.onShow(self)
 
 	if self.uid == UIConst.UI_ID_BLACK_SCREEN or self.uid == UIConst.UI_ID_WHITE_SCREEN then
+		local tipsCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_TIPS)
+
+		if tipsCtrl and tipsCtrl.refreshScreenTransitionHide then
+			tipsCtrl:refreshScreenTransitionHide()
+		end
+	end
+
+	if self.uid == UIConst.UI_ID_BLACK_SCREEN or self.uid == UIConst.UI_ID_WHITE_SCREEN then
 		local loadingId = pg.global.scene.curLoadingPanelId or UIConst.UI_ID_LOADING
 
 		if pg.global.ui:checkUIOpen(loadingId) then
@@ -173,6 +181,15 @@ function ScreenCtrlBase:onOpen(info)
 		self:onRefreshDurationScreen(info)
 	else
 		self:onRefreshScreen(info)
+	end
+
+	if info.maxDuration and info.maxDuration > 0 and self.view then
+		self.maxDurationInfo = info
+		self.maxDurationTimer = self:startTimer(function()
+			if self.maxDurationInfo == info and self._openInfo == info and self.context == info.context and self.view and not self.isClosingScreen then
+				self:startCloseScreen(0)
+			end
+		end, info.maxDuration, false)
 	end
 end
 
@@ -380,7 +397,25 @@ function ScreenCtrlBase:onRefreshDurationScreen(param)
 		local durationTime = self.duration
 
 		if param.playType and param.playType == DialogueConst.PlayMode.TURN and self.allDialogs then
-			durationTime = param.intervalTime * #self.allDialogs
+			durationTime = 0
+
+			if param.intervalTime ~= nil and param.intervalTime > 0 and self.allDialogs ~= nil then
+				local getAudioDuration = DialogueUtils.getAudioDuration
+				local max = math.max
+				local dialogueId = self.dialogueId
+
+				for dialogueIndex, dialogueData in ipairs(self.allDialogs) do
+					if dialogueData.audioName ~= nil and dialogueData.audioName ~= false then
+						local audioDuration = getAudioDuration(dialogueId, dialogueIndex)
+
+						durationTime = durationTime + max(param.intervalTime, audioDuration)
+					else
+						durationTime = durationTime + param.intervalTime
+					end
+				end
+			else
+				durationTime = param.intervalTime * #self.allDialogs
+			end
 		end
 
 		self.delayToCloseTimer = self:startScaleTimer(function()
@@ -395,15 +430,23 @@ function ScreenCtrlBase:startSwitchDialogueTimer(intervalTime, playType)
 	self:killTickTimer()
 	self:showDialog(playType)
 
-	if self.tickTimer then
-		self:killScaleTimer(self.tickTimer)
+	local nextTime = intervalTime
+
+	if self.curDialogIndex ~= nil and self.allDialogs ~= nil and self.curDialogIndex > 0 and self.curDialogIndex <= #self.allDialogs then
+		local singleDialog = self.allDialogs[self.curDialogIndex]
+
+		if singleDialog.audioName ~= nil and singleDialog.audioName ~= false then
+			local audioDuration = DialogueUtils.getAudioDuration(self.dialogueId, self.curDialogIndex)
+
+			nextTime = math.max(intervalTime, audioDuration)
+		end
 	end
 
 	self.tickTimer = self:startScaleTimer(function()
-		if self:canAutoPlay() or self.curDialogIndex == 0 or self.curDialogIndex == #self.allDialogs then
-			self:showDialog(playType)
+		if self:canAutoPlay() == true or self.curDialogIndex == 0 or self.curDialogIndex == #self.allDialogs then
+			self:startSwitchDialogueTimer(intervalTime, playType)
 		end
-	end, intervalTime, true)
+	end, nextTime, false)
 end
 
 function ScreenCtrlBase:showDialog(playType)
@@ -539,6 +582,8 @@ function ScreenCtrlBase:isShowFinished()
 end
 
 function ScreenCtrlBase:startCloseScreen(blendOutTime)
+	self:killMaxDurationTimer()
+
 	if self.view == nil then
 		return
 	end
@@ -631,6 +676,17 @@ function ScreenCtrlBase:killAllTimers()
 	self:killLockEscTimer()
 	self:killAutoCloseTimer()
 	self:killDelayToCloseTimer()
+	self:killMaxDurationTimer()
+end
+
+function ScreenCtrlBase:killMaxDurationTimer()
+	if self.maxDurationTimer ~= nil then
+		self:killTimer(self.maxDurationTimer)
+
+		self.maxDurationTimer = nil
+	end
+
+	self.maxDurationInfo = nil
 end
 
 function ScreenCtrlBase:killTickTimer()

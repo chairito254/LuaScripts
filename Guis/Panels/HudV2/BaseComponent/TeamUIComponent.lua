@@ -753,12 +753,6 @@ function TeamUIComponent:tryAutoJoinTeamSpeech()
 	else
 		pg.game.audio:playEvent(AudioConst.EVENT_TEAM_SPEECH_CREATE)
 		pg.global.ui.tips:refreshHotKeyHint(true)
-
-		if pg.global.ui:runPlatformByMobile() then
-			pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_SPEECH_TIP_MOBILE"))
-		else
-			pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_SPEECH_TIP"))
-		end
 	end
 end
 

@@ -1,9 +1,9 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91528791.lua
 
 return {
+	startNodeId = 1,
 	dialogueId = 91528791,
 	schema = 1,
-	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -28,9 +28,8 @@ return {
 		{
 			kind = 11,
 			fields = {
+				onSkipStartConnected = true,
 				modeInfo = {
-					blockEvent = false,
-					modeType = 1,
 					blockCameraZoom = false,
 					hideTopLogo = true,
 					hideMarkShare = false,
@@ -43,10 +42,9 @@ return {
 					enhanceAmbientIntensity = false,
 					exitCatchMode = false,
 					resetAllActions = false,
+					blockEvent = false,
+					modeType = 1,
 					toplogoComList = {
-						chat = true,
-						callFriends = true,
-						bubble = true,
 						alert = true,
 						battleRoom = true,
 						actionState = true,
@@ -59,7 +57,10 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true
 					}
 				}
 			},
@@ -67,10 +68,39 @@ return {
 				In = 0
 			},
 			flowOut = {
+				OnSkipStart = {
+					{
+						nodeId = 5,
+						portId = "In"
+					}
+				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
+					}
+				}
+			}
+		},
+		{
+			kind = 2,
+			fields = {
+				portCount = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						nodeId = 4,
+						portId = "In"
+					}
+				},
+				["1"] = {
+					{
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -86,16 +116,16 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
 				npcId = 5190016,
 				matchAudioDuration = true,
-				duration = 0,
+				duration = 7.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				skipTime = 0,
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -103,8 +133,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -120,10 +150,27 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
+			}
+		},
+		{
+			kind = 5,
+			inputs = {
+				playableStateVInput = "Behav_Angry",
+				staticIdVInput = 91531739
+			},
+			fields = {
+				isLooping = false,
+				entityType = 2,
+				templateId = 1110108,
+				processingTime = 3.833,
+				playAniType = 1
+			},
+			flowIn = {
+				In = 0
 			}
 		}
 	}

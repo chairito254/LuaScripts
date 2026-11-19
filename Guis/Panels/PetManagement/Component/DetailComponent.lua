@@ -26,6 +26,7 @@ local PetDetailPropertyData = require("Data.pet_detail_property_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
+local PetIntimacyUtils = require("Common.Utils.PetIntimacyUtils")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local UIConst = require("Const.UIConst")
 local HomeAbilityData = require("Data.home_ability_data")
@@ -270,16 +271,6 @@ function DetailComponent:findPanelAbilityUContainerObjects()
 		}
 	}
 
-	local petInfo = pg.me:getPetInfo(self.petId)
-	local propLevels = pg.game.petManage:getPetPropLevels(petInfo)
-
-	for i, bind in ipairs(self.sixPropUIBinds) do
-		local propLevel = propLevels[i]
-
-		ClientTextUtils.setText(bind.title, pg.getLocalizationText(propLevel.l18nNameKey or ""))
-		ClientTextUtils.setText(bind.title2, pg.getLocalizationText(propLevel.l18nNameKey or ""))
-	end
-
 	if self.btnFavoriteUButton then
 		PetManagementUtils.setRenderFavoriteToolTips(self.btnFavoriteUButton, self.petId)
 	end
@@ -399,8 +390,8 @@ function DetailComponent:findPanelInfoUContainerObjects()
 	end
 end
 
-function DetailComponent:refreshOperationList()
-	local operationDatas = self:getOperationDatas()
+function DetailComponent:refreshOperationList(intimacy)
+	local operationDatas = self:getOperationDatas(intimacy)
 
 	self.listFunctionBtnUList:SetList(operationDatas)
 end
@@ -452,17 +443,17 @@ function DetailComponent:renderOperationBtn(button, idx, data)
 			end
 		end
 
-		if data1.disVisualInteractable then
-			button1.visualInteractable = false
-		else
-			button1.visualInteractable = true
+		if not data1.checkDistribution then
+			button1:TryChangePage("status", data1.disVisualInteractable and 1 or 0)
 		end
+
+		button1.visualInteractable = not data1.disVisualInteractable
 	end
 
 	listUList:SetList(data)
 end
 
-function DetailComponent:getOperationDatas()
+function DetailComponent:getOperationDatas(intimacy)
 	local group = {}
 	local petInfo = pg.me and pg.me:getPetInfo(self.petId)
 	local isInHomeCamp = petInfo and HomeLandUtils.isPetInHomeCamp(petInfo.id)
@@ -474,7 +465,7 @@ function DetailComponent:getOperationDatas()
 
 	if showManageOps then
 		local ret = {}
-		local canRename = PetRenameValidator.canRenamePet()
+		local canRename = PetRenameValidator.canRenamePet(self.petId, intimacy)
 
 		ret[#ret + 1] = {
 			name = "CONSOLE_BAR_RENAME",
@@ -545,8 +536,8 @@ function DetailComponent:getOperationDatas()
 	local ret1 = {}
 
 	ret1[#ret1 + 1] = {
-		name = "SHOW_DISTRIBUTION_AREA",
 		checkDistribution = true,
+		name = "SHOW_DISTRIBUTION_AREA",
 		icon = AddressDataConst.UI_PET_BOX_PET_INFO_DISTRIBUTION
 	}
 
@@ -610,8 +601,8 @@ end
 
 function DetailComponent:getMultiFuncButtonState()
 	local rtn = {
-		interactable = false,
-		active = false
+		active = false,
+		interactable = false
 	}
 	local isTransmogPet = PetTransmogUtils.isTemplateTransmogable(self.templateId)
 	local hasChangeForm = not isTransmogPet and Utils.petHasChangeForm(self.templateId)
@@ -890,6 +881,7 @@ function DetailComponent:refreshPetInfoDetail(data, force)
 	if not data or data.empty or data.isEmpty then
 		self.petId = nil
 		self.templateId = nil
+		self.panelAbilityUContainerData = nil
 
 		self:refreshHomeState(false)
 		self.rightPanelUComponent:TryChangePage("tabInfo", 3)
@@ -898,6 +890,8 @@ function DetailComponent:refreshPetInfoDetail(data, force)
 
 		return
 	end
+
+	PetIntimacyUtils.syncLiveIntimacy(data)
 
 	self.petId = data.id
 	self.iconName = data.iconName
@@ -1044,7 +1038,7 @@ function DetailComponent:onPetIntimacyChanged(info)
 	end
 
 	if self.panelInfoUContainer:CheckURLLoaded() and self.panelInfoUContainerObjectReference then
-		self:refreshOperationList()
+		self:refreshOperationList(info.intimacy)
 
 		local petInfo = self.model:getSinglePetInfo(self.petId)
 
@@ -1083,14 +1077,19 @@ function DetailComponent:setTotalAttribute(petId)
 
 	for i = Const.BASE_PROPERTY_HP_IDX, Const.BASE_PROPERTY_ATK_MAG_IDX do
 		local propLevel = propLevels[i]
+		local bind = self.sixPropUIBinds[i]
+		local propName = pg.getLocalizationText(propLevel.l18nNameKey or "")
+
+		ClientTextUtils.setText(bind.title, propName)
+		ClientTextUtils.setText(bind.title2, propName)
+
 		local baseAndActiveTotalLv = propLevel and propLevel.baseAndActiveTotalLv or 0
 		local complexBaseLv = propLevel and propLevel.complexBaseLv or 0
 		local learnt = propLevel and propLevel.learnt or 0
 		local max = propLevel and propLevel.max or 1
 		local val = math.ceil(propLevel.propDisplayVal)
-		local bindNumUI = self.sixPropUIBinds[i].num
 
-		ClientTextUtils.setText(bindNumUI, val)
+		ClientTextUtils.setText(bind.num, val)
 
 		self.ctrl.recordCurPetPropData[i] = val
 
@@ -1573,6 +1572,7 @@ function DetailComponent:refreshInfo(data, force)
 	local petCubeItemId = data and data.cubeItemId
 
 	LuaUIUtils.refreshPetPanelInfoCubeAndBackground(petCubeItemId, self.panelInfoUContainerObjectReference)
+	LuaUIUtils.refreshPetIntimacy(self.panelInfoUContainerObjectReference, data)
 	self:refreshOperationList()
 
 	function self.btnTalentUButtonHome.luaClick()

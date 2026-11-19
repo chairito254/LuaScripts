@@ -1,6 +1,10 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformFriendListService.lua
 
 local Time = require("Core.Common.Time")
+local TimerManager = require("Core.Timer.TimerManager")
+local GlobalData = require("Core.Client.GlobalData")
+local ClientRepo = require("Core.Client.ClientRepo")
+local ServiceUtils = require("Common.Utils.ServiceUtils")
 local MessageName = require("Const.MessageName")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
@@ -11,6 +15,8 @@ PlatformFriendListService.DEFAULT_PLATFORM_FAMILY = "unknown"
 PlatformFriendListService.DEFAULT_AVATAR_PRESET_KEY = 110001
 PlatformFriendListService.PLATFORM_UID_MAPPING_RETRY_INTERVAL = 30
 PlatformFriendListService.PLATFORM_UID_MAPPING_MAX_CACHE_SECONDS = 14400
+PlatformFriendListService.PLATFORM_UID_MAPPING_INTERVAL = 0.25
+PlatformFriendListService.PLATFORM_UID_MAPPING_TIMEOUT = 125
 PlatformFriendListService.state = {
 	subscribed = false,
 	buildDepth = 0,
@@ -373,9 +379,143 @@ function PlatformFriendListService.setPlatformUidMappingCacheEntry(friend, gameU
 	return enrichedPlayerInfo
 end
 
-function PlatformFriendListService.queryPlatformUidMapping(friend)
-	if not pg or not pg.me or not pg.me.queryPlayerInfoByPlatformUserId then
+function PlatformFriendListService.stopUidMappingTimer(queue)
+	if queue.timerId ~= nil then
+		TimerManager.removeTimer(queue.timerId)
+
+		queue.timerId = nil
+	end
+end
+
+function PlatformFriendListService.isUidMappingOwnerCurrent(queue)
+	return GlobalData.Player == queue.player and not queue.player.destroyed and queue.player.uid == queue.uid and pg.game.chat == queue.chat
+end
+
+function PlatformFriendListService.clearUidMappingQueue()
+	local queue = PlatformFriendListService.state.uidMappingQueue
+
+	if queue == nil then
+		return
+	end
+
+	PlatformFriendListService.stopUidMappingTimer(queue)
+
+	if queue.inFlight ~= nil then
+		PlatformFriendListService.state.uidMappingPending[queue.inFlight.key] = nil
+	end
+
+	PlatformFriendListService.state.uidMappingQueue = nil
+end
+
+function PlatformFriendListService.stopUidMappingTimerIfIdle(queue)
+	if queue.inFlight == nil and queue.head > queue.tail then
+		PlatformFriendListService.stopUidMappingTimer(queue)
+
+		queue.items = {}
+		queue.head = 1
+		queue.tail = 0
+	end
+end
+
+function PlatformFriendListService.onUidMappingResolved(queue, entry, playerInfo)
+	if PlatformFriendListService.state.uidMappingQueue ~= queue or queue.inFlight ~= entry then
+		return
+	end
+
+	if not PlatformFriendListService.isUidMappingOwnerCurrent(queue) then
+		PlatformFriendListService.clearUidMappingQueue()
+
+		return
+	end
+
+	queue.inFlight = nil
+	queue.entries[entry.key] = nil
+	PlatformFriendListService.state.uidMappingPending[entry.key] = nil
+
+	local gameUid = playerInfo and playerInfo.uid or ""
+
+	PlatformFriendListService.setPlatformUidMappingCacheEntry(entry.friend, gameUid, playerInfo)
+
+	if not string.isNilOrEmpty(gameUid) then
+		PlatformFriendListService.emitFriendListRefresh()
+	end
+
+	PlatformFriendListService.stopUidMappingTimerIfIdle(queue)
+end
+
+function PlatformFriendListService.isUidMappingReady(queue)
+	if queue.chat.hasInit ~= true or queue.chat.curUid ~= queue.uid or GlobalData.LastBindMsUid ~= queue.uid or not ServiceUtils.msProxyConected("UserDataService") then
 		return false
+	end
+
+	if ClientRepo.extraGlobalMsProxy ~= nil and ClientRepo.extraServiceMap.UserDataService ~= nil and GlobalData.LastBindExtraMsUid ~= queue.uid then
+		return false
+	end
+
+	return true
+end
+
+function PlatformFriendListService.tickUidMappingQueue()
+	local queue = PlatformFriendListService.state.uidMappingQueue
+
+	if queue == nil then
+		return
+	end
+
+	if not PlatformFriendListService.isUidMappingOwnerCurrent(queue) then
+		PlatformFriendListService.clearUidMappingQueue()
+
+		return
+	end
+
+	local now = Time.getTickSecond()
+
+	if queue.inFlight ~= nil then
+		if now - queue.inFlight.startedAt >= PlatformFriendListService.PLATFORM_UID_MAPPING_TIMEOUT then
+			PlatformFriendListService.onUidMappingResolved(queue, queue.inFlight, nil)
+		end
+
+		return
+	end
+
+	if not PlatformFriendListService.isUidMappingReady(queue) or now < queue.nextStartAt then
+		return
+	end
+
+	while queue.head <= queue.tail do
+		local entry = queue.items[queue.head]
+
+		queue.items[queue.head] = nil
+		queue.head = queue.head + 1
+
+		if PlatformFriendListService.shouldQueryPlatformUidMapping(entry.platformUserId, entry.platformFamily) then
+			queue.inFlight = entry
+			entry.startedAt = now
+			queue.nextStartAt = now + PlatformFriendListService.PLATFORM_UID_MAPPING_INTERVAL
+			PlatformFriendListService.state.uidMappingPending[entry.key] = true
+
+			queue.player:queryPlayerInfoByPlatformUserId(entry.platformUserId, queue.chat.queryPlayerInfoType.FriendList, true, function(playerInfo)
+				PlatformFriendListService.onUidMappingResolved(queue, entry, playerInfo)
+			end)
+
+			return
+		end
+
+		queue.entries[entry.key] = nil
+	end
+
+	PlatformFriendListService.stopUidMappingTimerIfIdle(queue)
+end
+
+function PlatformFriendListService.queryPlatformUidMapping(friend)
+	local player = GlobalData.Player
+
+	if player == nil or player.destroyed then
+		return false
+	end
+
+	if PlatformFriendListService.state.uidMappingQueue ~= nil and not PlatformFriendListService.isUidMappingOwnerCurrent(PlatformFriendListService.state.uidMappingQueue) then
+		PlatformFriendListService.clearUidMappingQueue()
 	end
 
 	local platformUserId = tostring(friend.platformUserId or friend.userId or "")
@@ -385,22 +525,47 @@ function PlatformFriendListService.queryPlatformUidMapping(friend)
 	end
 
 	local platformFamily = PlatformFriendListService.normalizePlatformFamily(friend.platformFamily)
-	local cacheKey = PlatformFriendListService.getPlatformUidMappingCacheKey(platformFamily, platformUserId)
 
-	PlatformFriendListService.state.uidMappingPending[cacheKey] = true
+	if not PlatformFriendListService.shouldQueryPlatformUidMapping(platformUserId, platformFamily) then
+		return false
+	end
 
-	PlatformFriendListService._logUidMapping("refresh_request", platformFamily, platformUserId, "", false, cacheKey)
-	pg.me:queryPlayerInfoByPlatformUserId(platformUserId, pg.game.chat.queryPlayerInfoType.FriendList, true, function(playerInfo)
-		PlatformFriendListService.state.uidMappingPending[cacheKey] = nil
+	local queue = PlatformFriendListService.state.uidMappingQueue
 
-		local gameUid = playerInfo and playerInfo.uid or ""
+	if queue == nil then
+		queue = {
+			tail = 0,
+			head = 1,
+			nextStartAt = 0,
+			player = player,
+			uid = player.uid,
+			chat = pg.game.chat,
+			items = {},
+			entries = {}
+		}
+		PlatformFriendListService.state.uidMappingQueue = queue
+	end
 
-		PlatformFriendListService.setPlatformUidMappingCacheEntry(friend, gameUid, playerInfo)
+	local key = PlatformFriendListService.getPlatformUidMappingCacheKey(platformFamily, platformUserId)
 
-		if not string.isNilOrEmpty(gameUid) then
-			PlatformFriendListService.emitFriendListRefresh()
-		end
-	end)
+	if queue.entries[key] ~= nil then
+		return false
+	end
+
+	local entry = {
+		key = key,
+		friend = friend,
+		platformUserId = platformUserId,
+		platformFamily = platformFamily
+	}
+
+	queue.entries[key] = entry
+	queue.tail = queue.tail + 1
+	queue.items[queue.tail] = entry
+
+	if queue.timerId == nil then
+		queue.timerId = TimerManager.addRepeatTimer(PlatformFriendListService.PLATFORM_UID_MAPPING_INTERVAL, PlatformFriendListService.tickUidMappingQueue)
+	end
 
 	return true
 end
@@ -455,10 +620,10 @@ function PlatformFriendListService.buildPlatformFriendEntryInternal(friend, mapp
 
 		friend.isOnline = false
 		playerInfo = {
-			isPlatformFriend = true,
 			headIcon = 1,
-			level = "-",
 			hasMappedGameUid = false,
+			isPlatformFriend = true,
+			level = "-",
 			playerName = PlatformFriendListService.buildPlatformPlayerName(friend),
 			platformDisplayName = PlatformFriendListService.buildPlatformPlayerName(friend),
 			online = friend.isOnline == true,
@@ -478,9 +643,9 @@ function PlatformFriendListService.buildPlatformFriendEntryInternal(friend, mapp
 	end
 
 	return {
+		type = 0,
 		isPlatformFriend = true,
 		tIndex = 0,
-		type = 0,
 		playerId = playerId,
 		uid = playerId,
 		userId = playerId,
@@ -737,6 +902,8 @@ function PlatformFriendListService:getMergedFriendList(baseList)
 end
 
 function PlatformFriendListService:_resetForTests()
+	PlatformFriendListService.clearUidMappingQueue()
+
 	PlatformFriendListService.state.subscribed = false
 	PlatformFriendListService.state.friendsUpdatedSubscription = nil
 	PlatformFriendListService.state.uidMappingCache = {}

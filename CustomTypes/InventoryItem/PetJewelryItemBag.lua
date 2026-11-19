@@ -148,8 +148,12 @@ function PetJewelryItemBag:calcIdNumMap(idNumMap)
 	end
 end
 
-function PetJewelryItemBag:calcIdNumWithBindMap(idNumWithBindMap)
+function PetJewelryItemBag:calcIdNumWithBindMap(idNumWithBindMap, onItem)
 	for _, item in self:items() do
+		if onItem then
+			onItem(item)
+		end
+
 		ItemUtils.modifyItemCountToRet(idNumWithBindMap, item.id, 1, false)
 	end
 end

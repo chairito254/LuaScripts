@@ -17,6 +17,7 @@ function LoadingShowView:findObjects()
 	self.mainPanel = objectReference:GetRefValue("mainPanel")
 	self.mainAni = objectReference:GetRefValue("mainAni")
 	self.btnName = objectReference:GetRefValue("btnName")
+	self.btnNameWhite = objectReference:GetRefValue("btnNameWhite")
 	self.backGroundCloseUButton = objectReference:GetRefValue("backGroundCloseUButton")
 	self.countDownUWidget = objectReference:GetRefValue("countDownUWidget")
 	self.consoleBar = objectReference:GetRefValue("consoleBar")
@@ -59,7 +60,8 @@ function LoadingShowView:setNextBtnVisible(isOn)
 end
 
 function LoadingShowView:setNextBtnTxt(str)
-	ClientTextUtils.setText(self.btnName, str)
+	ClientTextUtils.setText(self.btnName, pg.getGameString(str))
+	ClientTextUtils.setText(self.btnNameWhite, pg.getGameString(str))
 end
 
 function LoadingShowView:refreshTxtContent(chat)

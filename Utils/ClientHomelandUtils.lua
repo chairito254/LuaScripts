@@ -21,9 +21,9 @@ local ComposeFurnitureData = require("Data.compose_furniture_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local ItemData = require("Data.item_data")
 local ItemSourceData = require("Data.item_source_data")
+local HomeItemReleaseData = require("Data.home_item_release_data")
 local InteractData = require("Data.interact_data")
 local InteractionConst = require("Common.Const.InteractionConst")
-local HomeItemReleaseData = require("Data.home_item_release_data")
 local HomeItemNewData = require("Data.home_item_new_data")
 local RevertHomeItemNewData = require("Data.revert_home_item_new_data")
 local LotteryUtils = require("Utils.LotteryUtils")
@@ -34,14 +34,14 @@ local ClientHomelandUtils = {}
 
 ClientHomelandUtils.FURNITURE_NEW_ARRIVAL_TYPE_ID = 98
 ClientHomelandUtils.HomelandUnlockType = {
-	Drawing = 2,
 	Condition = 1,
-	None = 0
+	None = 0,
+	Drawing = 2
 }
 ClientHomelandUtils.ComposeFurnitureState = {
-	NotEnough = 3,
 	Replaceable = 2,
-	Enough = 1
+	Enough = 1,
+	NotEnough = 3
 }
 
 local HOMELAND_DRAWING_UNLOCK_DESC = "HOMELAND_DRAWING_UNLOCK_DESC"

@@ -19,11 +19,11 @@ local ItemFactory = class.Class("ItemFactory", nil, true)
 
 ItemFactory.HATCH_ITEM_SNAPSHOT_SCHEMA_VERSION = 2
 ItemFactory.HatchItemSnapshotError = {
-	INVALID_ITEM = "invalid_item",
 	PROJECTION_MISMATCH = "projection_mismatch",
 	INVALID_INPUT = "invalid_input",
 	DECODE_FAILED = "decode_failed",
-	UNSUPPORTED_VERSION = "unsupported_version"
+	UNSUPPORTED_VERSION = "unsupported_version",
+	INVALID_ITEM = "invalid_item"
 }
 
 function ItemFactory:_normalizeItemPropsForCompare(props)
@@ -540,6 +540,47 @@ function ItemFactory:createItemIgnorePile(itemId, count, extraPropDict, invId)
 	local resolvedInvId = invId or ItemUtils.getInvIdByItemId(itemId)
 
 	return self:__createItem(itemId, count, extraPropDict, resolvedInvId)
+end
+
+function ItemFactory:createItemForInventoryRepair(sourceItem, targetInvId)
+	if not sourceItem or type(sourceItem.id) ~= "number" or not ItemUtils.isSupportedTypedInvId(targetInvId) then
+		return nil, "invalid_source_or_target"
+	end
+
+	local ok, itemOrError = pcall(function()
+		local item = self:createItemIgnorePile(sourceItem.id, sourceItem:getCount(), sourceItem:getExtraProp(), targetInvId)
+
+		if not item then
+			error("target_item_create_failed")
+		end
+
+		item:setGenID(sourceItem:getGenID())
+		item:setObjID(sourceItem:getObjID())
+		item:setStatus(sourceItem:getStatus())
+		item:setUseTimes(sourceItem:getUseTimes())
+		item:setOwnerUid(sourceItem:getOwnerUid())
+
+		local sourceProps = sourceItem:getProps()
+
+		if sourceProps then
+			item:setProps(lume.clone(sourceProps:getRawTable()))
+		end
+
+		if targetInvId == ItemConst.INV_TYPE_PET_JEWELRY then
+			item:setValidStartTime(sourceItem:getValidStartTime())
+			item:setValidEndTime(sourceItem:getValidEndTime())
+		else
+			ItemUtils.restoreItemTTL(item, targetInvId)
+		end
+
+		return item
+	end)
+
+	if not ok then
+		return nil, tostring(itemOrError)
+	end
+
+	return itemOrError
 end
 
 function ItemFactory:createLootItem(itemid, count, entityId)

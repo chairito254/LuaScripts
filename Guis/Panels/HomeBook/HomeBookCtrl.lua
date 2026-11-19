@@ -24,6 +24,10 @@ HomeBookCtrl.messages = {
 		"onHomeBookDataChanged",
 		true
 	},
+	[MessageName.ON_HOME_BOOK_ITEM_COUNT_CHANGED] = {
+		"onHomeBookDataChanged",
+		true
+	},
 	[MessageName.ON_HOME_BOOK_RED_DOT_CHANGED] = {
 		"onHomeBookRedDotChanged",
 		true

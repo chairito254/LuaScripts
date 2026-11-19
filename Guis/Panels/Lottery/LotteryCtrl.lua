@@ -1450,6 +1450,10 @@ end
 function LotteryCtrl:onVisibleChange(visible)
 	UICtrl.onVisibleChange(self, visible)
 
+	if visible and self.mainComponent and self._entryConfig then
+		self.mainComponent:refreshBannerList(self.model:getBannerList(self._entryConfig))
+	end
+
 	if not self.uiScene or not self.avatarComponent then
 		return
 	end

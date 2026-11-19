@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditor\\HomelandEditorCtrl.lua
 
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandEditorCtrl")
 local Class = require("Core.Framework.Class")
@@ -35,8 +37,8 @@ local AudioConst = require("Const.AudioConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomelandEditType = {
-	PlaceOrnament = 1,
-	None = 0
+	None = 0,
+	PlaceOrnament = 1
 }
 local HomelandEditorCtrl = Class.LightClass("HomelandEditorCtrl", UICtrl)
 
@@ -105,6 +107,12 @@ function HomelandEditorCtrl:onCreate(info)
 	self.restorePreviewTimerId = nil
 	self.deferRestorePreview = false
 	self.composeDetailRequestVersion = 0
+
+	if pg.global.ui:runPlatformByMobile() then
+		self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.view.moveJoyStickObjectRef.transform, {
+			group = HudDistanceConst.GROUPS[1]
+		})
+	end
 
 	self:initEditArea()
 	self.view.btnDisplayUButton:TryChangePage("Display", self.displayMode)

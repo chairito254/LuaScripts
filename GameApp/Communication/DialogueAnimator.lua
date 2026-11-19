@@ -414,8 +414,9 @@ function M:recoverTargetNpcFaceTowards(customInfo)
 
 	if rotation == nil and self.beforeEntityRotationDic then
 		rotation = self.beforeEntityRotationDic[targetNpcEntity.id]
-		self.beforeEntityRotationDic[targetNpcEntity.id] = nil
 	end
+
+	self:clearRecoverTargetNpc(targetNpcEntity)
 
 	if rotation == nil then
 		return
@@ -425,10 +426,13 @@ function M:recoverTargetNpcFaceTowards(customInfo)
 
 	AIUtils.PauseAI(npcEntityId, AiConst.PauseBtReason.DialogueControl)
 	pg.global.ui.interact:setUIHide(UIConst.UI_HIDE_KEY.Dialogue, true)
+	self:turnToRotation(targetNpcEntity, rotation)
+end
 
+function M:turnToRotation(targetNpcEntity, rotation)
 	local npcTurnTime = AnimationUtils.getAnimationTurnTime(targetNpcEntity, rotation)
 
-	if npcTurnTime == 0 then
+	if npcTurnTime and npcTurnTime < 0.01 then
 		targetNpcEntity:faceToRotation(rotation)
 
 		targetNpcEntity.isInInteractTurnAnim = true
@@ -450,6 +454,57 @@ end
 function M:clearRecoverTargetNpc(entity)
 	if self.beforeEntityRotationDic then
 		self.beforeEntityRotationDic[entity.id] = nil
+	end
+end
+
+function M:setEntityInitRotation(entity)
+	if entity == nil then
+		return
+	end
+
+	if self.initEntityRotationDic == nil then
+		self.initEntityRotationDic = {}
+	end
+
+	if self.initEntityRotationDic[entity.id] == nil then
+		self.initEntityRotationDic[entity.id] = entity:getRotation():Clone()
+	end
+end
+
+function M:resetEntityRotation()
+	local rotationDic = {}
+
+	if self.beforeEntityRotationDic then
+		for id, rot in pairs(self.beforeEntityRotationDic) do
+			rotationDic[id] = rot
+		end
+
+		self.beforeEntityRotationDic = {}
+	end
+
+	if self.initEntityRotationDic then
+		for id, rot in pairs(self.initEntityRotationDic) do
+			rotationDic[id] = rot
+		end
+
+		self.initEntityRotationDic = nil
+	end
+
+	local entityList = {}
+	local getEntity = pg.getEntity
+
+	for id, rotation in pairs(rotationDic) do
+		local entity = getEntity(id)
+
+		if entity then
+			entityList[#entityList + 1] = entity
+
+			self:turnToRotation(entity, rotation)
+		end
+	end
+
+	for _, entity in pairs(entityList) do
+		self:clearRecoverTargetNpc(entity)
 	end
 end
 

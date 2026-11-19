@@ -19,6 +19,9 @@ local TopLogoItemComponent = require("Guis.Panels.TopLogo.Component.TopLogoItemC
 local TopLogoPvp2Helper = require("Guis.Panels.TopLogo.TopLogoPvp2Helper")
 local TopLogoCombatReuseHelper = require("Guis.Panels.TopLogo.TopLogoCombatReuseHelper")
 local GrabEggMapMarkUtils = require("GameApp.GrabEgg.GrabEggMapMarkUtils")
+local SceneUtils = require("Common.Utils.SceneUtils")
+local MapBlockConfigData = require("Data.map_block_config_data")
+local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -33,12 +36,12 @@ local UIUtils = UIUtils
 local TopLogoCombatComponent = Class.LightClass("TopLogoCombatComponent", TopLogoItemComponent)
 local UNLOCK_FX_DURATION = 0.4
 local LVTITLE_IN_SPACE = {
-	TOP = "top",
-	LEFT = "left"
+	LEFT = "left",
+	TOP = "top"
 }
 local BLOOD_TYPE = {
-	MINI = 2,
-	NORMAL = 1
+	NORMAL = 1,
+	MINI = 2
 }
 local BLOOD_TYPE_LAYOUTS_OFFSET = {
 	[BLOOD_TYPE.NORMAL] = {
@@ -63,8 +66,8 @@ local BLOOD_TYPE_LAYOUTS_OFFSET = {
 	}
 }
 local COMBAT_INFO_MODE = {
-	SIMPLIFIED = 2,
-	FULL = 1
+	FULL = 1,
+	SIMPLIFIED = 2
 }
 local STATUS_EFFECT_WIDTH = {
 	[BLOOD_TYPE.NORMAL] = 372,
@@ -80,7 +83,7 @@ local function logBrokenVxError(self, fmt, ...)
 	return
 end
 
-local function getBreakBarPageIndex(self)
+function TopLogoCombatComponent:getBreakBarPageIndex()
 	if not self.entity then
 		return 0
 	end
@@ -101,16 +104,16 @@ local function countTitleElementList(elementList)
 end
 
 local BLOOD_CB_FUNC = {
-	FREEZE_HP_HIT = "freezeHpHit",
 	REFRESH_BREAK_BAR = "refreshBreakBar",
-	FREEZE_HP = "freezeHp",
-	BUFF_CHANGE = "buffChange",
-	NAME_COLOR = "nameColor",
 	TPL_INFO = "tplInfo",
+	BUFF_CHANGE = "buffChange",
 	SHIELD_BREAK = "shieldBreak",
 	SHIELD_POINT = "shieldPoint",
 	HEALTH_POINT = "healthPoint",
-	FREEZE_HP_OUT = "freezeHpOut"
+	FREEZE_HP_OUT = "freezeHpOut",
+	FREEZE_HP_HIT = "freezeHpHit",
+	FREEZE_HP = "freezeHp",
+	NAME_COLOR = "nameColor"
 }
 
 function TopLogoCombatComponent:ctor(refUContainer, topLogoItem)
@@ -153,6 +156,12 @@ function TopLogoCombatComponent:onCtor()
 
 	self:m_initBloodCbFuncs()
 	self:m_setBrokenContainerLoadedFunc()
+
+	self.m_hasCatched = true
+
+	self:cachePetPrototypeId()
+	self:cacheCatchBlockId()
+	self:refreshCatchState()
 	self:refreshVisible()
 
 	local _h = TopLogoCombatComponent._platformHooks
@@ -1349,16 +1358,86 @@ function TopLogoCombatComponent:m_refreshShowTitlesVisible()
 	end
 end
 
-function TopLogoCombatComponent:checkPuppetHasCached()
-	if not self.entity then
-		return true
+local function resolvePuppetCatchBlockId(entity)
+	local space = entity.space
+	local sceneId = space and space.sceneId
+	local staticId = entity.staticId
+
+	if not sceneId or not staticId or staticId == 0 then
+		return 0
 	end
 
-	local playerHandBookMap = pg.me.petHandbookMap
-	local configData = self.entity:getConfigData()
-	local petHandbookInfo = playerHandBookMap[configData.petPrototypeId]
+	local sceneEntityData = SceneUtils.getSceneEntityData(sceneId, space.id)
+	local entityData = sceneEntityData and sceneEntityData[staticId]
+	local blockId = entityData and entityData.largeAreaId or 0
 
-	return petHandbookInfo and petHandbookInfo:isCatched()
+	if blockId == 0 then
+		return 0
+	end
+
+	local blockConfig = MapBlockConfigData[blockId]
+
+	return blockConfig and blockConfig.weatherGroupId or blockId
+end
+
+function TopLogoCombatComponent:cachePetPrototypeId()
+	local entity = self.entity
+	local petPrototypeId = entity and entity.petPrototypeId
+
+	if not petPrototypeId or petPrototypeId == 0 then
+		local configData = entity and entity.getConfigData and entity:getConfigData()
+
+		petPrototypeId = configData and configData.petPrototypeId
+	end
+
+	self.m_petPrototypeId = petPrototypeId or 0
+end
+
+function TopLogoCombatComponent:cacheCatchBlockId()
+	local entity = self.entity
+
+	if not entity or not self._isPuppet then
+		self.m_catchBlockId = 0
+
+		return
+	end
+
+	self.m_catchBlockId = resolvePuppetCatchBlockId(entity)
+end
+
+function TopLogoCombatComponent:refreshCatchState()
+	local player = pg.me
+	local petPrototypeId = self.m_petPrototypeId
+
+	if not player or not petPrototypeId or petPrototypeId == 0 then
+		self.m_useAreaCatch = false
+		self.m_hasCatched = true
+
+		return
+	end
+
+	local blockId = self.m_catchBlockId or 0
+
+	self.m_useAreaCatch = blockId > 0 and PetResearchUtils.isPetDistributedInBlock(petPrototypeId, blockId)
+
+	if self.m_useAreaCatch then
+		local blockCatchedMap = player.blockCatchedPetMap
+		local catchedMap = blockCatchedMap and blockCatchedMap[blockId]
+		local info = catchedMap and catchedMap[petPrototypeId]
+
+		self.m_hasCatched = info ~= nil and info.isCatched == true
+
+		return
+	end
+
+	local handbookMap = player.petHandbookMap
+	local handbookInfo = handbookMap and handbookMap[petPrototypeId]
+
+	self.m_hasCatched = handbookInfo ~= nil and handbookInfo:isCatched() == true
+end
+
+function TopLogoCombatComponent:checkPuppetHasCached()
+	return self.m_hasCatched
 end
 
 function TopLogoCombatComponent:m_clearTitleElementListForReuse()
@@ -1384,6 +1463,8 @@ function TopLogoCombatComponent:m_clearTitleElementListForReuse()
 end
 
 function TopLogoCombatComponent:onNewKnowChanged()
+	self:refreshCatchState()
+
 	if not self:checkContainerLoaded() then
 		return
 	end
@@ -2106,7 +2187,7 @@ function TopLogoCombatComponent:m_refreshBreakBar(isAsync, info, deltaBp, isIgno
 
 	self.isPreInBreak = self.isCurInBreak
 
-	local barBreakPageIndex = getBreakBarPageIndex(self)
+	local barBreakPageIndex = self:getBreakBarPageIndex()
 
 	self.rootUComponent:TryChangePage("barBreakUHealthbar", barBreakPageIndex)
 	self.bloodUComponent:TryChangePage("NoBreakBar", barBreakPageIndex)
@@ -2474,10 +2555,6 @@ function TopLogoCombatComponent:getCombatInfoState()
 	self.forceHideSubName = false
 	self.forceHideTitleAddon = false
 
-	if self.forceNameOnly then
-		return UIConst.HEALTH_STATE.NAME
-	end
-
 	if self._isPet then
 		if pg.space and (pg.space:isNpcDuel() or pg.space:isPlayerDuel()) then
 			return UIConst.HEALTH_STATE.NONE
@@ -2793,7 +2870,7 @@ function TopLogoCombatComponent:updateHealthBar()
 
 		self.rootUComponent:TryChangePage("State", "Normal")
 
-		local barBreakPageIndex = getBreakBarPageIndex(self)
+		local barBreakPageIndex = self:getBreakBarPageIndex()
 
 		self.bloodUComponent:TryChangePage("NoBreakBar", barBreakPageIndex)
 	elseif self.state == UIConst.HEALTH_STATE.BLOOD then

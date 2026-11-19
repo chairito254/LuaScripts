@@ -28,6 +28,7 @@ local ClientModelUtils = require("Utils.ClientModelUtils")
 local CashShopStainPreviewService = require("Guis.Panels.CashShop.CashShopStainPreviewService")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
+local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local MessageName = require("Const.MessageName")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -2089,6 +2090,16 @@ function AvatarPreviewComponent:_getSuitPowerInteractionTransform(entity)
 	}
 end
 
+function AvatarPreviewComponent:_syncSuitPowerInteractionPlayerMirror(playerEntity)
+	local scene = self.avatarScene
+
+	if not playerEntity or not scene or scene._previewMirrorSourceEntity ~= playerEntity or not scene._syncPreviewMirrorTransform then
+		return
+	end
+
+	scene:_syncPreviewMirrorTransform()
+end
+
 function AvatarPreviewComponent:_stopSuitPowerInteraction(context)
 	if not context then
 		return
@@ -2113,6 +2124,7 @@ function AvatarPreviewComponent:_stopSuitPowerInteraction(context)
 
 	if playerTransform then
 		self:_setSuitPowerInteractionPosRot(playerEntity, playerTransform.position, playerTransform.rotation)
+		self:_syncSuitPowerInteractionPlayerMirror(playerEntity)
 	end
 
 	if playerEntity and self.avatarScene:getCurEntity() == playerEntity then
@@ -2221,6 +2233,8 @@ function AvatarPreviewComponent:_startSuitPowerInteraction(actionData, playerEnt
 		if self.avatarScene.showSuitPowerInteractionMirrors then
 			self.avatarScene:showSuitPowerInteractionMirrors(playerEntity, petEntity)
 		end
+
+		self:_syncSuitPowerInteractionPlayerMirror(playerEntity)
 
 		return true
 	end
@@ -2374,6 +2388,8 @@ function AvatarPreviewComponent:showFurniture(furnitureItemId)
 	if not previewData then
 		return false
 	end
+
+	previewData.previewInteractionEntry = HomeLandUtils.getHomeInteractionEndConfig(furnitureItemId, 1)
 
 	self:setCameraZoomEnabled(true)
 	self:hideAllEntities()
@@ -3263,6 +3279,7 @@ function AvatarPreviewComponent:unEquipPetAccessory(slotIdx, skipRefresh)
 		local scale = Vector3.New(origInfo.scale, origInfo.scale, origInfo.scale)
 
 		modelInfo:AddAttachInfo(origInfo.resId, origInfo.instanceId, origInfo.attachHp, origInfo.localPosition, origInfo.localRotation, scale, false)
+		ClientModelUtils.scheduleResetAttachBoneProxy(entity, origInfo.attachHp)
 		AppearanceEffectUtils.setPetAccessory(entity, slotIdx, origInfo.accessoryId, origInfo.instanceId, origInfo.resId)
 
 		self.petAccessMap[slotIdx] = origInfo.instanceId
@@ -3587,6 +3604,7 @@ function AvatarPreviewComponent:showTradeMarketPetAccessoryPreview(petTemplateId
 	local scale = Vector3.New(attachInfo.scale, attachInfo.scale, attachInfo.scale)
 
 	modelView.modelInfo:AddAttachInfo(attachInfo.resId, attachInfo.instanceId, attachInfo.attachHp, attachInfo.localPosition, attachInfo.localRotation, scale, false)
+	ClientModelUtils.scheduleResetAttachBoneProxy(entity, attachInfo.attachHp)
 	AppearanceEffectUtils.setPetAccessory(entity, attachInfo.instanceId, accessoryId, attachInfo.instanceId, attachInfo.resId)
 	ClientModelUtils.refreshModels(entity, modelView)
 	self:_refreshScenePreviewMirror(entity)

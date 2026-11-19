@@ -12,7 +12,6 @@ local Utils = require("Common.Utils.Utils")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
 local Const = require("Common.Const.Const")
 local AttributeConst = require("Common.Const.AttributeConst")
-local PetAttributeCalcUtils = require("Common.Utils.PetAttributeCalcUtils")
 local ProjectileConst = require("Common.Const.ProjectileConst")
 local Lume = require("Core.Common.lume")
 local ListPool = require("Common.Container.ListPool")
@@ -293,15 +292,18 @@ function CombatActionTool.getRegisterEventSubjectEntity(combatContext, targetTyp
 	return targetEntity
 end
 
+function CombatActionTool.isTreatedAsMasterForAbilityEvent(casterEnt)
+	return Utils.isSpellField(casterEnt) or (Utils.isCreation(casterEnt) or Utils.isPuppet(casterEnt)) and casterEnt.notifyMasterAbilityEvent
+end
+
 function CombatActionTool.notifyCasterEvent(casterEnt, eventName, ...)
 	if not casterEnt or not casterEnt.subject then
 		return
 	end
 
-	local isTreatedAsMaster = (Utils.isCreation(casterEnt) or Utils.isPuppet(casterEnt)) and casterEnt.notifyMasterAbilityEvent
 	local masterEnt = casterEnt.getMasterEntity and casterEnt:getMasterEntity()
 
-	if isTreatedAsMaster and masterEnt then
+	if CombatActionTool.isTreatedAsMasterForAbilityEvent(casterEnt) and masterEnt then
 		casterEnt.subject:notifySelf(eventName, ...)
 
 		if masterEnt.subject then
@@ -1574,13 +1576,19 @@ function CombatActionTool.getOwnerEntity(combatContext)
 end
 
 function CombatActionTool.getCalcAttrEntity(entity)
-	local entMasterActorId = entity and entity.masterActorId or 0
+	local sourceEntity = entity
 
-	if entMasterActorId ~= 0 and (Utils.isPuppet(entity) or Utils.isCreation(entity) or Utils.isSpellField(entity)) then
-		return entity:getMasterEntity()
+	while sourceEntity and (Utils.isPuppet(sourceEntity) or Utils.isCreation(sourceEntity) or Utils.isSpellField(sourceEntity)) do
+		local masterEntity = sourceEntity:getMasterEntity()
+
+		if not masterEntity or masterEntity == sourceEntity then
+			break
+		end
+
+		sourceEntity = masterEntity
 	end
 
-	return entity
+	return sourceEntity or entity
 end
 
 function CombatActionTool.getRealInheritAttrEntity(entity)
@@ -1949,51 +1957,26 @@ function CombatActionTool.getCalcValue(data, actorCombatAttribute, combatContext
 	Lume.clear(argList)
 
 	if data.formulaValue or data.formulaByPetCacheProp then
-		local formulaId = data.formulaValue and data.formulaValue[1] or data.formulaByPetCacheProp[1]
+		local formulaArgs = data.formulaValue or data.formulaByPetCacheProp
+		local formulaId = formulaArgs[1]
 		local formulaData = FormulaData[formulaId]
 
 		if not formulaData then
 			return 0
 		end
 
-		if data.formulaValue then
-			for i = 2, 6 do
-				local arg = data.formulaValue[i]
+		for i = 2, 6 do
+			local arg = formulaArgs[i]
 
-				if not arg then
-					break
-				end
-
-				if AttributeConst[arg] then
-					arg = actorCombatAttribute and actorCombatAttribute:getAttribValue(AttributeConst[arg]) or 0
-				end
-
-				table.insert(argList, arg)
+			if not arg then
+				break
 			end
-		else
-			local srcEntity = combatContext and pg.getEntityByActorId(CombatActionTool.parseActorIdSrc(combatContext))
-			local petEntity = AbilityUtils.getPet(srcEntity)
-			local petInfo = petEntity and petEntity.petInfo
-			local attributeMap
 
-			for i = 2, 6 do
-				local arg = 0
-
-				if petInfo then
-					local propName = data.formulaByPetCacheProp[i]
-
-					if type(propName) == "number" then
-						arg = propName
-					elseif propName then
-						attributeMap = attributeMap or PetAttributeCalcUtils.getAttributeMapByPetInfo(AbilityUtils.getPlayer(petEntity), petInfo)
-						arg = attributeMap[AttributeConst[propName]] or 0
-					else
-						break
-					end
-				end
-
-				table.insert(argList, arg)
+			if AttributeConst[arg] then
+				arg = actorCombatAttribute and actorCombatAttribute:getAttribValue(AttributeConst[arg]) or 0
 			end
+
+			table.insert(argList, arg)
 		end
 
 		if data.formulaExplictId then
@@ -2094,8 +2077,8 @@ function CombatActionTool.getCalcInfo(calcInfo, calcInfoByLuaConfig, combatConte
 		return calcInfoRuntime
 	end
 
-	local ownerEntity = CombatActionTool.getOwnerEntity(combatContext)
-	local realCalcAttrEntity = CombatActionTool.getCalcAttrEntity(ownerEntity)
+	local casterEntity = CombatActionTool.getCasterEnt(combatContext)
+	local realCalcAttrEntity = CombatActionTool.getCalcAttrEntity(casterEntity)
 	local actorCombatAttribute = realCalcAttrEntity and realCalcAttrEntity.actorCombatAttribute
 	local formulaByPetCachePropMap
 
@@ -2182,8 +2165,8 @@ end
 function CombatActionTool.getParamByLuaConfig(calcType, calcId, paramName, combatContext, overrideLevel)
 	local level = 1
 	local configData
-	local ownerEntity = CombatActionTool.getOwnerEntity(combatContext)
-	local realCalcAttrEntity = CombatActionTool.getCalcAttrEntity(ownerEntity)
+	local casterEntity = CombatActionTool.getCasterEnt(combatContext)
+	local realCalcAttrEntity = CombatActionTool.getCalcAttrEntity(casterEntity)
 	local actorCombatAttribute = realCalcAttrEntity and realCalcAttrEntity.actorCombatAttribute
 
 	if calcType == AbilityConst.CALC_PARAM_TYPES.BUFF then
@@ -2365,7 +2348,10 @@ function CombatActionTool.getElementValue(actionData, combatContext)
 
 				instanceDmgRateV = 0
 			else
-				instanceDmgRateV = CombatActionTool.getCalcValue(data, casterEntity and casterEntity.actorCombatAttribute)
+				local calcAttrEntity = CombatActionTool.getCalcAttrEntity(CombatActionTool.getCasterEnt(combatContext))
+				local actorCombatAttribute = calcAttrEntity and calcAttrEntity.actorCombatAttribute
+
+				instanceDmgRateV = CombatActionTool.getCalcValue(data, actorCombatAttribute, combatContext)
 			end
 		end
 	end

@@ -23,9 +23,9 @@ local avatarMgr = pg.global.avatarMgr
 local AvatarShareService = {}
 
 AvatarShareService.SHARE_TYPE = {
+	HAIR = "hair",
 	CLOTHES = "clothes",
-	FACE = "face",
-	HAIR = "hair"
+	FACE = "face"
 }
 
 local UPLOAD_VERIFY_MAX_RETRY = 5
@@ -36,7 +36,7 @@ local SHORT_SHARE_ID_LEN = 16
 local SHORT_SHARE_ID_PATTERN = "^[0-9A-F]+$"
 local shareIdSeq = 0
 local lastPreviewShareType = AvatarShareService.SHARE_TYPE.FACE
-local originClothesSnapshot
+local originClothesSnapshot, originFaceImportSnapshot
 local CLOTHES_SHARE_LOG = "[ClothesShare]"
 
 local function logClothesShare(fmt, ...)
@@ -390,9 +390,9 @@ end
 local function buildUnitDesignFromStainUnit(stainUnit)
 	if isStainUnitEmpty(stainUnit) then
 		return buildUnitDesignWrapper({
+			decalMatMap = "",
 			name = "",
 			stainMatMap = "",
-			decalMatMap = "",
 			isChange = false
 		})
 	end
@@ -1358,6 +1358,7 @@ end
 local function openImportEditor(customData, callback)
 	local AvatarUtils = require("Guis.Utils.AvatarUtils")
 	local avatarScene, entity = AvatarShareService.getAvatarContext()
+	local player = pg.me
 
 	if not avatarScene or not entity then
 		if callback then
@@ -1370,11 +1371,12 @@ local function openImportEditor(customData, callback)
 	local isHair = getShareType(customData) == AvatarShareService.SHARE_TYPE.HAIR
 	local avatarType = isHair and AvatarUtils.AVATAR_TYPE.HAIR or AvatarUtils.AVATAR_TYPE.FACE
 	local hairSuitId = isHair and resolveHairSuitIdFromCustomData(customData) or nil
+	local editorOpenData, faceSnapshot
 
 	local function finish()
 		local avatarCtrl = pg.global.ui.avatar
 
-		if not avatarCtrl or not avatarCtrl:checkUIOpen() then
+		if pg.me ~= player or avatarScene.expire or pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE) ~= avatarScene or avatarScene:getCurEntity() ~= entity or not avatarCtrl or not avatarCtrl:checkUIOpen() or avatarCtrl.openData ~= editorOpenData or faceSnapshot and originFaceImportSnapshot ~= faceSnapshot then
 			if callback then
 				callback(false)
 			end
@@ -1390,6 +1392,12 @@ local function openImportEditor(customData, callback)
 			avatarCtrl.openData.preserveHairDesignBaseline = true
 
 			refreshHairEditorUI(hairSuitId)
+		else
+			entity.avatarConfig = customData.avatarConfig
+
+			if originFaceImportSnapshot == faceSnapshot then
+				originFaceImportSnapshot = nil
+			end
 		end
 
 		avatarCtrl:refreshButtonState()
@@ -1402,26 +1410,41 @@ local function openImportEditor(customData, callback)
 
 	local avatarCtrl = pg.global.ui.avatar
 
-	if avatarCtrl and avatarCtrl:checkUIOpen() then
-		if not pg.me or avatarCtrl.openData.isDesignMode and avatarCtrl.openData.avatarType == avatarType then
-			finish()
+	if player and not isHair then
+		faceSnapshot = originFaceImportSnapshot
+
+		if not faceSnapshot or faceSnapshot.scene ~= avatarScene or faceSnapshot.entity ~= entity or faceSnapshot.player ~= player or faceSnapshot.importAvatarConfig ~= customData.avatarConfig or faceSnapshot.owner ~= avatarCtrl or avatarCtrl and faceSnapshot.ownerOpenData ~= avatarCtrl.openData then
+			if callback then
+				callback(false)
+			end
 
 			return
 		end
+	end
 
+	if avatarCtrl and avatarCtrl:checkUIOpen() and (not player or avatarCtrl.openData.isDesignMode and avatarCtrl.openData.avatarType == avatarType) then
+		editorOpenData = avatarCtrl.openData
+
+		finish()
+
+		return
+	end
+
+	if avatarCtrl and avatarCtrl:checkUIOpen() then
 		avatarCtrl:closeImmediately()
 	end
 
-	local presetKey = avatarScene:getCurEntityId()
-
-	pg.global.ui:open(UIConst.UI_ID_AVATAR, {
-		isDesignMode = pg.me ~= nil,
-		presetKey = presetKey,
+	editorOpenData = {
+		isDesignMode = player ~= nil,
+		presetKey = avatarScene:getCurEntityId(),
 		avatarType = avatarType,
 		designType = isHair and AvatarUtils.HAIR_DESIGN_TYPE.COLOR or AvatarUtils.DESIGN_TYPE.FACE,
 		hairId = hairSuitId,
-		preserveHairDesignBaseline = isHair
-	}, finish)
+		preserveHairDesignBaseline = isHair,
+		appearancePresetInitialAvatarConfig = faceSnapshot and faceSnapshot.avatarConfig or nil
+	}
+
+	pg.global.ui:open(UIConst.UI_ID_AVATAR, editorOpenData, finish)
 end
 
 function AvatarShareService.commitHairImport(customData, callback)
@@ -1449,12 +1472,6 @@ function AvatarShareService.commitImport(customData, callback)
 		AvatarShareService.commitClothesImport(customData, callback)
 
 		return
-	end
-
-	local _, entity = AvatarShareService.getAvatarContext()
-
-	if entity then
-		entity.avatarConfig = customData.avatarConfig
 	end
 
 	openImportEditor(customData, callback)
@@ -1767,6 +1784,8 @@ function AvatarShareService.getAvatarContext()
 end
 
 function AvatarShareService.saveOriginSnapshot(customData)
+	originFaceImportSnapshot = nil
+
 	if customData and getShareType(customData) == AvatarShareService.SHARE_TYPE.CLOTHES then
 		saveClothesOriginSnapshot(customData)
 
@@ -1793,11 +1812,28 @@ function AvatarShareService.saveOriginSnapshot(customData)
 	end
 
 	local AvatarUtils = require("Guis.Utils.AvatarUtils")
+
+	avatarMgr:SetAvatarInstance(entity.eModel)
+
 	local avatarConfig = AvatarUtils.getCustomDataStringForSave()
 
 	presetKey = AvatarUtils.getBasePresetKeyFromAvatarConfig(compressToStr(avatarConfig), entity.templateId) or presetKey
 
 	pg.game.avatar:recordAppearance(presetKey, avatarConfig, curShow)
+
+	if getShareType(customData) == AvatarShareService.SHARE_TYPE.FACE and type(avatarConfig) == "string" and avatarConfig ~= "" then
+		local owner = pg.global.ui.avatar
+
+		originFaceImportSnapshot = {
+			scene = avatarScene,
+			entity = entity,
+			player = pg.me,
+			owner = owner,
+			ownerOpenData = owner and owner.openData,
+			avatarConfig = compressToStr(avatarConfig),
+			importAvatarConfig = customData and customData.avatarConfig
+		}
+	end
 end
 
 function AvatarShareService.applyFacePreview(customData)
@@ -1809,6 +1845,12 @@ function AvatarShareService.applyFacePreview(customData)
 
 	if entity.templateId ~= customData.templateId then
 		return false, "INVALID_TEMPLATE_ID"
+	end
+
+	local snapshot = originFaceImportSnapshot
+
+	if snapshot and snapshot.scene == avatarScene and snapshot.entity == entity and snapshot.player == pg.me and snapshot.importAvatarConfig == nil then
+		snapshot.importAvatarConfig = customData.avatarConfig
 	end
 
 	local avatarConfig = decompressFromStr(customData.avatarConfig)
@@ -1942,23 +1984,12 @@ end
 
 function AvatarShareService.openFaceWorkShop()
 	local AvatarUtils = require("Guis.Utils.AvatarUtils")
-	local avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
 
-	if not avatarScene then
-		return
-	end
-
-	local presetKey = pg.game.avatar:getPresetKey(pg.me)
-
-	pg.global.ui:open(UIConst.UI_ID_AVATAR, {
+	return AvatarUtils.openFacePresetEditor({
 		isDesignMode = true,
-		presetKey = presetKey,
 		avatarType = AvatarUtils.AVATAR_TYPE.FACE,
 		designType = AvatarUtils.DESIGN_TYPE.FACE
-	}, function()
-		avatarScene:showAvatar(presetKey)
-		avatarScene:setAvatarCameraModeCloseHead()
-	end)
+	})
 end
 
 function AvatarShareService.previewImport(id, payloadStr)

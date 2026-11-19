@@ -168,6 +168,7 @@ function ClientCreation:start()
 
 	local template = CreationData[self.templateId]
 	local pos = self:getPosition():Clone()
+	local rotation = self:getRotation()
 
 	if template.heightAboveGround then
 		local succ, groundHeight = PhysicsUtils.getGroundHeight(pos, 2, self.eModel.rigidbody)
@@ -175,16 +176,16 @@ function ClientCreation:start()
 		if succ then
 			pos.y = pos.y + template.heightAboveGround - groundHeight
 
-			self:setPosRot(pos, self.rotation)
+			self:setPosRot(pos, rotation)
 		end
 	elseif ToBool(template.isOnGround) then
 		pos = PhysicsUtils.getGroundPos(pos, 4, self.eModel.rigidbody, ToBool(template.isOnWater))
 
-		self:setPosRot(pos, self.rotation)
+		self:setPosRot(pos, rotation)
 	elseif ToBool(template.isOnWater) then
 		pos = PhysicsUtils.getWaterPos(pos, 4, self.eModel.rigidbody)
 
-		self:setPosRot(pos, self.rotation)
+		self:setPosRot(pos, rotation)
 	end
 
 	self:setModelScale(ClientConst.MODEL_SCALE_KEY.DEFAULT, self.curModelScale)

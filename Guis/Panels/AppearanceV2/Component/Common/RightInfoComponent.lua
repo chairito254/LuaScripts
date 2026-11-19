@@ -20,12 +20,24 @@ local ClientUtils = require("Utils.ClientUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIConst = require("Const.UIConst")
 local ItemData = require("Data.item_data")
+local AppearanceFacePresetService = require("Guis.Utils.AppearanceFacePresetService")
 local AppearancePurchaseUtils = require("Utils.AppearancePurchaseUtils")
 local AppearanceFunctionData = require("Data.appearance_function_data")
 local AttributeEntryData = require("Data.attribute_entry_data")
 local Utils = require("Common.Utils.Utils")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local AddressDataConst = require("Const.AddressDataConst")
 local RightInfoComponent = Class.LightClass("RightInfoComponent", UIComponent)
+
+local function getAppearanceSuitId(config, body)
+	for _, suitId in ipairs(config.suit or {}) do
+		local suit = AppearanceSuitData[suitId]
+
+		if suit and (not body or not suit.body or table.contains(suit.body, body)) then
+			return suitId
+		end
+	end
+end
 
 RightInfoComponent.messages = {
 	[MessageName.ON_PART_MODEL_ALL_LOADED] = {
@@ -34,15 +46,15 @@ RightInfoComponent.messages = {
 	}
 }
 RightInfoComponent.DETAIL_PAGE_INDEX = {
+	buy = 2,
 	source = 1,
-	setting = 0,
-	buy = 2
+	setting = 0
 }
 RightInfoComponent.BTN_TYPE_PAGE_INDEX = {
-	accessory = 1,
-	normal = 0,
 	none = 3,
-	accessoryAdjust = 2
+	accessoryAdjust = 2,
+	accessory = 1,
+	normal = 0
 }
 RightInfoComponent.TAB_PAGE_INDEX = {
 	form = 2,
@@ -53,10 +65,11 @@ RightInfoComponent.STATE_PAGE_INDEX = {
 	info = 0
 }
 RightInfoComponent.INFO_KIND = {
+	HAIR = 3,
 	ACCESSORY = 2,
-	CLOTH = 1,
-	HAIR = 3
+	CLOTH = 1
 }
+RightInfoComponent.TEXT_KEY = AppearanceFacePresetService.TEXT_KEY
 
 local function getAppearanceSuitId(appearance, body)
 	for _, suitId in ipairs(appearance and appearance.suit or EMPTY_TABLE) do
@@ -211,9 +224,9 @@ function RightInfoComponent:onBuyButtonClick(purchaseInfo)
 	local tipTop = string.format(tipFormat, costItemId, costCountText)
 
 	pg.global.ui.commonUseConfirm:open({
-		type = 1,
 		muteCheckEnough = true,
 		hideCurrency = false,
+		type = 1,
 		title = pg.getGameString("SHOP_BUY"),
 		tipTop = tipTop,
 		data = rewardItems,
@@ -537,7 +550,162 @@ function RightInfoComponent:isClothesPartInSuit(itemId)
 	return getAppearanceSuitId(config, self:getCurrentBody()) ~= nil
 end
 
+function RightInfoComponent:setupFaceDesignButton(newCmp, data, openEditor)
+	local button = newCmp:GetComponent("ObjectReference"):GetRefValue("btnFaceUButton")
+
+	if not button then
+		return
+	end
+
+	self.faceDesignButton = button
+
+	local canEdit = data ~= nil and data.unlocked == true and (data.category == "face" or data.category == "makeupCustom") and openEditor ~= nil
+
+	button.luaClick = nil
+	button.interactable = canEdit
+
+	button:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, not canEdit)
+
+	if canEdit then
+		function button.luaClick()
+			if self.ctrl and self.faceOption == data then
+				openEditor()
+			end
+		end
+	end
+
+	local objectReference = button:GetComponent("ObjectReference")
+	local txtNameUText = objectReference:GetRefValue("txtNameUText")
+
+	ClientTextUtils.setText(txtNameUText, pg.getGameString(self.TEXT_KEY.ENTER_PINCH_FACE))
+end
+
+function RightInfoComponent:setupFacePresetButtons(newCmp, data, extra)
+	local refs = newCmp:GetComponent("ObjectReference")
+	local canManage = data ~= nil and data.unlocked == true and data.state == 1 and (data.category == "face" or data.category == "makeupCustom")
+
+	for _, action in ipairs({
+		{
+			ref = "btnDeletUButton",
+			field = "faceDeleteButton",
+			callback = extra and extra.deleteFacePreset
+		},
+		{
+			ref = "btnSetUButton",
+			field = "faceRenameButton",
+			callback = extra and extra.renameFacePreset
+		}
+	}) do
+		local button = refs:GetRefValue(action.ref)
+
+		if button then
+			self[action.field] = button
+
+			local enabled = canManage and action.callback ~= nil
+
+			button.luaClick = nil
+			button.interactable = enabled
+
+			button:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, not enabled)
+
+			if enabled then
+				local callback = action.callback
+
+				function button.luaClick()
+					if self.ctrl and self.faceOption == data then
+						callback()
+					end
+				end
+			end
+		end
+	end
+end
+
+function RightInfoComponent:showFaceOption(newCmp, data, extra)
+	self.faceOption = data
+	self.itemId = nil
+	self.itemIdHolder = nil
+	self.extra = nil
+	self.refreshCallback = nil
+	self.isClothesSuit = false
+	self.isClothesPart = false
+	self.cutUIState = nil
+	self.selectedPage = RightInfoComponent.TAB_PAGE_INDEX.info
+	self.tabGroup = {}
+
+	local refs = newCmp:GetComponent("ObjectReference")
+
+	for _, name in ipairs({
+		"tab01UButton",
+		"tab02UButton",
+		"tab03UButton",
+		"btnPresetUButton",
+		"btnDesignUButton",
+		"btnColorfulUButton",
+		"btnAdjustUButton",
+		"btnBuyUButton"
+	}) do
+		refs:GetRefValue(name).luaClick = nil
+	end
+
+	refs:GetRefValue("btnFashionValueIconUButton").luaRenderTooltip = nil
+
+	ClientTextUtils.setText(refs:GetRefValue("itemName"), extra.name)
+	ClientTextUtils.setText(refs:GetRefValue("fashionValue"), "")
+	ClientTextUtils.setText(refs:GetRefValue("itemDesc"), extra.desc)
+
+	local productDetails = refs:GetRefValue("productDetailsObjectReference")
+	local isMakeupSuit = data.category == "makeupSuit"
+
+	ClientTextUtils.setText(productDetails:GetRefValue("textNameUSDFText"), extra.name)
+	ClientTextUtils.setText(productDetails:GetRefValue("type"), extra.typeName)
+	productDetails:GetRefValue("btnTriangleUButton").gameObject:SetActiveEx(false)
+	productDetails:GetRefValue("fashionUImage").gameObject:SetActiveEx(isMakeupSuit)
+
+	local fashionValue = productDetails:GetRefValue("fashionValue")
+
+	fashionValue.gameObject:SetActiveEx(isMakeupSuit)
+	ClientTextUtils.setText(fashionValue, isMakeupSuit and extra.fashion or "")
+
+	local setList = refs:GetRefValue("sourceListUList")
+
+	setList:SetList({})
+	setList.gameObject:SetActiveEx(false)
+
+	local sourceList = refs:GetRefValue("listUList")
+
+	sourceList:SetList({})
+
+	local sourceData = isMakeupSuit and AppearancePurchaseUtils.getItemSourceData(data.itemId) or {}
+
+	if #sourceData > 0 then
+		AppearancePurchaseUtils.renderAppearanceItemSourceList(sourceList, sourceData)
+	end
+
+	self.optionComponent:render(refs:GetRefValue("formListUList"), nil, {})
+	self.ctrl.wardrobeScrollComponent:clear()
+	newCmp:TryChangePage("State", RightInfoComponent.STATE_PAGE_INDEX.info)
+	newCmp:TryChangePage("BtnState", #sourceData > 0 and 2 or 0)
+	newCmp:TryChangePage("BtnGroup", 6)
+	newCmp:TryChangePage("Tab", 0)
+	newCmp:TryChangePage("TitleState", 1)
+	self:setupFaceDesignButton(newCmp, data, extra.openFaceEditor)
+	self:setupFacePresetButtons(newCmp, data, extra)
+end
+
 function RightInfoComponent:dealPassedControllers(detailPage, btnTypePage, newCmp, rolePanelObjectReference, extra)
+	if extra and extra.faceOption then
+		self:showFaceOption(newCmp, extra.faceOption, extra)
+
+		return
+	end
+
+	self.faceOption = nil
+
+	self:setupFaceDesignButton(newCmp)
+	self:setupFacePresetButtons(newCmp)
+	newCmp:TryChangePage("TitleState", 0)
+
 	if extra and extra.id then
 		self.itemId = extra.id
 		self.extra = extra
@@ -666,8 +834,8 @@ function RightInfoComponent:getAffinitySection(itemId)
 	end
 
 	return {
-		kind = "affinity",
 		tIndex = 1,
+		kind = "affinity",
 		data = entries
 	}
 end
@@ -1500,6 +1668,25 @@ end
 
 function RightInfoComponent:onDestroy()
 	self.optionWidget = nil
+
+	if NotNil(self.faceDesignButton) then
+		self.faceDesignButton.luaClick = nil
+	end
+
+	self.faceDesignButton = nil
+
+	for _, field in ipairs({
+		"faceDeleteButton",
+		"faceRenameButton"
+	}) do
+		if NotNil(self[field]) then
+			self[field].luaClick = nil
+		end
+
+		self[field] = nil
+	end
+
+	self.faceOption = nil
 
 	for _, button in pairs(self.tabGroup or {}) do
 		if NotNil(button) then

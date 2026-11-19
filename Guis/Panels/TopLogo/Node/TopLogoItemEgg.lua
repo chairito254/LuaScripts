@@ -4,7 +4,7 @@ local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
 local TopLogoItem = require("Guis.Panels.TopLogo.Node.TopLogoItem")
 local TopLogoBubbleComponent = require("Guis.Panels.TopLogo.Component.TopLogoBubbleComponent")
-local TopLogoCombatComponent = require("Guis.Panels.TopLogo.Component.TopLogoCombatComponent")
+local TopLogoEggCombatComponent = require("Guis.Panels.TopLogo.Component.TopLogoEggCombatComponent")
 local TopLogoChatComponent = require("Guis.Panels.TopLogo.Component.TopLogoChatComponent")
 local TopLogoPlayerChatComponent = require("Guis.Panels.TopLogo.Component.TopLogoPlayerChatComponent")
 local TopLogoTeamMateStateComponent = require("Guis.Panels.TopLogo.Component.TopLogoTeamMateStateComponent")
@@ -41,9 +41,8 @@ function TopLogoItemEgg:createLogicComponents()
 
 	self.entity = infoEnt
 
-	local combat = TopLogoCombatComponent.new(nil, self)
+	local combat = TopLogoEggCombatComponent.new(nil, self)
 
-	combat.forceNameOnly = true
 	self.components = {
 		[UIConst.TOPLOGO_COMPONENT.COMBAT] = combat,
 		[UIConst.TOPLOGO_COMPONENT.BUBBLE] = TopLogoBubbleComponent.new(nil, self),

@@ -56,6 +56,7 @@ local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLua
 local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomelandReportUtils = require("Utils.HomelandReportUtils")
+local GrabEggReportUtils = require("Utils.GrabEggReportUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local FuncMenuVipComponent = require("Guis.Panels.FuncMenu.Component.FuncMenuVipComponent")
@@ -204,16 +205,16 @@ function FuncMenuCtrl:onCreate(info)
 	}
 	self.size2Ani = {
 		[0] = {
-			close = "VX_Node_FunMenu_Item_Out",
-			open = "VX_Node_FunMenu_Item_In"
+			open = "VX_Node_FunMenu_Item_In",
+			close = "VX_Node_FunMenu_Item_Out"
 		},
 		{
-			close = "VX_Node_FunMenu_Item_Out",
-			open = "VX_Node_FunMenu_Item_In"
+			open = "VX_Node_FunMenu_Item_In",
+			close = "VX_Node_FunMenu_Item_Out"
 		},
 		{
-			close = "VX_Node_FunMenu_Item_Out",
-			open = "VX_Node_FunMenu_Item_In"
+			open = "VX_Node_FunMenu_Item_In",
+			close = "VX_Node_FunMenu_Item_Out"
 		}
 	}
 	self.closeAni = "VX_Pb_FunMenu_New_Out"
@@ -676,10 +677,10 @@ end
 
 function FuncMenuCtrl:setPlayerIcon()
 	local data = {
-		showAvatarFrame = true,
-		showAvatar = true,
 		isEquip = false,
 		isLock = false,
+		showAvatarFrame = true,
+		showAvatar = true,
 		avatarIconId = pg.me.headIcon,
 		avatarFrameIconId = pg.me.headFrame
 	}
@@ -1314,6 +1315,7 @@ function FuncMenuCtrl:renderFixedFuncListItem(button, index, data, reuseTrackedI
 
 			if needUpTitle then
 				pg.me:tryRefreshAiIds(true, 104, true, {
+					passCancel = true,
 					offsetX = -500
 				})
 			end
@@ -1498,10 +1500,10 @@ function FuncMenuCtrl:getFixedFuncListData()
 	if funcSize % self.rowSize ~= 0 then
 		for i = funcSize % self.rowSize + 1, self.rowSize do
 			table.insert(funcListData, {
-				tIndex = 0,
-				isEmpty = true,
 				size = 0,
-				id = -1
+				tIndex = 0,
+				id = -1,
+				isEmpty = true
 			})
 
 			funcSize = funcSize + 1
@@ -1510,10 +1512,10 @@ function FuncMenuCtrl:getFixedFuncListData()
 
 	for i = funcSize + 1, self.screenSize do
 		table.insert(funcListData, {
-			tIndex = 0,
-			isEmpty = true,
 			size = 0,
-			id = -1
+			tIndex = 0,
+			id = -1,
+			isEmpty = true
 		})
 	end
 
@@ -1533,11 +1535,23 @@ function FuncMenuCtrl:initBottomFuncList()
 		selectedIcon.url = data.icon
 		button.gameObject.name = data["function"]
 
-		local isFuncForbidden = data.id and LuaUIUtils.checkFuncIdForbidden(data.id)
+		local isFuncForbidden = data.id and LuaUIUtils.checkFuncIdForbidden(data.id) or data.switchClosed
 
 		table.insert(self.bottonFuncListEle, button)
 
 		function button.luaClick()
+			if data.switchClosed then
+				local text = pg.getGameString("FUNC_SWITCH_CLOSED_TIP")
+
+				if text == nil or text == "" or text == "FUNC_SWITCH_CLOSED_TIP" then
+					text = "需要配表<FUNC_SWITCH_CLOSED_TIP>"
+				end
+
+				pg.global.showBubbleMessageRaw(text)
+
+				return
+			end
+
 			if data.id then
 				local isForbidden, tip = LuaUIUtils.checkFuncIdForbidden(data.id)
 
@@ -2096,6 +2110,29 @@ function FuncMenuCtrl:homeland()
 	end
 end
 
+function FuncMenuCtrl:returnSelfHome(data)
+	local model = pg.global.ui.hudV2.model
+	local functionName = data.functionName
+
+	if not model:canReturnSelfHome(functionName) then
+		return
+	end
+
+	local player = pg.me
+	local space = player.space
+	local isHomeland = functionName == "RETURN_SELF_HOMELAND"
+
+	pg.global.showConfirmMsgRaw(pg.getGameString(isHomeland and "RETURN_SELF_HOMELAND_TITLE" or "RETURN_SELF_HOME_CAMP_TITLE"), pg.getGameString(isHomeland and "RETURN_SELF_HOMELAND_DESC" or "RETURN_SELF_HOME_CAMP_DESC"), function()
+		if pg.me ~= player or player.space ~= space or not model:canReturnSelfHome(functionName) then
+			return
+		end
+
+		local rpcName = isHomeland and "RPC_CS_ReqEnterSelfHomeland" or "RPC_CS_ReqEnterSelfHomeCamp"
+
+		player:serverMsg(rpcName, CallbackHandler(self, "onEnterHomeland"))
+	end)
+end
+
 function FuncMenuCtrl:isHomeSeasonAvailable()
 	return HomeSeasonUtils.isSeasonAvailable(pg.me)
 end
@@ -2147,6 +2184,10 @@ end
 
 function FuncMenuCtrl:homeCampReport()
 	HomelandReportUtils.openHomeCampReport()
+end
+
+function FuncMenuCtrl:grabEggReport()
+	GrabEggReportUtils.open()
 end
 
 function FuncMenuCtrl:homelandLog()
@@ -2301,6 +2342,12 @@ function FuncMenuCtrl:event(data)
 end
 
 function FuncMenuCtrl:tower()
+	if not RogueUtils.checkInReason() then
+		pg.global.ui.tips:showTextTip(pg.getGameString("ROGUE_SEASON_END_TIP"))
+
+		return
+	end
+
 	pg.global.ui:open(UIConst.UI_ID_ROG_LEVEL_SELECT)
 end
 
@@ -2678,8 +2725,8 @@ function FuncMenuCtrl:initBottomButtonList()
 			label = pg.getGameString("CONSOLE_BAR_LEAVE")
 		},
 		{
-			longPress = true,
 			path = "Raw/GamepadButtonWest",
+			longPress = true,
 			label = pg.getGameString("CONSOLE_BAR_EXIT") or pg.getGameString("EXIT") or "退出",
 			onLongPress = function(ctrl)
 				if ctrl and ctrl.view and ctrl.view.btnExitUButton then

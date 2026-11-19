@@ -1,6 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPremiumFeatureService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
+local GlobalData = require("Core.Client.GlobalData")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local PlatformPremiumFeatureService = {}
 
@@ -21,7 +22,20 @@ function PlatformPremiumFeatureService:checkEligibility(callback, timeoutMs)
 		return
 	end
 
-	PlatformBridgeLuaFacade.CheckPremiumEligibility(timeoutMs or 0, callback)
+	PlatformBridgeLuaFacade.CheckPremiumEligibility(timeoutMs or 0, function(success, code, msg, payload)
+		if callback ~= nil then
+			callback(success, code, msg, payload)
+		end
+
+		if success ~= true then
+			GlobalData.BILogger:customeLog("platform_premium_eligibility_fail", {
+				code = code,
+				msg = msg,
+				payload = payload
+			})
+			logger:error("CheckPremiumEligibility failed, code=%s, msg=%s, payload=%s", tostring(code), tostring(msg), tostring(payload))
+		end
+	end)
 end
 
 function PlatformPremiumFeatureService.isDisconnectTipShown()

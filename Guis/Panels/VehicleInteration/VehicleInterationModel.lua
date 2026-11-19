@@ -24,10 +24,11 @@ function VehicleInterationModel:ctor()
 		PLAYER = 1
 	}
 	self.SEAT_ACT_TYPE = {
-		ENTER = 0,
+		PET_ENTER = 4,
 		EXIT = 3,
 		TICK = 2,
-		EXCHANGE = 1
+		EXCHANGE = 1,
+		ENTER = 0
 	}
 end
 
@@ -191,10 +192,12 @@ function VehicleInterationModel:getSeatSelBtnList(seatId, steatIndex)
 		-- block empty
 	else
 		if self.SEAT_ENTITY_TYPE.EMPTY == seatState then
+			local enterAct = seatType == self.SEAT_TYPE.PET and self.SEAT_ACT_TYPE.PET_ENTER or self.SEAT_ACT_TYPE.ENTER
+
 			seatSelList = {
 				{
 					name = pg.getGameString("VEHICLE_SEAT_ENTER"),
-					seat = self.SEAT_ACT_TYPE.ENTER,
+					seat = enterAct,
 					seatId = seatId,
 					steatIndex = steatIndex
 				}

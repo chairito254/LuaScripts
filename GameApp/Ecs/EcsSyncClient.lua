@@ -860,7 +860,7 @@ function EcsSyncClient:_sendBatch(states, parts, immediates)
 	end
 
 	pg.me:reliableServerSpaceMsg("RPC_CS_EcsUploadState", {
-		payload
+		StateSchema.encodeUploadRequest(payload)
 	})
 end
 

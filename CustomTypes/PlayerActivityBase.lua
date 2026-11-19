@@ -5,6 +5,7 @@ local class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local GameEventData = require("Data.game_event_data")
+local EventTaskData = require("Data.event_task_data")
 local Utils = require("Common.Utils.Utils")
 local PlayerActivityBase = class.LiteClass("PlayerActivityBase", CustomDict)
 
@@ -52,6 +53,20 @@ function PlayerActivityBase:canOpen(startTime, endTime)
 	end
 
 	return true
+end
+
+function PlayerActivityBase:findTaskByTaskSubType(taskSubType)
+	if taskSubType == nil then
+		return
+	end
+
+	for taskId, task in pairs(self.activityTasks) do
+		local taskCfg = EventTaskData[taskId]
+
+		if taskCfg and taskCfg.actSubTaskType == taskSubType then
+			return task
+		end
+	end
 end
 
 return PlayerActivityBase

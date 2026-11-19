@@ -18,11 +18,11 @@ local ItemUtils = require("Common.Utils.ItemUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 
 CommonUseConfirmCtrl.ShowType = {
+	RogueExchangeReward = 2,
+	CommonUse = 1,
 	CashShop = 5,
 	OnlyText = 4,
-	OpenChest = 3,
-	RogueExchangeReward = 2,
-	CommonUse = 1
+	OpenChest = 3
 }
 CommonUseConfirmCtrl.messages = {
 	[MessageName.ITEM_CONDITION_CONVERT_CHANGED] = {
@@ -51,8 +51,13 @@ CommonUseConfirmCtrl.messages = {
 	}
 }
 
+function CommonUseConfirmCtrl:getManagedBlurEffect()
+	return self.view and self.view.staticUIBlurEffect
+end
+
 function CommonUseConfirmCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+	self:initializeManagedBlur()
 
 	self.isResetBlur = info and info.extra and info.extra.resetBlur
 end

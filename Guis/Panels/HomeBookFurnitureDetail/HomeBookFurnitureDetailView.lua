@@ -13,6 +13,9 @@ function HomeBookFurnitureDetailView:findObjects()
 	self.btnNextUButton = objectReference:GetRefValue("btnNextUButton")
 	self.scrollRectUScrollRect = objectReference:GetRefValue("scrollRectUScrollRect")
 	self.modelURawImage = objectReference:GetRefValue("modelURawImage")
+	self.btnItemUButton = objectReference:GetRefValue("btnItemUButton")
+	self.textUSDFText = objectReference:GetRefValue("textUSDFText")
+	self.rewardUWidget = objectReference:GetRefValue("rewardUWidget")
 
 	local scrollRectObjectReference = self.scrollRectUScrollRect.content.transform:GetComponent("ObjectReference")
 

@@ -26,12 +26,12 @@ local CommonSwitch = require("Common.CommonSwitch")
 local ItemPropUIUtils = require("Utils.ItemPropUIUtils")
 local UnityColor = CS.UnityEngine.Color
 local COMMODITY_STATE = {
-	POSSESS = 1,
-	NORMAL = 0,
 	FREE = 5,
 	NOTENOUGH = 4,
 	SOLDOUT = 3,
-	LOCKED = 2
+	LOCKED = 2,
+	POSSESS = 1,
+	NORMAL = 0
 }
 local COMMODITY_STATE_TEXT_KEY = {
 	[COMMODITY_STATE.POSSESS] = "COMMODITY_STATE_POSSESS",
@@ -475,7 +475,7 @@ end
 
 function ClientCashShopUtils.getGenderConvertedItemId(itemId, gender)
 	if not itemId or not gender then
-		return itemId
+		return itemId, nil
 	end
 
 	local convertData = ItemConditionConvertData[itemId]
@@ -485,12 +485,14 @@ function ClientCashShopUtils.getGenderConvertedItemId(itemId, gender)
 
 		for _, entry in ipairs(convertData.targetItem) do
 			if entry[1] == targetCondition then
-				return entry[2]
+				return entry[2], true
 			end
 		end
+
+		return itemId, false
 	end
 
-	return itemId
+	return itemId, nil
 end
 
 function ClientCashShopUtils.getRecommendationItemId(entry)
@@ -1677,13 +1679,6 @@ function ClientCashShopUtils.isCommodityAvailableInArea(commodityId)
 	return ShopCommonHelper.isConfigAvailableInArea(itemInfo, areaNo)
 end
 
-function ClientCashShopUtils.isShopTabGroupEnabled(tabGroupId)
-	local groupId = ClientCashShopUtils.toNumberOrDefault(tabGroupId, tabGroupId)
-	local tabSwitch = CommonSwitch.SHOPMALL_GIFT_TAB or EMPTY_TABLE
-
-	return tabSwitch[groupId] ~= false and tabSwitch[tostring(groupId)] ~= false
-end
-
 function ClientCashShopUtils.isCommodityEnabled(commodityId)
 	if commodityId == nil then
 		return true
@@ -1929,11 +1924,11 @@ local SORT_VALUE_GETTERS = {
 	end
 }
 local CATEGORY_AVATAR_TYPE = {
+	search_necklace = 3007,
+	search_earring = 3006,
 	search_back = 3005,
 	search_face = 3004,
-	search_head = 3003,
-	search_necklace = 3007,
-	search_earring = 3006
+	search_head = 3003
 }
 
 function ClientCashShopUtils.filterAndSortCommodityList(list, filterState)
@@ -2074,8 +2069,8 @@ function ClientCashShopUtils.getBattlePassPrivilegeListByIds(idList, colorType, 
 
 	if title then
 		result[#result + 1] = {
-			id = 0,
 			countText = "",
+			id = 0,
 			desc = title,
 			colorType = colorType or 0
 		}
@@ -2153,8 +2148,8 @@ function ClientCashShopUtils.buildBattlePassPetShinyList()
 		return left.styleId < right.styleId
 	end)
 	table.insert(list, 1, {
-		styleId = -1,
 		icon = "$UI_Img_Bp_Icon_Pet.png",
+		styleId = -1,
 		name = pg.getGameString("PET_LABEL_NORMAL"),
 		appearanceData = {
 			shinyStyle = 0,
@@ -2851,14 +2846,17 @@ function ClientCashShopUtils.openBuyCommonUseConfirm(commodityId, buyCount, desc
 	local rewardData = {}
 
 	if commodity then
-		local displayItemId = ClientCashShopUtils.getGenderConvertedItemId(commodity.itemId, displayGender) or commodity.itemId
+		local displayItemId, genderConverted = ClientCashShopUtils.getGenderConvertedItemId(commodity.itemId, displayGender)
 
+		displayItemId = displayItemId or commodity.itemId
 		rewardData = {
 			{
 				displayItemId,
 				(commodity.num or 1) * buyCount,
+				ownNum = 1,
 				hideOwnNum = true,
-				ownNum = 1
+				id = displayItemId,
+				skipConditionConvert = genderConverted == true
 			}
 		}
 	end
@@ -2868,13 +2866,17 @@ function ClientCashShopUtils.openBuyCommonUseConfirm(commodityId, buyCount, desc
 
 		for _, itemInfo in pairs(rewardItems) do
 			local data = {}
-			local displayRewardItemId = ClientCashShopUtils.getGenderConvertedItemId(itemInfo.id, displayGender) or itemInfo.id
+			local displayRewardItemId, genderConverted = ClientCashShopUtils.getGenderConvertedItemId(itemInfo.id, displayGender)
+
+			displayRewardItemId = displayRewardItemId or itemInfo.id
 
 			table.insert(data, displayRewardItemId)
 			table.insert(data, itemInfo.num)
 
 			data.hideOwnNum = true
 			data.ownNum = 1
+			data.id = displayRewardItemId
+			data.skipConditionConvert = genderConverted == true or itemInfo.skipConditionConvert == true
 
 			table.insert(items, data)
 		end
@@ -3099,8 +3101,8 @@ function ClientCashShopUtils.onGiveItemResult(retStatus)
 
 	if retStatus == 0 then
 		facade:sendMsgToUI(MessageName.CASH_SHOP_ON_BUY_ITEM, {
-			success = true,
 			give = true,
+			success = true,
 			commodityId = pending and pending.commodityId,
 			count = pending and pending.count,
 			targetPlayerId = pending and pending.targetPlayerId
@@ -3153,10 +3155,10 @@ function ClientCashShopUtils.isLinkGiftPackTab(tabId)
 	return tabGroup ~= nil and tabGroup.tabId == CashShopConst.CategoryType.GIFTPACK and tabGroup.shopType == 1
 end
 
-function ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId, ignoreTabSwitch)
+function ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId)
 	local groupData = ShopmallLinkGiftGroupData[groupId]
 
-	if not groupData or not pg.me or not ClientCashShopUtils.isLinkGiftPackTab(groupData.tab) or not ignoreTabSwitch and not ClientCashShopUtils.isShopTabGroupEnabled(groupData.tab) then
+	if not groupData or not pg.me or not ClientCashShopUtils.isLinkGiftPackTab(groupData.tab) then
 		return false
 	end
 
@@ -3170,11 +3172,11 @@ function ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId, ignoreTabSwit
 	return TimeUtils.isInRangeTimestamp(startTime, endTime)
 end
 
-function ClientCashShopUtils.getLinkGiftPackGroup(tabId, ignoreTabSwitch)
+function ClientCashShopUtils.getLinkGiftPackGroup(tabId)
 	local groupId
 
 	for id, groupData in pairs(ShopmallLinkGiftGroupData) do
-		if groupData.tab == tabId and ClientCashShopUtils.isLinkGiftPackGroupAvailable(id, ignoreTabSwitch) and (not groupId or id < groupId) then
+		if groupData.tab == tabId and ClientCashShopUtils.isLinkGiftPackGroupAvailable(id) and (not groupId or id < groupId) then
 			groupId = id
 		end
 	end

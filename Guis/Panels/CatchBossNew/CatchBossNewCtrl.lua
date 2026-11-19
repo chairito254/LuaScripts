@@ -90,6 +90,7 @@ function CatchBossNewCtrl:addListener()
 
 	function self.view.btnDoubleUButton.luaClick()
 		self.view.btnDoubleUButton:OpenTooltipWithUrl(AddressDataConst.UI_TOOLTIP_SKILL_INFO_WITH_TITLE)
+		LuaUIUtils.sendCustomLog("double_award_flow", {})
 	end
 
 	function self.view.btnDoubleUButton.luaRenderTooltip(_, tooltip)
@@ -1006,7 +1007,9 @@ function CatchBossNewCtrl:openMonthCardShop()
 	pg.global.ui:open(UIConst.UI_ID_BP_PERMIT, {
 		hideTabBar = true,
 		tabId = CashShopConst.CardShopType.MonthCard
-	})
+	}, function()
+		LuaUIUtils.sendCustomLog("month_card_interface_flow", {})
+	end)
 end
 
 function CatchBossNewCtrl:closePanel()
@@ -1038,8 +1041,8 @@ function CatchBossNewCtrl:onCancelClick()
 
 		self:doCancelCapture()
 	end, false, nil, nil, nil, {
-		textLocalized = true,
 		hint = true,
+		textLocalized = true,
 		hintDesc = string.format(pg.getGameString("DISABLE_HINT"), 7),
 		hintCb = function(isSelected)
 			hideSevenDays = isSelected

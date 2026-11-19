@@ -36,6 +36,10 @@ function M:shouldBlockLoginClick()
 	return not csSDKManager.HasSdkInitResult()
 end
 
+function M:shouldDeferLoginWatchdog(loginAgent)
+	return loginAgent ~= nil and loginAgent._platformPremiumEligibilityPending == true
+end
+
 function M:refreshLoginButtonInteractable()
 	local button = self and self.view and self.view.button
 

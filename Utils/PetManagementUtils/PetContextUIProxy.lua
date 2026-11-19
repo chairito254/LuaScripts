@@ -108,6 +108,22 @@ return function(PetManagementUtils)
 		return true
 	end
 
+	function PetManagementUtils.onPetIntimacyChanged(info)
+		if not info or info.petId ~= PetManagementUtils.petId or not PetManagementUtils.currentPetInfoData then
+			return
+		end
+
+		PetManagementUtils.currentPetInfoData.fetter = info.intimacy
+
+		local panelInfoUContainer = PetManagementUtils.panelInfoUContainer
+
+		if not panelInfoUContainer or IsNil(panelInfoUContainer) or not panelInfoUContainer:CheckURLLoaded() or not PetManagementUtils.panelInfoUContainerObjectReference then
+			return
+		end
+
+		LuaUIUtils.refreshPetIntimacy(PetManagementUtils.panelInfoUContainerObjectReference, PetManagementUtils.currentPetInfoData, PetManagementUtils.param and PetManagementUtils.param.closePetInfoPopup)
+	end
+
 	function PetManagementUtils.initMsg(ctrl)
 		if not ctrl.messages then
 			ctrl.messages = {}
@@ -126,6 +142,10 @@ return function(PetManagementUtils)
 
 				PetManagementUtils._refreshPetName(name)
 			end
+		end
+
+		function ctrl:onPetIntimacyChanged(info)
+			PetManagementUtils.onPetIntimacyChanged(info)
 		end
 
 		function ctrl:onBoxNameChanged(info)
@@ -196,6 +216,10 @@ return function(PetManagementUtils)
 		}
 		ctrl.messages[MessageName.PET_CUSTOM_NAME_CHANGED] = {
 			"onPetCustomNameChanged",
+			true
+		}
+		ctrl.messages[MessageName.PET_INTIMACY_CHANGED] = {
+			"onPetIntimacyChanged",
 			true
 		}
 		ctrl.messages[MessageName.ON_BOX_NAME_CHANGE] = {

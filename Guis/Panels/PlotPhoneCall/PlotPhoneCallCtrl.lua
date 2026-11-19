@@ -181,4 +181,8 @@ function PlotPhoneCallCtrl:startPlayVideo()
 	self.view.playBtn:SetActiveFastest(false)
 end
 
+function PlotPhoneCallCtrl:checkUIShowVirtualMouseCursor()
+	return false
+end
+
 return PlotPhoneCallCtrl

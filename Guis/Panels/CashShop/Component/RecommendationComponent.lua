@@ -917,7 +917,7 @@ function RecommendationComponent:_isSortableRecommendCommodity(entry)
 		return false
 	end
 
-	return entry.commodityId ~= nil
+	return true
 end
 
 function RecommendationComponent:_sortRecommendationListByCommodityState(list)

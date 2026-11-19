@@ -6,6 +6,7 @@ local Bitset = require("Common.Bitset")
 local UIModel = require("Guis.UIModel")
 local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
+local ClientCache = require("Entities.SpaceEntities.ClientCache")
 local RedDotConst = require("Const.RedDotConst")
 local ItemData = require("Data.item_data")
 local DropData = require("Data.drop_data")
@@ -214,12 +215,19 @@ end
 
 function QuestCourseModel:redDot_SetCourseGradeRead(grade)
 	local courseList = GuideCourseInfoData[grade] or {}
+	local hasNewCourse = false
 
 	for _, courseId in ipairs(courseList) do
 		if self:redDot_IsCourseNew(courseId) then
 			self:redDot_SetCourseRead(courseId)
 			pg.global.refreshRedDotState(self:redDot_GetCoursePath(grade, courseId))
+
+			hasNewCourse = true
 		end
+	end
+
+	if hasNewCourse then
+		ClientCache.flush(pg.me, true)
 	end
 
 	pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.QUEST_COURSE_GRADE, grade))

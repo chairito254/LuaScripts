@@ -4,7 +4,7 @@ local PlayerHeadIconData = require("Data.player_head_icon_data")
 local PlayerHeadFrameData = require("Data.player_head_frame_data")
 
 return function(LuaUIUtils)
-	function LuaUIUtils.renderPlayerAvatarImages(widget, data, forceVisibility)
+	function LuaUIUtils.renderPlayerAvatarImages(widget, data, forceVisibility, isOnline)
 		local objectReference = widget:GetComponent("ObjectReference")
 
 		if not objectReference then
@@ -18,7 +18,7 @@ return function(LuaUIUtils)
 		local avatarFrameUImage = objectReference:GetRefValue("avatarFrameUImage")
 		local headFrameUContainer = objectReference:GetRefValue("headFramUContainer")
 		local avatarIconData = PlayerHeadIconData[data.avatarIconId or 1]
-		local avatarFrameData = PlayerHeadFrameData[data.avatarFrameIconId or 1]
+		local avatarFrameData = PlayerHeadFrameData[data.avatarFrameIconId] or PlayerHeadFrameData[1]
 		local showAvatar = data.showAvatar ~= false
 		local showAvatarFrame = data.showAvatarFrame ~= false
 
@@ -43,11 +43,24 @@ return function(LuaUIUtils)
 				local frameUrl = avatarFrameData.res
 
 				if not headFrameUContainer:CheckURLLoaded(frameUrl) then
-					headFrameUContainer:SetUrlWithCallback(frameUrl, function(content)
-						if content and not IsNil(content) and headFrameUContainer.url == frameUrl then
+					local function applyDynamicHeadFrame(content)
+						local isValidContent = content ~= nil and not IsNil(content) and headFrameUContainer.url == frameUrl
+
+						if isValidContent then
 							content:SetActive(true)
+							LuaUIUtils.setDynamicHeadFrameGray(content, isOnline == false)
 						end
-					end)
+					end
+
+					headFrameUContainer:SetUrlWithCallback(frameUrl, applyDynamicHeadFrame)
+				else
+					local content = headFrameUContainer.content
+					local isValidContent = content ~= nil and not IsNil(content) and headFrameUContainer.url == frameUrl
+
+					if isValidContent then
+						content:SetActive(true)
+						LuaUIUtils.setDynamicHeadFrameGray(content, isOnline == false)
+					end
 				end
 			end
 		else
@@ -60,6 +73,18 @@ return function(LuaUIUtils)
 				avatarFrameUImage.url = avatarFrameData.res
 
 				avatarFrameUImage:SetActive(showAvatarFrame)
+			end
+		end
+	end
+
+	function LuaUIUtils.setDynamicHeadFrameGray(headFrameWidget, isGray)
+		local images = headFrameWidget.transform:GetComponentsInChildren(typeof(CS.XGUI.UImage), true)
+
+		for i = 0, images.Length - 1 do
+			local image = images[i]
+
+			if not IsNil(image) then
+				image.grayed = isGray
 			end
 		end
 	end

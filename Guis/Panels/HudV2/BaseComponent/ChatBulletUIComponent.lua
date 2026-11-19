@@ -78,6 +78,12 @@ function ChatBulletUIComponent:_tryPlayNextChatMessage()
 	self:tryCloseWhenQueueEmpty()
 end
 
+function ChatBulletUIComponent:tryCloseWhenQueueEmpty()
+	if #self._chatMsgQueue == 0 and not self._isPlayingChatMsg and self._activeChatMessageCount == 0 then
+		self:tryCloseComponent()
+	end
+end
+
 function ChatBulletUIComponent:_playChatMessage(msg)
 	local chatMessageId = msg.chatMessageId
 	local playerId = msg.messageData.playerId
@@ -137,9 +143,11 @@ function ChatBulletUIComponent:_playChatMessage(msg)
 
 			if playerInfo then
 				local displayName = LuaUIUtils.getPlayerDisplayName(playerId, playerInfo.playerName, true)
-				local prefix = not string.isNilOrEmpty(displayName) and displayName .. ": " or ""
+				local channelName = pg.game.chat:getNormalChannelName(msg.messageData.channelType, msg.messageData.channelId)
+				local prefix = not string.isNilOrEmpty(displayName) and pg.getFormatText(pg.getGameString("CHAT_BULLET_NAME"), channelName, displayName) or ""
 
 				LuaUIUtils.renderPlayerAvatarButton(avatarUButton, {
+					showTeamInfo = true,
 					playerId = playerId,
 					playerInfo = playerInfo
 				})

@@ -1368,9 +1368,7 @@ end
 
 function ClientUtils.showNetworkForbid()
 	pg.global.ui.loadProgress:hide()
-	ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), pg.getGameString("DISCONNECT_SERVER_CLOSED_TIPS"), function()
-		ClientUtils.backToHome()
-	end, true)
+	ClientUtils.backToHome()
 end
 
 function ClientUtils.showKicked()
@@ -1667,8 +1665,6 @@ function ClientUtils.connectMsGate()
 			ClientRepo.loginAgent:recordLoginFailure("ms_gate_server_group_empty")
 		end
 
-		ClientUtils.showBubbleMessageRaw(pg.getGameString("SERVER_LIST_EMPTY"), 3)
-
 		return
 	end
 
@@ -1798,7 +1794,6 @@ local function continueBackToHome(keepSdkLogin)
 	mapFogManager:Clear()
 	pg.game.chat:backToHome()
 	pg.game.weather:backToHome()
-	pg.global.ui.hudV2:backToHome()
 	pg.global.ui.tips:backToHome()
 	pg.global.ui.announcement:backToHome()
 	pg.game.avatar:backToHome()
@@ -1839,6 +1834,12 @@ local function finishInnerBackToHome()
 	end
 
 	innerBackToHomeInProgress = nil
+
+	local hudV2 = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_HUD_V2)
+
+	if hudV2 then
+		hudV2:backToHome()
+	end
 
 	ClientUtils.destroyAll()
 
@@ -2092,10 +2093,10 @@ end
 
 function ClientUtils.AddBuff(id)
 	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "addBuff", {
-		buffLv = "1",
 		duration = 10,
-		tgtId = 0,
 		srcId = "1",
+		buffLv = "1",
+		tgtId = 0,
 		buffId = id
 	})
 end
@@ -2452,10 +2453,10 @@ local harmonyPCHiddenSettingFuncTypes
 
 if UNITY_OPENHARMONY then
 	harmonyPCHiddenSettingFuncTypes = {
+		frameGeneration = true,
 		vSync = true,
 		setResolution = true,
-		setScreenMode = true,
-		frameGeneration = true
+		setScreenMode = true
 	}
 end
 
@@ -2487,6 +2488,7 @@ end
 function ClientUtils.checkIsOpenToCurPlatform(tipInfo)
 	if tipInfo.realPlatform ~= nil then
 		local curRealPlatform = ClientUtils.getRealPlatformId()
+		local isXboxPC = pg.global.platform:isXboxPC()
 		local matched = false
 
 		if type(tipInfo.realPlatform) == "table" or type(tipInfo.realPlatform) == "userdata" then
@@ -2496,9 +2498,19 @@ function ClientUtils.checkIsOpenToCurPlatform(tipInfo)
 
 					break
 				end
+
+				if isXboxPC and (openPlatform == ClientConst.RealPlatform.PC or openPlatform == ClientConst.RealPlatform.Console) then
+					matched = true
+
+					break
+				end
 			end
 		else
 			matched = tipInfo.realPlatform == curRealPlatform
+
+			if isXboxPC and (tipInfo.realPlatform == ClientConst.RealPlatform.PC or tipInfo.realPlatform == ClientConst.RealPlatform.Console) then
+				matched = true
+			end
 		end
 
 		if not matched then
@@ -3152,6 +3164,10 @@ function ClientUtils.shouldPlayWorldRaceTrackShowcase()
 	local space = pg.space
 
 	if not space or not space.isRacingDungeon or not space:isRacingDungeon() then
+		return false
+	end
+
+	if pg.me and space:isSingleRacingDungeon() and space.racingRetryUid == pg.me.uid then
 		return false
 	end
 

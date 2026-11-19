@@ -10,6 +10,9 @@ local ComposeData = require("Data.home_handbook_ornament_set_data")
 local ComposeFurnitureData = require("Data.compose_furniture_data")
 local GeneralItemData = require("Data.item_data")
 local HomeObjectData = require("Data.home_object_data")
+local HomelandFormulaData = require("Data.homeland_formula_data")
+local ItemShopData = require("Data.item_shop_data")
+local ShopCommodityData = require("Data.shop_commodity_data")
 local CategoryDetailData = require("Data.home_handbook_category_detail")
 local SeasonData = require("Data.home_handbook_season_data")
 local SeasonUiData = require("Data.home_handbook_season_ui_data")
@@ -45,6 +48,79 @@ function HomeBookDataUtils.isEntryAvailable(id, sourceType)
 	end
 
 	return true
+end
+
+function HomeBookDataUtils.getFormulaId(entry)
+	local itemConfig = GeneralItemData[entry.id]
+
+	if not itemConfig then
+		return nil
+	end
+
+	if HomelandFormulaData[itemConfig.fomulaId] then
+		return itemConfig.fomulaId
+	end
+
+	if HomelandFormulaData[entry.formulaId] then
+		return entry.formulaId
+	end
+
+	if HomelandFormulaData[entry.id] then
+		return entry.id
+	end
+end
+
+function HomeBookDataUtils.getSeedCommodityConfig(itemId)
+	for _, commodityId in ipairs(ItemShopData[itemId] or EMPTY_TABLE) do
+		local commodity = ShopCommodityData[commodityId]
+
+		if commodity then
+			return commodity
+		end
+	end
+end
+
+function HomeBookDataUtils.isEntryReleased(id, sourceType)
+	local startTime
+
+	if sourceType == "furniture" then
+		local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
+
+		return ClientHomelandUtils.getFurnitureReleaseState(id).isReleased
+	elseif sourceType == "compose" then
+		local config = ComposeFurnitureData[id]
+
+		if not config or not config.timeRefId or config.timeRefId == 0 then
+			return true
+		end
+
+		startTime = Utils.getConfigTimeOfAreaByData(nil, config.timeRefId)
+	else
+		local entry = HomeBookDataUtils.getEntity(id)
+
+		if entry.secondType == 1003 then
+			local commodity = HomeBookDataUtils.getSeedCommodityConfig(id)
+
+			if not commodity or not commodity.startTime and (not commodity.startTimeRefId or commodity.startTimeRefId == 0) then
+				return true
+			end
+
+			startTime = Utils.getConfigTimeOfAreaByData(commodity.startTime, commodity.startTimeRefId)
+		else
+			local formulaId = HomeBookDataUtils.getFormulaId(entry)
+			local formula = HomelandFormulaData[formulaId]
+
+			if not formula or not formula.timePeriodId or formula.timePeriodId == 0 then
+				return true
+			end
+
+			local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+
+			startTime = HomeLandUtils.getHomelandFormulaValidTimeRange(formulaId)
+		end
+	end
+
+	return startTime ~= nil and startTime <= Time.getSecond()
 end
 
 function HomeBookDataUtils._sortedConfigList(data)
@@ -308,7 +384,15 @@ function HomeBookDataUtils.getCategoryDetail(level, categoryId)
 end
 
 function HomeBookDataUtils.getFirstCategoryTotal(firstType)
-	return #HomeBookDataUtils.getEntriesByFirstType(firstType)
+	local total = 0
+
+	for _, entry in ipairs(HomeBookDataUtils.getEntriesByFirstType(firstType)) do
+		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+			total = total + 1
+		end
+	end
+
+	return total
 end
 
 function HomeBookDataUtils.getSeasonIds()
@@ -353,7 +437,9 @@ function HomeBookDataUtils.getSeasonEntryIds(seasonId)
 
 	for _, module in ipairs(HomeBookDataUtils.getCategorySeason(seasonId)) do
 		for _, itemId in ipairs(module.config.moduleData or EMPTY_TABLE) do
-			if not idSet[itemId] and HomeBookDataUtils.getEntity(itemId) then
+			local entry = HomeBookDataUtils.getEntity(itemId)
+
+			if not idSet[itemId] and entry and HomeBookDataUtils.isEntryReleased(itemId, entry.sourceType) then
 				idSet[itemId] = true
 				entryIds[#entryIds + 1] = itemId
 			end

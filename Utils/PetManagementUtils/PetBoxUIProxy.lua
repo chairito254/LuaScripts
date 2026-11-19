@@ -1397,16 +1397,16 @@ return function(PetManagementUtils)
 		if hasTargetBox then
 			if petCount <= targetEmpty then
 				return {
-					needConfirm = false,
 					showTargetOnly = true,
 					allowOverflow = false,
+					needConfirm = false,
 					fitCount = petCount
 				}
 			end
 
 			return {
-				needConfirm = true,
 				showTargetOnly = true,
+				needConfirm = true,
 				targetCount = targetEmpty,
 				overflowCount = math.min(petCount, totalEmpty)
 			}
@@ -1414,17 +1414,17 @@ return function(PetManagementUtils)
 
 		if petCount <= totalEmpty then
 			return {
-				needConfirm = false,
 				showTargetOnly = false,
 				allowOverflow = true,
+				needConfirm = false,
 				fitCount = petCount
 			}
 		end
 
 		return {
-			needConfirm = true,
 			showTargetOnly = false,
 			targetCount = 0,
+			needConfirm = true,
 			overflowCount = math.min(petCount, totalEmpty)
 		}
 	end
@@ -1466,6 +1466,9 @@ return function(PetManagementUtils)
 			extraInfo.nextBtnDesc = pg.getGameString(text.OVERFLOW_CANCEL)
 			extraInfo.cancelType = UIConst.MENU_EXIT_BTN_TYPE.Unknown
 			extraInfo.nextBtnType = UIConst.MENU_EXIT_BTN_TYPE.Cancel
+			extraInfo.nextBtnKey = Const.ExitButtonType.CONTINUE
+			extraInfo.cancelBtnKey = Const.ExitButtonType.TEMPORARY_EXIT
+			extraInfo.escToNext = true
 
 			pg.global.showConfirmMsgRaw(title, pg.getGameString(text.OVERFLOW_DESC), callbacks.onOverflow, nil, callbacks.onTargetOnly, true, callbacks.onCancel, extraInfo)
 

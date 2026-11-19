@@ -7,6 +7,7 @@ local ClientConst = require("Const.ClientConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Utils = require("Common.Utils.Utils")
 local WorldRacingPropData = require("Data.world_racing_prop_data")
+local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 local WorldRacingPropDetailsCtrl = Class.LightClass("WorldRacingPropDetailsCtrl", UICtrl)
 local TITLE_TEXT_KEY = "OPEN_WORLD_RACING_TRACK_ITEM_POOL"
 local VIDEO_LOAD_TIMEOUT = 10
@@ -22,6 +23,14 @@ function WorldRacingPropDetailsCtrl:onOpen(info)
 	self:stopVideo()
 
 	self.selectedProp = nil
+	self.mode = info and info.mode
+
+	if self.mode ~= WorldRaceDungeonConst.MODE.SINGLE and self.mode ~= WorldRaceDungeonConst.MODE.MULTI then
+		logger:error("onOpen: invalid mode=%s, expected single or multi race mode", tostring(self.mode))
+		self:dismiss()
+
+		return
+	end
 
 	if not self:refreshPropData() then
 		self:dismiss()
@@ -60,15 +69,39 @@ function WorldRacingPropDetailsCtrl:refreshPropData()
 			return false
 		end
 
-		self.propList[#self.propList + 1] = {
-			propId = propId,
-			config = config,
-			videoUrl = self:getPropVideoUrl(config[videoField])
-		}
+		local showRaceMode = config.showRaceMode
+
+		if not showRaceMode or #showRaceMode == 0 then
+			logger:error("world_racing_prop_data: invalid config, propId=%s, field=showRaceMode, expected non-empty race mode list", tostring(propId))
+
+			return false
+		end
+
+		local showProp = false
+
+		for index, mode in ipairs(showRaceMode) do
+			if mode ~= WorldRaceDungeonConst.MODE.SINGLE and mode ~= WorldRaceDungeonConst.MODE.MULTI then
+				logger:error("world_racing_prop_data: invalid config, propId=%s, field=showRaceMode[%s], invalid mode=%s", tostring(propId), tostring(index), tostring(mode))
+
+				return false
+			end
+
+			if mode == self.mode then
+				showProp = true
+			end
+		end
+
+		if showProp then
+			self.propList[#self.propList + 1] = {
+				propId = propId,
+				config = config,
+				videoUrl = self:getPropVideoUrl(config[videoField])
+			}
+		end
 	end
 
 	if #self.propList == 0 then
-		logger:error("world_racing_prop_data: 大世界竞速_道具表 has no exported props")
+		logger:error("world_racing_prop_data: no props configured for mode=%s, field=showRaceMode", tostring(self.mode))
 
 		return false
 	end
@@ -125,6 +158,7 @@ function WorldRacingPropDetailsCtrl:selectProp(data)
 	self.view.propListUList:RefreshList()
 	self:refreshPropDetails()
 	self:startVideo()
+	self:refreshConsoleBarState()
 end
 
 function WorldRacingPropDetailsCtrl:refreshPropDetails()
@@ -255,6 +289,18 @@ end
 function WorldRacingPropDetailsCtrl:onDestroy()
 	self:stopVideo()
 	UICtrl.onDestroy(self)
+end
+
+function WorldRacingPropDetailsCtrl:refreshConsoleBarState()
+	if not pg.game.input:isUsingGamepad() then
+		return
+	end
+
+	if self.view.descUScrollRect then
+		local scrollbar = self.view.descUScrollRect.gameObject.transform:GetComponentInChildren(typeof(CS.XGUI.UScrollbar))
+
+		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("UI_WorldRacingPropDetails_Scroll", scrollbar and scrollbar.renderOpacity > 0)
+	end
 end
 
 return WorldRacingPropDetailsCtrl

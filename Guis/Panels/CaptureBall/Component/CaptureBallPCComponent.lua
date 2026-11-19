@@ -399,7 +399,7 @@ end
 function CaptureBallPCComponent:handleContinuousCatchAction(isStart)
 	local controller = pg.game.controller
 
-	if controller ~= nil then
+	if controller and controller.onHandleContinuousThrow then
 		controller:onHandleContinuousThrow(isStart)
 	end
 end
@@ -407,7 +407,7 @@ end
 function CaptureBallPCComponent:_stopContinuousThrowInput()
 	local controller = pg.game.controller
 
-	if controller ~= nil then
+	if controller and controller.onHandleContinuousThrow then
 		controller:onHandleContinuousThrow(false)
 	end
 end

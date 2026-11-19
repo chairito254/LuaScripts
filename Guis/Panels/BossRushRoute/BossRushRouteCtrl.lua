@@ -53,15 +53,15 @@ function BossRushRouteCtrl:addListener()
 
 	function self.view.btnBuff1UButton.luaClick()
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
-			isShow = true,
-			tab = 0
+			tab = 0,
+			isShow = true
 		})
 	end
 
 	function self.view.btnBuff2UButton.luaClick()
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
-			isShow = true,
-			tab = 1
+			tab = 1,
+			isShow = true
 		})
 	end
 
@@ -79,16 +79,6 @@ function BossRushRouteCtrl:initUI()
 		BossRushUtils.renderBuffItem(button, index, data)
 	end
 
-	LuaUIUtils.setKeyList(self.view.keyListUList, {
-		{
-			path = "Raw/GamepadButtonWest",
-			label = pg.getGameString("CONSOLE_BAR_BUFF")
-		},
-		{
-			path = "Raw/GamepadButtonEast",
-			label = pg.getGameString("CONSOLE_BAR_LEAVE")
-		}
-	})
 	self.view.buff1UList:SetList(BossRushUtils.getSelectBatBuffs())
 
 	local isBattleLevel = table.contains(Const.BossRushBattlePlace, BossRushUtils.getCurBossRushPlace())

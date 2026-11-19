@@ -21,7 +21,6 @@ function GuidePanelView:registerObjects()
 	self.blackMaskBtn = objectReference:GetRefValue("blackMaskBtn")
 	self.guideVXRoot = objectReference:GetRefValue("guideVXRoot")
 	self.skipNode = objectReference:GetRefValue("skipNode")
-	self.inferiorNode = objectReference:GetRefValue("inferiorNode")
 end
 
 function GuidePanelView:initView()

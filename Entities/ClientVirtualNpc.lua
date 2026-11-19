@@ -182,6 +182,7 @@ function ClientVirtualNpc:refreshAppearance()
 
 	local configData = self:getConfigData()
 	local modelView = self.eModel.modelModelView
+	local bodySize = 1
 	local extraData = ClientModelUtils.getModelExtraInfo(configData, 0)
 
 	ClientModelUtils.applyModelAppearance(modelView.modelInfo, configData, extraData)
@@ -202,6 +203,8 @@ function ClientVirtualNpc:refreshAppearance()
 			if presetKey then
 				modelView.modelInfo:ParseAvatarRuntimeData(presetKey)
 				modelView.modelInfo:ParseToModelInfo()
+
+				bodySize = modelView.modelInfo:GetBodySize()
 			end
 		end
 	else
@@ -210,6 +213,7 @@ function ClientVirtualNpc:refreshAppearance()
 		ClientModelUtils.applyModelAppearance(modelView.modelInfo, configData, extraData)
 	end
 
+	self:setModelScale(ClientConst.MODEL_SCALE_KEY.AVATAR, bodySize)
 	modelView:RefreshModels()
 end
 

@@ -11,11 +11,21 @@ local RedDotConst = require("Const.RedDotConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local HomeFoodItemData = require("Data.homeland_food_item")
 local HomelandConfigData = require("Data.homeland_config_data")
+local HomeSeasonBuffData = require("Data.home_season_buff_data")
 local Const = require("Common.Const.Const")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+local MessageName = require("Const.MessageName")
 local UIComponent = require("Guis.Helper.UIComponent")
 local HomelandFoodComponent = Class.LightClass("HomelandFoodComponent", UIComponent)
 local MAX_SLOT_COUNT = 3
+local HOME_SEASON_ENERGY_EFFECT_TYPE = 1
+
+HomelandFoodComponent.messages = {
+	[MessageName.HOME_SEASON_BUFF_CHANGE] = {
+		"onHomeSeasonBuffChange",
+		true
+	}
+}
 
 function HomelandFoodComponent:findObjects()
 	return
@@ -59,6 +69,10 @@ function HomelandFoodComponent:onContentLoaded()
 	self.btnAddUButton = objectReference:GetRefValue("btnAddUButton")
 	self.txtNumUSDFText = objectReference:GetRefValue("txtNumUSDFText")
 	self.timeUComponent = objectReference:GetRefValue("timeUComponent")
+
+	local titleTrans = self.timeUComponent.transform:Find("LayoutTitle/TxtTitle")
+
+	self.txtEstimateTitleUSDFText = titleTrans and titleTrans:GetComponent("USDFText") or nil
 
 	function self.foodListUList.luaRenderItem(button, idx, data)
 		self:renderFoodList(button, idx, data)
@@ -174,8 +188,8 @@ function HomelandFoodComponent:renderFoodList(button, idx, data)
 			local maxNum = self:getCanAddNum(data.id, data.count)
 
 			pg.global.ui.commonItemTip:open({
-				fromParamCount = true,
 				inHome = true,
+				fromParamCount = true,
 				id = data.id,
 				num = data.count,
 				maxNum = maxNum,
@@ -212,8 +226,8 @@ function HomelandFoodComponent:refreshItemTip()
 
 		local maxNum = self:getCanAddNum(self.itemId, ownCount)
 		local tipData = {
-			fromParamCount = true,
 			inHome = true,
+			fromParamCount = true,
 			id = self.itemId,
 			itemId = self.itemId,
 			num = ownCount,
@@ -272,23 +286,80 @@ function HomelandFoodComponent:onDestroy()
 	UIComponent.onDestroy(self)
 end
 
+function HomelandFoodComponent:onHomeSeasonBuffChange()
+	self:refreshFoodBandInfo()
+end
+
+function HomelandFoodComponent:isFoodEnergyFree(space)
+	if not space then
+		return false
+	end
+
+	if not space.isSelfHomeland or not space:isSelfHomeland() then
+		return false
+	end
+
+	local player = pg.me
+	local stateMap = player and player.homeSeasonBuffStateMap
+
+	if not stateMap then
+		return false
+	end
+
+	local now = Time.secondCache
+	local reduction = 0
+
+	for buffId, state in pairs(stateMap) do
+		local row = HomeSeasonBuffData[buffId]
+
+		if row and row.effectType == HOME_SEASON_ENERGY_EFFECT_TYPE and now < state.buffTime and (state.effectCountLimit <= 0 or state.effectCount < state.effectCountLimit) then
+			reduction = math.max(reduction, state.buffValue or 0)
+		end
+	end
+
+	return reduction >= 100
+end
+
+function HomelandFoodComponent:refreshEstimateTimeDisplay(energyFree)
+	local title = self.txtEstimateTitleUSDFText
+
+	if not title or self._showNoEnergyCostText == energyFree then
+		return
+	end
+
+	self._showNoEnergyCostText = energyFree
+
+	if energyFree then
+		ClientTextUtils.setText(title, pg.getGameString("HOME_FOOD_NO_ENERGY_COST"))
+	end
+end
+
 function HomelandFoodComponent:refreshFoodBandInfo()
+	if not self.timeUComponent then
+		return
+	end
+
 	local foodSlotList = pg.space.homeFoodSlotList
 	local space = pg.space
-	local speed = foodSlotList:_calcFoodCostSpeed(space)
+	local energyFree = self:isFoodEnergyFree(space)
+	local speed = foodSlotList:_calcFoodConsumeSpeed(space)
+
+	if energyFree then
+		speed = 0
+	end
 
 	self.txtCostTimeUSDFText.text = speed
 	self.txtFoodTotalUSDFText.text = foodSlotList:getTotalFood(space)
 
-	local isWorking = foodSlotList:isWorking(space)
+	local hasFood = energyFree or space:checkHomePetHasFood()
+	local isConsuming = foodSlotList:isWorking(space) and foodSlotList:getCurSpeed(space) > 0 and speed > 0
 
 	self:clearTotalFoodTimer()
+	self:refreshEstimateTimeDisplay(energyFree)
+	self.timeUComponent:TryChangePage("Empty", hasFood and 0 or 1)
+	self.countDownUCountDown.gameObject:SetActiveEx(isConsuming)
 
-	if not isWorking then
-		self.timeUComponent:TryChangePage("Empty", 1)
-	else
-		self.timeUComponent:TryChangePage("Empty", 0)
-
+	if isConsuming then
 		local remainTime = foodSlotList:getEstimatedEndTs(space) - Time.secondCache
 
 		if remainTime < Const.SECONDS_ONE_DAY then
@@ -306,7 +377,7 @@ function HomelandFoodComponent:refreshFoodBandInfo()
 
 	local hasPet = space and HomeLandUtils.getPetCurCount(space) > 0
 
-	pg.global.setRedDot(RedDotConst.RedDotPath.HOMELAND_FOOD_MANGE, self.timeUComponent, hasPet and not isWorking, RedDotConst.RedDotStyle.POINT)
+	pg.global.setRedDot(RedDotConst.RedDotPath.HOMELAND_FOOD_MANGE, self.timeUComponent, hasPet and not hasFood, RedDotConst.RedDotStyle.POINT)
 end
 
 function HomelandFoodComponent:clearTotalFoodTimer()

@@ -88,6 +88,10 @@ function ClientActionStateComponent:playActionStateAnim(oldv, newv, targetEnt, i
 		end
 	elseif newv == Const.PlayerActionState.FuncMenu then
 		if not isControllingPet then
+			if targetEnt == pg.me then
+				return
+			end
+
 			startAnimList = not pg.me:getCurrentPlayableState(PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY) and {
 				PlayableConst.MainMenu_Idle_Start,
 				PlayableConst.MainMenu_Idle_Loop

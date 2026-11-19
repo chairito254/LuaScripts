@@ -15,8 +15,6 @@ local ClientUtils = require("Utils.ClientUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local Utils = require("Common.Utils.Utils")
-local PetRenameValidator = require("Utils.PetRenameValidator")
-local NoticeDef = require("Common.NoticeDef")
 
 function TrainingComponent:findObjects()
 	self.objectReference = self.view.talentUComponent.transform:GetComponent("ObjectReference")
@@ -46,6 +44,10 @@ function TrainingComponent:findObjects()
 	self.petElementUList = objectReference:GetRefValue("petElementUList")
 	self.numCPUText = objectReference:GetRefValue("numCPUText")
 	self.btnRenameUButton = objectReference:GetRefValue("btnRenameUButton")
+	self.btnRenameUButton.luaClick = nil
+
+	self.btnRenameUButton:SetActive(false)
+
 	self.btnFavoriteUButton = objectReference:GetRefValue("btnFavoriteUButton")
 	self.numLevelUText = objectReference:GetRefValue("numLevelUText")
 	self.expSlider = objectReference:GetRefValue("expSlider")
@@ -91,10 +93,6 @@ function TrainingComponent:initView()
 
 	function self.btnFavoriteUButton.luaClick()
 		self:onClickFavoriteBtn()
-	end
-
-	function self.btnRenameUButton.luaClick()
-		self:showRename()
 	end
 
 	function self.btnDevelopUButton.luaClick()
@@ -204,29 +202,6 @@ end
 
 function TrainingComponent:onClickFavoriteBtn()
 	PetManagementUtils.setRenderFavoriteToolTips(self.btnFavoriteUButton, self.petId)
-end
-
-function TrainingComponent:showRename()
-	if not PetRenameValidator.canRenamePet() then
-		pg.global.showBubbleMessage(NoticeDef.FORBID_CHANGE_PET_NAME)
-
-		return
-	end
-
-	local title = pg.getGameString("RENAME_TIPS_PET")
-	local id = self.petId
-	local text = pg.getLocalizationText(self.model:getPetName(id))
-
-	pg.global.ui.tips:setIsModel(true)
-	pg.global.ui.tips:showCommonInput(title, function(newName)
-		pg.me:serverMsg("RPC_CS_CustomPetName", id, newName)
-		pg.global.ui.tips:setIsModel(false)
-	end, function()
-		pg.global.ui.tips:setIsModel(false)
-	end, {
-		characterLimit = 14,
-		text = text or ""
-	})
 end
 
 function TrainingComponent:resetFavouriteBtnState(petInfo)

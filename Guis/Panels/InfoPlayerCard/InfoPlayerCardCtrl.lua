@@ -33,13 +33,13 @@ local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
 local RAINBOW_COLLECTION_ID = 4
 local ICON_TYPE_BY_RESPONSE_FUNC = {
+	addFriend = 1,
 	openFriendTree = 1,
-	profilePage = 1,
-	addFriend = 1
+	profilePage = 1
 }
 local TEAM_FOLLOW_ICON_CONFIG_KEY_BY_RESPONSE_FUNC = {
-	joinTeamFollow = "JOIN_TEAM_FOLLOW",
-	inviteTeamFollow = "INVITE_TEAM_FOLLOW"
+	inviteTeamFollow = "INVITE_TEAM_FOLLOW",
+	joinTeamFollow = "JOIN_TEAM_FOLLOW"
 }
 
 InfoPlayerCardCtrl.messages = {
@@ -347,10 +347,10 @@ end
 
 function InfoPlayerCardCtrl:setPlayerBaseInfo()
 	local data = {
+		isLock = false,
 		showAvatarFrame = true,
 		showAvatar = true,
 		isEquip = false,
-		isLock = false,
 		avatarIconId = self.playerInfo.headIcon,
 		avatarFrameIconId = self.playerInfo.headFrame
 	}
@@ -620,7 +620,7 @@ function InfoPlayerCardCtrl:refreshOnlyFaceToFaceState(button, data)
 	local isActive = self:isTargetInFaceToFaceRange()
 	local state = isActive and 1 or 0
 
-	state = isActive and data.overrideState or state
+	state = data.overrideState or state
 
 	button:TryChangePage("State", state)
 

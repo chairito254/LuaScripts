@@ -89,7 +89,7 @@ function TransferEggItem:renderItem(button, data)
 		ClientTextUtils.setText(txtDesc, data.desc)
 	end
 
-	pg.game.audio:triggerEvent("SFX_UI_TransferEgg_A1Tips")
+	pg.game.audio:triggerEvent(data.audioEvent or "SFX_UI_TransferEgg_A1Tips")
 end
 
 function TransferEggItem:onSceneUnload()

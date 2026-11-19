@@ -257,7 +257,7 @@ function TeamInviteItem:renderTeamInvite(button, index, data)
 		self:refreshKeyList(listKeyUList, data)
 	end
 
-	local playerName = LuaUIUtils.getPlayerDisplayName(data.playerId, data.playerInfo.playerName, true)
+	local playerName = LuaUIUtils.getPlayerDisplayName(data.playerId, data.playerInfo.playerName)
 	local _h = TeamInviteItem._platformHooks
 
 	playerName = _h and _h.renderTeamInvite and _h.renderTeamInvite(self, button, index, data, playerName) or playerName

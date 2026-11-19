@@ -193,7 +193,7 @@ function IPetMoveComponent:petTeleportToTarget(targetActorId, targetDistance, ma
 end
 
 function IPetMoveComponent:letGoMoveFear__resetState(resetStateType)
-	self.moveAbility:resetMoveToPos()
+	self.moveAbility:resetMoveToPos(resetStateType)
 
 	if self.x_letGoMoveFear_pos then
 		VectorPool.returnVector(self.x_letGoMoveFear_pos)

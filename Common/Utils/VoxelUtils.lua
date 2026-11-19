@@ -10,19 +10,19 @@ local CheckShape, CountShape
 local Vector3 = Vector3
 local CannotStandOnVoxelMaterialDef = VoxelConst.CannotStandOnVoxelMaterialDef
 local VoxelNavParam = {
-	startSearchUpRange = 10,
-	characterHeight = 1,
-	jumpHeight = 10,
-	climbHeight = 10,
-	max_depth = 10,
-	maxSearchCount = 30,
 	ignoreEndCheck = 1,
 	characterSize = 1,
 	swimType = 0,
 	waterStandHeight = 10,
 	endSearchDownRange = 10,
 	endSearchUpRange = 10,
-	startSearchDownRange = 10
+	startSearchDownRange = 10,
+	startSearchUpRange = 10,
+	characterHeight = 1,
+	jumpHeight = 10,
+	climbHeight = 10,
+	max_depth = 10,
+	maxSearchCount = 30
 }
 
 function VoxelUtils.doVoxelReact(spaceId, reactionName, shapeKind, shape)
@@ -277,7 +277,7 @@ function VoxelUtils.getGroundHeight(spaceId, pos)
 	for i = #voxelList, 1, -1 do
 		local minLayer, maxLayer, material, state, _ = unpack(voxelList[i])
 
-		if material == VoxelConst.VoxelMaterialDef.Default or material == VoxelConst.VoxelMaterialDef.Ice or bit.band(material, VoxelConst.VoxelMaterialDef.Ground) ~= 0 then
+		if bit.band(material, VoxelConst.VoxelMaterialDef.Water) == 0 then
 			if maxLayer <= pos.y then
 				return pos.y - maxLayer
 			elseif minLayer <= pos.y and maxLayer > pos.y then
@@ -287,6 +287,37 @@ function VoxelUtils.getGroundHeight(spaceId, pos)
 	end
 
 	return 0
+end
+
+function VoxelUtils.getDistanceToTerrain(spaceId, pos)
+	local voxelList = VoxelUtils.getVoxelDataList(spaceId, pos.x, pos.z)
+	local embeddedY, groundY, ceilingY
+
+	for i = 1, #voxelList do
+		local minLayer, maxLayer, material = unpack(voxelList[i])
+
+		if bit.band(material, VoxelConst.VoxelMaterialDef.Water) == 0 then
+			if minLayer <= pos.y and maxLayer >= pos.y then
+				if not embeddedY or embeddedY < maxLayer then
+					embeddedY = maxLayer
+				end
+			elseif maxLayer < pos.y then
+				if not groundY or groundY < maxLayer then
+					groundY = maxLayer
+				end
+			elseif not ceilingY or maxLayer < ceilingY then
+				ceilingY = maxLayer
+			end
+		end
+	end
+
+	local surfaceY = embeddedY or groundY or ceilingY
+
+	if not surfaceY then
+		return nil
+	end
+
+	return pos.y - surfaceY, surfaceY
 end
 
 function VoxelUtils.getGroundPos(spaceId, refPos)

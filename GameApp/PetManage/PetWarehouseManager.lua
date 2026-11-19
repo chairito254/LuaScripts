@@ -134,14 +134,22 @@ function PetWarehouseManager:refresh(reason)
 			self.refreshingSnapshot = false
 
 			self:_clearMovedInPetNewRedDots(previous, snapshot)
-			self.coordinator:onSnapshot(snapshot)
-			self:_notify(reason)
+			self:_dispatchSnapshot(reason, snapshot)
 		end
 
 		reason = self.pendingRefreshReason
 	until reason == nil
 
 	self.refreshingSnapshot = false
+end
+
+function PetWarehouseManager:_dispatchSnapshot(reason, snapshot)
+	self._applyingSnapshot = true
+
+	self.coordinator:onSnapshot(snapshot)
+	self:_notify(reason)
+
+	self._applyingSnapshot = false
 end
 
 function PetWarehouseManager:_clearMovedInPetNewRedDots(previous, current)

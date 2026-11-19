@@ -23,7 +23,6 @@ function BossRushRouteView:findObjects()
 	self.btnBuff2UButton = self.objectReference:GetRefValue("btnBuff2UButton")
 	self.buff2UList = self.objectReference:GetRefValue("buff2UList")
 	self.btnCloseUButton = self.objectReference:GetRefValue("btnCloseUButton")
-	self.keyListUList = self.objectReference:GetRefValue("keyListUList")
 end
 
 function BossRushRouteView:registerObjects()

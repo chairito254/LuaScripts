@@ -3,18 +3,17 @@
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local PhotoOrnamentData = require("Data.photo_ornament_data")
 local ItemData = require("Data.item_data")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local PhotographyAssetRedDotUtils = require("Utils.PhotographyAssetRedDotUtils")
 local RedDotConst = require("Const.RedDotConst")
-local ClientConst = require("Const.ClientConst")
 local StudioFuncOrnamentUIComponent = Class.LightClass("StudioFuncOrnamentUIComponent", UIComponent)
 
 function StudioFuncOrnamentUIComponent:onCtor(info)
 	self.avatarScene = self.ctrl:getAvatarScene()
-	self.previewOrnamentId = nil
 	self.focusedOrnamentId = nil
 	self.focusedOrnamentIndex = nil
 end
@@ -24,6 +23,7 @@ function StudioFuncOrnamentUIComponent:findObjects()
 
 	self.listUList = objectReference:GetRefValue("listUList")
 	self.limitUBaseText = objectReference:GetRefValue("limitUBaseText")
+	self.limitUBaseText.supportRichText = true
 end
 
 function StudioFuncOrnamentUIComponent:initView()
@@ -39,6 +39,7 @@ function StudioFuncOrnamentUIComponent:initView()
 			icon = itemConfig.icon
 		end
 
+		icon = LuaUIUtils.getConditionConvertedImage(icon)
 		self.allOrnaments[#self.allOrnaments + 1] = {
 			id = ornamentId,
 			name = configData.name,
@@ -57,7 +58,10 @@ function StudioFuncOrnamentUIComponent:initView()
 		local itemPath = PhotographyAssetRedDotUtils.getItemPath(PhotographyAssetRedDotUtils.AssetType.Ornament, nil, data.id)
 
 		pg.global.setRedDot(itemPath, button, PhotographyAssetRedDotUtils.isAssetNew(PhotographyAssetRedDotUtils.AssetType.Ornament, data.id), RedDotConst.RedDotStyle.NEW)
-		button:TryChangePage("Lock", isUnlocked and 0 or 1)
+
+		local isPlaced = self.avatarScene:getStudioOrnament(data.id) ~= nil
+
+		button:TryChangePage("Lock", not isUnlocked and 1 or isPlaced and 2 or 0)
 		button:TryChangePage("Quality", data.quality)
 
 		button.skipInListSwitch = not isUnlocked
@@ -96,17 +100,18 @@ function StudioFuncOrnamentUIComponent:getPlacedOrnamentCount()
 		return 0
 	end
 
-	local count = #self.avatarScene:getStudioOrnaments()
-
-	if self.previewOrnamentId and self.avatarScene:getStudioOrnament(self.previewOrnamentId) then
-		count = count - 1
-	end
-
-	return math.max(0, count)
+	return #self.avatarScene:getStudioOrnaments()
 end
 
 function StudioFuncOrnamentUIComponent:refreshLimitText()
-	local text = string.format(pg.getGameString("PHOTO_STUDIO_ORNAMENT_LIMIT"), self:getPlacedOrnamentCount(), self.ornamentLimit)
+	local placedCount = self:getPlacedOrnamentCount()
+	local text = string.format(pg.getGameString("PHOTO_STUDIO_ORNAMENT_LIMIT"), placedCount, self.ornamentLimit)
+
+	if placedCount >= self.ornamentLimit then
+		local countText = string.format("%s/%s", placedCount, self.ornamentLimit)
+
+		text = string.gsub(text, countText, ClientTextUtils.applyTextColor(countText, "#F67574"), 1)
+	end
 
 	ClientTextUtils.setText(self.limitUBaseText, text)
 end
@@ -119,58 +124,6 @@ function StudioFuncOrnamentUIComponent:getOrnamentIndex(ornamentId)
 	end
 
 	return nil
-end
-
-function StudioFuncOrnamentUIComponent:clearPreviewOrnament()
-	local ornamentId = self.previewOrnamentId
-
-	if not ornamentId or not self.avatarScene then
-		return false
-	end
-
-	self.previewOrnamentId = nil
-
-	local selected = self.ctrl:getSelectedStudioOrnament()
-
-	if selected and selected.studioOrnamentId == ornamentId then
-		self.ctrl:selectStudioEntity(nil)
-	end
-
-	local removed = self.avatarScene:removeStudioOrnament(ornamentId)
-
-	if removed then
-		self.ctrl:refreshPlaceHotspots()
-	end
-
-	self:refreshLimitText()
-
-	return removed
-end
-
-function StudioFuncOrnamentUIComponent:previewOrnament(data)
-	self.focusedOrnamentId = data.id
-	self.focusedOrnamentIndex = self:getOrnamentIndex(data.id)
-
-	if self.previewOrnamentId and self.previewOrnamentId ~= data.id then
-		self:clearPreviewOrnament()
-	end
-
-	local entity, created = self.avatarScene:spawnStudioOrnament(data.id, nil, nil, pg.me.uid)
-
-	if not entity then
-		return
-	end
-
-	if created then
-		self.previewOrnamentId = data.id
-
-		self.ctrl:placeStudioEntityAtScreenCenter(entity.studioOrnamentEntityId)
-	end
-
-	self.ctrl:refreshPlaceHotspots()
-	self.ctrl:selectStudioEntity(entity)
-	self:refreshLimitText()
-	self.ctrl:refreshOrnamentConsoleBarState()
 end
 
 function StudioFuncOrnamentUIComponent:markOrnamentViewed(ornamentId)
@@ -187,59 +140,17 @@ function StudioFuncOrnamentUIComponent:onFocusOrnament(data)
 	local isUnlocked = PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.Ornament, data.id)
 
 	self.isHandlingNavFocus = true
+	self.focusedOrnamentId = data.id
+	self.focusedOrnamentIndex = self:getOrnamentIndex(data.id)
 
-	self:previewOrnament(data)
+	self.ctrl:selectStudioEntity(self.avatarScene:getStudioOrnament(data.id))
+	self.ctrl:refreshOrnamentConsoleBarState()
 
 	if isUnlocked then
 		self:markOrnamentViewed(data.id)
 	end
 
 	self.isHandlingNavFocus = false
-end
-
-function StudioFuncOrnamentUIComponent:isPreviewOrnament(entity)
-	return entity ~= nil and entity.studioOrnamentId == self.previewOrnamentId
-end
-
-function StudioFuncOrnamentUIComponent:hasPreviewOrnament()
-	return self.previewOrnamentId ~= nil and self.avatarScene ~= nil and self.avatarScene:getStudioOrnament(self.previewOrnamentId) ~= nil
-end
-
-function StudioFuncOrnamentUIComponent:selectPreviewOrnament()
-	local entity = self.previewOrnamentId and self.avatarScene and self.avatarScene:getStudioOrnament(self.previewOrnamentId)
-
-	if not entity then
-		return false
-	end
-
-	self.ctrl:selectStudioEntity(entity)
-
-	return true
-end
-
-function StudioFuncOrnamentUIComponent:commitPreviewOrnament()
-	local entity = self.ctrl:getSelectedStudioOrnament()
-
-	if not self:isPreviewOrnament(entity) then
-		return false
-	end
-
-	if self:getPlacedOrnamentCount() >= self.ornamentLimit then
-		pg.global.showBubbleMessageRaw(pg.getGameString("PHOTO_STUDIO_ORNAMENT_QUOTA_FULL"))
-		self:refreshLimitText()
-
-		return false
-	end
-
-	self.previewOrnamentId = nil
-
-	self.ctrl:refreshPlaceHotspots()
-	self.ctrl:selectStudioEntity(entity)
-	self.ctrl:recordHistoryStep("ornament_add")
-	self:refreshLimitText()
-	self.ctrl:refreshOrnamentConsoleBarState()
-
-	return true
 end
 
 function StudioFuncOrnamentUIComponent:onClickOrnament(button, data)
@@ -256,23 +167,37 @@ function StudioFuncOrnamentUIComponent:onClickOrnament(button, data)
 	self.focusedOrnamentId = data.id
 	self.focusedOrnamentIndex = self:getOrnamentIndex(data.id)
 
-	if pg.game.input:isUsingGamepad() then
-		if self.previewOrnamentId ~= data.id and not self:isFocusedOrnamentPlaced() then
-			self:previewOrnament(data)
+	self:markOrnamentViewed(data.id)
+
+	local entity = self.avatarScene:getStudioOrnament(data.id)
+
+	if not entity then
+		if self:getPlacedOrnamentCount() >= self.ornamentLimit then
+			pg.global.showBubbleMessageRaw(pg.getGameString("PHOTO_STUDIO_ORNAMENT_QUOTA_FULL"))
+
+			return
 		end
 
-		if self.previewOrnamentId == data.id then
-			if self:commitPreviewOrnament() then
-				self:editFocusedOrnament()
-			end
-		else
-			self:editFocusedOrnament()
+		self.ctrl:selectStudioEntity(nil)
+
+		entity = self.avatarScene:spawnStudioOrnament(data.id, nil, nil, pg.me.uid)
+
+		if not entity then
+			return
 		end
-	else
-		self:previewOrnament(data)
+
+		self.ctrl:placeStudioEntityAtScreenCenter(entity.studioOrnamentEntityId)
+		self.ctrl:refreshPlaceHotspots()
+		self.ctrl:recordHistoryStep("ornament_add")
 	end
 
-	self:markOrnamentViewed(data.id)
+	self.ctrl:selectStudioEntity(entity)
+
+	if pg.game.input:isUsingGamepad() then
+		self:editFocusedOrnament()
+	end
+
+	self.ctrl:refreshOrnamentConsoleBarState()
 end
 
 function StudioFuncOrnamentUIComponent:setListNavigationLocked(locked)
@@ -287,7 +212,7 @@ function StudioFuncOrnamentUIComponent:setListNavigationLocked(locked)
 	self.listUList.navGroupForceNonInteractable = locked
 end
 
-function StudioFuncOrnamentUIComponent:restoreFocusedItem(skipFocusPreview)
+function StudioFuncOrnamentUIComponent:restoreFocusedItem()
 	self:setListNavigationLocked(false)
 
 	local index = self.focusedOrnamentIndex
@@ -314,15 +239,7 @@ function StudioFuncOrnamentUIComponent:restoreFocusedItem(skipFocusPreview)
 		local success, button = self.listUList:TryGetChildAt(index - 1)
 
 		if success and NotNil(button) then
-			if skipFocusPreview then
-				self.isHandlingNavFocus = true
-			end
-
 			pg.global.navMgr:FocusItem(button)
-
-			if skipFocusPreview then
-				self.isHandlingNavFocus = false
-			end
 		end
 	end, 0)
 	self.pendingFocusTimer = timerId
@@ -337,7 +254,7 @@ function StudioFuncOrnamentUIComponent:onOrnamentEditExited(restoreFocus)
 end
 
 function StudioFuncOrnamentUIComponent:isFocusedOrnamentPlaced()
-	return self.focusedOrnamentId ~= nil and self.focusedOrnamentId ~= self.previewOrnamentId and self.avatarScene and self.avatarScene:getStudioOrnament(self.focusedOrnamentId) ~= nil
+	return self.focusedOrnamentId ~= nil and self.avatarScene and self.avatarScene:getStudioOrnament(self.focusedOrnamentId) ~= nil
 end
 
 function StudioFuncOrnamentUIComponent:isOrnamentItemFocused()
@@ -361,38 +278,18 @@ function StudioFuncOrnamentUIComponent:editFocusedOrnament()
 	return true
 end
 
-function StudioFuncOrnamentUIComponent:deleteFocusedOrnament()
-	if not self:isFocusedOrnamentPlaced() then
-		return false
-	end
-
-	local ornamentId = self.focusedOrnamentId
-	local ornamentIndex = self.focusedOrnamentIndex
-	local wasEditing = self.ctrl:isOrnamentEditing()
-
-	self.ctrl:exitOrnamentEdit(false)
-
-	self.focusedOrnamentId = ornamentId
-	self.focusedOrnamentIndex = ornamentIndex
-
-	self.ctrl:selectStudioEntity(nil)
-
-	if not self.avatarScene:removeStudioOrnament(ornamentId) then
-		return false
-	end
-
-	self.ctrl:refreshPlaceHotspots()
-	self.ctrl:recordHistoryStep("ornament_remove")
+function StudioFuncOrnamentUIComponent:onOrnamentRemoved(ornamentId, restoreFocus)
 	self.listUList:RefreshList()
 	self:refreshLimitText()
 
-	if wasEditing then
-		self:restoreFocusedItem(true)
+	if restoreFocus then
+		self.focusedOrnamentId = ornamentId
+		self.focusedOrnamentIndex = self:getOrnamentIndex(ornamentId)
+
+		self:restoreFocusedItem()
 	end
 
 	self.ctrl:refreshOrnamentConsoleBarState()
-
-	return true
 end
 
 function StudioFuncOrnamentUIComponent:onNavFocusChange()
@@ -406,8 +303,6 @@ function StudioFuncOrnamentUIComponent:onNavFocusChange()
 
 	self.focusedOrnamentId = nil
 	self.focusedOrnamentIndex = nil
-
-	self:clearPreviewOrnament()
 
 	local selected = self.ctrl:getSelectedStudioOrnament()
 
@@ -426,29 +321,13 @@ function StudioFuncOrnamentUIComponent:onStudioEntitySelected(entity)
 	self:refreshLimitText()
 end
 
-function StudioFuncOrnamentUIComponent:onBeginPhoto()
-	local ornamentId = self.previewOrnamentId
-	local entity = ornamentId and self.avatarScene and self.avatarScene:getStudioOrnament(ornamentId)
-
-	if not entity then
+function StudioFuncOrnamentUIComponent:setFocusedOrnamentEntityFromGamepad(entity)
+	if not entity or not entity.studioOrnamentId then
 		return
 	end
 
-	self.captureHiddenPreviewOrnamentId = ornamentId
-
-	entity:setVisible(ClientConst.MODEL_VISIBLE_KEY.PHOTO, false)
-end
-
-function StudioFuncOrnamentUIComponent:onEndPhoto()
-	local ornamentId = self.captureHiddenPreviewOrnamentId
-
-	self.captureHiddenPreviewOrnamentId = nil
-
-	local entity = ornamentId and self.avatarScene and self.avatarScene:getStudioOrnament(ornamentId)
-
-	if entity then
-		entity:setVisible(ClientConst.MODEL_VISIBLE_KEY.PHOTO, true)
-	end
+	self.focusedOrnamentId = entity.studioOrnamentId
+	self.focusedOrnamentIndex = self:getOrnamentIndex(entity.studioOrnamentId)
 end
 
 function StudioFuncOrnamentUIComponent:saveToPreset(preset)
@@ -456,17 +335,16 @@ function StudioFuncOrnamentUIComponent:saveToPreset(preset)
 
 	if self.avatarScene then
 		for _, entity in ipairs(self.avatarScene:getStudioOrnaments()) do
-			if entity.studioOrnamentId ~= self.previewOrnamentId then
-				local entityId = entity.studioOrnamentEntityId
-				local pos = self.avatarScene:getStudioEntityLocalPos(entityId)
+			local entityId = entity.studioOrnamentEntityId
+			local pos = self.avatarScene:getStudioEntityLocalPos(entityId)
 
-				if pos then
-					ornaments[#ornaments + 1] = {
-						ornamentId = entity.studioOrnamentId,
-						pos = pos,
-						rotY = self.avatarScene:getStudioEntityLocalRotY(entityId) or 0
-					}
-				end
+			if pos then
+				ornaments[#ornaments + 1] = {
+					ornamentId = entity.studioOrnamentId,
+					pos = pos,
+					rotY = self.avatarScene:getStudioEntityLocalRotY(entityId) or 0,
+					scale = PhotographyStudioUtils.getStudioEntityScale(entity)
+				}
 			end
 		end
 	end
@@ -483,7 +361,6 @@ function StudioFuncOrnamentUIComponent:applyPreset(preset)
 		return
 	end
 
-	self:clearPreviewOrnament()
 	self.avatarScene:syncStudioOrnaments(preset and preset.ornaments, self.ctrl:getStudioMasterUid())
 	self.ctrl:refreshPlaceHotspots()
 	self:refreshLimitText()
@@ -501,8 +378,6 @@ function StudioFuncOrnamentUIComponent:onDeselected()
 
 	self.focusedOrnamentId = nil
 	self.focusedOrnamentIndex = nil
-
-	self:clearPreviewOrnament()
 
 	local selected = self.ctrl:getSelectedStudioOrnament()
 
@@ -524,7 +399,6 @@ function StudioFuncOrnamentUIComponent:onDestroy()
 		self.pendingFocusTimer = nil
 	end
 
-	self:clearPreviewOrnament()
 	UIComponent.onDestroy(self)
 end
 

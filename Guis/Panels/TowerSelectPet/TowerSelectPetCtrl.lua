@@ -26,6 +26,10 @@ TowerSelectPetCtrl.messages = {
 	[MessageName.PET_ADD_EXP] = {
 		"onPetLevelChanged",
 		true
+	},
+	[MessageName.PET_INTIMACY_CHANGED] = {
+		"onPetIntimacyChanged",
+		true
 	}
 }
 
@@ -265,8 +269,8 @@ function TowerSelectPetCtrl:initUI()
 	end
 
 	PetManagementUtils.initTemplate(self.view.rightPanelTransform, self.view.midPanelTransform, {
-		noNeedTabIndex = true,
 		hideBtnFavorite = true,
+		noNeedTabIndex = true,
 		uiScene = self.uiScene
 	})
 
@@ -362,6 +366,10 @@ function TowerSelectPetCtrl:refreshPetInfos()
 	self:refreshRecommendLv()
 end
 
+function TowerSelectPetCtrl:onPetIntimacyChanged(info)
+	PetManagementUtils.onPetIntimacyChanged(info)
+end
+
 function TowerSelectPetCtrl:onPetLevelChanged(info)
 	TimerManager.addNextFrameCb(function()
 		self:refreshPetInfos()
@@ -381,43 +389,43 @@ function TowerSelectPetCtrl:getPetListData()
 	if self.fromType == UIConst.ROGUE_FROM_TYPE.CATCH_ROGUE or self.fromType == UIConst.ROGUE_FROM_TYPE.BOSS_RUSH then
 		data = {
 			{
-				isEmpty = true,
-				index = 1
+				index = 1,
+				isEmpty = true
 			},
 			{
-				isEmpty = true,
-				index = 2
+				index = 2,
+				isEmpty = true
 			},
 			{
-				isEmpty = true,
-				index = 3
+				index = 3,
+				isEmpty = true
 			},
 			{
-				isEmpty = true,
-				index = 4
+				index = 4,
+				isEmpty = true
 			}
 		}
 	else
 		data = {
 			{
-				isEmpty = true,
-				index = 1
+				index = 1,
+				isEmpty = true
 			},
 			{
-				isEmpty = true,
-				index = 2
+				index = 2,
+				isEmpty = true
 			},
 			{
-				isEmpty = true,
-				index = 3
+				index = 3,
+				isEmpty = true
 			},
 			{
-				isEmpty = true,
-				index = 4
+				index = 4,
+				isEmpty = true
 			},
 			{
-				isEmpty = true,
 				index = 5,
+				isEmpty = true,
 				isLock = not RogueTalentUtils.func(pg.me, "rogueExtraSlot")
 			}
 		}

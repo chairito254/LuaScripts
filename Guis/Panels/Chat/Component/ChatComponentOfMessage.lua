@@ -19,6 +19,7 @@ local AddressDataConst = require("Const.AddressDataConst")
 local HotkeyConst = require("Const.HotkeyConst")
 local MatchConst = require("Common.Const.MatchConst")
 local UIConst = require("Const.UIConst")
+local ClientConst = require("Const.ClientConst")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local SysConfigData = require("Data.sys_config_data")
 local Time = require("Core.Common.Time")
@@ -34,21 +35,20 @@ local NoticeDef = require("Common.NoticeDef")
 local MessageName = require("Const.MessageName")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local PetInfoCardDisplayUtils = require("Guis.Utils.PetInfoCardDisplayUtils")
-local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local MessageListScrollEpsilon = 0.1
 local PLAYER_AVATAR_QUERY_DELAY = 0.5
 local WordSizeOptions = {
-	Big = 2,
-	Normal = 1
+	Normal = 1,
+	Big = 2
 }
 local MessageWordType = {
-	Reply = 2,
-	Normal = 1
+	Normal = 1,
+	Reply = 2
 }
 local HomeSeasonMutationGiftState = {
-	Gifted = 2,
 	CanGift = 1,
-	NoButton = 0
+	NoButton = 0,
+	Gifted = 2
 }
 local SubMessageType = ChatSystem.subMessageType
 local playerMessagePageTypeMap = {
@@ -128,7 +128,8 @@ function ChatComponent:initChatMessageList()
 				playerId = data.playerId,
 				playerInfo = playerInfo,
 				avatarType = LuaUIUtils.PLAYER_AVATAR_TYPE.CHAT,
-				playSparkAnimation = self.ctrl.sparkAnimationPlayerUid == data.playerId
+				playSparkAnimation = self.ctrl.sparkAnimationPlayerUid == data.playerId,
+				showTeamInfo = data.channelType == pg.game.chat.channelType.Team
 			})
 
 			local isGroupOwner = self:isChatGroupOwnerMessage(data)
@@ -289,9 +290,7 @@ function ChatComponent:closeCurrentPageTranslationByScroll()
 end
 
 function ChatComponent:onPositionCardClick(cardInfo)
-	if pg.space and (pg.space.sceneId == 501 or pg.space.sceneId == 3000) then
-		pg.game.map:openMapAndLocateTempMark(cardInfo.sceneId, cardInfo.pos[1], cardInfo.pos[2], cardInfo.pos[3], nil, pg.game.chat:getLocationText(cardInfo), nil, true)
-	end
+	pg.game.map:openMapAndLocateTempMark(cardInfo.sceneId, cardInfo.pos[1], cardInfo.pos[2], cardInfo.pos[3], nil, pg.game.chat:getLocationText(cardInfo), nil, true)
 end
 
 function ChatComponent:openFriendCard(friendCardUid)
@@ -1098,8 +1097,8 @@ function ChatComponent:respondHomeSeasonMutationHelp(data, cardInfo, giftUButton
 	local ownNum = HomeSeasonUtils.getHomeSeasonMutationItemCount(pg.me, cardInfo.itemId)
 
 	pg.global.ui.commonUseConfirm:open({
-		hideCurrency = 1,
 		muteCheckEnough = true,
+		hideCurrency = 1,
 		title = pg.getGameString("HOME_PLANT_SEND_TITLE"),
 		tipTop = pg.getGameString("HOMELAND_SEASON_CROP_SEND_CONFIRM_DESC"),
 		data = {
@@ -1270,8 +1269,22 @@ function ChatComponent:handleInviteInfo(listButton, inviteButton, data)
 		local inviteInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.HomeCampInvite]
 
 		ClientTextUtils.setText(txtNameUBaseText, pg.getGameString("HOME_CAMP"))
-		ClientTextUtils.setText(txtNumUBaseText, inviteInfo.curCount or 0, "/", inviteInfo.maxCount or 0)
+
+		local curCount = inviteInfo and inviteInfo.curCount or 0
+		local maxCount = inviteInfo and inviteInfo.maxCount or 0
+
+		ClientTextUtils.setText(txtNumUBaseText, curCount, "/", maxCount)
 		ClientTextUtils.setText(txtInviteUBaseText, pg.getGameString("HOME_CAMP_INVITE"))
+
+		if not inviteInfo then
+			logger:error("HomeCampInvite info missing, messageId=%s, hasExtraInfo=%s", tostring(data.messageId), tostring(data.extraInfo ~= nil))
+
+			inviteButton.interactable = false
+
+			inviteButton:TryChangePage("LostEffectiveness", 1)
+
+			return
+		end
 
 		local interactable = self:checkHomeCampInviteInfoState(inviteInfo)
 
@@ -1297,7 +1310,7 @@ function ChatComponent:handleInviteInfo(listButton, inviteButton, data)
 		local isValid = self:isHomeSeasonCelebrationInviteValid(data)
 		local interactable = isValid and not isSelfMessage
 
-		inviteButton.navForceInteractable = interactable
+		inviteButton.navForceInteractable = true
 		inviteButton.interactable = interactable
 
 		inviteButton:TryChangePage("LostEffectiveness", isValid and 0 or 1)
@@ -1441,23 +1454,13 @@ end
 function ChatComponent:applyDungeonInviteInfoState(inviteButton, data, isValid)
 	local pendingClick = self.pendingDungeonInviteClick
 
-	inviteButton.navForceInteractable = isValid == true
+	inviteButton.navForceInteractable = true
 	inviteButton.interactable = isValid == true and data.playerId ~= pg.me.uid and not pg.me:isInTeam(true) and not pendingClick
 
 	inviteButton:TryChangePage("LostEffectiveness", isValid and 0 or 1)
 end
 
 function ChatComponent:joinDungeonInviteTeam(data)
-	local teamInviteInfo = data.extraInfo[Const.CHAT_EXTRA_TYPE.TeamInvite]
-	local psnSessionId = teamInviteInfo.psnSessionId
-	local canJoinPsnSession = not string.isNilOrEmpty(psnSessionId) and PlatformBridgeLuaFacade and PlatformBridgeLuaFacade.SupportsMultiplayerActivity and PlatformBridgeLuaFacade.SupportsMultiplayerActivity() and PlatformBridgeLuaFacade.JoinPlayerSession
-
-	if canJoinPsnSession then
-		PlatformBridgeLuaFacade.JoinPlayerSession(psnSessionId, 0, nil)
-
-		return
-	end
-
 	pg.me:requestJoinTeam(data.playerId)
 end
 
@@ -1872,13 +1875,14 @@ function ChatComponent:renderInteractMessageBasicInfo(button, data, objectRefere
 	if avatarUButton then
 		self:collectPlayerInfoForAvatar(avatarUButton, playerId)
 		LuaUIUtils.renderPlayerAvatarButton(avatarUButton, {
-			showNewbie = true,
 			canOpenInfoPlayerCard = true,
+			showNewbie = true,
 			hideLevel = true,
 			playerId = playerId,
 			playerInfo = playerInfo,
 			avatarType = LuaUIUtils.PLAYER_AVATAR_TYPE.CHAT,
-			playSparkAnimation = self.ctrl.sparkAnimationPlayerUid == playerId
+			playSparkAnimation = self.ctrl.sparkAnimationPlayerUid == playerId,
+			showTeamInfo = data.channelType == pg.game.chat.channelType.Team
 		})
 
 		avatarUButton.navForceNonInteractable = true
@@ -2251,28 +2255,124 @@ function ChatComponent:renderMarqueeMessageItem(button, data)
 	ClientTextUtils.setText(txtNameUSDFText, data.textContent)
 end
 
+function ChatComponent:buildPersistentTipText(data, tipInfo)
+	local tipType = tipInfo.tipType
+
+	if tipType == nil then
+		return data.textContent or ""
+	end
+
+	local operatorUid = tipInfo.operatorUid
+
+	if string.isNilOrEmpty(operatorUid) then
+		return data.textContent or ""
+	end
+
+	local operatorInfo = pg.game.chat:getPlayerInfo(operatorUid)
+	local operatorName = ""
+
+	if operatorInfo and not string.isNilOrEmpty(operatorInfo.playerName) then
+		operatorName = pg.game.chat:formatChatNoticePlayerLink(operatorUid, operatorInfo)
+	else
+		pg.game.chat:queryPersistentTipPlayerInfo(operatorUid)
+
+		operatorName = pg.game.chat:formatChatNoticePlayerLink(operatorUid, nil, operatorUid)
+	end
+
+	if tipType == Const.CHAT_TIP_TYPE.GroupNameChange then
+		return self:buildGroupNameChangeTipText(tipInfo, operatorName)
+	end
+
+	return self:buildGroupMemberInviteTipText(data, tipInfo, operatorName)
+end
+
+function ChatComponent:buildGroupNameChangeTipText(tipInfo, operatorName)
+	local chatGroup = pg.game.chat:getFriendChatGroup(tipInfo.groupId) or {
+		groupId = tipInfo.groupId,
+		master = tipInfo.operatorUid,
+		chatGroupName = tipInfo.groupName
+	}
+	local displayGroupName = pg.game.chat:getChatGroupDisplayName(chatGroup, tipInfo.groupName)
+
+	return pg.getFormatText(pg.getGameString("CHANGE_GROUP_NAME_MESSAGE"), operatorName, displayGroupName)
+end
+
+function ChatComponent:buildGroupMemberInviteTipText(data, tipInfo, operatorName)
+	local addedUids = tipInfo.addedUids
+
+	if not addedUids then
+		return data.textContent or ""
+	end
+
+	local addedPlayerNames = {}
+
+	for _, uid in ipairs(addedUids) do
+		if not string.isNilOrEmpty(uid) then
+			local playerInfo = pg.game.chat:getPlayerInfo(uid)
+
+			if playerInfo and not string.isNilOrEmpty(playerInfo.playerName) then
+				addedPlayerNames[#addedPlayerNames + 1] = pg.game.chat:formatChatNoticePlayerLink(uid, playerInfo)
+			else
+				pg.game.chat:queryPersistentTipPlayerInfo(uid)
+
+				addedPlayerNames[#addedPlayerNames + 1] = pg.game.chat:formatChatNoticePlayerLink(uid, nil, uid)
+			end
+		end
+	end
+
+	if #addedPlayerNames == 0 then
+		return data.textContent or ""
+	end
+
+	local intervalSymbol = pg.getGameString("INTERVAL_SYMBOL")
+	local tipText = pg.getFormatText(pg.getGameString("CHAT_GROUP_INVITE_MEMBERS"), operatorName, table.concat(addedPlayerNames, intervalSymbol))
+
+	return tipText
+end
+
 function ChatComponent:renderTipsMessageItem(button, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+	local tipText = data.textContent
+	local hyperLinkClick = data.hyperLinkClick
+	local hyperLinkEffect = data.hyperLinkEffect
+	local tipInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.Tips]
+
+	if tipInfo then
+		tipText = self:buildPersistentTipText(data, tipInfo)
+
+		function hyperLinkClick(action)
+			if not action then
+				return
+			end
+
+			LuaUIUtils.openInfoPlayerCard({
+				playerId = action,
+				openType = ClientConst.PlayerInfoOpenType.Chat
+			})
+		end
+
+		hyperLinkEffect = "other"
+	end
 
 	txtNameUSDFText.luaOnHyperlinkClick = nil
 	txtNameUSDFText.luaResolveHyperlinkEffect = nil
 
-	if data.hyperLinkClick then
+	if hyperLinkClick then
 		txtNameUSDFText.enabledHyperlink = true
 
 		function txtNameUSDFText.luaOnHyperlinkClick(action, content, contentRect)
-			data.hyperLinkClick(action, content)
+			hyperLinkClick(action, content)
 		end
 
 		function txtNameUSDFText.luaResolveHyperlinkEffect()
-			return data.hyperLinkEffect
+			return hyperLinkEffect
 		end
 	else
 		txtNameUSDFText.enabledHyperlink = false
 	end
 
-	ClientTextUtils.setText(txtNameUSDFText, data.textContent)
+	ClientTextUtils.setText(txtNameUSDFText, tipText)
 end
 
 function ChatComponent:renderMessageItem(button, index, data)
@@ -2532,6 +2632,7 @@ function ChatComponent:m_normalizeSharePetInfo(petInfo)
 	self:m_normalizeNumberKeyTable(petInfo.attributeCacheMap)
 	self:m_normalizeNumberKeyTable(petInfo.calculatedAttributeMap)
 	self:m_normalizeNumberKeyTable(petInfo.extraSrcMap)
+	self:m_normalizeNumberKeyTable(petInfo.appearanceData)
 
 	if petInfo.selectTransmogScheme then
 		self:m_normalizeNumberKeyTable(petInfo.selectTransmogScheme.holeIds)

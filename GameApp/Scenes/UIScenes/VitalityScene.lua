@@ -44,19 +44,19 @@ local fingerGestures = fingerGestures
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 
 VitalityScene.AREA = {
-	BOTTOM = 20,
 	MID = 0,
-	TOP = -20
+	TOP = -20,
+	BOTTOM = 20
 }
 VitalityScene.GAMEPAD_PRESS = {
-	CAMERA_ZOOM = 1,
-	SWIPE_MODEL = 0
+	SWIPE_MODEL = 0,
+	CAMERA_ZOOM = 1
 }
 VitalityScene.SCROLL_DURATION = 0.1
 VitalityScene.CAMERA = {
-	FIXED = "fixed",
 	PET = "pet",
-	SIMPLE = "simple"
+	SIMPLE = "simple",
+	FIXED = "fixed"
 }
 VitalityScene.CONFIG = {
 	[11] = {
@@ -68,11 +68,11 @@ VitalityScene.CONFIG = {
 			1.3
 		},
 		minZoomOffsetYSplit = {
-			Thigh = 0.4,
 			Waist = 0.8,
 			Chest = 1.1,
 			Hair = 1.3,
-			Foot = 0.1
+			Foot = 0.1,
+			Thigh = 0.4
 		}
 	},
 	[21] = {
@@ -84,20 +84,20 @@ VitalityScene.CONFIG = {
 			1.4
 		},
 		minZoomOffsetYSplit = {
-			Thigh = 0.4,
 			Waist = 0.7,
 			Chest = 1.1,
 			Hair = 1.4,
-			Foot = 0.1
+			Foot = 0.1,
+			Thigh = 0.4
 		}
 	}
 }
 VitalityScene.PET_CONFIG = {
-	maxZoomOffsetY = 0.9,
+	maxZoom = 10,
 	scale = 1,
 	defaultY = 0.5,
 	defaultZoom = 10,
-	maxZoom = 10,
+	maxZoomOffsetY = 0.9,
 	minZoom = 2.5,
 	minZoomOffsetY = {
 		0.2,
@@ -723,6 +723,7 @@ function VitalityScene:showPetTemplate(petInfo, scale, offset, loadedCallback, t
 
 	self:switchLight()
 
+	local jewelryInfo = tempJewelryInfo or pg.me.petJewelryInfos and pg.me.petJewelryInfos[petInfo.id]
 	local curEntity = self:getEntity(templateId)
 
 	if curEntity then
@@ -730,7 +731,15 @@ function VitalityScene:showPetTemplate(petInfo, scale, offset, loadedCallback, t
 		self:enableCameraMode(self.CAMERA.PET)
 		self:setAvatarCameraModeFar()
 
+		curEntity.realPetId = petInfo.id
+		curEntity.tempJewelryInfo = jewelryInfo
+		curEntity.useTempJewelrySnapshot = false
+
 		local didRefresh = PetTransmogUtils.applyAppliedTransmog(curEntity, petInfo.id, true)
+
+		if not didRefresh and curEntity.reloadAccessory then
+			curEntity:reloadAccessory()
+		end
 
 		self:replayAfterTransmogRefresh(curEntity, didRefresh, function()
 			if loadedCallback then
@@ -746,7 +755,8 @@ function VitalityScene:showPetTemplate(petInfo, scale, offset, loadedCallback, t
 		label = petInfo.label,
 		shinyStyle = petInfo.shinyStyle,
 		gender = petInfo.gender,
-		tempJewelryInfo = tempJewelryInfo or pg.me.petJewelryInfos[petInfo.id]
+		tempJewelryInfo = jewelryInfo,
+		realPetId = petInfo.id
 	}
 
 	curEntity = self:createEntity(templateId, ClientSimpleVirtualPet, initDict)

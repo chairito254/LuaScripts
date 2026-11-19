@@ -33,9 +33,9 @@ local NpcDuelSharedUtils = require("Common.Utils.NpcDuelSharedUtils")
 local WeatherData = require("Data.weather_data")
 
 MapModel.MAPS = {
-	IDYLL = 3000,
 	IDYLL_WATER = 3003,
-	ARK = 501
+	ARK = 501,
+	IDYLL = 3000
 }
 
 local PET_SHOW_TAB = PetResearchUtils.PET_SHOW_TAB.FORM
@@ -241,6 +241,18 @@ function MapModel:hasSpecialPetInArea(smallAreaId)
 	return false
 end
 
+function MapModel:getWeatherLocalDateTable(timestamp)
+	local success, utcOffsetSeconds = pcall(function()
+		return pgUtils.GetLocalUtcOffsetSeconds(timestamp)
+	end)
+
+	if success and tonumber(utcOffsetSeconds) then
+		return os.date("!*t", timestamp + tonumber(utcOffsetSeconds))
+	end
+
+	return os.date("*t", timestamp)
+end
+
 function MapModel:getWeatherData(smallAreaId)
 	local weatherData = {}
 	local weatherInfoToday = {}
@@ -254,8 +266,8 @@ function MapModel:getWeatherData(smallAreaId)
 
 	local dataIndex = 2
 	local lastStartHour = -1
-	local todayStartTime = TimeUtils.getAreaDayBegin(Time.secondCache)
-	local todayEndTime = todayStartTime + Const.SECONDS_ONE_DAY - 1
+	local todayDate = self:getWeatherLocalDateTable(Time.secondCache)
+	local todayDateKey = todayDate.year * 10000 + todayDate.month * 100 + todayDate.day
 	local hasShowTomorrow = false
 	local weatherState = 0
 
@@ -265,13 +277,14 @@ function MapModel:getWeatherData(smallAreaId)
 		local weatherInfo = areaWeatherInfo[i]
 		local startDateTime = weatherInfo.startTime
 		local endDateTime = weatherInfo.endTime - 1
-		local startDate = TimeUtils.getAreaDateTable(startDateTime)
-		local endDate = TimeUtils.getAreaDateTable(endDateTime)
+		local startDate = self:getWeatherLocalDateTable(startDateTime)
+		local endDate = self:getWeatherLocalDateTable(endDateTime)
 		local startTime = string.format("%02d:%02d", startDate.hour, startDate.min)
 		local endTime = string.format("%02d:%02d", endDate.hour, endDate.min)
 		local hour = startDate.hour
+		local startDateKey = startDate.year * 10000 + startDate.month * 100 + startDate.day
 
-		if todayEndTime < weatherInfo.startTime and not hasShowTomorrow then
+		if todayDateKey < startDateKey and not hasShowTomorrow then
 			hasShowTomorrow = true
 
 			local data = {}

@@ -15,9 +15,9 @@ local MapAreaConfigData = require("Data.map_area_config_data")
 
 PlayerResearchStarPreviewCtrl.MAX_LIST_COUNT = 5
 PlayerResearchStarPreviewCtrl.REWARD_STATE = {
-	NORMAL = 0,
 	CAN_GET = 2,
-	IS_GET = 1
+	IS_GET = 1,
+	NORMAL = 0
 }
 PlayerResearchStarPreviewCtrl.messages = {
 	[MessageName.PET_RESEARCH_COUNTRY_REWARD_STATUS_CHANGE] = {
@@ -104,13 +104,18 @@ function PlayerResearchStarPreviewCtrl:onOpen(info)
 	info = info or {}
 	self.countryId = info.countryId or PetResearchUtils.getLastPetResearchAreaId()
 
-	local curResearchPointNum = pg.me.petHandbookMap:getReportResearchPointTotal()
+	local reportPoint = 0
+	local player = pg.me
 
-	if curResearchPointNum > 0 then
+	if player.petHandbookMap and player.petHandbookMap.petCountryMap[self.countryId] and player.petHandbookMap.petCountryMap[self.countryId].researchReportMap then
+		reportPoint = player.petHandbookMap.petCountryMap[self.countryId].researchReportMap:getTotalPoint()
+	end
+
+	if reportPoint > 0 then
 		self.view.propTextUSDFText:SetActiveFastest(true)
 
 		local areaName = MapAreaConfigData[self.countryId].areaName
-		local propText = pg.getFormatText(pg.getGameString("RESEARCH_STAR_PROP"), pg.getLocalizationText(areaName), curResearchPointNum)
+		local propText = pg.getFormatText(pg.getGameString("RESEARCH_STAR_PROP"), pg.getLocalizationText(areaName), reportPoint)
 
 		ClientTextUtils.setText(self.view.propTextUSDFText, propText)
 	else

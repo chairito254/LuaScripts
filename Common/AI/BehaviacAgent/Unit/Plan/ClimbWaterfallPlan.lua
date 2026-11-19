@@ -85,7 +85,7 @@ function ClimbWaterfallPlan:tryRunPlan()
 end
 
 function ClimbWaterfallPlan:isActive()
-	return not self.climbWaterfallPlanFsm:checkIsCurState(CLIMB_WATERFALL_STATE.ClimbWaterfallDisable)
+	return self.targetEnt ~= nil and not self.climbWaterfallPlanFsm:checkIsCurState(CLIMB_WATERFALL_STATE.ClimbWaterfallDisable)
 end
 
 function ClimbWaterfallPlan:breakPlan()
@@ -98,6 +98,10 @@ function ClimbWaterfallPlan:breakPlan()
 
 	if eModel and AIControllerUtils.isClimbingWaterfall(ent) then
 		eModel:CancelClimbWaterfall(CommonConst.COMPONENT_AI_CONTROLLER)
+	end
+
+	if self.climbWaterfallPlanFsm then
+		self.climbWaterfallPlanFsm:onExit()
 	end
 
 	self.targetEnt = nil

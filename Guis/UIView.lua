@@ -69,7 +69,15 @@ end
 
 function UIView:delayDestroyUIView()
 	if NotNil(self.mediator) then
+		local widget = self.mediator:GetComponent("UWidget")
+
 		pg.global.uiMgr:DestroyUIView(self.mediator)
+
+		local panelConfig = NotNil(widget) and widget.bDestroy and widget.customData
+
+		if panelConfig and (panelConfig.isModel or panelConfig.gamepadModel) and pg.global.ui then
+			pg.global.ui:refreshHotkeysAfterModalDestroy(self.mediator)
+		end
 	end
 
 	self.mediator = nil
@@ -275,8 +283,8 @@ function UIView:addPrefabWithPathAsyncBatch(parent, resID, count, callback, urge
 	self.asyncTaskIdMap = self.asyncTaskIdMap or {}
 
 	local sharedSlot = {
-		isBatch = true,
 		completed = 0,
+		isBatch = true,
 		view = self,
 		callback = callback,
 		resID = resID,

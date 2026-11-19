@@ -32,6 +32,7 @@ function GuideSystem:getMessageBindMap()
 		[MessageName.UI_ON_OPEN] = "onHandleOnOpenUI",
 		[MessageName.UI_ON_CLOSE] = "onHandleOnCloseUI",
 		[MessageName.UI_ON_VISIBLE_CHANGE] = "onHandleOnVisibleChange",
+		[MessageName.UI_PAGE_CONTEXT_CHANGED] = "onHandleUIPageContextChanged",
 		[MessageName.INPUT_DEVICE_CHANGED] = {
 			"onInputDeviceChanged"
 		},
@@ -41,6 +42,7 @@ end
 
 function GuideSystem:onCtor()
 	self.hadRegistEvent = true
+	self.uiFromPages = {}
 end
 
 function GuideSystem:onPlayerInit()
@@ -48,8 +50,10 @@ function GuideSystem:onPlayerInit()
 	self.activeGuideIds = nil
 	self.inferiorGuideId = nil
 	self.inferiorOpeningUI = nil
+	self.inferiorIsPageEvent = nil
 	self.inferiorShowRetryGuideId = nil
 	self.inferiorShowRetryOpeningUI = nil
+	self.inferiorShowRetryIsPageEvent = nil
 	self.inferiorShowRetryReason = nil
 	self.inferiorShowRetryTimer = nil
 	self.inferiorShowRetryTimes = 0
@@ -103,16 +107,37 @@ function GuideSystem:startGuides(extraArg)
 	end
 end
 
-local function containsUI(openingUIs, uid)
-	if openingUIs == nil or uid == nil then
+local function getRevertGuideId(entry)
+	return type(entry) == "number" and entry or nil
+end
+
+function GuideSystem:isInferiorGuideIndexedForUI(guideId, uid)
+	for _, entry in ipairs(GuideUIRevertData[uid] or EMPTY_TABLE) do
+		if getRevertGuideId(entry) == guideId then
+			return true
+		end
+	end
+
+	return false
+end
+
+function GuideSystem:matchesInferiorOpeningUI(guideId, uid, isPageEvent)
+	local fromPage = self.uiFromPages[uid]
+	local entries = GuideUIRevertData[uid] or EMPTY_TABLE
+	local expectedPage = entries.fromPage
+	local hasPage = expectedPage ~= nil
+
+	if isPageEvent ~= nil and isPageEvent ~= hasPage or hasPage and fromPage ~= expectedPage then
 		return false
 	end
 
-	if type(openingUIs) == "table" then
-		return table.contains(openingUIs, uid)
+	for _, entry in ipairs(entries) do
+		if entry == guideId then
+			return true
+		end
 	end
 
-	return openingUIs == uid
+	return false
 end
 
 function GuideSystem:isInferiorGuideEndConditionCompleted(guideConfig)
@@ -157,7 +182,7 @@ function GuideSystem:canReopenInferiorGuide(guideConfig)
 	return guideConfig ~= nil and guideConfig.groupStartType == 1 and self:isInferiorReopenStartConditionMet(guideConfig.groupStartCondition) and not self:isInferiorGuideEndConditionCompleted(guideConfig)
 end
 
-function GuideSystem:tryShowInferiorGuideByOpeningUI(uid)
+function GuideSystem:tryShowInferiorGuideByOpeningUI(uid, isPageEvent)
 	local guideIds = GuideUIRevertData[uid]
 
 	if guideIds == nil then
@@ -181,10 +206,11 @@ function GuideSystem:tryShowInferiorGuideByOpeningUI(uid)
 	local openingUIReady = self:isInferiorOpeningUIReady(uid)
 	local selectedId, selectedWeight
 
-	for _, guideId in ipairs(guideIds) do
+	for _, entry in ipairs(guideIds) do
+		local guideId = getRevertGuideId(entry)
 		local config = GuideData[guideId]
 
-		if config ~= nil and config.groupStartType == 1 and not self:checkSingleGuideIsClose(guideId) and (not openingUIReady or self:canReopenInferiorGuide(config)) then
+		if config ~= nil and config.groupStartType == 1 and not self:checkSingleGuideIsClose(guideId) and self:matchesInferiorOpeningUI(guideId, uid, isPageEvent == true) and (not openingUIReady or self:canReopenInferiorGuide(config)) then
 			local weight = config.weight or 0
 
 			if selectedId == nil or selectedWeight < weight or weight == selectedWeight and guideId < selectedId then
@@ -198,24 +224,28 @@ function GuideSystem:tryShowInferiorGuideByOpeningUI(uid)
 		return false
 	end
 
-	return self:showInferiorGuide(selectedId, uid)
+	return self:showInferiorGuide(selectedId, uid, isPageEvent == true)
 end
 
-function GuideSystem:getInferiorGuideOpeningUI(guideConfig, openingUid)
-	local openingUIs = guideConfig and guideConfig.openingUIs
-
-	if containsUI(openingUIs, openingUid) then
-		return openingUid
+function GuideSystem:getInferiorGuideOpeningUI(guideId, openingUid, isPageEvent)
+	if openingUid ~= nil then
+		return self:matchesInferiorOpeningUI(guideId, openingUid, isPageEvent) and openingUid or nil
 	end
 
-	if type(openingUIs) == "table" then
-		for _, uid in ipairs(openingUIs) do
-			if pg.global.ui:checkUIShow(uid) then
-				return uid
-			end
+	local uids = {}
+
+	for uid in pairs(GuideUIRevertData) do
+		if self:isInferiorGuideIndexedForUI(guideId, uid) then
+			uids[#uids + 1] = uid
 		end
-	elseif openingUIs ~= nil and pg.global.ui:checkUIShow(openingUIs) then
-		return openingUIs
+	end
+
+	table.sort(uids)
+
+	for _, uid in ipairs(uids) do
+		if pg.global.ui:checkUIShow(uid) and self:matchesInferiorOpeningUI(guideId, uid, isPageEvent) then
+			return uid
+		end
 	end
 end
 
@@ -228,6 +258,7 @@ function GuideSystem:clearInferiorShowRetry()
 
 	self.inferiorShowRetryGuideId = nil
 	self.inferiorShowRetryOpeningUI = nil
+	self.inferiorShowRetryIsPageEvent = nil
 	self.inferiorShowRetryReason = nil
 	self.inferiorShowRetryTimes = 0
 end
@@ -246,12 +277,13 @@ function GuideSystem:isInferiorOpeningUIReady(uid)
 	return uiCtrl._blackFadeOutDuration == nil
 end
 
-function GuideSystem:retryShowInferiorGuide(guideId, openingUid, reason)
-	if self.inferiorShowRetryGuideId ~= guideId or self.inferiorShowRetryOpeningUI ~= openingUid then
+function GuideSystem:retryShowInferiorGuide(guideId, openingUid, reason, isPageEvent)
+	if self.inferiorShowRetryGuideId ~= guideId or self.inferiorShowRetryOpeningUI ~= openingUid or self.inferiorShowRetryIsPageEvent ~= isPageEvent then
 		self:clearInferiorShowRetry()
 
 		self.inferiorShowRetryGuideId = guideId
 		self.inferiorShowRetryOpeningUI = openingUid
+		self.inferiorShowRetryIsPageEvent = isPageEvent
 	elseif self.inferiorShowRetryReason ~= reason then
 		self.inferiorShowRetryTimes = 0
 	end
@@ -266,7 +298,7 @@ function GuideSystem:retryShowInferiorGuide(guideId, openingUid, reason)
 	self.inferiorShowRetryTimer = TimerManager.addTimer(INFERIOR_SHOW_RETRY_INTERVAL, function()
 		self.inferiorShowRetryTimer = nil
 
-		if self.inferiorShowRetryGuideId ~= guideId or self.inferiorShowRetryOpeningUI ~= openingUid then
+		if self.inferiorShowRetryGuideId ~= guideId or self.inferiorShowRetryOpeningUI ~= openingUid or self.inferiorShowRetryIsPageEvent ~= isPageEvent then
 			return
 		end
 
@@ -284,11 +316,11 @@ function GuideSystem:retryShowInferiorGuide(guideId, openingUid, reason)
 			return
 		end
 
-		self:showInferiorGuide(guideId, openingUid)
+		self:showInferiorGuide(guideId, openingUid, isPageEvent)
 	end)
 end
 
-function GuideSystem:showInferiorGuide(guideId, openingUid)
+function GuideSystem:showInferiorGuide(guideId, openingUid, isPageEvent)
 	local guideConfig = self:getGuideConfig(guideId)
 
 	if guideConfig == nil or guideConfig.groupStartType ~= 1 then
@@ -297,14 +329,18 @@ function GuideSystem:showInferiorGuide(guideId, openingUid)
 
 	self:activeRegistEvents(true)
 
-	local matchedUid = self:getInferiorGuideOpeningUI(guideConfig, openingUid)
+	local matchedUid = self:getInferiorGuideOpeningUI(guideId, openingUid, isPageEvent)
 
 	if matchedUid == nil then
-		return true
+		if self.inferiorShowRetryGuideId == guideId then
+			self:clearInferiorShowRetry()
+		end
+
+		return false
 	end
 
 	if not self:isInferiorOpeningUIReady(matchedUid) then
-		self:retryShowInferiorGuide(guideId, matchedUid, "ui_ready")
+		self:retryShowInferiorGuide(guideId, matchedUid, "ui_ready", isPageEvent)
 
 		return true
 	end
@@ -312,7 +348,7 @@ function GuideSystem:showInferiorGuide(guideId, openingUid)
 	if not self:canReopenInferiorGuide(guideConfig) then
 		self:clearInferiorShowRetry()
 
-		if self:tryShowInferiorGuideByOpeningUI(matchedUid) then
+		if self:tryShowInferiorGuideByOpeningUI(matchedUid, isPageEvent) then
 			return true
 		end
 
@@ -329,7 +365,7 @@ function GuideSystem:showInferiorGuide(guideId, openingUid)
 				logger:warn("[GuideInferior] focus target missing", guideId, inspect(guideConfig.groupDirectionParams))
 			end
 
-			self:retryShowInferiorGuide(guideId, matchedUid, "focus_target")
+			self:retryShowInferiorGuide(guideId, matchedUid, "focus_target", isPageEvent)
 
 			return true
 		end
@@ -339,29 +375,37 @@ function GuideSystem:showInferiorGuide(guideId, openingUid)
 
 	self.inferiorGuideId = guideId
 	self.inferiorOpeningUI = matchedUid
+	self.inferiorIsPageEvent = isPageEvent
 
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("[GuideInferior] show panel", guideId, "openingUid", matchedUid)
 	end
 
-	pg.global.ui:show(UIConst.UI_ID_GUIDE_PANEL)
-	pg.global.ui:open(UIConst.UI_ID_GUIDE_PANEL, {
-		inferiorGuide = true,
+	pg.global.ui:show(UIConst.UI_ID_GUIDE_INFERIOR_PANEL)
+	pg.global.ui:open(UIConst.UI_ID_GUIDE_INFERIOR_PANEL, {
 		guideId = guideId,
 		groupName = guideConfig.groupName,
 		groupMsg = guideConfig.groupMsg,
 		groupDirectionMethod = guideConfig.groupDirectionMethod,
 		groupOrientation = guideConfig.groupOrientation,
+		groupDirectionParams = guideConfig.groupDirectionParams,
 		targetBtnTrans = targetBtnTrans,
 		onStartGuide = function(requestGuideId)
 			if self.inferiorGuideId ~= requestGuideId then
 				return
 			end
 
+			if not self:matchesInferiorOpeningUI(requestGuideId, matchedUid, isPageEvent) or not self:isInferiorOpeningUIReady(matchedUid) or not self:canReopenInferiorGuide(guideConfig) then
+				self:closeInferiorGuide(requestGuideId)
+
+				return
+			end
+
 			self.inferiorGuideId = nil
 			self.inferiorOpeningUI = nil
+			self.inferiorIsPageEvent = nil
 
-			pg.global.ui:hide(UIConst.UI_ID_GUIDE_PANEL)
+			pg.global.ui:hide(UIConst.UI_ID_GUIDE_INFERIOR_PANEL)
 			self:startGuidanceRecord(requestGuideId)
 			self:startGuide(requestGuideId)
 		end
@@ -377,8 +421,9 @@ function GuideSystem:closeInferiorGuide(guideId)
 
 	self.inferiorGuideId = nil
 	self.inferiorOpeningUI = nil
+	self.inferiorIsPageEvent = nil
 
-	pg.global.ui:hide(UIConst.UI_ID_GUIDE_PANEL)
+	pg.global.ui:hide(UIConst.UI_ID_GUIDE_INFERIOR_PANEL)
 end
 
 function GuideSystem:onGuidanceEndConditionCompleted(guideIds)
@@ -602,16 +647,12 @@ function GuideSystem:exeFinishCallback(guideId)
 end
 
 function GuideSystem:onHandleOnOpenUI(uid)
-	if uid == UIConst.UI_ID_GUIDE_PANEL then
+	if uid == UIConst.UI_ID_GUIDE_PANEL or uid == UIConst.UI_ID_GUIDE_INFERIOR_PANEL then
 		return
 	end
 
-	if self.inferiorShowRetryGuideId ~= nil then
-		local retryGuideConfig = self:getGuideConfig(self.inferiorShowRetryGuideId)
-
-		if retryGuideConfig ~= nil and containsUI(retryGuideConfig.openingUIs, uid) then
-			self:clearInferiorShowRetry()
-		end
+	if self.inferiorShowRetryGuideId ~= nil and not self.inferiorShowRetryIsPageEvent and self:matchesInferiorOpeningUI(self.inferiorShowRetryGuideId, uid, false) then
+		self:clearInferiorShowRetry()
 	end
 
 	if not self:isInGuide() then
@@ -634,12 +675,17 @@ function GuideSystem:onHandleOnOpenUI(uid)
 end
 
 function GuideSystem:onHandleOnCloseUI(uid)
-	if self.inferiorShowRetryGuideId ~= nil then
-		local guideConfig = self:getGuideConfig(self.inferiorShowRetryGuideId)
+	self.uiFromPages[uid] = nil
 
-		if guideConfig ~= nil and containsUI(guideConfig.openingUIs, uid) then
-			self:clearInferiorShowRetry()
-		end
+	if uid == UIConst.UI_ID_GUIDE_INFERIOR_PANEL then
+		self.inferiorGuideId = nil
+		self.inferiorOpeningUI = nil
+
+		return
+	end
+
+	if self.inferiorShowRetryGuideId ~= nil and self:isInferiorGuideIndexedForUI(self.inferiorShowRetryGuideId, uid) then
+		self:clearInferiorShowRetry()
 	end
 
 	if self.inferiorGuideId ~= nil and self.inferiorOpeningUI == uid then
@@ -651,9 +697,54 @@ function GuideSystem:onHandleOnCloseUI(uid)
 	end
 end
 
+function GuideSystem:onHandleUIPageContextChanged(arg)
+	if arg == nil then
+		return
+	end
+
+	local uid = arg.uid
+
+	if uid == nil then
+		return
+	end
+
+	self.uiFromPages[uid] = arg.fromPage
+
+	if self:isInGuide() then
+		return
+	end
+
+	if self.inferiorShowRetryOpeningUI == uid and not self:matchesInferiorOpeningUI(self.inferiorShowRetryGuideId, uid, self.inferiorShowRetryIsPageEvent) then
+		self:clearInferiorShowRetry()
+	end
+
+	if self.inferiorOpeningUI == uid and not self:matchesInferiorOpeningUI(self.inferiorGuideId, uid, self.inferiorIsPageEvent) then
+		self:closeInferiorGuide(self.inferiorGuideId)
+	end
+
+	local ctrl = pg.global.ui:tryGetCtrlByUid(uid)
+
+	if arg.fromPage ~= nil and ctrl and ctrl:checkUIOpen() then
+		self:tryShowInferiorGuideByOpeningUI(uid, true)
+	end
+end
+
 function GuideSystem:onHandleOnVisibleChange(arg)
+	if arg.uid == UIConst.UI_ID_GUIDE_INFERIOR_PANEL then
+		if not arg.visible then
+			self.inferiorGuideId = nil
+			self.inferiorOpeningUI = nil
+		end
+
+		return
+	end
+
 	if arg.uid == UIConst.UI_ID_GUIDE_PANEL then
 		return
+	end
+
+	if not arg.visible and self.inferiorShowRetryOpeningUI == arg.uid then
+		self:clearInferiorShowRetry()
 	end
 
 	if self:isInGuide() then

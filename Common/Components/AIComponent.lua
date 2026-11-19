@@ -340,6 +340,14 @@ function AIComponent:createAIAgent()
 		self.agent = AgentMeta.getInstance(self.actorId, agentClassName, self)
 	end
 
+	if not self.agent then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			logger:error(string.format("createAIAgent failed, staticId:%s, agentClass:%s", self.staticId or 0, self.AI.agentClassName or "nil"))
+		end
+
+		return false
+	end
+
 	local createResult = false
 
 	if AIUtils.checkOpenCPP() then

@@ -130,7 +130,18 @@ function LoadProgressCtrl:onRefreshContext(index)
 
 	if #imageCdnRes > 0 then
 		imageUrl = imageCdnRes[math.random(#imageCdnRes)]
-		isCdn = not string.isNilOrEmpty(imageUrl)
+
+		if not string.isNilOrEmpty(imageUrl) then
+			local cdnHost = Utils.isOverseas() and ClientConst.SERVER_LIST.GLOBAL_HOST or ClientConst.SERVER_LIST.CN_HOST
+
+			if not string.match(imageUrl, "^https?://") then
+				local imagePath = IS_MOBILE and "/public/img/m/" or "/public/img/"
+
+				imageUrl = "https://" .. cdnHost .. imagePath .. imageUrl
+			end
+
+			isCdn = true
+		end
 	elseif #imageRes > 0 then
 		imageUrl = imageRes[math.random(#imageRes)]
 	end

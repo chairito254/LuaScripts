@@ -74,14 +74,15 @@ TipsCtrl.TICK_INTERVAL = 0.04
 local MULTI_PET_OBTAINS_DELAY_TIME = 1
 local SCENE_LOADED_BUBBLE_MESSAGE_DELAY = 0.5
 local WORLD_RACE_TIPS_WHITELIST = {
-	CountDownBeat = true,
-	WorldRankingTips = true,
-	WorldRaceEnd = true,
 	WorldRaceFinishMore = true,
 	WorldRaceFinish = true,
 	WorldRaceExit = true,
 	WorldRaceCountdown = true,
-	GrabEggWaitingInfo = true
+	GrabEggWaitingInfo = true,
+	CountDownBeat = true,
+	ControlPanel = true,
+	WorldRankingTips = true,
+	WorldRaceEnd = true
 }
 local CUTSCENE_SUSPEND_HIDE_KEYS = {
 	[UIConst.UI_HIDE_KEY.PET_EVOLVE] = true
@@ -308,6 +309,14 @@ TipsCtrl.messages = {
 		"onDungeonStateChange",
 		true
 	},
+	[MessageName.WORLD_RACE_THUNDER_CLOUD_SESSION_CHANGED] = {
+		"refreshWorldRaceThunderCloudCountdown",
+		true
+	},
+	[MessageName.WORLD_RACE_MULTI_RANK_CHANGED] = {
+		"refreshWorldRaceThunderCloudCountdown",
+		true
+	},
 	[MessageName.SHOP_ON_BUY_ITEMS] = {
 		"onBuyItems",
 		true
@@ -453,6 +462,7 @@ function TipsCtrl:onCreate(info)
 	self:refreshPvpTeamRank(true)
 	self:refreshIsModel()
 	self:setWorldRaceTipsMode(self:_isWorldRaceSpace())
+	self:refreshWorldRaceThunderCloudCountdown()
 	self:pushAreaManagerData({
 		itemKey = "ShortCutKey",
 		areaType = TipAreaConst.AREAS.CF
@@ -695,12 +705,16 @@ function TipsCtrl:onTeamEnterAgreeChanged(matchReadyTeams)
 
 	if matchReadyTeams and next(matchReadyTeams) ~= nil then
 		self.teamMatchTip:showTeamMatchTip()
-	else
+	elseif not self.teamMatchTip.worldRacingWaitingEnterSceneId then
 		self.teamMatchTip:closeTeamMatchTip()
 	end
 end
 
 function TipsCtrl:update()
+	if self.teamMatchTip and self.teamMatchTip.worldRacingWaitingEnterSceneId then
+		self.teamMatchTip:updateWorldRacingEnter()
+	end
+
 	if not self:checkUIVisible() then
 		return
 	end
@@ -1091,13 +1105,18 @@ function TipsCtrl:pushAreaManagerData(data)
 		return false
 	end
 
-	local isWorldRaceText = data.itemKey == "NormalText" and data.worldRaceTip == true
+	local isWorldRaceText = data.itemKey == "NormalText" and (data.worldRaceTip == true or data.noticeId == NoticeDef.STAMINA_NOT_ENOUGH)
 
 	if (self.worldRaceTipsMode or self:_isWorldRaceSpace()) and not WORLD_RACE_TIPS_WHITELIST[data.itemKey] and not isWorldRaceText then
 		return false
 	end
 
 	self:exitAfk(data)
+
+	if self._worldRaceFinishIntroPlaying and data.areaType ~= TipAreaConst.AREAS.A1 then
+		self.areaManager:setAreaVisibleWithFlag(data.areaType, UIConst.UI_HIDE_KEY.WORLD_RACE_FINISH, false)
+	end
+
 	self.areaManager:pushData2Area(data)
 
 	return true
@@ -1144,6 +1163,11 @@ end
 function TipsCtrl:setWorldRaceTipsMode(enabled)
 	enabled = enabled == true
 
+	if not enabled then
+		self:hideWorldRaceThunderCloudCountdown()
+		self:setWorldRaceFinishIntroPlaying(false)
+	end
+
 	if self.worldRaceTipsMode == enabled then
 		return
 	end
@@ -1175,6 +1199,7 @@ end
 
 function TipsCtrl:onDungeonStateChange()
 	self:_refreshWorldRaceTargetVisible()
+	self:refreshWorldRaceThunderCloudCountdown()
 end
 
 function TipsCtrl:exitAfk(data)
@@ -1335,6 +1360,10 @@ function TipsCtrl:showTextTipByArgs(args)
 end
 
 function TipsCtrl:showTextTipById(noticeId, ...)
+	if noticeId == NoticeDef.TID_ENTER_WORLD_ERROR and self.teamMatchTip and self.teamMatchTip.worldRacingWaitingEnterSceneId then
+		self.teamMatchTip:closeTeamMatchTip()
+	end
+
 	if self:handleSpecialNotice(noticeId, ...) then
 		return
 	end
@@ -2164,6 +2193,7 @@ function TipsCtrl:onSceneLoaded()
 	self:refreshPvpTeamRank(true)
 	self:onClearAllTips()
 	self:setWorldRaceTipsMode(self:_isWorldRaceSpace())
+	self:refreshWorldRaceThunderCloudCountdown(true)
 	self:resetQuestState()
 	self:refreshHomelandState()
 	self:resetChallengeState()
@@ -3363,8 +3393,8 @@ end
 function TipsCtrl:showCarnCompletionPrompt(name, clickCallback)
 	local title = ClientActivityUtils.getEventTitle(ActivityConst.EventType.ArkCarn)
 	local completionPromptInfo = {
-		itemKey = "CompletionPrompt",
 		type = 1,
+		itemKey = "CompletionPrompt",
 		areaType = TipAreaConst.AREAS.B,
 		overrideTitle = title,
 		overrideName = name,
@@ -3485,25 +3515,60 @@ function TipsCtrl:hideWorldRaceFinish()
 	end
 end
 
-function TipsCtrl:showWorldRaceFinishMore(rank, duration)
-	local hud = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_HUD_V2)
-
-	if hud then
-		hud:setUIHide(UIConst.UI_HIDE_KEY.WORLD_RACE_FINISH, true)
-	end
-
+function TipsCtrl:showWorldRaceFinishMore(rank, skipIntro)
 	self:pushAreaManagerData({
 		itemKey = "WorldRaceFinishMore",
 		areaType = TipAreaConst.AREAS.A1,
-		duration = duration or 2,
-		rank = rank
+		rank = rank,
+		skipIntro = skipIntro
 	})
+end
+
+function TipsCtrl:setWorldRaceFinishIntroPlaying(playing)
+	if playing and self._worldRaceFinishIntroPlaying then
+		return
+	end
+
+	self._worldRaceFinishIntroPlaying = playing
+
+	local key = UIConst.UI_HIDE_KEY.WORLD_RACE_FINISH
+	local hud = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_HUD_V2)
+
+	if hud then
+		hud:setUIHide(key, playing)
+	end
+
+	if self.areaManager then
+		if playing then
+			self.areaManager:hideAreaWithFlag(key, {
+				TipAreaConst.AREAS.A1
+			})
+		else
+			self.areaManager:showAreaWithFlag(key)
+		end
+	end
+
+	for _, edgeTip in ipairs(self.edgePriorities or EMPTY_TABLE) do
+		edgeTip:setHideFlag(key, playing)
+	end
+
+	if self.areaManager then
+		self.areaManager:setAreaItemVisibleWithFlag(TipAreaConst.AREAS.CF, "ShortCutKey", key, not playing)
+	end
+
+	local space = pg.space
+
+	if not playing and space and space._refreshWorldRaceFinishCountdownTips then
+		space:_refreshWorldRaceFinishCountdownTips()
+	end
 end
 
 function TipsCtrl:hideWorldRaceFinishMore()
 	if self.areaManager then
 		self.areaManager:hideAreaItem(TipAreaConst.AREAS.A1, "WorldRaceFinishMore")
 	end
+
+	self:setWorldRaceFinishIntroPlaying(false)
 end
 
 function TipsCtrl:showWorldRaceEnd(duration, onFinished)
@@ -3518,6 +3583,47 @@ end
 function TipsCtrl:hideWorldRaceEnd()
 	if self.areaManager then
 		self.areaManager:hideAreaItem(TipAreaConst.AREAS.A1, "WorldRaceEnd")
+	end
+end
+
+function TipsCtrl:refreshWorldRaceThunderCloudCountdown(force)
+	if not self.areaManager then
+		return
+	end
+
+	local player = pg.me
+	local space = player and player.space
+	local endTime = player and player.racingThunderEndTm
+	local duration = player and player.racingThunderDuration
+	local startTime = endTime and duration and endTime - duration
+	local active = space and space == pg.space and space:isRacingDungeon() and space.status == DungeonConst.STATUS.PLAYING and startTime and endTime and startTime < endTime and endTime > Time.secondCache and (not space.isWorldRacePlayerFinished or not space:isWorldRacePlayerFinished(player.id))
+
+	if not active then
+		self:hideWorldRaceThunderCloudCountdown()
+
+		return
+	end
+
+	local clockOffset = Time.realSecondCache - Time.secondCache
+	local displayStartTime = startTime + clockOffset
+	local displayEndTime = endTime + clockOffset
+	local item = self.areaManager:getAreaItem(TipAreaConst.AREAS.BI, "ControlPanel")
+	local data = item and (item:firstRunItem() or item:peek())
+
+	if force ~= true and data and data.startTime and math.abs(data.startTime - displayStartTime) < TipsCtrl.TICK_INTERVAL and math.abs(data.endTime - displayEndTime) < TipsCtrl.TICK_INTERVAL then
+		return
+	end
+
+	self:hideWorldRaceThunderCloudCountdown()
+
+	local title = pg.getGameString("RACING_BE_THUNDER_TIME")
+
+	self:showControlPanel(displayEndTime, title, 0, displayStartTime)
+end
+
+function TipsCtrl:hideWorldRaceThunderCloudCountdown()
+	if self.worldRaceTipsMode or self:_isWorldRaceSpace() then
+		self:hideControlPanel()
 	end
 end
 
@@ -3560,14 +3666,17 @@ function TipsCtrl:showHatchEggTip(type, title, desc)
 	self:pushAreaManagerData(data)
 end
 
-function TipsCtrl:showEggTransferTip(state, title, desc, delay)
+function TipsCtrl:showEggTransferTip(state, title, desc, delay, options)
+	options = options or {}
+
 	local data = {
 		itemKey = "TransferEgg",
 		areaType = TipAreaConst.AREAS.A1,
 		state = state,
 		title = title,
 		desc = desc,
-		overallDelayTime = delay
+		overallDelayTime = delay,
+		audioEvent = options.audioEvent
 	}
 
 	self:pushAreaManagerData(data)

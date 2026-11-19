@@ -25,6 +25,7 @@ local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local ActivityPopUtils = require("Utils.ActivityPopUtils")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomelandReportUtils = require("Utils.HomelandReportUtils")
+local GrabEggReportUtils = require("Utils.GrabEggReportUtils")
 local PetData = require("Data.pet_data")
 local SysConfigData = require("Data.sys_config_data")
 local PetConfigData = require("Data.pet_config_data")
@@ -414,6 +415,10 @@ function HudV2Model:getPlayerSkillInfBySkillType(skillType)
 end
 
 function HudV2Model:checkFuncExtraCondition(funcId, functionType)
+	if functionType == "returnSelfHome" then
+		return self:canReturnSelfHome(FuncMenuListData[funcId].functionName)
+	end
+
 	if funcId == Const.FUNCTION_IDS.MONTH_CARD_PREORDER then
 		return MonthCardUtils.isPreorderGuideEnabled() and MonthCardUtils.isPreorderGuideTriggerMatched()
 	end
@@ -440,6 +445,8 @@ function HudV2Model:checkFuncExtraCondition(funcId, functionType)
 		return HomelandReportUtils.isAvailable()
 	elseif functionType == "homeCampReport" then
 		return HomelandReportUtils.isHomeCampReportAvailable()
+	elseif functionType == "grabEggReport" then
+		return GrabEggReportUtils.isAvailable()
 	end
 
 	return true
@@ -506,6 +513,23 @@ function HudV2Model:isSeasonEntryConfiguredByScene(useSpecialFunc)
 		if funcValue[2] == Const.FUNCTION_IDS.SEASON then
 			return true
 		end
+	end
+
+	return false
+end
+
+function HudV2Model:canReturnSelfHome(functionName)
+	local player = pg.me
+	local space = player and player.space
+
+	if not space or not LuaUIUtils.checkFuncCanOpen(Const.FUNCTION_IDS.HOMELAND) then
+		return false
+	end
+
+	if functionName == "RETURN_SELF_HOMELAND" then
+		return space:isHomeland() and not space:isSelfHomeland(player) and player.isHomelandUnlock
+	elseif functionName == "RETURN_SELF_HOME_CAMP" then
+		return space:isHomeCamp() and not space:isSelfHomeCamp(player) and player.isHomeCampUnlocked
 	end
 
 	return false

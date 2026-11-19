@@ -884,6 +884,9 @@ function Projectile:loadDataFromTemplate()
 	self.tickInterval = math.max(0.1, self.tickInterval)
 	self.maxHitNum = math.min(ProjectileConst.MAX_PROJECTILE_HIT_COUNT_LIMIT, maxHitNum)
 	self.keepRot = projTemplate.keepRot
+	self.heightAboveGround = nil
+	self.startNoGravityTime = nil
+	self.gravityRatio = nil
 
 	if self.projectileType == ProjectileConst.PROJECTILE_TYPE_TRACKING then
 		self.angularConstraintElapsedTime = 0

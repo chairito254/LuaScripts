@@ -12,7 +12,18 @@ local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
 local EventConst = require("Const.EventConst")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+local ProduceBuff = require("Common.Homeland.HomelandProduceBuffUtils")
 local ClientHomelandPetsComponent = Class.Component("ClientHomelandPetsComponent", ClientHomeBasePetsComponent)
+
+function ClientHomelandPetsComponent:on_onlinePlayerCount_changed(ov, nv)
+	for petId in pairs(self.pets) do
+		local pet = pg.getEntity(petId)
+
+		if pet and Utils.isHomePet(pet) and pet.space == self and pet.aoiState then
+			pet:refreshSyncFpsRange()
+		end
+	end
+end
 
 function ClientHomelandPetsComponent:postInit(dict)
 	ClientHomelandPetsComponent.super.postInit(self, dict)
@@ -80,6 +91,10 @@ function ClientHomelandPetsComponent:event_foodSlotNextRefreshTs_changed(ov, nv)
 	self:refreshHasFoodState()
 end
 
+function ClientHomelandPetsComponent:on_homeOwnerBuffStateMap_changed(ov, nv)
+	self:refreshHasFoodState()
+end
+
 function ClientHomelandPetsComponent:checkHomePetHasFood()
 	if self.demoMode then
 		return true
@@ -91,10 +106,18 @@ function ClientHomelandPetsComponent:checkHomePetHasFood()
 		return true
 	end
 
-	return self.foodSlotNextRefreshTs > 0
+	return self.homeFoodSlotList:hasFood(self)
+end
+
+function ClientHomelandPetsComponent:checkFoodBuffChanged()
+	if self._foodEnergyCostRatio ~= ProduceBuff.getEnergyCostRatio(self) then
+		self:refreshHasFoodState()
+	end
 end
 
 function ClientHomelandPetsComponent:refreshHasFoodState(isInit)
+	self._foodEnergyCostRatio = ProduceBuff.getEnergyCostRatio(self)
+
 	local homePetHasFood = self:checkHomePetHasFood()
 
 	if self.homePetHasFood ~= homePetHasFood then
@@ -103,6 +126,10 @@ function ClientHomelandPetsComponent:refreshHasFoodState(isInit)
 		if not isInit then
 			self:onHasFoodStateChanged()
 		end
+	end
+
+	if not isInit then
+		facade:sendMsgToUI(MessageName.HOMELAND_FOOD_INFO_REFRESH, {})
 	end
 end
 

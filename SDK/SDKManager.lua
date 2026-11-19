@@ -24,9 +24,9 @@ local SOCIAL_TYPE_SUPPORT_RETRY_INTERVAL = 1
 local ACCOUNT_INFO_RETRY_INTERVAL = 1
 local DEVICE_DATA_RETRY_INTERVAL = 1
 local HELP_CENTER_DISABLED_PKG_CHANNELS = {
-	["PCBilibili.official.Anur8t"] = true,
 	["bilibili.official.A6skit"] = true,
-	["harmony.official.Ahclx6"] = true
+	["harmony.official.Ahclx6"] = true,
+	["PCBilibili.official.Anur8t"] = true
 }
 local DOUYIN_CLOUD_GAME_PKG_CHANNEL = "douyin-cloud-game.official.Aw6vf9"
 local SCREEN_RECORDING_COMPATIBILITY_KEY = "s_HasBuggyDepthOnlyPassWrongWithScreenRecording"
@@ -350,8 +350,8 @@ function SDKManager:queryPlayerRoles(sessionKey, callback)
 	local region = ClientConfigAppCountry == "cn" and "cn" or "global"
 	local host = SDKManager.ROLE_API_HOSTS[environment][region]
 	local request = HttpRequest(host, nil, HttpRequest.Method.POST, SDKManager.ROLE_API_PATH, {
-		Accept = "application/json",
-		["Content-Type"] = "application/json"
+		["Content-Type"] = "application/json",
+		Accept = "application/json"
 	}, json.encode({
 		refresh_roles = true,
 		session_key = tostring(sessionKey)
@@ -2446,6 +2446,48 @@ end
 
 function SDKManager:unbindSocial(socialType)
 	csSDKManager.UnbindSocial(socialType)
+end
+
+function SDKManager:getAccountUnbindTypeSet()
+	local callSuccess, result = pcall(self.fpxCallString, self, "platform", "get_unbind_type")
+
+	if not callSuccess then
+		logger:warn("get_unbind_type call failed: %s", tostring(result))
+
+		return nil
+	end
+
+	if string.isNilOrEmpty(result) then
+		return nil
+	end
+
+	local success, response = pcall(json.decode, result)
+
+	if not success or not Utils.isTable(response) or response.code ~= 1 or not Utils.isTable(response.data) then
+		logger:warn("get_unbind_type response invalid")
+
+		return nil
+	end
+
+	local typeSet = {}
+
+	for _, item in ipairs(response.data) do
+		if Utils.isTable(item) and not string.isNilOrEmpty(item.type) then
+			typeSet[item.type] = true
+		end
+	end
+
+	return typeSet
+end
+
+function SDKManager:isAccountUnbindTypeSupported(unbindType)
+	if string.isNilOrEmpty(unbindType) then
+		return false
+	end
+
+	local typeSet = self:getAccountUnbindTypeSet()
+
+	return typeSet ~= nil and typeSet[unbindType] == true
 end
 
 function SDKManager:fpxCall(module, func, params)

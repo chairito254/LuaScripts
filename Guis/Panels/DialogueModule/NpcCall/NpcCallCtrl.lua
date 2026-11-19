@@ -4,12 +4,15 @@ local Class = require("Core.Framework.Class")
 local DialogueBaseCtrl = require("Guis.Panels.DialogueModule.DialogueBaseCtrl")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local DialogueConst = require("Const.DialogueConst")
+local UIConst = require("Const.UIConst")
 local NpcCallCtrl = Class.LightClass("NpcCallCtrl", DialogueBaseCtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local DialogueUtils = require("Utils.DialogueUtils")
 local ToBool = ToBool
 
 NpcCallCtrl.HeadShowDelayTime = 1
+NpcCallCtrl.PLAYER_NAME_COLOR = "#FFED8B"
+NpcCallCtrl.OTHER_NAME_COLOR = "#FFE2C0"
 
 function NpcCallCtrl:tryStopTypewriterEffect()
 	if self.view and self.view.contentUText:IsRunningTypewriter() then
@@ -27,8 +30,12 @@ end
 
 function NpcCallCtrl:onOpen(info)
 	NpcCallCtrl.super.onOpen(self, info)
+
+	self._hiddenByBITips = nil
+
 	self.view.dialogueUWidget.gameObject:SetActiveEx(false)
 	LuaUIUtils.setUIViewVisible(self.view.panelAvatarUComponent, false)
+	self:refreshTipsState()
 end
 
 function NpcCallCtrl:onHide()
@@ -42,6 +49,34 @@ function NpcCallCtrl:onVisibleChange(visible)
 
 	if visible and self.inNpcCall and self.view then
 		self.view.contentUText:TryFinishedStoryText()
+	end
+
+	self:refreshTipsState()
+end
+
+function NpcCallCtrl:isNpcCallVisible()
+	return self:InNpcCall() and self:checkUIVisible() and not self._hiddenByBITips and self.view.dialogueUWidget.gameObject.activeInHierarchy
+end
+
+function NpcCallCtrl:setHiddenByBITips(hidden)
+	hidden = hidden == true
+
+	if not self.view or self._hiddenByBITips == hidden then
+		return
+	end
+
+	self._hiddenByBITips = hidden
+
+	self.view.dialogueUWidget:SetActiveFastest(not hidden)
+end
+
+function NpcCallCtrl:refreshTipsState()
+	local tips = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_TIPS)
+
+	if tips and tips.areaManager then
+		tips.areaManager:refreshNpcCallState()
+	else
+		self:setHiddenByBITips(false)
 	end
 end
 
@@ -69,10 +104,16 @@ function NpcCallCtrl:showNpcCallContent(name, npcCallTemplateId, content, durati
 	self.inNpcCall = true
 
 	self.view.dialogueUWidget.gameObject:SetActiveEx(true)
-	ClientTextUtils.setText(self.view.titleUText, name or "")
-	self.view.panelUComponent:TryChangePage("TitleColor", npcCallTemplateId == DialogueConst.SpeakerType.Player and 1 or 0)
+
+	if not isAside and not string.isNilOrEmpty(name) then
+		local nameColor = npcCallTemplateId == DialogueConst.SpeakerType.Player and self.PLAYER_NAME_COLOR or self.OTHER_NAME_COLOR
+		local namePrefix = ClientTextUtils.concatWithColonByLanguage(name, "")
+
+		content = ClientTextUtils.applyTextColor(namePrefix, nameColor) .. content
+	end
+
 	ClientTextUtils.setText(self.view.contentUText, content)
-	self.view.panelUComponent:TryChangePage("Type", isAside and 1 or 0)
+	self:refreshTipsState()
 
 	self.npcCallTemplateId = npcCallTemplateId
 
@@ -115,6 +156,8 @@ function NpcCallCtrl:hideNpcCallContent()
 	if self.view then
 		self.view.dialogueUWidget.gameObject:SetActiveEx(false)
 	end
+
+	self:refreshTipsState()
 end
 
 function NpcCallCtrl:InNpcCall()

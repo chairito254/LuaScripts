@@ -519,7 +519,7 @@ function ClientEventComponent:event_openUI(eventParam, eventContext)
 	if uiName == UIConst.UI_ID_HOME_SEASON_MAIN_PAGE then
 		pg.global.ui.funcMenu:homelandSeason()
 	elseif uiName == UIConst.UI_ID_APPEARANCE_V2 then
-		LuaUIUtils.openPlayerAppearancePanel(nil, uiOpenCb)
+		LuaUIUtils.openPlayerAppearancePanel(nil, uiOpenCb, openInfo.openType or openInfo[1])
 	elseif uiName == UIConst.UI_ID_PLAYER_ENHANCEMENT then
 		if not isTableParam then
 			openInfo.defaultMode = uiParam
@@ -536,7 +536,7 @@ function ClientEventComponent:event_openUI(eventParam, eventContext)
 	elseif uiName == UIConst.UI_ID_PVP_MENU then
 		LuaUIUtils.openPVPMenu(uiParam, uiOpenCb)
 	elseif uiName == UIConst.UI_ID_PHOTO then
-		pg.global.ui.hudV2:openPhotoPanel()
+		pg.global.ui.hudV2:openPhotoPanel(nil, nil, openInfo.photoType)
 	elseif uiName == UIConst.UI_ID_TOWER_SETTLEMENT then
 		if self:checkShowExchangeRewardWarning(RoguelikeData[pg.me.curRogueLayer]) then
 			pg.global.showConfirmMsgRaw(pg.getGameString("ROGUE_NOT_EXCHANGE_REWARD_TITLE"), pg.getGameString("ROGUE_NOT_EXCHANGE_REWARD_TIP"), function()
@@ -1335,14 +1335,22 @@ function ClientEventComponent:event_showMultiBubble(eventParam, extraParam)
 	end
 end
 
-function ClientEventComponent:event_setBGM(eventParam)
-	local bgmName = eventParam[1]
+function ClientEventComponent:event_setBGM(eventParam, context)
+	local areaId
 
-	pg.game.audio:playBgm(bgmName, AudioConst.BgmPriority.ClientEvent)
+	if context and not context.areaExit then
+		areaId = context.areaId
+	end
+
+	pg.game.audio:setClientEventBgm(eventParam[1], areaId)
 end
 
-function ClientEventComponent:event_resetBGM(eventParam)
-	pg.game.audio:stopBgm(AudioConst.BgmPriority.ClientEvent)
+function ClientEventComponent:event_resetBGM(eventParam, context)
+	if context and context.areaExit and pg.game.audio.areaBgmEntities[context.areaId] then
+		return
+	end
+
+	pg.game.audio:setClientEventBgm(nil, context and context.areaId)
 end
 
 function ClientEventComponent:event_setPlayerRoute(eventParam)
@@ -2187,11 +2195,17 @@ function ClientEventComponent:event_sendGroupSingPuzzleEvent(eventParam, extraPa
 end
 
 function ClientEventComponent:event_showContent(eventParam)
+	self:reportShowContentKnowledge(eventParam)
+
 	for _, id in ipairs(eventParam) do
 		self:tryClientTrigger(TriggerConst.TRIGGER_TARGET_READ_CONTENT, id, 1)
 	end
 
-	LuaUIUtils.openItemViewer(eventParam)
+	local openInfo = Utils.deepCopyTable(eventParam)
+
+	openInfo.knowledgeReportHandled = true
+
+	LuaUIUtils.openItemViewer(openInfo)
 end
 
 function ClientEventComponent:event_startSlotMachine(eventParam, extraParam)
@@ -2293,6 +2307,10 @@ function ClientEventComponent:event_showIPContent(eventParam, extraParam)
 		msg.piecesId = piecesId
 
 		if msg ~= nil and not Bitset.getBit(pg.me.notifiedPiecesSet, piecesId) then
+			self:reportShowPiecesKnowledge(piecesId)
+
+			msg.knowledgeReportHandled = true
+
 			pg.global.ui:open(UIConst.UI_ID_PIECES_ITEM_PANEL, msg)
 		end
 	end

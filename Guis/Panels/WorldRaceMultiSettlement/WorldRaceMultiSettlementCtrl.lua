@@ -10,6 +10,7 @@ local MessageName = require("Const.MessageName")
 local ClientConst = require("Const.ClientConst")
 local NoticeDef = require("Common.NoticeDef")
 local SysNoticeData = require("Data.sys_notice_data")
+local AudioConst = require("Const.AudioConst")
 local WorldRaceMultiSettlementCtrl = Class.LightClass("WorldRaceMultiSettlementCtrl", UICtrl)
 
 WorldRaceMultiSettlementCtrl.messages = {
@@ -33,10 +34,6 @@ WorldRaceMultiSettlementCtrl.messages = {
 
 function WorldRaceMultiSettlementCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
-
-	if self.uiScene and self.view.renRawImagePro then
-		self.uiScene:setRawImageProRef(self.view.renRawImagePro)
-	end
 
 	if self.view.rankingListUList then
 		function self.view.rankingListUList.luaRenderItem(item, index, data)
@@ -98,37 +95,26 @@ end
 
 function WorldRaceMultiSettlementCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+	pg.global.ui.tips:hideWorldRaceFinishMore()
 	self:onSettlementChanged(self.model.info or info)
 end
 
 function WorldRaceMultiSettlementCtrl:onShow()
 	UICtrl.onShow(self)
-	self:killTimer(self._renderTextureRefreshTimer)
+	pg.game.audio:registerAudioBgmEvent(self, CallbackHandler(self, "_onBgmEvent"))
+	pg.game.audio:playBgmByLevel("WorldRaceSettlement", "BGM_UI_RacingEnd", AudioConst.BgmPriority.UI)
+end
 
-	self._renderTextureRefreshTimer = nil
-
-	if not self.uiScene or not self.view.renRawImagePro then
-		return
+function WorldRaceMultiSettlementCtrl:_onBgmEvent(eventType)
+	if self:checkUIShow() and AudioConst.checkCallbackType(eventType, AudioConst.AkCallbackType.AK_EndOfEvent) then
+		pg.game.audio:unregisterAudioBgmEvent(self)
+		pg.game.audio:playBgmByLevel("WorldRaceSettlement", "BGM_UI_RacingCompetition", AudioConst.BgmPriority.UI)
 	end
-
-	self._renderTextureRefreshTimer = self:startTimer(function()
-		if self.view.widget:IsPlayingAnimation(true) then
-			return
-		end
-
-		self:killTimer(self._renderTextureRefreshTimer)
-
-		self._renderTextureRefreshTimer = nil
-
-		self.uiScene:refreshAllRenderTextures()
-	end, 0.1, true)
 end
 
 function WorldRaceMultiSettlementCtrl:onHide()
-	self:killTimer(self._renderTextureRefreshTimer)
-
-	self._renderTextureRefreshTimer = nil
-
+	pg.game.audio:unregisterAudioBgmEvent(self)
+	pg.game.audio:stopBgmByLevel("WorldRaceSettlement")
 	UICtrl.onHide(self)
 end
 
@@ -746,6 +732,9 @@ function WorldRaceMultiSettlementCtrl:_renderRankingItem(item, index, data)
 end
 
 function WorldRaceMultiSettlementCtrl:onDestroy()
+	pg.game.audio:unregisterAudioBgmEvent(self)
+	pg.game.audio:stopBgmByLevel("WorldRaceSettlement")
+
 	if self.view then
 		if self.view.rankingListUList then
 			if self._rankingListScrollCallback then

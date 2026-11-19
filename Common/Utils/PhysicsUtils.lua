@@ -3,7 +3,6 @@
 local CalcUtils = require("Common.Utils.CalcUtils")
 local Utils = require("Common.Utils.Utils")
 local layer = require("Common.Const.PhysicsLayerConst")
-local VectorPool = require("Common.Container.VectorPool")
 local PhysicsUtils = {}
 local Vector3 = Vector3
 local Quaternion = Quaternion
@@ -226,25 +225,27 @@ function PhysicsUtils.checkTargetBlocked(targetActorId1, targetActorId2)
 			return false
 		end
 
-		local pos1 = VectorPool.getVector(3, targetEnt:getPosition())
+		local pos1 = targetEnt:getPosition()
+		local x1, y1, z1 = pos1.x, pos1.y, pos1.z
 
 		if targetEnt.getRealHeight then
-			pos1.y = pos1.y + targetEnt:getRealHeight() / 2
-		else
-			pos1.y = pos1.y + targetEnt:getHeight() / 2
+			y1 = y1 + targetEnt:getRealHeight() / 2
+		elseif targetEnt.getHeight then
+			y1 = y1 + targetEnt:getHeight() / 2
 		end
 
-		local pos2 = VectorPool.getVector(3, targetEnt2:getPosition())
+		local pos2 = targetEnt2:getPosition()
+		local x2, y2, z2 = pos2.x, pos2.y, pos2.z
 
 		if targetEnt2.getRealHeight then
-			pos2.y = pos2.y + targetEnt2:getRealHeight() / 2
-		else
-			pos2.y = pos2.y + targetEnt2:getHeight() / 2
+			y2 = y2 + targetEnt2:getRealHeight() / 2
+		elseif targetEnt2.getHeight then
+			y2 = y2 + targetEnt2:getHeight() / 2
 		end
 
 		local layerMask = bit.lshift(1, layer.eDefault) + bit.lshift(1, layer.eGround)
 
-		return PhysicsUtils.checkLinecast(pos1, pos2, layerMask)
+		return PhysicsUtils.checkLinecastXYZ(x1, y1, z1, x2, y2, z2, layerMask)
 	end
 
 	return false
@@ -257,17 +258,18 @@ function PhysicsUtils.checkTargetBlockedByPos(targetActorId, pos)
 		return false
 	end
 
-	local targetPos = VectorPool.getVector(3, targetEnt:getPosition())
+	local targetPos = targetEnt:getPosition()
+	local x, y, z = targetPos.x, targetPos.y, targetPos.z
 
 	if targetEnt.getRealHeight then
-		targetPos.y = targetPos.y + targetEnt:getRealHeight() / 2
+		y = y + targetEnt:getRealHeight() / 2
 	else
-		targetPos.y = targetPos.y + targetEnt:getHeight() / 2
+		y = y + targetEnt:getHeight() / 2
 	end
 
 	local layerMask = bit.lshift(1, layer.eDefault) + bit.lshift(1, layer.eGround)
 
-	return not PhysicsUtils.checkLinecast(targetPos, pos, layerMask)
+	return not PhysicsUtils.checkLinecastXYZ(x, y, z, pos.x, pos.y, pos.z, layerMask)
 end
 
 return PhysicsUtils

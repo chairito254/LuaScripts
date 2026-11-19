@@ -7,28 +7,32 @@ local DialogueConst = require("Const.DialogueConst")
 local InteractionConst = require("Common.Const.InteractionConst")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
+local ClientConst = require("Const.ClientConst")
+local HomeSeasonBuffData = require("Data.home_season_buff_data")
 local HomeSeasonConfigData = require("Data.home_season_config_data")
 local HomeSeasonPumpkinData = require("Data.home_season_pumpkin_data")
+local HomeSeasonPumpkinPosData = require("Data.home_season_pumpkin_pos_data")
 local InteractData = require("Data.interact_data")
 local Lume = require("Core.Common.lume")
+local EventConst = require("Common.Const.EventConst")
+local UIConst = require("Const.UIConst")
+local TimerManager = require("Core.Timer.TimerManager")
 local HOME_SEASON_NPC_TYPE_CAMP_DAILY = 2
 local ClientHomelandSeasonNpc = Class.Class("ClientHomelandSeasonNpc", ClientPuppet)
 
 function ClientHomelandSeasonNpc:start()
-	ClientHomelandSeasonNpc.super.start(self)
-
-	self.lastHomeSeasonNpcPhase = self.homeSeasonNpcPhase or 0
-	self.pendingUpgradePhase = nil
-
 	local interactionId = self:getHomeSeasonNpcInteractionId() or InteractionConst.DEFAULT_INTERACTION_PROTOTYPE_ID
 	local interactConfig = InteractData[interactionId] or {}
+	local interactiveDist = interactConfig.interactiveDist or 2
 
 	self.interactionListData = {
 		{
 			globalId = self:getGlobalId(),
 			actionPrototypeId = interactionId,
 			interactionType = InteractionConst.INTERACTION_TYPE_ENT_FUNC,
-			overrideInteractDis = interactConfig.interactiveDist,
+			interactiveDist = interactiveDist,
+			interactiveIconDist = interactConfig.interactiveIconDist,
+			overrideInteractDis = interactiveDist,
 			canInteractiveFunc = function()
 				return self:canHomeSeasonNpcInteractive()
 			end,
@@ -37,6 +41,11 @@ function ClientHomelandSeasonNpc:start()
 			end
 		}
 	}
+
+	ClientHomelandSeasonNpc.super.start(self)
+
+	self.lastHomeSeasonNpcPhase = self.homeSeasonNpcPhase or 0
+	self.pendingUpgradePhase = nil
 
 	self:postComponentMethod("EVENT_InitInteractionList")
 
@@ -51,7 +60,13 @@ function ClientHomelandSeasonNpc:onEnterSpace()
 end
 
 function ClientHomelandSeasonNpc:isCampDailyRewardNpc()
-	return tonumber(self.homeSeasonNpcType) == HOME_SEASON_NPC_TYPE_CAMP_DAILY
+	local npcType = tonumber(self.homeSeasonNpcType)
+
+	if npcType == HOME_SEASON_NPC_TYPE_CAMP_DAILY then
+		return true
+	end
+
+	return false
 end
 
 function ClientHomelandSeasonNpc:getHomeSeasonNpcInteractionId()
@@ -87,11 +102,170 @@ function ClientHomelandSeasonNpc:getInteractionListData()
 	return self.interactionListData
 end
 
+function ClientHomelandSeasonNpc:destroy()
+	self:clearCampRewardObtainWatch()
+	ClientHomelandSeasonNpc.super.destroy(self)
+end
+
+function ClientHomelandSeasonNpc:clearCampRewardObtainWatch()
+	local timerId = self.obtainWatchTimer
+
+	self.obtainWatchTimer = nil
+
+	if timerId then
+		self:removeTimer(timerId)
+	end
+
+	if self.obtainCloseFrame then
+		TimerManager.delFrameCb(self.obtainCloseFrame)
+
+		self.obtainCloseFrame = nil
+	end
+
+	if self.onObtainClosed then
+		pg.global.eventEmitter:removeEventListener(EventConst.ON_ITEM_OBTAIN_CLOSE_PANEL, self.onObtainClosed)
+
+		self.onObtainClosed = nil
+	end
+end
+
+function ClientHomelandSeasonNpc:playCampRewardDialogue(dialogueId, npcStaticId, globalId, onFinish)
+	self:clearCampRewardObtainWatch()
+
+	local me = pg.me
+
+	if not me then
+		return
+	end
+
+	local entity = npcStaticId and me.space:getEntityByStaticId(npcStaticId)
+
+	pg.game.communication:startNpcDialog(dialogueId, entity and entity.id or globalId, {
+		delayAfterFullScreenPanel = 1,
+		src = DialogueConst.SrcType.Interaction,
+		callback = onFinish
+	})
+end
+
+function ClientHomelandSeasonNpc:onCampRewardObtainClosed(dialogueId, npcStaticId, globalId, onFinish)
+	if self.obtainCloseFrame then
+		TimerManager.delFrameCb(self.obtainCloseFrame)
+	end
+
+	self.obtainCloseFrame = TimerManager.addSpecificFrameCb(2, false, function()
+		self.obtainCloseFrame = nil
+
+		if self.destroyed then
+			return
+		end
+
+		if pg.global.ui:checkUIOpen(UIConst.UI_ID_COMMON_OBTAIN) then
+			return
+		end
+
+		self:playCampRewardDialogue(dialogueId, npcStaticId, globalId, onFinish)
+	end)
+end
+
+function ClientHomelandSeasonNpc:listenCampRewardObtainClose(dialogueId, npcStaticId, globalId, onFinish)
+	if self.onObtainClosed then
+		return
+	end
+
+	function self.onObtainClosed()
+		self:onCampRewardObtainClosed(dialogueId, npcStaticId, globalId, onFinish)
+	end
+
+	pg.global.eventEmitter:addEventListener(EventConst.ON_ITEM_OBTAIN_CLOSE_PANEL, self.onObtainClosed)
+end
+
+function ClientHomelandSeasonNpc:playCampRewardDialogueAfterObtain(dialogueId, npcStaticId, globalId, onFinish)
+	self:clearCampRewardObtainWatch()
+
+	if pg.global.ui:checkUIOpen(UIConst.UI_ID_COMMON_OBTAIN) then
+		self:listenCampRewardObtainClose(dialogueId, npcStaticId, globalId, onFinish)
+
+		return
+	end
+
+	local elapsed = 0
+
+	self.obtainWatchTimer = self:addRepeatTimer(0.1, function()
+		if not self.obtainWatchTimer then
+			return
+		end
+
+		if pg.global.ui:checkUIOpen(UIConst.UI_ID_COMMON_OBTAIN) then
+			local timerId = self.obtainWatchTimer
+
+			self.obtainWatchTimer = nil
+
+			self:removeTimer(timerId)
+			self:listenCampRewardObtainClose(dialogueId, npcStaticId, globalId, onFinish)
+
+			return
+		end
+
+		elapsed = elapsed + 1
+
+		if elapsed >= 15 then
+			self:playCampRewardDialogue(dialogueId, npcStaticId, globalId, onFinish)
+		end
+	end)
+end
+
+function ClientHomelandSeasonNpc:playHomeSeasonDailyCampRewardDialogue(result, npcStaticId, globalId)
+	local buffId = tonumber(result and result.buffId)
+
+	if not buffId or not pg.me then
+		return
+	end
+
+	local confirmShown = false
+
+	local function showEffectConfirm()
+		if confirmShown or not pg.me then
+			return
+		end
+
+		confirmShown = true
+
+		pg.global.showConfirmMsgRaw(pg.getGameString("HINT"), pg.getGameString("HOME_SEASON_BUFF_EFFECT_CONFIRM"), function()
+			if pg.me then
+				pg.me:enterSelfHomeland()
+			end
+		end)
+	end
+
+	local buffConfig = HomeSeasonBuffData[buffId]
+	local dialogueId = buffConfig and tonumber(buffConfig.dialogueId)
+
+	if not dialogueId or dialogueId <= 0 then
+		showEffectConfirm()
+
+		return
+	end
+
+	self:playCampRewardDialogueAfterObtain(dialogueId, npcStaticId, globalId, showEffectConfirm)
+end
+
 function ClientHomelandSeasonNpc:npcFuncInteract(funcMenuId, index)
 	if self:isCampDailyRewardNpc() then
 		if not self:canHomeSeasonNpcInteractive() then
 			return
 		end
+
+		local npcStaticId = tonumber(self.staticId)
+
+		if not npcStaticId or npcStaticId <= 0 then
+			npcStaticId = nil
+		end
+
+		local globalId = self:getGlobalId()
+
+		pg.me:serverMsg("RPC_CS_ReceiveHomeSeasonDailyCampReward", function(result)
+			self:playHomeSeasonDailyCampRewardDialogue(result, npcStaticId, globalId)
+		end)
 
 		return
 	end
@@ -147,10 +321,33 @@ end
 
 function ClientHomelandSeasonNpc:getHomeSeasonModelScale()
 	if self:isCampDailyRewardNpc() then
+		local staticId = tonumber(self.staticId)
+		local posConfig = staticId and HomeSeasonPumpkinPosData[staticId]
+
+		if posConfig then
+			local scale = tonumber(posConfig.scale)
+
+			if not scale then
+				return nil
+			end
+
+			return {
+				scale,
+				scale,
+				scale
+			}
+		end
+
 		return nil
 	end
 
-	local phaseConfig = HomeSeasonPumpkinData[self.homeSeasonNpcPhase or 1]
+	local phase = tonumber(self.homeSeasonNpcPhase) or 0
+
+	if phase <= 0 then
+		return nil
+	end
+
+	local phaseConfig = HomeSeasonPumpkinData[phase]
 
 	return phaseConfig and phaseConfig.modelScaleRange
 end
@@ -160,30 +357,16 @@ function ClientHomelandSeasonNpc:refreshHomeSeasonNpcScale()
 		return
 	end
 
-	local modelRoot = self.eModel.transform:Find("PlayerBody/ModelRoot")
-	local PlayerBody = self.eModel.transform:Find("PlayerBody")
-
-	if not modelRoot or not PlayerBody then
-		return
-	end
-
 	local scale = self:getHomeSeasonModelScale()
+	local uniformScale = 1
 
-	if not scale then
-		if self:isCampDailyRewardNpc() then
-			modelRoot.localScale = Vector3.New(1, 1, 1)
-			PlayerBody.localScale = Vector3.New(1, 1, 1)
+	if scale then
+		uniformScale = scale[2] or 1
 
-			if self.refreshTopLogoHeight then
-				self:refreshTopLogoHeight()
-			end
+		if self.setModelScale then
+			self:setModelScale(ClientConst.MODEL_SCALE_KEY.HOME_SEASON, uniformScale)
 		end
-
-		return
 	end
-
-	PlayerBody.localScale = Vector3.New(scale[1], scale[2], scale[3])
-	modelRoot.localScale = Vector3.New(1, 1, 1)
 
 	if self.refreshTopLogoHeight then
 		self:refreshTopLogoHeight()

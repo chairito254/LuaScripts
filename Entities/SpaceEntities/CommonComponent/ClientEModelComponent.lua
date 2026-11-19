@@ -7,6 +7,7 @@ local Utils = require("Common.Utils.Utils")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
 local ActorManager = require("Core.Common.ActorManager")
 local ClientConst = require("Const.ClientConst")
+local Const = require("Common.Const.Const")
 local entityManager = appFacade.entityManager
 local pg = pg
 local table = table
@@ -179,6 +180,10 @@ function ClientEModelComponent:onAddEModelComponent(index)
 	end
 
 	self.eModelComponentCacheMap[index] = true
+
+	if index == Const.COMPONENT_IDX_PHYSX and self.enableCollide == false and self.refreshCollider then
+		self:refreshCollider(true)
+	end
 end
 
 function ClientEModelComponent:onSyncEModelComponentCache(indexList, count)

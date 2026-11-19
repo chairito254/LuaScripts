@@ -21,46 +21,50 @@ local NormalFuncToMenuIdData = require("Data.normal_func_to_menu_id_data")
 local FuncMenuListData = require("Data.func_menu_list_data")
 local FuncMenuCommonData = require("Data.func_menu_common_use_data")
 local HomelandReportUtils = require("Utils.HomelandReportUtils")
+local GrabEggReportUtils = require("Utils.GrabEggReportUtils")
 local MENU_ITEM_NUM = 8
 local MenuItemType = {
-	Map = "MAP",
-	battlepass = "battlepass",
-	PetEntry = "PETENTRY",
-	SeasonLobby = "SeasonLobby",
-	PetBall = "PETBALL",
-	CASHSHOP = "CASHSHOP",
-	Help = "HELP",
-	Config = "CONFIG",
-	Bag = "BAG",
-	PetBook = "PETRESEARCH",
-	RULE = "RULE",
-	Quest = "QUEST",
-	SCHOOLGUIDE = "SCHOOLGUIDE",
-	Photo = "TAKEPHOTO",
-	Undefined = "",
-	GrabEggBag = "GRABEGG_BAG",
-	Appearance = "APPEARANCE",
-	Service = "SERVICE",
-	Album = "ALBUM",
 	PhotoInvite = "PHOTOINVITE",
+	HomeCarManagement = "HOMECAR_MANAGEMENT",
 	PhotoAlbum = "PHOTO_ALBUM",
+	StationManage = "STATIONMANAGE",
 	PhotoHideUI = "PHOTO_HIDE_UI",
+	TowerBuff = "TOWER_BUFF",
 	PhotoAppearance = "PHOTO_APPEARANCE",
 	PhotoSetting = "PHOTO_SETTING",
 	PhotoScanCode = "PHOTO_SCAN_CODE",
-	HomeCarManagement = "HOMECAR_MANAGEMENT",
-	StationManage = "STATIONMANAGE",
-	HomeCampReport = "HOMECAMPREPORT",
-	HomelandReport = "HOMELANDREPORT",
-	HomelandSeason = "HOMELANDSEASON",
-	HomelandDesign = "HOMELANDDESIGN",
-	HomelandPlantHandbook = "HOMELANDPLANTHANDBOOK",
-	HomelandLog = "HOMELANDLOG",
-	TowerBuff = "TOWER_BUFF",
-	TowerPets = "TOWER_PETS",
 	Event = "ACTIVITYCENTER",
 	Train = "SPECIALTRAIN",
-	PVP = "PVP"
+	PVP = "PVP",
+	GrabEggReport = "GRABEGGREPORT",
+	Map = "MAP",
+	HomeCampReport = "HOMECAMPREPORT",
+	PetEntry = "PETENTRY",
+	HomelandReport = "HOMELANDREPORT",
+	PetBall = "PETBALL",
+	ReturnSelfHomeCamp = "RETURN_SELF_HOME_CAMP",
+	Help = "HELP",
+	ReturnSelfHomeland = "RETURN_SELF_HOMELAND",
+	Config = "CONFIG",
+	HomelandSeason = "HOMELANDSEASON",
+	Bag = "BAG",
+	HomelandDesign = "HOMELANDDESIGN",
+	PetBook = "PETRESEARCH",
+	HomelandPlantHandbook = "HOMELANDPLANTHANDBOOK",
+	Quest = "QUEST",
+	HomelandLog = "HOMELANDLOG",
+	Photo = "TAKEPHOTO",
+	Undefined = "",
+	TowerPets = "TOWER_PETS",
+	RULE = "RULE",
+	CASHSHOP = "CASHSHOP",
+	SCHOOLGUIDE = "SCHOOLGUIDE",
+	SeasonLobby = "SeasonLobby",
+	battlepass = "battlepass",
+	GrabEggBag = "GRABEGG_BAG",
+	Appearance = "APPEARANCE",
+	Service = "SERVICE",
+	Album = "ALBUM"
 }
 
 function MenuWheelComponent:initView()
@@ -362,6 +366,8 @@ function MenuWheelComponent:_checkExtraCondition(funcKey)
 		return HomelandReportUtils.isAvailable()
 	elseif funcKey == MenuItemType.HomeCampReport then
 		return HomelandReportUtils.isHomeCampReportAvailable()
+	elseif funcKey == MenuItemType.GrabEggReport then
+		return GrabEggReportUtils.isAvailable()
 	elseif funcKey == MenuItemType.SeasonLobby then
 		local hudModel = pg.global.ui.hudV2 and pg.global.ui.hudV2.model
 
@@ -607,10 +613,14 @@ function MenuWheelComponent:handleSelect(menuItemType)
 		pg.global.ui.funcMenu:furnitureDesign()
 	elseif menuItemType == MenuItemType.HomelandSeason then
 		pg.global.ui.funcMenu:homelandSeason()
+	elseif menuItemType == MenuItemType.ReturnSelfHomeland or menuItemType == MenuItemType.ReturnSelfHomeCamp then
+		pg.global.ui.funcMenu:returnSelfHome(FuncMenuListData[self:_getFuncMenuId(menuItemType)])
 	elseif menuItemType == MenuItemType.HomelandReport then
 		pg.global.ui.funcMenu:homelandReport()
 	elseif menuItemType == MenuItemType.HomeCampReport then
 		pg.global.ui.funcMenu:homeCampReport()
+	elseif menuItemType == MenuItemType.GrabEggReport then
+		pg.global.ui.funcMenu:grabEggReport()
 	elseif menuItemType == MenuItemType.StationManage then
 		pg.global.ui.homeStationManage:open()
 	elseif menuItemType == MenuItemType.HomeCarManagement then

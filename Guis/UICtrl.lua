@@ -8,6 +8,7 @@ local ClientUtils = require("Utils.ClientUtils")
 local Time = require("Core.Common.Time")
 local HotkeyConst = require("Const.HotkeyConst")
 local UIConst = require("Const.UIConst")
+local MessageName = require("Const.MessageName")
 local ClientConst = require("Const.ClientConst")
 local logger = LoggerManager.getLogger("UICtrl")
 local Class = require("Core.Framework.Class")
@@ -25,6 +26,7 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local AddressDataConst = require("Const.AddressDataConst")
 local UICtrl = Class.LightClass("UICtrl")
 local PanelConfig = CS.FunPlus.WorldX.Manager.PanelConfig
+local HotKeyContent = CS.FunPlus.WorldX.GUIS.Panels.HotKeyContent
 local DEFAULT_LONG_PRESS_START_TIME = 0.25
 local DEFAULT_LONG_PRESS_DURATION = 0.55
 
@@ -85,6 +87,12 @@ function UICtrl:ctor()
 	self._blurDelayFrameTimerId = nil
 end
 
+function UICtrl.validateHotkeyOpacity(opacity, source)
+	if type(opacity) ~= "number" or opacity ~= opacity or opacity < 0 or opacity > 1 then
+		error(string.format("%s must be a number in [0, 1], got %s", source, tostring(opacity)))
+	end
+end
+
 function UICtrl:initCtrl(uiConfig, uid, adapter)
 	self.adapter = adapter
 	self.uiConfig = uiConfig
@@ -101,6 +109,34 @@ function UICtrl:initCtrl(uiConfig, uid, adapter)
 	local panelConfig = PanelConfig()
 
 	panelConfig.uid = self.uid
+
+	local hotkeyOpacity = self.uiConfig.hotkeyOpacity
+
+	if hotkeyOpacity ~= nil then
+		UICtrl.validateHotkeyOpacity(hotkeyOpacity, string.format("UIConst.UI_CONFIGS[%s].hotkeyOpacity", tostring(self.uid)))
+
+		if panelConfig.hotkeyOpacity ~= nil then
+			panelConfig.hotkeyOpacity = hotkeyOpacity
+		end
+	end
+
+	local hotkeyOpacityScopes = self.uiConfig.hotkeyOpacityScopes
+
+	if hotkeyOpacityScopes ~= nil then
+		local source = string.format("UIConst.UI_CONFIGS[%s].hotkeyOpacityScopes", tostring(self.uid))
+
+		if type(hotkeyOpacityScopes) ~= "table" then
+			error(source .. " must map ObjectReference keys to opacity values")
+		end
+
+		for refKey, opacity in pairs(hotkeyOpacityScopes) do
+			if type(refKey) ~= "string" or refKey == "" then
+				error(source .. " requires non-empty ObjectReference keys, got " .. tostring(refKey))
+			end
+
+			UICtrl.validateHotkeyOpacity(opacity, source .. "[" .. refKey .. "]")
+		end
+	end
 
 	local isModel = self.uiConfig.isModel
 	local uiType = self.uiConfig.uiType
@@ -308,6 +344,9 @@ end
 function UICtrl:startOpen(info, cb, closeCb)
 	self._closeImmediateStarted = false
 	self._destroyUICompleted = false
+
+	self:notifyUIPageContext(nil)
+
 	self._isOpen = true
 	self._blurPreOpenPrepared = false
 	self._openInfo = info
@@ -957,6 +996,9 @@ function UICtrl:closeImmediately()
 	local loadStateBeforeClose = self._loadState
 
 	self._isOpen = false
+
+	self:notifyUIPageContext(nil)
+
 	self._uiSceneVisibleWithUICtrl = nil
 	self._uiSceneHiddenWithUICtrl = false
 
@@ -1315,6 +1357,48 @@ function UICtrl:setUIHide(key, enable)
 	self:refreshUIVisible()
 end
 
+function UICtrl:applyHotkeyOpacityScopes(widget)
+	local scopes = self.uiConfig.hotkeyOpacityScopes
+
+	if scopes == nil then
+		return
+	end
+
+	local source = string.format("UIConst.UI_CONFIGS[%s].hotkeyOpacityScopes", tostring(self.uid))
+	local objectReference = widget.transform:GetComponent("ObjectReference")
+
+	if IsNil(objectReference) then
+		error(source .. " requires ObjectReference on the panel root")
+	end
+
+	local scopeWidgets = {}
+
+	for refKey, opacity in pairs(scopes) do
+		local reference = objectReference:GetRefValue(refKey)
+
+		if IsNil(reference) then
+			error(source .. "[" .. refKey .. "] references a missing ObjectReference entry")
+		end
+
+		local scopeWidget = reference.gameObject:GetComponent("UWidget")
+
+		if IsNil(scopeWidget) then
+			error(source .. "[" .. refKey .. "] requires UWidget on the referenced object")
+		end
+
+		scopeWidgets[#scopeWidgets + 1] = {
+			widget = scopeWidget,
+			opacity = opacity
+		}
+	end
+
+	for _, scope in ipairs(scopeWidgets) do
+		if scope.widget.SetHotkeyOpacityScope ~= nil then
+			scope.widget:SetHotkeyOpacityScope(scope.opacity)
+		end
+	end
+end
+
 function UICtrl:applyPanelConfig(mediator)
 	local widget = mediator.transform:GetComponent("UWidget")
 
@@ -1323,6 +1407,12 @@ function UICtrl:applyPanelConfig(mediator)
 	end
 
 	widget.customData = self._panelConfig
+
+	self:applyHotkeyOpacityScopes(widget)
+
+	if (self.uiConfig.hotkeyOpacity ~= nil or self.uiConfig.hotkeyOpacityScopes ~= nil) and HotKeyContent.RefreshHotkeyOpacityInChildren ~= nil then
+		HotKeyContent.RefreshHotkeyOpacityInChildren(widget)
+	end
 
 	if CS.XGUI.Navigation.NavModeSwitch.Instance then
 		CS.XGUI.Navigation.NavModeSwitch.Instance:RefreshVirtualMouseToggleOwner()
@@ -1761,6 +1851,13 @@ end
 
 function UICtrl:refreshConsoleBarState()
 	return
+end
+
+function UICtrl:notifyUIPageContext(fromPage)
+	facade:SendMessageCommand(MessageName.UI_PAGE_CONTEXT_CHANGED, {
+		uid = self.uid,
+		fromPage = fromPage
+	})
 end
 
 function UICtrl:onOpen(info)

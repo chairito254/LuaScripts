@@ -27,6 +27,14 @@ local string_isNilOrEmpty = string.isNilOrEmpty
 local type = type
 
 function AIBaseMethodUtils.remoteSyncAIAction(entity, methodName, ...)
+	local methodIndex = AiConst.RemoteSyncAIActionIndex[methodName]
+
+	if not methodIndex then
+		return
+	end
+
+	local actorId = entity.actorId
+
 	if Utils.checkClient() then
 		if Utils.isVirtualEntity(entity) then
 			return
@@ -40,18 +48,16 @@ function AIBaseMethodUtils.remoteSyncAIAction(entity, methodName, ...)
 			return
 		end
 
-		local globalId = entity:getGlobalId()
 		local params = TablePool.getTable(3)
 
 		Lume.push(params, ...)
-		entity.space:remoteSyncAIAction(globalId, methodName, params)
+		entity.space:remoteSyncAIAction(actorId, methodIndex, params)
 		TablePool.returnTable(params, 3)
 	elseif entity.space then
-		local globalId = entity:getGlobalId()
 		local params = TablePool.getTable(3)
 
 		Lume.push(params, ...)
-		entity.space:serverAISyncAIAction(globalId, methodName, params)
+		entity.space:serverAISyncAIAction(actorId, methodIndex, params)
 		TablePool.returnTable(params, 3)
 	end
 end

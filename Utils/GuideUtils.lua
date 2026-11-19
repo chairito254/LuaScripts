@@ -15,6 +15,14 @@ function GuideUtils.getChildSafely(targetTrans, childIndex)
 		return nil
 	end
 
+	local list = targetTrans:GetComponentInParent(typeof(CS.XGUI.UList))
+
+	if NotNil(list) and NotNil(list.content) and list.content.transform == targetTrans then
+		local found, item = list:TryGetChildAt(childIndex)
+
+		return found and NotNil(item) and item.transform or nil
+	end
+
 	local childCount = targetTrans.childCount
 
 	if childIndex < 0 or childCount <= childIndex then
@@ -54,6 +62,21 @@ function GuideUtils.getFocusTarget(directionParams)
 		local viewTrans = uiCtrl.view.transform
 		local targetPath = directionParams[2]
 		local targetFlag = directionParams[3]
+
+		if panelId == UIConst.UI_ID_INTERACT or panelId == UIConst.UI_ID_INTERACT_SECOND then
+			local firstKey = type(targetPath) == "string" and targetPath or targetPath[1]
+
+			if firstKey == "interactionNewUWidget" or firstKey == "petSwitchCtrlInteractBtn" then
+				local container = viewTrans:GetComponent("ObjectReference"):GetRefValue("interactionUContainer")
+
+				if IsNil(container.content) then
+					return nil
+				end
+
+				viewTrans = container.content.transform
+			end
+		end
+
 		local targetTrans = viewTrans
 
 		if type(targetPath) ~= "string" then

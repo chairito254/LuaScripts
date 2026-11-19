@@ -420,7 +420,10 @@ function WorldRaceDebugView.appendPlayerPropertyLine(lines)
 		return
 	end
 
-	lines[#lines + 1] = string.format("同步属性: 金币 %s  道具 %s  增益Buff %s", tostring(player.racingGoldCoins), tostring(player.racingItemId), tostring(player.racingSelectedBuffId))
+	local trackId = pg.space and pg.space.trackId
+	local buffId = trackId and player.racingSelectedBuffIds and player.racingSelectedBuffIds[trackId] or 0
+
+	lines[#lines + 1] = string.format("同步属性: 金币 %s  道具 %s  增益Buff %s", tostring(player.racingGoldCoins), tostring(player.racingItemId), tostring(buffId))
 end
 
 function WorldRaceDebugView.appendAllPlayerLine(lines)

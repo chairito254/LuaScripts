@@ -108,6 +108,10 @@ function ClientSpaceBase:onSceneLoaded()
 	return
 end
 
+function ClientSpaceBase:onHideLoadingPanel()
+	return
+end
+
 function ClientSpaceBase:onSceneUnloaded()
 	return
 end

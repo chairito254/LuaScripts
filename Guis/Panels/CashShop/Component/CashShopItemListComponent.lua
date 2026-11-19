@@ -149,10 +149,6 @@ function CashShopItemListComponent:_bindNoDetailsPreview(objectReference)
 end
 
 function CashShopItemListComponent:refreshCommodInfo(data)
-	if self._groupSwitchEmpty then
-		return
-	end
-
 	CashShopContainerComponent.refreshCommodInfo(self, data)
 
 	self._curCommodityId = data.commodityId

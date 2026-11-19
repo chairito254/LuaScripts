@@ -368,6 +368,10 @@ function AIMoveAbility:followTargetByRelativePos(targetActorId, maxTime, stopDis
 		targetEnt = targetEnt:getCurPetEntity()
 	end
 
+	if not targetEnt then
+		return EBTStatus.BT_FAILURE
+	end
+
 	local targetPos = targetEnt:getPosition()
 	local targetYawRad = targetEnt:getYawRad()
 
@@ -387,15 +391,19 @@ function AIMoveAbility:followTargetByRelativePos(targetActorId, maxTime, stopDis
 
 			self:_settingCustomTimeout("followTargetByRelativePos", 0.5)
 		elseif sprintDist < dist then
+			local velocity = targetEnt:getVelocity()
+
 			self.x_followTargetByRelativePos_speedRateType = BaseEnum.SpeedRateType.Fast
-			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getSprintSpeed(self.ent), targetEnt:getVelocity():Magnitude()) * AiConst.FOLLOW_SPEED_MAX_RATE
+			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getSprintSpeed(self.ent), velocity and velocity:Magnitude() or 0) * AiConst.FOLLOW_SPEED_MAX_RATE
 
 			local fastTimeout = math.max(dist / self.x_followTargetByRelativePos_speed - 0.5, 0.5)
 
 			self:_settingCustomTimeout("followTargetByRelativePos", fastTimeout)
 		else
+			local velocity = targetEnt:getVelocity()
+
 			self.x_followTargetByRelativePos_speedRateType = BaseEnum.SpeedRateType.Mid
-			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getRunSpeed(self.ent), targetEnt:getVelocity():Magnitude())
+			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getRunSpeed(self.ent), velocity and velocity:Magnitude() or 0)
 
 			self:_settingCustomTimeout("followTargetByRelativePos", 1)
 		end

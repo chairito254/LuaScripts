@@ -12,6 +12,8 @@ local PetData = require("Data.pet_data")
 local ItemData = require("Data.item_data")
 local EggPromptInterceptData = require("Data.egg_prompt_intercept_data")
 local ClientUtils = require("Utils.ClientUtils")
+local TimerManager = require("Core.Timer.TimerManager")
+local UIView = require("Guis.UIView")
 local TeamRoomInterceptTipComponent = Class.LightClass("TeamRoomInterceptTipComponent", UIComponent)
 local EQUIPMENT_CONFIG_GROUP_ID = 1
 local PVP_PARAM_INDEX = 5
@@ -72,12 +74,12 @@ local INTERCEPT_PROMPT_CAPTAIN_DESC_KEY = "GRAB_EGG_INTERCEPT_PROMPT_CAPTAIN_DES
 local ROB_EGG_BAG_CLEANUP_TITLE_KEY = "GRAB_EGG_PVP_TXT_6"
 local ROB_EGG_BAG_CLEANUP_DESC_KEY = "GRAB_EGG_PVP_TXT_7"
 local INTERCEPT_TYPE = {
-	EQUIP_DURABILITY_LOW = 3,
 	EQUIP_QUALITY_LOW = 2,
 	EQUIP_MISSING = 1,
 	BACKPACK_NEEDS_MANUAL_CLEANUP = 6,
 	HEALING_PET_MISSING = 5,
-	BACKPACK_MISSING = 4
+	BACKPACK_MISSING = 4,
+	EQUIP_DURABILITY_LOW = 3
 }
 
 local function getEquippedItem(context, slotIndex)
@@ -257,9 +259,40 @@ function TeamRoomInterceptTipComponent:tryShowConfirm(isCaptain, confirmCallback
 
 	local descKey = isCaptain and INTERCEPT_PROMPT_CAPTAIN_DESC_KEY or INTERCEPT_PROMPT_MEMBER_DESC_KEY
 
-	pg.global.showConfirmMsgRaw(pg.getGameString(INTERCEPT_PROMPT_TITLE_KEY), pg.getGameString(descKey), confirmCallback, nil)
+	pg.global.showConfirmMsgRaw(pg.getGameString(INTERCEPT_PROMPT_TITLE_KEY), pg.getGameString(descKey), function()
+		self:onInterceptConfirmed(confirmCallback)
+	end, nil)
 
 	return true
+end
+
+function TeamRoomInterceptTipComponent:onInterceptConfirmed(confirmCallback)
+	local ui = pg.global.ui
+	local commonConfirm = ui.commonConfirm
+	local previousInfo = commonConfirm._openInfo
+
+	if confirmCallback then
+		confirmCallback()
+	end
+
+	local openInfo = commonConfirm._openInfo
+	local view = commonConfirm.view
+
+	if not openInfo or openInfo == previousInfo or not view then
+		return
+	end
+
+	TimerManager.addSpecificFrameCb(UIView.DESTROY_DELAY_FRAME + 2, false, function()
+		if pg.global.ui ~= ui or ui.commonConfirm ~= commonConfirm or commonConfirm._openInfo ~= openInfo or commonConfirm.view ~= view or not NotNil(view.widget) or not commonConfirm:checkUIShow() or commonConfirm:checkUIClosing() then
+			return
+		end
+
+		local navMgr = pg.global.navMgr
+
+		if navMgr then
+			navMgr:UpdateHotkeyActivationState()
+		end
+	end)
 end
 
 function TeamRoomInterceptTipComponent:showRobEggBagCleanupConfirm()

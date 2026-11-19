@@ -363,12 +363,12 @@ function AnnouncementModel:translateAllAnnouncementTitles(callback)
 	end
 end
 
-function AnnouncementModel:getAnnouncementData(opentype, silent)
+function AnnouncementModel:getAnnouncementData(opentype, silent, selectedServerName)
 	self.isOpen = opentype
 	self.opentype = opentype
 	self.silentRefresh = silent or false
 
-	self:reqAnnouncementList()
+	self:reqAnnouncementList(selectedServerName)
 end
 
 function AnnouncementModel:getAnnouncementLang()
@@ -377,7 +377,7 @@ function AnnouncementModel:getAnnouncementLang()
 	return announcementLanguage or "zh-cn"
 end
 
-function AnnouncementModel:reqAnnouncementList()
+function AnnouncementModel:reqAnnouncementList(selectedServerName)
 	local isCn = ClientConfigAppCountry == "cn"
 
 	if SDKLoginConfig.isEnabled() then
@@ -435,22 +435,22 @@ function AnnouncementModel:reqAnnouncementList()
 	end
 
 	local proxy = HttpClientProxy()
-	local requestBody = self:getRequestBody()
+	local requestBody = self:getRequestBody(selectedServerName)
 	local body = json.encode(requestBody)
 	local request = HttpRequest(ANNOUNCEMENT_LIST_HOST, nil, "POST", ANNOUNCEMENT_LIST, headers, body, true)
 
 	proxy:httpRequest(request, 5000, cb, false)
 end
 
-function AnnouncementModel:getRequestBody()
+function AnnouncementModel:getRequestBody(selectedServerName)
 	local isCn = ClientConfigAppCountry == "cn"
 	local me = pg.me
 	local info = {
-		page_index = 1,
+		iswebpreview = true,
 		sub_channel = "",
 		page_size = 10,
+		page_index = 1,
 		type = 2,
-		iswebpreview = true,
 		ssl = true,
 		game_project = self:getGameProject(),
 		os = self:getCurPlatform(),
@@ -458,7 +458,7 @@ function AnnouncementModel:getRequestBody()
 		country = isCn and "CN" or "EN",
 		lang = self:getAnnouncementLang(),
 		version = self:getFullVersion() or "1",
-		server_id = tostring(self:getServerIndex()),
+		server_id = tostring(self:getServerIndex(selectedServerName)),
 		player_level = me and me.level and tostring(me.level) or "",
 		role_id = me and me.uid and tostring(me.uid) or "",
 		package_id = self:getCurPkgChannel() or ""
@@ -635,12 +635,18 @@ function AnnouncementModel:getGameProject()
 	return ClientConfigAppCountry == "cn" and "worldx.cn.prod" or "worldx.global.prod"
 end
 
-function AnnouncementModel:getServerIndex()
+function AnnouncementModel:getServerIndex(selectedServerName)
 	local serverId = ""
-	local serverName = ClientUtils.getServerName()
+	local serverName = selectedServerName
+
+	if serverName == nil then
+		serverName = ClientUtils.getServerName()
+	end
+
+	serverName = string.lower(serverName or "")
 
 	for i, v in pairs(AnnouncementServerIDData) do
-		if v.name == serverName then
+		if string.lower(v.name) == serverName then
 			serverId = i
 
 			break
@@ -664,7 +670,7 @@ function AnnouncementModel:paresAnnouncementList(list)
 		announcement.game_project = item.game_project
 		announcement.lang = item.lang
 		announcement.tag = item.tag or ""
-		announcement.is_new = announcement.tag ~= ""
+		announcement.is_new = true
 		announcement.detail = {}
 		self.announcementList[#self.announcementList + 1] = announcement
 		self.announcementIDList[#self.announcementIDList + 1] = item.announcement_id
@@ -849,12 +855,34 @@ function AnnouncementModel:getAnnouncementList()
 end
 
 function AnnouncementModel:saveLastAnnouncementId()
+	local preList = pg.global.prefsCacheUtils:getString("announcement_id")
+	local preListTb = {}
+
+	if preList and preList ~= "" then
+		preListTb = json.decode(preList) or {}
+	end
+
 	local viewedIds = {}
+	local currentIds = {}
 
 	if self.announcementList then
-		for i, v in ipairs(self.announcementList) do
-			if not v.is_new then
-				viewedIds[#viewedIds + 1] = v.id .. "|" .. (v.tag or "")
+		for _, announcement in ipairs(self.announcementList) do
+			currentIds[tostring(announcement.id)] = true
+		end
+	end
+
+	for _, key in ipairs(preListTb) do
+		local id = string.match(key, "^(.-)|")
+
+		if id and not currentIds[id] then
+			viewedIds[#viewedIds + 1] = key
+		end
+	end
+
+	if self.announcementList then
+		for _, announcement in ipairs(self.announcementList) do
+			if not announcement.is_new then
+				viewedIds[#viewedIds + 1] = announcement.id .. "|" .. tostring(announcement.tag)
 			end
 		end
 	end
@@ -862,6 +890,18 @@ function AnnouncementModel:saveLastAnnouncementId()
 	local idjson = json.encode(viewedIds)
 
 	pg.global.prefsCacheUtils:setString("announcement_id", idjson)
+end
+
+function AnnouncementModel:markAnnouncementsViewed()
+	if self.isEmpty or not self.announcementList then
+		return
+	end
+
+	for _, announcement in ipairs(self.announcementList) do
+		announcement.is_new = false
+	end
+
+	self:saveLastAnnouncementId()
 end
 
 function AnnouncementModel:setRedPointState(id)
@@ -909,11 +949,28 @@ function AnnouncementModel:getSaveLastAnnouncementId()
 	for i, v in pairs(self.announcementIDList) do
 		if (self.announcementList[i].tag or "") == "" then
 			local prefix = v .. "|"
+			local hasHistory = false
+			local hasBlankRecord = false
 
 			for k = #preListTb, 1, -1 do
 				if string.find(preListTb[k], prefix, 1, true) == 1 then
-					table.remove(preListTb, k)
+					hasHistory = true
 
+					if preListTb[k] == prefix then
+						hasBlankRecord = true
+					else
+						table.remove(preListTb, k)
+
+						needSave = true
+					end
+				end
+			end
+
+			if hasHistory then
+				self.announcementList[i].is_new = false
+
+				if not hasBlankRecord then
+					preListTb[#preListTb + 1] = prefix
 					needSave = true
 				end
 			end

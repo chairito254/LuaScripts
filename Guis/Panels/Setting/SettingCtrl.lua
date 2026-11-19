@@ -35,7 +35,7 @@ SettingCtrl.messages = {
 		true
 	},
 	[MessageName.SDK_ACCOUNT_BIND_CHANGED] = {
-		"refreshSettingListNoData",
+		"refreshSettingList",
 		true
 	}
 }
@@ -43,8 +43,8 @@ SettingCtrl.RESOURCE_DOWNLOAD_REFRESH_INTERVAL = 2
 SettingCtrl.NormalColor = "#3D3D50"
 SettingCtrl.ChangeColor = "#5b91e2"
 SettingCtrl.PACK_DOWNLOAD_STATE_TEXT_KEY = {
-	NotDownloaded = "RESOURCE_DOWNLOAD_NOT_DOWNLOADED",
 	Wait = "RESOURCE_DOWNLOAD_WAIT",
+	NotDownloaded = "RESOURCE_DOWNLOAD_NOT_DOWNLOADED",
 	Downloaded = "RESOURCE_DOWNLOAD_DOWNLOADED",
 	Pause = "RESOURCE_DOWNLOAD_PAUSE",
 	Downloading = "RESOURCE_DOWNLOAD_DOWNLOADING"
@@ -1018,8 +1018,12 @@ function SettingCtrl:renderSettingItem(button, index, data)
 		ClientTextUtils.setText(txtNameUBaseText, pg.getLocalizationText(textId))
 
 		local function onConfirm()
-			ClientSettingUtils.setValue(buttonFunc[1])
-			ClientSettingUtils.setLog(buttonFunc[1], 1)
+			if funcType == ClientConst.SettingFuncType.AccountUnbind then
+				pg.global.sdkManager:unbindSocial(data.info.funcParam[1])
+			else
+				ClientSettingUtils.setValue(buttonFunc[1])
+				ClientSettingUtils.setLog(buttonFunc[1], 1)
+			end
 		end
 
 		confirmButton.luaClick = onConfirm

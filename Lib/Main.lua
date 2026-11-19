@@ -63,6 +63,7 @@ end
 function _M.tick(deltaTime, unscaledDeltaTime, time, unscaledTime, realtimeSinceStartup, frameCount, timeScale)
 	_M.updateTime(deltaTime, unscaledDeltaTime, time, unscaledTime, realtimeSinceStartup, frameCount, timeScale)
 	Client.update()
+	pg.game:afterNetworkUpdate()
 end
 
 function _M.beforeAnimation()

@@ -4,53 +4,53 @@ local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Egg_10163 = {
 	behavior = {
-		version = 175,
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Egg_10163",
+		version = 187,
+		agenttype = "PuppetAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "float",
-				const = 0,
+				name = "CurrentDistToTarget",
 				value = "0",
-				name = "CurrentDistToTarget"
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
+				name = "CurrentBoxDistToTarget",
 				value = "0",
-				name = "CurrentBoxDistToTarget"
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
+				name = "goBackDist",
 				value = "0",
-				name = "goBackDist"
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
+				name = "skillStopDist",
 				value = "0",
-				name = "skillStopDist"
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "int",
-				const = 100,
+				name = "tWeight_Group_SideWalk",
 				value = "100",
-				name = "tWeight_Group_SideWalk"
+				const = 100,
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 100,
+				name = "tWeight_Group_Wait",
 				value = "100",
-				name = "tWeight_Group_Wait"
+				const = 100,
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 100,
+				name = "tWeight_Group_Angry",
 				value = "100",
-				name = "tWeight_Group_Angry"
+				const = 100,
+				type = "int"
 			}
 		},
 		attachments = {},
@@ -191,7 +191,135 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 				},
 				{
 					node = {
-						id = "650",
+						id = "713",
+						class = "Action",
+						properties = {
+							{
+								Method = {
+									func = "turnToTarget",
+									params = {
+										{
+											field = "tgt"
+										},
+										{
+											const = false
+										},
+										{
+											const = 0.2
+										},
+										{
+											const = false
+										}
+									}
+								}
+							},
+							{
+								ResultOption = "BT_INVALID"
+							},
+							{
+								ResultResumeOption = "BT_ResumeSelf"
+							}
+						},
+						attachments = {},
+						children = {}
+					}
+				},
+				{
+					node = {
+						id = "712",
+						class = "Action",
+						properties = {
+							{
+								Method = {
+									func = "castSkill",
+									params = {
+										{
+											field = "tgt"
+										},
+										{
+											const = 11631409
+										},
+										{
+											const = false
+										},
+										{
+											const = 0
+										},
+										{
+											const = false
+										},
+										{
+											const = BaseEnum.CastAbilitySourceType.Normal
+										}
+									}
+								}
+							},
+							{
+								ResultOption = "BT_INVALID"
+							},
+							{
+								ResultResumeOption = "BT_ResumeSelf"
+							}
+						},
+						attachments = {},
+						children = {}
+					}
+				},
+				{
+					node = {
+						id = "696",
+						class = "Action",
+						properties = {
+							{
+								Method = {
+									func = "startTimer",
+									params = {
+										{
+											const = "time1"
+										}
+									}
+								}
+							},
+							{
+								ResultOption = "BT_INVALID"
+							},
+							{
+								ResultResumeOption = "BT_None"
+							}
+						},
+						attachments = {},
+						children = {}
+					}
+				},
+				{
+					node = {
+						id = "742",
+						class = "Action",
+						properties = {
+							{
+								Method = {
+									func = "startTimer",
+									params = {
+										{
+											const = "time2"
+										}
+									}
+								}
+							},
+							{
+								ResultOption = "BT_INVALID"
+							},
+							{
+								ResultResumeOption = "BT_None"
+							}
+						},
+						attachments = {},
+						children = {}
+					}
+				},
+				{
+					node = {
+						id = "677",
 						class = "DecoratorLoop",
 						properties = {
 							{
@@ -210,14 +338,14 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 						children = {
 							{
 								node = {
-									id = "598",
+									id = "668",
 									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "652",
+												id = "689",
 												class = "Action",
 												properties = {
 													{
@@ -252,79 +380,32 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 										},
 										{
 											node = {
-												id = "599",
-												class = "Action",
-												properties = {
-													{
-														Method = {
-															func = "castSkill",
-															params = {
-																{
-																	field = "tgt"
-																},
-																{
-																	const = 11631409
-																},
-																{
-																	const = false
-																},
-																{
-																	const = 0
-																},
-																{
-																	const = false
-																},
-																{
-																	const = BaseEnum.CastAbilitySourceType.Normal
-																}
-															}
-														}
-													},
-													{
-														ResultOption = "BT_INVALID"
-													},
-													{
-														ResultResumeOption = "BT_ResumeSelf"
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "635",
+												id = "697",
 												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "634",
+															id = "698",
 															class = "Condition",
 															properties = {
 																{
-																	Operator = "Equal"
+																	Operator = "LessEqual"
 																},
 																{
 																	Opl = {
-																		func = "checkTargetHasBuffById",
+																		func = "getTimerValue",
 																		params = {
 																			{
-																				field = "tgt"
-																			},
-																			{
-																				const = 91163061
-																			},
-																			{
-																				const = 1
+																				const = "time1"
 																			}
 																		}
 																	}
 																},
 																{
 																	Opr = {
-																		const = true
+																		const = 15
 																	}
 																}
 															},
@@ -334,14 +415,14 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 													},
 													{
 														node = {
-															id = "653",
+															id = "739",
 															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "654",
+																		id = "734",
 																		class = "Condition",
 																		properties = {
 																			{
@@ -349,12 +430,23 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																			},
 																			{
 																				Opl = {
-																					func = "checkIsInSneak"
+																					func = "checkTargetHasBuffById",
+																					params = {
+																						{
+																							field = "tgt"
+																						},
+																						{
+																							const = 91163061
+																						},
+																						{
+																							const = 1
+																						}
+																					}
 																				}
 																			},
 																			{
 																				Opr = {
-																					const = false
+																					const = true
 																				}
 																			}
 																		},
@@ -364,64 +456,28 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																},
 																{
 																	node = {
-																		id = "667",
-																		class = "Sequence",
+																		id = "729",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "666",
-																					class = "Action",
+																					id = "724",
+																					class = "Condition",
 																					properties = {
 																						{
-																							Method = {
-																								func = "moveToTarget",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = 1
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = true
-																									},
-																									{
-																										const = 6
-																									},
-																									{
-																										const = BaseEnum.MoveUpdateLevel.Fast
-																									},
-																									{
-																										const = BaseEnum.PathFindType.Auto
-																									},
-																									{
-																										const = BaseEnum.SpeedRateType.Mid
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									}
-																								}
+																							Operator = "Equal"
+																						},
+																						{
+																							Opl = {
+																								func = "checkIsInSneak"
 																							}
 																						},
 																						{
-																							ResultOption = "BT_INVALID"
-																						},
-																						{
-																							ResultResumeOption = "BT_ResumeSelf"
+																							Opr = {
+																								const = false
+																							}
 																						}
 																					},
 																					attachments = {},
@@ -430,43 +486,248 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																			},
 																			{
 																				node = {
-																					id = "655",
-																					class = "Action",
-																					properties = {
+																					id = "733",
+																					class = "Sequence",
+																					properties = {},
+																					attachments = {},
+																					children = {
 																						{
-																							Method = {
-																								func = "castSkill",
-																								params = {
+																							node = {
+																								id = "737",
+																								class = "Action",
+																								properties = {
 																									{
-																										field = "tgt"
+																										Method = {
+																											func = "moveToTarget",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 1
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = 5
+																												},
+																												{
+																													const = BaseEnum.MoveUpdateLevel.Fast
+																												},
+																												{
+																													const = BaseEnum.PathFindType.Auto
+																												},
+																												{
+																													const = BaseEnum.SpeedRateType.Mid
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
 																									},
 																									{
-																										const = 11630310
+																										ResultOption = "BT_INVALID"
 																									},
 																									{
-																										const = false
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = BaseEnum.CastAbilitySourceType.Normal
+																										ResultResumeOption = "BT_ResumeSelf"
 																									}
-																								}
+																								},
+																								attachments = {},
+																								children = {}
 																							}
 																						},
 																						{
-																							ResultOption = "BT_INVALID"
+																							node = {
+																								id = "738",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "castSkill",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 11630310
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = BaseEnum.CastAbilitySourceType.Normal
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					id = "726",
+																					class = "Sequence",
+																					properties = {},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								id = "732",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "moveToTarget",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 1
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = 5
+																												},
+																												{
+																													const = BaseEnum.MoveUpdateLevel.Fast
+																												},
+																												{
+																													const = BaseEnum.PathFindType.Auto
+																												},
+																												{
+																													const = BaseEnum.SpeedRateType.Mid
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
 																						},
 																						{
-																							ResultResumeOption = "BT_ResumeSelf"
+																							node = {
+																								id = "735",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "switchToSneakOut",
+																											params = {
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								id = "736",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "castSkill",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 11630310
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = BaseEnum.CastAbilitySourceType.Normal
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
 																						}
-																					},
-																					attachments = {},
-																					children = {}
+																					}
 																				}
 																			}
 																		}
@@ -474,64 +735,28 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																},
 																{
 																	node = {
-																		id = "643",
-																		class = "Sequence",
+																		id = "730",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "665",
-																					class = "Action",
+																					id = "722",
+																					class = "Condition",
 																					properties = {
 																						{
-																							Method = {
-																								func = "moveToTarget",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = 1
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = true
-																									},
-																									{
-																										const = 6
-																									},
-																									{
-																										const = BaseEnum.MoveUpdateLevel.Fast
-																									},
-																									{
-																										const = BaseEnum.PathFindType.Auto
-																									},
-																									{
-																										const = BaseEnum.SpeedRateType.Mid
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									}
-																								}
+																							Operator = "Equal"
+																						},
+																						{
+																							Opl = {
+																								func = "checkIsInSneak"
 																							}
 																						},
 																						{
-																							ResultOption = "BT_INVALID"
-																						},
-																						{
-																							ResultResumeOption = "BT_ResumeSelf"
+																							Opr = {
+																								const = false
+																							}
 																						}
 																					},
 																					attachments = {},
@@ -540,69 +765,330 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																			},
 																			{
 																				node = {
-																					id = "637",
-																					class = "Action",
-																					properties = {
+																					id = "723",
+																					class = "Sequence",
+																					properties = {},
+																					attachments = {},
+																					children = {
 																						{
-																							Method = {
-																								func = "switchToSneakOut",
-																								params = {
+																							node = {
+																								id = "728",
+																								class = "Action",
+																								properties = {
 																									{
-																										const = false
+																										Method = {
+																											func = "moveToTarget",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = 6
+																												},
+																												{
+																													const = BaseEnum.MoveUpdateLevel.Fast
+																												},
+																												{
+																													const = BaseEnum.PathFindType.Auto
+																												},
+																												{
+																													const = BaseEnum.SpeedRateType.Mid
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
 																									}
-																								}
+																								},
+																								attachments = {},
+																								children = {}
 																							}
 																						},
 																						{
-																							ResultOption = "BT_INVALID"
+																							node = {
+																								id = "727",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "castSkill",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 11630220
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = BaseEnum.CastAbilitySourceType.Normal
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
 																						},
 																						{
-																							ResultResumeOption = "BT_ResumeSelf"
+																							node = {
+																								id = "725",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "castNormalAtkCombo",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = 2
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = BaseEnum.CastAbilitySourceType.Normal
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
 																						}
-																					},
-																					attachments = {},
-																					children = {}
+																					}
 																				}
 																			},
 																			{
 																				node = {
-																					id = "641",
-																					class = "Action",
-																					properties = {
+																					id = "719",
+																					class = "Sequence",
+																					properties = {},
+																					attachments = {},
+																					children = {
 																						{
-																							Method = {
-																								func = "castSkill",
-																								params = {
+																							node = {
+																								id = "731",
+																								class = "Action",
+																								properties = {
 																									{
-																										field = "tgt"
+																										Method = {
+																											func = "moveToTarget",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = 6
+																												},
+																												{
+																													const = BaseEnum.MoveUpdateLevel.Fast
+																												},
+																												{
+																													const = BaseEnum.PathFindType.Auto
+																												},
+																												{
+																													const = BaseEnum.SpeedRateType.Mid
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
 																									},
 																									{
-																										const = 11630310
+																										ResultOption = "BT_INVALID"
 																									},
 																									{
-																										const = false
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = BaseEnum.CastAbilitySourceType.Normal
+																										ResultResumeOption = "BT_ResumeSelf"
 																									}
-																								}
+																								},
+																								attachments = {},
+																								children = {}
 																							}
 																						},
 																						{
-																							ResultOption = "BT_INVALID"
+																							node = {
+																								id = "721",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "switchToSneakOut",
+																											params = {
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
 																						},
 																						{
-																							ResultResumeOption = "BT_ResumeSelf"
+																							node = {
+																								id = "718",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "castSkill",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 11630220
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = BaseEnum.CastAbilitySourceType.Normal
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								id = "720",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "castNormalAtkCombo",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 0
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = 2
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = BaseEnum.CastAbilitySourceType.Normal
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
 																						}
-																					},
-																					attachments = {},
-																					children = {}
+																					}
 																				}
 																			}
 																		}
@@ -613,28 +1099,46 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 													},
 													{
 														node = {
-															id = "656",
-															class = "IfElse",
+															id = "710",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "657",
-																		class = "Condition",
+																		id = "690",
+																		class = "Action",
 																		properties = {
 																			{
-																				Operator = "Equal"
-																			},
-																			{
-																				Opl = {
-																					func = "checkIsInSneak"
+																				Method = {
+																					func = "castSkill",
+																					params = {
+																						{
+																							field = "tgt"
+																						},
+																						{
+																							const = 11631409
+																						},
+																						{
+																							const = false
+																						},
+																						{
+																							const = 0
+																						},
+																						{
+																							const = false
+																						},
+																						{
+																							const = BaseEnum.CastAbilitySourceType.Normal
+																						}
+																					}
 																				}
 																			},
 																			{
-																				Opr = {
-																					const = false
-																				}
+																				ResultOption = "BT_INVALID"
+																			},
+																			{
+																				ResultResumeOption = "BT_ResumeSelf"
 																			}
 																		},
 																		attachments = {},
@@ -643,64 +1147,91 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																},
 																{
 																	node = {
-																		id = "648",
-																		class = "Sequence",
+																		id = "740",
+																		class = "Action",
+																		properties = {
+																			{
+																				Method = {
+																					func = "cleanTimer",
+																					params = {
+																						{
+																							const = "time1"
+																						}
+																					}
+																				}
+																			},
+																			{
+																				ResultOption = "BT_INVALID"
+																			},
+																			{
+																				ResultResumeOption = "BT_None"
+																			}
+																		},
+																		attachments = {},
+																		children = {}
+																	}
+																},
+																{
+																	node = {
+																		id = "716",
+																		class = "Action",
+																		properties = {
+																			{
+																				Method = {
+																					func = "startTimer",
+																					params = {
+																						{
+																							const = "time1"
+																						}
+																					}
+																				}
+																			},
+																			{
+																				ResultOption = "BT_INVALID"
+																			},
+																			{
+																				ResultResumeOption = "BT_None"
+																			}
+																		},
+																		attachments = {},
+																		children = {}
+																	}
+																},
+																{
+																	node = {
+																		id = "670",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "602",
-																					class = "Action",
+																					id = "691",
+																					class = "Condition",
 																					properties = {
 																						{
-																							Method = {
-																								func = "moveToTarget",
+																							Operator = "Equal"
+																						},
+																						{
+																							Opl = {
+																								func = "checkTargetHasBuffById",
 																								params = {
 																									{
 																										field = "tgt"
 																									},
 																									{
-																										const = 0
+																										const = 91163061
 																									},
 																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = true
-																									},
-																									{
-																										const = 6
-																									},
-																									{
-																										const = BaseEnum.MoveUpdateLevel.Fast
-																									},
-																									{
-																										const = BaseEnum.PathFindType.Auto
-																									},
-																									{
-																										const = BaseEnum.SpeedRateType.Mid
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
+																										const = 1
 																									}
 																								}
 																							}
 																						},
 																						{
-																							ResultOption = "BT_INVALID"
-																						},
-																						{
-																							ResultResumeOption = "BT_ResumeSelf"
+																							Opr = {
+																								const = true
+																							}
 																						}
 																					},
 																					attachments = {},
@@ -709,71 +1240,1063 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																			},
 																			{
 																				node = {
-																					id = "636",
-																					class = "Action",
-																					properties = {
+																					id = "678",
+																					class = "IfElse",
+																					properties = {},
+																					attachments = {},
+																					children = {
 																						{
-																							Method = {
-																								func = "castSkill",
-																								params = {
+																							node = {
+																								id = "679",
+																								class = "Condition",
+																								properties = {
 																									{
-																										field = "tgt"
+																										Operator = "Equal"
 																									},
 																									{
-																										const = 11630220
+																										Opl = {
+																											func = "checkIsInSneak"
+																										}
 																									},
 																									{
-																										const = false
+																										Opr = {
+																											const = false
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								id = "688",
+																								class = "Sequence",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											id = "694",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "moveToTarget",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 1
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = 5
+																															},
+																															{
+																																const = BaseEnum.MoveUpdateLevel.Fast
+																															},
+																															{
+																																const = BaseEnum.PathFindType.Auto
+																															},
+																															{
+																																const = BaseEnum.SpeedRateType.Mid
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
 																									},
 																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = BaseEnum.CastAbilitySourceType.Normal
+																										node = {
+																											id = "695",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "castSkill",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 11630310
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = BaseEnum.CastAbilitySourceType.Normal
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
 																									}
 																								}
 																							}
 																						},
 																						{
-																							ResultOption = "BT_INVALID"
-																						},
-																						{
-																							ResultResumeOption = "BT_ResumeSelf"
+																							node = {
+																								id = "672",
+																								class = "Sequence",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											id = "687",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "moveToTarget",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 1
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = 5
+																															},
+																															{
+																																const = BaseEnum.MoveUpdateLevel.Fast
+																															},
+																															{
+																																const = BaseEnum.PathFindType.Auto
+																															},
+																															{
+																																const = BaseEnum.SpeedRateType.Mid
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "692",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "switchToSneakOut",
+																														params = {
+																															{
+																																const = false
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "693",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "castSkill",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 11630310
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = BaseEnum.CastAbilitySourceType.Normal
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									}
+																								}
+																							}
 																						}
-																					},
-																					attachments = {},
-																					children = {}
+																					}
 																				}
 																			},
 																			{
 																				node = {
-																					id = "646",
+																					id = "680",
+																					class = "IfElse",
+																					properties = {},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								id = "681",
+																								class = "Condition",
+																								properties = {
+																									{
+																										Operator = "Equal"
+																									},
+																									{
+																										Opl = {
+																											func = "checkIsInSneak"
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = false
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								id = "675",
+																								class = "Sequence",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											id = "669",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "moveToTarget",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = 6
+																															},
+																															{
+																																const = BaseEnum.MoveUpdateLevel.Fast
+																															},
+																															{
+																																const = BaseEnum.PathFindType.Auto
+																															},
+																															{
+																																const = BaseEnum.SpeedRateType.Mid
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "671",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "castSkill",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 11630220
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = BaseEnum.CastAbilitySourceType.Normal
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "674",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "castNormalAtkCombo",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = 2
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = BaseEnum.CastAbilitySourceType.Normal
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									}
+																								}
+																							}
+																						},
+																						{
+																							node = {
+																								id = "684",
+																								class = "Sequence",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											id = "686",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "moveToTarget",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = 6
+																															},
+																															{
+																																const = BaseEnum.MoveUpdateLevel.Fast
+																															},
+																															{
+																																const = BaseEnum.PathFindType.Auto
+																															},
+																															{
+																																const = BaseEnum.SpeedRateType.Mid
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "682",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "switchToSneakOut",
+																														params = {
+																															{
+																																const = false
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "685",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "castSkill",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 11630220
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = BaseEnum.CastAbilitySourceType.Normal
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "683",
+																											class = "Action",
+																											properties = {
+																												{
+																													Method = {
+																														func = "castNormalAtkCombo",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = 2
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = BaseEnum.CastAbilitySourceType.Normal
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									}
+																								}
+																							}
+																						}
+																					}
+																				}
+																			}
+																		}
+																	}
+																}
+															}
+														}
+													}
+												}
+											}
+										},
+										{
+											node = {
+												id = "743",
+												class = "IfElse",
+												properties = {},
+												attachments = {},
+												children = {
+													{
+														node = {
+															id = "744",
+															class = "Condition",
+															properties = {
+																{
+																	Operator = "GreaterEqual"
+																},
+																{
+																	Opl = {
+																		func = "getTimerValue",
+																		params = {
+																			{
+																				const = "time2"
+																			}
+																		}
+																	}
+																},
+																{
+																	Opr = {
+																		const = 12
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															id = "745",
+															class = "Sequence",
+															properties = {},
+															attachments = {},
+															children = {
+																{
+																	node = {
+																		id = "673",
+																		class = "Action",
+																		properties = {
+																			{
+																				Method = {
+																					func = "switchToSneak"
+																				}
+																			},
+																			{
+																				ResultOption = "BT_INVALID"
+																			},
+																			{
+																				ResultResumeOption = "BT_ResumeSelf"
+																			}
+																		},
+																		attachments = {},
+																		children = {}
+																	}
+																},
+																{
+																	node = {
+																		id = "756",
+																		class = "Action",
+																		properties = {
+																			{
+																				Method = {
+																					func = "cleanTimer",
+																					params = {
+																						{
+																							const = "time2"
+																						}
+																					}
+																				}
+																			},
+																			{
+																				ResultOption = "BT_INVALID"
+																			},
+																			{
+																				ResultResumeOption = "BT_None"
+																			}
+																		},
+																		attachments = {},
+																		children = {}
+																	}
+																},
+																{
+																	node = {
+																		id = "755",
+																		class = "Action",
+																		properties = {
+																			{
+																				Method = {
+																					func = "startTimer",
+																					params = {
+																						{
+																							const = "time2"
+																						}
+																					}
+																				}
+																			},
+																			{
+																				ResultOption = "BT_INVALID"
+																			},
+																			{
+																				ResultResumeOption = "BT_None"
+																			}
+																		},
+																		attachments = {},
+																		children = {}
+																	}
+																},
+																{
+																	node = {
+																		id = "754",
+																		class = "SelectorProbability",
+																		properties = {
+																			{
+																				UntilSuccessOrEnd = false
+																			}
+																		},
+																		attachments = {},
+																		children = {
+																			{
+																				node = {
+																					id = "747",
+																					class = "DecoratorWeight",
+																					properties = {
+																						{
+																							DecorateWhenChildEnds = "false"
+																						},
+																						{
+																							Weight = {
+																								const = 1
+																							}
+																						}
+																					},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								id = "746",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "sideWalk",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 3
+																												},
+																												{
+																													const = 30
+																												},
+																												{
+																													const = 5
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					id = "749",
+																					class = "DecoratorWeight",
+																					properties = {
+																						{
+																							DecorateWhenChildEnds = "false"
+																						},
+																						{
+																							Weight = {
+																								const = 1
+																							}
+																						}
+																					},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								id = "748",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "sideWalk",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 3
+																												},
+																												{
+																													const = -30
+																												},
+																												{
+																													const = 5
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					id = "750",
+																					class = "DecoratorWeight",
+																					properties = {
+																						{
+																							DecorateWhenChildEnds = "false"
+																						},
+																						{
+																							Weight = {
+																								const = 1
+																							}
+																						}
+																					},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								id = "752",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "sideWalk",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 3
+																												},
+																												{
+																													const = 45
+																												},
+																												{
+																													const = 5
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					id = "751",
+																					class = "DecoratorWeight",
+																					properties = {
+																						{
+																							DecorateWhenChildEnds = "false"
+																						},
+																						{
+																							Weight = {
+																								const = 1
+																							}
+																						}
+																					},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								id = "753",
+																								class = "Action",
+																								properties = {
+																									{
+																										Method = {
+																											func = "sideWalk",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 3
+																												},
+																												{
+																													const = -45
+																												},
+																												{
+																													const = 5
+																												},
+																												{
+																													const = false
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_ResumeSelf"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						}
+																					}
+																				}
+																			}
+																		}
+																	}
+																}
+															}
+														}
+													},
+													{
+														node = {
+															id = "709",
+															class = "SelectorProbability",
+															properties = {
+																{
+																	UntilSuccessOrEnd = false
+																}
+															},
+															attachments = {},
+															children = {
+																{
+																	node = {
+																		id = "702",
+																		class = "DecoratorWeight",
+																		properties = {
+																			{
+																				DecorateWhenChildEnds = "false"
+																			},
+																			{
+																				Weight = {
+																					const = 1
+																				}
+																			}
+																		},
+																		attachments = {},
+																		children = {
+																			{
+																				node = {
+																					id = "701",
 																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
-																								func = "castNormalAtkCombo",
+																								func = "sideWalk",
 																								params = {
 																									{
 																										field = "tgt"
 																									},
 																									{
-																										const = 0
+																										const = 3
 																									},
 																									{
-																										const = true
+																										const = 30
 																									},
 																									{
-																										const = 2
+																										const = 5
 																									},
 																									{
-																										const = true
-																									},
-																									{
-																										const = BaseEnum.CastAbilitySourceType.Normal
+																										const = false
 																									}
 																								}
 																							}
@@ -794,52 +2317,40 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																},
 																{
 																	node = {
-																		id = "661",
-																		class = "Sequence",
-																		properties = {},
+																		id = "704",
+																		class = "DecoratorWeight",
+																		properties = {
+																			{
+																				DecorateWhenChildEnds = "false"
+																			},
+																			{
+																				Weight = {
+																					const = 1
+																				}
+																			}
+																		},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "664",
+																					id = "703",
 																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
-																								func = "moveToTarget",
+																								func = "sideWalk",
 																								params = {
 																									{
 																										field = "tgt"
 																									},
 																									{
-																										const = 0
+																										const = 3
 																									},
 																									{
-																										const = 0
+																										const = -30
 																									},
 																									{
-																										const = false
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = true
-																									},
-																									{
-																										const = 6
-																									},
-																									{
-																										const = BaseEnum.MoveUpdateLevel.Fast
-																									},
-																									{
-																										const = BaseEnum.PathFindType.Auto
-																									},
-																									{
-																										const = BaseEnum.SpeedRateType.Mid
-																									},
-																									{
-																										const = 0
+																										const = 5
 																									},
 																									{
 																										const = false
@@ -857,16 +2368,47 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																					attachments = {},
 																					children = {}
 																				}
+																			}
+																		}
+																	}
+																},
+																{
+																	node = {
+																		id = "705",
+																		class = "DecoratorWeight",
+																		properties = {
+																			{
+																				DecorateWhenChildEnds = "false"
 																			},
 																			{
+																				Weight = {
+																					const = 1
+																				}
+																			}
+																		},
+																		attachments = {},
+																		children = {
+																			{
 																				node = {
-																					id = "658",
+																					id = "707",
 																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
-																								func = "switchToSneakOut",
+																								func = "sideWalk",
 																								params = {
+																									{
+																										field = "tgt"
+																									},
+																									{
+																										const = 3
+																									},
+																									{
+																										const = 45
+																									},
+																									{
+																										const = 5
+																									},
 																									{
 																										const = false
 																									}
@@ -883,74 +2425,49 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 																					attachments = {},
 																					children = {}
 																				}
+																			}
+																		}
+																	}
+																},
+																{
+																	node = {
+																		id = "706",
+																		class = "DecoratorWeight",
+																		properties = {
+																			{
+																				DecorateWhenChildEnds = "false"
 																			},
 																			{
-																				node = {
-																					id = "663",
-																					class = "Action",
-																					properties = {
-																						{
-																							Method = {
-																								func = "castSkill",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = 11630220
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = BaseEnum.CastAbilitySourceType.Normal
-																									}
-																								}
-																							}
-																						},
-																						{
-																							ResultOption = "BT_INVALID"
-																						},
-																						{
-																							ResultResumeOption = "BT_ResumeSelf"
-																						}
-																					},
-																					attachments = {},
-																					children = {}
+																				Weight = {
+																					const = 1
 																				}
-																			},
+																			}
+																		},
+																		attachments = {},
+																		children = {
 																			{
 																				node = {
-																					id = "662",
+																					id = "708",
 																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
-																								func = "castNormalAtkCombo",
+																								func = "sideWalk",
 																								params = {
 																									{
 																										field = "tgt"
 																									},
 																									{
-																										const = 0
+																										const = 3
 																									},
 																									{
-																										const = true
+																										const = -45
 																									},
 																									{
-																										const = 2
+																										const = 5
 																									},
 																									{
-																										const = true
-																									},
-																									{
-																										const = BaseEnum.CastAbilitySourceType.Normal
+																										const = false
 																									}
 																								}
 																							}
@@ -973,65 +2490,6 @@ local ST_Monster_AutoCombat_Egg_10163 = {
 														}
 													}
 												}
-											}
-										},
-										{
-											node = {
-												id = "647",
-												class = "Action",
-												properties = {
-													{
-														Method = {
-															func = "switchToSneak"
-														}
-													},
-													{
-														ResultOption = "BT_INVALID"
-													},
-													{
-														ResultResumeOption = "BT_ResumeSelf"
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "649",
-												class = "Action",
-												properties = {
-													{
-														Method = {
-															func = "leaveTarget",
-															params = {
-																{
-																	field = "tgt"
-																},
-																{
-																	const = 0
-																},
-																{
-																	const = 6
-																},
-																{
-																	const = BaseEnum.SpeedRateType.Mid
-																},
-																{
-																	const = 3
-																}
-															}
-														}
-													},
-													{
-														ResultOption = "BT_INVALID"
-													},
-													{
-														ResultResumeOption = "BT_ResumeSelf"
-													}
-												},
-												attachments = {},
-												children = {}
 											}
 										}
 									}

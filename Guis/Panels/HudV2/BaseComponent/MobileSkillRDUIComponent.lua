@@ -1,6 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileSkillRDUIComponent.lua
 
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local EventConst = require("Const.EventConst")
 local AbilityConst = require("Common.Const.AbilityConst")
 local AbilitySettingGlobalConstData = require("Data.ability_setting_global_const_data")
@@ -40,6 +42,9 @@ function MobileSkillRDUIComponent:findObjects()
 end
 
 function MobileSkillRDUIComponent:initView()
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
+		group = HudDistanceConst.GROUPS[2]
+	})
 	self.skillList = {
 		self.skill3Btn,
 		self.skill1Btn,
@@ -331,7 +336,9 @@ function MobileSkillRDUIComponent:refreshFinalSkillVisible()
 		return
 	end
 
-	if self.exploreSkillOnly then
+	local isRacing = pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType)
+
+	if self.exploreSkillOnly and not isRacing then
 		self.finalSkillVisible = false
 
 		self.bigSkillWidget:SetActiveFastestAndMarkIgnoreLayout(false)

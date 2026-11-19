@@ -300,7 +300,11 @@ function AIHelperTipsItem:_showAIHelperImp(id)
 
 	function self.escKB.luaTrigger(inputInfo)
 		if inputInfo.phase == "Performed" then
+			local data = self:firstRunItem()
+
 			self:closeTips()
+
+			return data and data.extraInfo and data.extraInfo.passCancel == true
 		end
 	end
 

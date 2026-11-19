@@ -18,7 +18,6 @@ function HomelandSeasonPartyModel:ctor()
 	self.seasonId = nil
 	self.stageId = nil
 	self.moduleConfig = nil
-	self.celebrationConfig = nil
 end
 
 local function containsStage(configuredStageIds, stageId)
@@ -29,19 +28,6 @@ local function containsStage(configuredStageIds, stageId)
 	end
 
 	return false
-end
-
-local function findCelebrationConfig(seasonId, stageId)
-	local matchedFestivalId, matchedConfig
-
-	for festivalId, celebrationConfig in pairs(HomeSeasonCelebrationData) do
-		if celebrationConfig.seasonId == seasonId and containsStage(celebrationConfig.stageId, stageId) and (not matchedFestivalId or festivalId < matchedFestivalId) then
-			matchedFestivalId = festivalId
-			matchedConfig = celebrationConfig
-		end
-	end
-
-	return matchedFestivalId, matchedConfig
 end
 
 local function buildRewardViewData(rewardId)
@@ -57,7 +43,6 @@ function HomelandSeasonPartyModel:resetData()
 	self.seasonId = nil
 	self.stageId = nil
 	self.moduleConfig = nil
-	self.celebrationConfig = nil
 end
 
 function HomelandSeasonPartyModel:refreshData(moduleId)
@@ -77,17 +62,10 @@ function HomelandSeasonPartyModel:refreshData(moduleId)
 		return nil
 	end
 
-	local _, celebrationConfig = findCelebrationConfig(seasonId, stageId)
-
-	if not celebrationConfig then
-		return nil
-	end
-
 	self.moduleId = moduleId
 	self.seasonId = seasonId
 	self.stageId = stageId
 	self.moduleConfig = moduleConfig
-	self.celebrationConfig = celebrationConfig
 
 	return {
 		title = pg.getLocalizationText(moduleConfig.name),

@@ -17,13 +17,13 @@ local Utils = require("Common.Utils.Utils")
 local OpenCacheDebugName = TopLogoConst.OpenCacheDebugName
 local TopLogoQuestComponent = Class.LightClass("TopLogoQuestComponent", TopLogoItemComponent)
 local QUESTINFO_KEY2INDEX_MAP = {
-	questType = 4,
-	content = 3,
 	questId = 2,
 	canShow = 1,
 	visible = 7,
 	questState = 6,
 	showNumMax = 5,
+	questType = 4,
+	content = 3,
 	interactId = TopLogoConst.QUEST_INFO_INTERACT_ID_INDEX
 }
 
@@ -349,12 +349,6 @@ function TopLogoQuestComponent:setQuestPanel(isShow, content, taskType, questSta
 
 		if self.iconUImage then
 			local iconUrl = taskType.deliverIcon
-
-			if iconUrl and iconUrl:match("^%$(.+)%.png$") then
-				local iconName = iconUrl:match("^%$(.+)%.png$")
-
-				iconUrl = string.format("%s[%s]", iconUrl, iconName)
-			end
 
 			self.iconUImage.url = iconUrl
 		end

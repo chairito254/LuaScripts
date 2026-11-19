@@ -111,7 +111,7 @@ function HomeBookSeasonModel:getGroups()
 		local isSuitGroup = false
 
 		for _, entry in ipairs(module.entities or EMPTY_TABLE) do
-			if entry then
+			if entry and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
 				local item = self:buildItemData(entry)
 
 				if item then

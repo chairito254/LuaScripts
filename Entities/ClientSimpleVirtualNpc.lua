@@ -6,6 +6,7 @@ local Utils = require("Common.Utils.Utils")
 local ClientSimpleVirtualEntity = require("Entities.ClientSimpleVirtualEntity")
 local MessageName = require("Const.MessageName")
 local ClientModelUtils = require("Utils.ClientModelUtils")
+local ClientConst = require("Const.ClientConst")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local PuppetData = require("Data.puppet_data")
@@ -35,6 +36,11 @@ function ClientSimpleVirtualNpc:init(dict)
 	self:setConfigData(pData)
 
 	self.gender = dict.gender or pData and pData.gender or 0
+	self.copyEntity = dict.copyEntity
+
+	if self.copyEntity and self.copyEntity.curShow then
+		self.curShow = self.copyEntity.curShow
+	end
 end
 
 function ClientSimpleVirtualNpc:initializeComponents()
@@ -76,9 +82,17 @@ function ClientSimpleVirtualNpc:refreshAppearance()
 	local label = self:getLabel()
 	local gender = self:getGender()
 	local modelView = self.eModel.modelModelView
+	local bodySize = 1
 
 	if self.copyEntity then
+		if self.copyEntity.curShow then
+			self.curShow = self.copyEntity.curShow
+		end
+
 		modelView.modelInfo:CopyFrom(self.copyEntity.eModel.modelModelViewModelInfo)
+
+		bodySize = self.copyEntity.modelScaleMap and self.copyEntity.modelScaleMap[ClientConst.MODEL_SCALE_KEY.AVATAR] or 1
+
 		AppearanceEffectUtils.copyAppearanceInfo(self, self.copyEntity)
 	else
 		local extraInfo = ClientModelUtils.getModelExtraInfo(configData, label or 0, gender or 0, true)
@@ -94,6 +108,8 @@ function ClientSimpleVirtualNpc:refreshAppearance()
 				if presetKey then
 					modelView.modelInfo:ParseAvatarRuntimeData(presetKey)
 					modelView.modelInfo:ParseToModelInfo()
+
+					bodySize = modelView.modelInfo:GetBodySize()
 				end
 			end
 		else
@@ -118,6 +134,18 @@ function ClientSimpleVirtualNpc:refreshAppearance()
 	end
 
 	ClientModelUtils.refreshModels(self, modelView)
+
+	if self.copyEntity then
+		ClientModelUtils.applyCopiedPlayerClothStain(self, self.copyEntity)
+	end
+
+	self:setModelScale(ClientConst.MODEL_SCALE_KEY.AVATAR, bodySize)
+end
+
+function ClientSimpleVirtualNpc:onPartModelAllLoaded()
+	if self.copyEntity then
+		ClientModelUtils.applyCopiedPlayerClothStain(self, self.copyEntity)
+	end
 end
 
 function ClientSimpleVirtualNpc:getLabel()

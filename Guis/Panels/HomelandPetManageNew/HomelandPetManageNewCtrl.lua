@@ -21,14 +21,14 @@ local RogueUtils = require("Utils.RogueUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 
 HomelandPetManageNewCtrl.MAIN_TAB = {
-	FOOD = 1,
-	PET = 0
+	PET = 0,
+	FOOD = 1
 }
 HomelandPetManageNewCtrl.NAV_GROUP = {
-	HOME_BOX = "RightInfoHomePet",
 	FOOD_LIST = "FoodListPetHome",
-	PET_LIST = "ComPetList",
-	FOOD_PANEL = "PanelBtnFood"
+	HOME_BOX = "RightInfoHomePet",
+	FOOD_PANEL = "PanelBtnFood",
+	PET_LIST = "ComPetList"
 }
 HomelandPetManageNewCtrl.messages = {
 	[MessageName.HOMELAND_PETS_CHANGE] = {
@@ -54,6 +54,10 @@ HomelandPetManageNewCtrl.messages = {
 	[MessageName.HOMELAND_ITEM_MAP_CHANGED] = {
 		"onItemMapChange",
 		true
+	},
+	[MessageName.PET_INTIMACY_CHANGED] = {
+		"onPetIntimacyChanged",
+		true
 	}
 }
 
@@ -72,6 +76,10 @@ function HomelandPetManageNewCtrl:onCreate(info)
 
 	PetManagementUtils.setIsHidePetBoxEditorLockIcon(true)
 	UICtrl.onCreate(self, info)
+end
+
+function HomelandPetManageNewCtrl:onPetIntimacyChanged(info)
+	PetManagementUtils.onPetIntimacyChanged(info)
 end
 
 function HomelandPetManageNewCtrl:initMainTab()
@@ -246,8 +254,8 @@ function HomelandPetManageNewCtrl:refreshConsoleBarState()
 		local canTakeOut = groupName == HomelandPetManageNewCtrl.NAV_GROUP.HOME_BOX
 		local foodSlotList = pg.space.homeFoodSlotList
 		local space = pg.space
-		local isWorking = foodSlotList:isWorking(space)
-		local canTakeOutFood = groupName == HomelandPetManageNewCtrl.NAV_GROUP.FOOD_LIST and isWorking
+		local hasStoredFood = foodSlotList:getTotalFood(space) > 0
+		local canTakeOutFood = groupName == HomelandPetManageNewCtrl.NAV_GROUP.FOOD_LIST and hasStoredFood
 		local isPetBatchMode = self:isPetTabActive() and self.homePetBox and self.homePetBox.inBatchMode
 		local isPetTipOpen = self:isPetTabActive() and self.homePetBox and self.homePetBox:isPetTipOpen()
 
@@ -450,11 +458,10 @@ function HomelandPetManageNewCtrl:onGamepadNorthTakePetFromBox()
 end
 
 function HomelandPetManageNewCtrl:refreshReddot()
-	local foodSlotList = pg.space.homeFoodSlotList
 	local space = pg.space
-	local isWorking = foodSlotList:isWorking(space)
+	local hasFood = space:checkHomePetHasFood()
 	local hasPet = space and HomeLandUtils.getPetCurCount(space) > 0
-	local showRedDot = hasPet and not isWorking or false
+	local showRedDot = hasPet and not hasFood or false
 	local foodTabButton = self.mainTabButtons[HomelandPetManageNewCtrl.MAIN_TAB.FOOD] or self.view.btnFoodUButton
 
 	pg.global.setRedDot(RedDotConst.RedDotPath.HOMELAND_FOOD_MANGE, foodTabButton, showRedDot, RedDotConst.RedDotStyle.POINT)

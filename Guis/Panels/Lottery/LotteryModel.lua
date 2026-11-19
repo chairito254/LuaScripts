@@ -24,6 +24,7 @@ local ShopMallRecommendationData = require("Data.shopmall_recommendation_data")
 local ShopMallAppearance = require("Data.shopmall_appearance")
 local ShopConstantData = require("Data.shopmall_constant_data")
 local AvatarPresetData = require("Data.avatar_preset_data")
+local AppearanceData = require("Data.appearance_data")
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local AvatarHairSuitData = require("Data.avatar_hair_suit_data")
 local AppearanceMakeupPresetData = require("Data.appearance_makeup_preset_data")
@@ -374,12 +375,34 @@ function LotteryModel:getEntryPoolIdSet(entryConfig)
 	return poolIdSet
 end
 
+function LotteryModel:isRewardShowItemMatchGender(itemId, gender)
+	if not ClientCashShopUtils.isItemMatchGender(itemId, gender) then
+		return false
+	end
+
+	local convertedItemId = ClientCashShopUtils.getGenderConvertedItemId(itemId, gender) or itemId
+	local appearanceConfig = AppearanceData[convertedItemId]
+
+	if not Utils.isTable(appearanceConfig) or not Utils.isTable(appearanceConfig.body) then
+		return true
+	end
+
+	for _, body in ipairs(appearanceConfig.body) do
+		if body == gender then
+			return true
+		end
+	end
+
+	return false
+end
+
 function LotteryModel:getRewardShowItemList(entryConfig)
 	local itemList = {}
+	local gender = ClientCashShopUtils.getPlayerGender()
 	local poolIdSet = self:getEntryPoolIdSet(entryConfig)
 
 	for poolConfigId, poolConfig in pairs(GachaPoolData) do
-		if Utils.isTable(poolConfig) and poolIdSet[poolConfig.awardPool] and tonumber(poolConfig.showInReward) == 1 then
+		if Utils.isTable(poolConfig) and poolIdSet[poolConfig.awardPool] and tonumber(poolConfig.showInReward) == 1 and self:isRewardShowItemMatchGender(poolConfig.itemId, gender) then
 			local itemData = {
 				rewardShowType = "pool",
 				rewardShowKey = "pool_" .. tostring(poolConfigId),
@@ -403,7 +426,7 @@ function LotteryModel:getRewardShowItemList(entryConfig)
 		for _, commodityId in ipairs(shopConfig.goodsList) do
 			local commodityConfig = ShopCommodityData[commodityId]
 
-			if Utils.isTable(commodityConfig) and tonumber(commodityConfig.showInReward) == 1 then
+			if Utils.isTable(commodityConfig) and tonumber(commodityConfig.showInReward) == 1 and not ShopCommonHelper.isShopItemHiddenByCondition(commodityConfig, pg.me) and self:isRewardShowItemMatchGender(commodityConfig.itemId, gender) then
 				local itemData = {}
 
 				for key, value in pairs(commodityConfig) do
@@ -860,22 +883,22 @@ function LotteryModel:getRewardViewData(drawId, acquiredCount, totalCount, suitN
 
 	local tabDefinitions = {
 		{
+			field = "specShow",
 			mediaType = "video",
-			titleKey = "LOTTERY_REWARD_TAB_1",
 			type = 1,
-			field = "specShow"
+			titleKey = "LOTTERY_REWARD_TAB_1"
 		},
 		{
+			field = "roleAndPet",
 			mediaType = "video",
-			titleKey = "LOTTERY_REWARD_TAB_2",
 			type = 2,
-			field = "roleAndPet"
+			titleKey = "LOTTERY_REWARD_TAB_2"
 		},
 		{
+			field = "scenepic",
 			mediaType = "image",
-			titleKey = "LOTTERY_REWARD_TAB_3",
 			type = 3,
-			field = "scenepic"
+			titleKey = "LOTTERY_REWARD_TAB_3"
 		}
 	}
 	local tabList = {}

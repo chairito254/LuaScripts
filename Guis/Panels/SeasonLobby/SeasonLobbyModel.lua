@@ -217,18 +217,36 @@ function SeasonLobbyModel:getSeasonEntryIconUrls()
 	}
 end
 
-function SeasonLobbyModel:hasOpenedSeasonLobbySeason(seasonId)
-	local firstOpenKey = ClientConst.PrefKey.SeasonLobbyFirstOpenPhase
-	local cacheFlag = ClientConst.CACHE_TYPE_FLAG.USER
+function SeasonLobbyModel:_getSeasonLobbyStagePrefKey(seasonId, stageId)
+	if not seasonId or not stageId then
+		return nil
+	end
 
-	return pg.global.prefsCacheUtils:getInt(firstOpenKey, 0, cacheFlag) == seasonId
+	return string.format("%s_%s_%s", ClientConst.PrefKey.SeasonLobbyFirstOpenPhase, seasonId, stageId)
 end
 
-function SeasonLobbyModel:recordSeasonLobbySeasonOpened(seasonId)
-	local firstOpenKey = ClientConst.PrefKey.SeasonLobbyFirstOpenPhase
+function SeasonLobbyModel:hasOpenedSeasonLobbyStage(seasonId, stageId)
+	local firstOpenKey = self:_getSeasonLobbyStagePrefKey(seasonId, stageId)
+
+	if not firstOpenKey then
+		return false
+	end
+
 	local cacheFlag = ClientConst.CACHE_TYPE_FLAG.USER
 
-	pg.global.prefsCacheUtils:setInt(firstOpenKey, seasonId, cacheFlag)
+	return pg.global.prefsCacheUtils:getInt(firstOpenKey, 0, cacheFlag) == 1
+end
+
+function SeasonLobbyModel:recordSeasonLobbyStageOpened(seasonId, stageId)
+	local firstOpenKey = self:_getSeasonLobbyStagePrefKey(seasonId, stageId)
+
+	if not firstOpenKey then
+		return
+	end
+
+	local cacheFlag = ClientConst.CACHE_TYPE_FLAG.USER
+
+	pg.global.prefsCacheUtils:setInt(firstOpenKey, 1, cacheFlag)
 end
 
 function SeasonLobbyModel:_getSeasonCalendarStagePrefKey(seasonId, stageId)

@@ -115,6 +115,7 @@ function ClientTopLogoComponent:init()
 
 	self._isPlayer = Utils.isPlayer(self) or Utils.isPlayerGhost(self)
 	self._isPet = Utils.isPet(self)
+	self._isRobSpaceEgg = self.isRobSpaceEgg or false
 	self._isPuppet = Utils.IsPuppetAll(self)
 	self._isStaticNpc = Utils.isStaticNpc(self)
 	self._isEnvObj = Utils.isEnvObj(self)
@@ -777,6 +778,13 @@ function ClientTopLogoComponent:updateAttachMap()
 end
 
 function ClientTopLogoComponent:onEnterSpace()
+	local combat = self.topLogoItem and self:getToplogoComponent(UIConst.TOPLOGO_COMPONENT.COMBAT)
+
+	if combat and combat.cacheCatchBlockId then
+		combat:cacheCatchBlockId()
+		combat:refreshCatchState()
+	end
+
 	self:refreshTopLogoDeadState()
 	self:initTopLogoQuestInfo()
 	self:initTopLogoChatInfo()
@@ -813,6 +821,11 @@ function ClientTopLogoComponent:EVENT_ConfigDataChange()
 	self.eventEmitter:emit(EventConst.NPC_SPECIAL_STATE_UPDATE)
 
 	local combat = self:getToplogoComponent(UIConst.TOPLOGO_COMPONENT.COMBAT)
+
+	if combat and combat.cachePetPrototypeId then
+		combat:cachePetPrototypeId()
+		combat:refreshCatchState()
+	end
 
 	if combat and combat:checkContainerLoaded() then
 		combat:refreshName(true)
@@ -1447,7 +1460,7 @@ function ClientTopLogoComponent:getPvp2RevealExpireTime()
 	local map = pg.me and pg.me.pvp2RevealByTarget
 	local expire = map and map[self.actorId] or 0
 
-	if self._isPet then
+	if self._isPet or self._isRobSpaceEgg then
 		local master = self:getMasterEntity()
 		local masterMap = pg.me and pg.me.pvp2RevealByPetMaster
 

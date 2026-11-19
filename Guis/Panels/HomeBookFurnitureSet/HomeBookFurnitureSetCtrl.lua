@@ -386,7 +386,11 @@ function HomeBookFurnitureSetCtrl:renderComposeItem(button, data)
 	end
 
 	button:TryChangePage("NotCollected", collectPage)
-	setNewRedDot(button, data.newRedDotPath, data.isNew)
+
+	local isClaimable = HomeBookRedDotUtils.canReceiveOrnamentSetReward(data.id)
+	local style = isClaimable and RedDotConst.RedDotStyle.REWARD or RedDotConst.RedDotStyle.NEW
+
+	pg.global.setRedDot(data.newRedDotPath, button, isClaimable or data.isNew, style)
 end
 
 function HomeBookFurnitureSetCtrl:renderNormalItem(button, data)
@@ -396,6 +400,7 @@ function HomeBookFurnitureSetCtrl:renderNormalItem(button, data)
 	local iconUImage = objectReference:GetRefValue("iconUImage")
 	local addUWidget = objectReference:GetRefValue("addUWidget")
 	local txtAddUSDFText = objectReference:GetRefValue("txtAddUSDFText")
+	local txtLockUSDFText = objectReference:GetRefValue("txtLockUSDFText")
 
 	ClientTextUtils.setText(txtNameUSDFText, data.name)
 
@@ -408,11 +413,14 @@ function HomeBookFurnitureSetCtrl:renderNormalItem(button, data)
 	addUWidget:SetActive(showAddGrade)
 	setImage(iconUImage, data.icon or "")
 	setImage(imgBgQualityUImage, QUALITY_BACKGROUND[data.quality] or QUALITY_BACKGROUND[1])
+	ClientTextUtils.setText(txtLockUSDFText, data.lockText)
 
 	local collectPage = 1
 
 	if data.isCollected then
 		collectPage = 0
+	elseif data.isLocked then
+		collectPage = 2
 	end
 
 	button:TryChangePage("NotCollected", collectPage)
@@ -429,13 +437,21 @@ end
 function HomeBookFurnitureSetCtrl:openNormalDetail(data)
 	self:markCurrentSecondRead()
 
+	local entryIds = {}
+
+	for _, entry in ipairs(self.normalList) do
+		entryIds[#entryIds + 1] = entry.id
+	end
+
 	if data.sourceType == "furniture" then
 		pg.global.ui:open(UIConst.UI_ID_HOME_BOOK_FURNITURE_DETAIL, {
-			entryId = data.id
+			entryId = data.id,
+			entryIds = entryIds
 		})
 	elseif data.sourceType == "item" then
 		pg.global.ui:open(UIConst.UI_ID_HOME_BOOK_CROP_DETAIL, {
-			entryId = data.id
+			entryId = data.id,
+			entryIds = entryIds
 		})
 	end
 end
@@ -581,6 +597,18 @@ function HomeBookFurnitureSetCtrl:refreshTabRedDots()
 end
 
 function HomeBookFurnitureSetCtrl:onHomeBookDataChanged(info)
+	if info and info.rewardSetId then
+		for index, data in ipairs(self.composeList or EMPTY_TABLE) do
+			if data.id == info.rewardSetId then
+				self.view.listSuitUList:RefreshElement(index - 1)
+
+				break
+			end
+		end
+
+		return
+	end
+
 	local itemId = info and info.itemId
 
 	if itemId then

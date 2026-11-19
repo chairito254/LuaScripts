@@ -29,6 +29,9 @@ EventHalloweenTaskCtrl.messages = {
 function EventHalloweenTaskCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 	self.model:setEventId(info and info.eventId)
+
+	self._pendingRewardTaskGroupId = nil
+
 	ClientTextUtils.setText(self.view.titleUSDFText, pg.getGameString("HALLOWEEN_DAILY_TASK"))
 	self:refreshTaskList()
 end
@@ -43,7 +46,11 @@ function EventHalloweenTaskCtrl:addListener()
 	end
 end
 
-function EventHalloweenTaskCtrl:onTaskDataChanged()
+function EventHalloweenTaskCtrl:onTaskDataChanged(messageBody)
+	if messageBody and messageBody.isTaskRewardResult and messageBody.taskGroupId == self._pendingRewardTaskGroupId then
+		self._pendingRewardTaskGroupId = nil
+	end
+
 	if self:checkUIClosing() then
 		return
 	end
@@ -59,6 +66,24 @@ end
 
 function EventHalloweenTaskCtrl:refreshTaskList()
 	self.view.taskList:SetList(self.model:getDailyTaskList())
+end
+
+function EventHalloweenTaskCtrl:onClaimRewardsClick()
+	if self:checkUIClosing() or not self.model:isActivityOpen() or self._pendingRewardTaskGroupId then
+		return
+	end
+
+	local taskGroupId = self.model:getDailyTaskGroupId()
+
+	if not taskGroupId then
+		return
+	end
+
+	self._pendingRewardTaskGroupId = taskGroupId
+
+	if not pg.me:reqActReceiveGroupTaskReward(taskGroupId, self.model:getEventId()) then
+		self._pendingRewardTaskGroupId = nil
+	end
 end
 
 function EventHalloweenTaskCtrl:renderTask(button, index, data)
@@ -108,11 +133,7 @@ function EventHalloweenTaskCtrl:renderTask(button, index, data)
 		end
 	elseif data.canReceive then
 		function btnGetUButton.luaClick()
-			if self:checkUIClosing() or not self.model:isActivityOpen() then
-				return
-			end
-
-			pg.me:reqActReceiveTaskReward(data.taskId, self.model:getEventId())
+			self:onClaimRewardsClick()
 		end
 	end
 

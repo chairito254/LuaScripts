@@ -21,40 +21,48 @@ local MAX_UPLOAD_HEAD_LOG_RAW_SIZE = 131072
 local MAX_UPLOAD_RECENT_LOG_RAW_SIZE = 10485760
 local RUNTIME_PLATFORM_LOG_CONFIGS = {
 	WindowsEditor = {
-		useUnityLogPath = true,
-		uploadFolder = "editor"
+		uploadFolder = "editor",
+		useUnityLogPath = true
 	},
 	WindowsPlayer = {
-		useUnityLogPath = true,
-		uploadFolder = "win"
+		uploadFolder = "win",
+		useUnityLogPath = true
 	},
 	OSXEditor = {
-		useUnityLogPath = true,
-		uploadFolder = "editor"
+		uploadFolder = "editor",
+		useUnityLogPath = true
 	},
 	OSXPlayer = {
-		useUnityLogPath = true,
-		uploadFolder = "mac"
+		uploadFolder = "mac",
+		useUnityLogPath = true
 	},
 	LinuxEditor = {
-		useUnityLogPath = true,
-		uploadFolder = "editor"
+		uploadFolder = "editor",
+		useUnityLogPath = true
 	},
 	LinuxPlayer = {
-		useUnityLogPath = true,
-		uploadFolder = "linux"
+		uploadFolder = "linux",
+		useUnityLogPath = true
 	},
 	Android = {
-		useUnityLogPath = false,
-		uploadFolder = "android"
+		uploadFolder = "android",
+		useUnityLogPath = false
 	},
 	IPhonePlayer = {
-		useUnityLogPath = false,
-		uploadFolder = "ios"
+		uploadFolder = "ios",
+		useUnityLogPath = false
 	},
 	OpenHarmony = {
-		useUnityLogPath = false,
-		uploadFolder = "harmony"
+		uploadFolder = "harmony",
+		useUnityLogPath = false
+	},
+	PS5 = {
+		uploadFolder = "ps5",
+		useUnityLogPath = false
+	},
+	GameCoreXboxSeries = {
+		uploadFolder = "xbox",
+		useUnityLogPath = false
 	}
 }
 local _isSupportedPlatform = false
@@ -653,8 +661,8 @@ local function uploadByHttpApiV1(logName, logZstdRaw, isPrevLogUpload)
 	local host = getHttpUploadHost()
 	local method = HttpRequest.Method.POST
 	local multipartData = {
-		["Content-Type"] = "application/octet-stream",
 		["Content-Encoding"] = "zstd",
+		["Content-Type"] = "application/octet-stream",
 		request_id = createHttpApiRequestId(logZstdRaw),
 		path = _uploadFolder,
 		["Content-Disposition"] = string.format("attachment; filename=\"%s.log\"", logName)
@@ -744,8 +752,8 @@ local function uploadByHttpApiV2(logName, logZstdRaw, isPrevLogUpload)
 		["Content-Disposition"] = string.format("attachment; filename=\"%s.log\"", logName)
 	}
 	local header = {
-		["Content-Type"] = "application/json",
 		Accept = "application/json",
+		["Content-Type"] = "application/json",
 		Authorization = API_BEARER_AUTH
 	}
 	local HttpRequest = require("Core.Net.Http.HttpRequest")

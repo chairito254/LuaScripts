@@ -2,6 +2,7 @@
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local DialogueReviewLog = require("GameApp.Communication.DialogueReviewLog")
 local DialogFunctionCtrl = Class.LightClass("DialogFunctionCtrl", UICtrl)
 
 function DialogFunctionCtrl:onCreate(info)
@@ -21,7 +22,7 @@ function DialogFunctionCtrl:checkUIShowVirtualMouseCursor()
 end
 
 function DialogFunctionCtrl:onReviewLogBtnClick()
-	pg.game.communication:openDialogReview()
+	DialogueReviewLog.openDialogReview()
 end
 
 function DialogFunctionCtrl:onAutoBtnClick()

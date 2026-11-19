@@ -24,6 +24,7 @@ local HomeAbilityData = require("Data.home_ability_data")
 local HomelandFacilityData = require("Data.homeland_facility_data")
 local PetTalentData = require("Data.pet_talent_data")
 local HomelandConfigData = require("Data.homeland_config_data")
+local ProduceBuff = require("Common.Homeland.HomelandProduceBuffUtils")
 local UIConst = require("Const.UIConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local PetData = require("Data.pet_data")
@@ -44,10 +45,10 @@ HomelandFacilityInfoCtrl.messages = {
 }
 
 local WorkState = {
-	Low = 2,
 	Stop = 1,
 	Normal = 0,
-	High = 3
+	High = 3,
+	Low = 2
 }
 
 function HomelandFacilityInfoCtrl:onCreate(info)
@@ -327,6 +328,7 @@ function HomelandFacilityInfoCtrl:initType2Info()
 	self.type2expandBtn = objectReference:GetRefValue("btnExpandUButton")
 	self.type2unExpandBtn = objectReference:GetRefValue("btnUnExpandUButton")
 	self.type2NameUSDFText = objectReference:GetRefValue("nameUSDFText")
+	self.type2NoPowerUSDFText = objectReference:GetRefValue("noPowerUSDFText")
 	self.type2itemDescText = objectReference:GetRefValue("descText")
 	self.type2workRateText = objectReference:GetRefValue("workRateText")
 	self.type2produceText = objectReference:GetRefValue("produceText")
@@ -540,7 +542,8 @@ function HomelandFacilityInfoCtrl:getTipExtraInfo()
 			electricProduce = self.electricProduce,
 			realProduce = self.realProduce,
 			maxProduce = self.maxProduce,
-			totalCost = self.totalCost
+			totalCost = self.totalCost,
+			electricSupplyRate = self.electricSupplyRate
 		}
 	end
 
@@ -560,6 +563,8 @@ function HomelandFacilityInfoCtrl:refreshElectricStateInfo()
 		self.view.widget:TryChangePage("facilityType", 5)
 	end
 
+	ClientTextUtils.setText(self.type2NameUSDFText, pg.getGameString("HOMELAND_ELECTRIC_SUPPLY"))
+	ClientTextUtils.setText(self.type2NoPowerUSDFText, pg.getGameString("HOMELAND_NO_ELECTRIC"))
 	self:refreshElectricWorkState()
 	self:refreshElectricGroupDetail()
 end
@@ -580,16 +585,11 @@ function HomelandFacilityInfoCtrl:calcElectricMaxProduce(linkGroupInfo)
 end
 
 function HomelandFacilityInfoCtrl:refreshElectricGroupDetail()
-	local workRate = 0
-
-	if self.realProduce > 0 then
-		workRate = self.realProduce / self.totalCost
-	end
-
-	local workRateText = pg.getFormatText(pg.getGameString("ELECT_PRODUCE_RATE"), string.format("%s%%", math.floor(workRate * 100)))
+	local workRate = self.electricSupplyRate
+	local workRateText = pg.getFormatText(pg.getGameString("ELECT_PRODUCE_RATE"), string.format("%s%%", math.floor(workRate * 100 + 1e-07)))
 
 	ClientTextUtils.setText(self.type2itemDescText, workRateText)
-	ClientTextUtils.setText(self.type2workRateText, string.format("%s%%", math.floor(workRate * 100)))
+	ClientTextUtils.setText(self.type2workRateText, string.format("%s%%", math.floor(workRate * 100 + 1e-07)))
 end
 
 function HomelandFacilityInfoCtrl:rendererElectricInfoTip(button, popup)
@@ -622,6 +622,7 @@ function HomelandFacilityInfoCtrl:refreshElectricWorkState()
 		self.realProduce = math.floor(realProduce)
 		self.maxProduce = maxProduce
 		self.totalCost = totalCost
+		self.electricSupplyRate = ProduceBuff.getElectricWorkRatio(pg.space, linkGroupInfo, pg.space.homeEnvMap, HomelandConfigData.electricMaxWorkRate or 1)
 
 		ClientTextUtils.setText(self.type2produceText, maxProduce .. "W")
 		ClientTextUtils.setText(self.type2costText, totalCost .. "W")
@@ -631,6 +632,7 @@ function HomelandFacilityInfoCtrl:refreshElectricWorkState()
 		self.realProduce = 0
 		self.maxProduce = 0
 		self.totalCost = 0
+		self.electricSupplyRate = 0
 
 		ClientTextUtils.setText(self.type2produceText, "0W")
 		ClientTextUtils.setText(self.type2costText, "0W")

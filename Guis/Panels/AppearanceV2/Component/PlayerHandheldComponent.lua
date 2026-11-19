@@ -74,7 +74,7 @@ function PlayerHandheldComponent:setFootprintEffectVisible(visible)
 	local attachInfo = configId and ClientModelUtils.getPeripheralAttachInfo(entity, configId) or nil
 	local resId = attachInfo and attachInfo.resId or nil
 
-	if (not resId or resId == "") and not visible then
+	if not resId or resId == "" then
 		resId = self.footprintResource or self.footprintHiddenResource
 	end
 

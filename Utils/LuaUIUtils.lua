@@ -145,8 +145,12 @@ function LuaUIUtils.onPlayerDestroy()
 	pg.global.ui:close(UIConst.UI_ID_PET_EVOLVE)
 	pg.global.ui:close(UIConst.UI_ID_HATRED_ARROW_TIP)
 	pg.global.ui:close(UIConst.UI_ID_VOTING_FEATURE)
+
+	local teamMatchTip = pg.global.ui.tips.teamMatchTip
+
 	pg.global.ui:closeAllNormalPanel({
-		[UIConst.UI_ID_NPC_DUEL_START] = true
+		[UIConst.UI_ID_NPC_DUEL_START] = true,
+		[UIConst.UI_ID_WORLD_RACING_MAP] = teamMatchTip and teamMatchTip.worldRacingWaitingEnterSceneId ~= nil
 	})
 end
 
@@ -775,7 +779,10 @@ function LuaUIUtils.checkHotKeyShowState(keyInfo)
 	end
 
 	if actionPath == "Skill/LockTarget" then
-		return not pg.global.ui.hudV2 or not pg.global.ui.hudV2.RD or not pg.global.ui.hudV2.RD.interactGesture or not pg.global.ui.hudV2.RD.interactGesture.transform
+		local interactGestureVisible = pg.global.ui.hudV2 and pg.global.ui.hudV2.RD and pg.global.ui.hudV2.RD.interactGesture and pg.global.ui.hudV2.RD.interactGesture.transform
+		local quickChatVisible = pg.global.ui.hudV2 and pg.global.ui.hudV2.LD and pg.global.ui.hudV2.LD:isQuickChatVisible()
+
+		return not interactGestureVisible and not quickChatVisible
 	end
 
 	return true
@@ -955,16 +962,12 @@ end
 
 function LuaUIUtils.checkNeedUpTitle()
 	local playerTitle = pg.me.starTitle or 0
+	local nextTitle = playerTitle + 1
 
 	for i, v in ipairs(PlayerLevelTable) do
 		if v.needTitle and playerTitle < v.needTitle then
-			local titleCanUp = true
-
-			if v.needTitle > 1 and PlayerTitleData[v.needTitle] then
-				local titleCfg = PlayerTitleData[v.needTitle]
-
-				titleCanUp = titleCfg.quest ~= nil
-			end
+			local titleCfg = PlayerTitleData[playerTitle]
+			local titleCanUp = PlayerTitleData[nextTitle] ~= nil and (playerTitle <= 1 or titleCfg ~= nil and titleCfg.quest ~= nil)
 
 			return titleCanUp and i == pg.me.level
 		end
@@ -1396,6 +1399,23 @@ function LuaUIUtils.renderPlayerAvatar(button, data)
 	end
 end
 
+function LuaUIUtils.refreshPlayerAvatarTeamInfo(button, playerId, showTeamInfo)
+	local teamOrder = 0
+
+	if showTeamInfo == true and pg.me then
+		teamOrder = pg.me:getTeamOrder(playerId)
+	else
+		button:TryChangePage("Team", 0)
+
+		return
+	end
+
+	local isTeamMember = teamOrder > 0
+
+	button:TryChangePage("Team", isTeamMember and 1 or 0)
+	button:TryChangePage("Position", isTeamMember and math.min(teamOrder - 1, 3) or 0)
+end
+
 function LuaUIUtils.renderPlayerAvatarButton(button, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local textLvUSDFText = objectReference:GetRefValue("textLvUSDFText")
@@ -1418,12 +1438,19 @@ function LuaUIUtils.renderPlayerAvatarButton(button, data)
 	end
 
 	LuaUIUtils.refreshPlayerNewbieButton(objectReference, playerInfo, data.showNewbie)
+	LuaUIUtils.refreshPlayerAvatarTeamInfo(button, data.playerId, data.showTeamInfo)
 
 	if playerInfo == nil then
 		return
 	end
 
-	LuaUIUtils.renderPlayerAvatarImages(playerHeadUWidget, data, true)
+	local isOnline = true
+
+	if data.showOnlineState then
+		isOnline = playerInfo.online
+	end
+
+	LuaUIUtils.renderPlayerAvatarImages(playerHeadUWidget, data, true, isOnline)
 	ClientTextUtils.setText(textLvUSDFText, playerInfo.level)
 
 	if data.showOnlineState then
@@ -1733,11 +1760,37 @@ function LuaUIUtils.renderTextTip(button, data)
 			local smallAreaCfg = MapBlockConfigData[data.smallAreaId]
 			local areaName = pg.getLocalizationText(smallAreaCfg.areaName)
 			local petData = PetData[data.petPrototypeId]
-			local weatherText = petData.condition and string.format(pg.getGameString("PET_WEATHER_TIP"), pg.getLocalizationText(petData.condition)) or ""
-			local clueText = petData.clue and ", " .. string.format(pg.getGameString("PET_CLUE_TIP"), pg.getLocalizationText(petData.clue)) or ""
-			local rulesText = petData.rules and ", " .. pg.getLocalizationText(petData.rules) or ""
+			local conditionLines = {}
 
-			ClientTextUtils.setText(txtNameUSDFText, ClientTextUtils.getFormatText(pg.getGameString("PET_EREA_NOT_FIND_TIP"), areaName, weatherText, clueText, rulesText))
+			if not string.isNilOrEmpty(areaName) then
+				conditionLines[#conditionLines + 1] = areaName
+			end
+
+			if petData.condition then
+				local weatherText = string.format(pg.getGameString("PET_WEATHER_TIP"), pg.getLocalizationText(petData.condition))
+
+				if not string.isNilOrEmpty(weatherText) then
+					conditionLines[#conditionLines + 1] = weatherText
+				end
+			end
+
+			if petData.clue then
+				local clueText = string.format(pg.getGameString("PET_CLUE_TIP"), pg.getLocalizationText(petData.clue))
+
+				if not string.isNilOrEmpty(clueText) then
+					conditionLines[#conditionLines + 1] = clueText
+				end
+			end
+
+			if petData.rules then
+				local rulesText = pg.getLocalizationText(petData.rules)
+
+				if not string.isNilOrEmpty(rulesText) then
+					conditionLines[#conditionLines + 1] = rulesText
+				end
+			end
+
+			ClientTextUtils.setText(txtNameUSDFText, ClientTextUtils.getFormatText(pg.getGameString("PET_EREA_NOT_FIND_TIP"), table.concat(conditionLines, "\n")))
 
 			if pg.game.setting:getShowDebugId() then
 				ClientTextUtils.setText(txtNameUSDFText, txtNameUSDFText.text .. "-" .. tostring(data.petPrototypeId))
@@ -2141,6 +2194,10 @@ function LuaUIUtils.setCommonConsoleBarSingleList(transform, data)
 end
 
 function LuaUIUtils.setKeyList(ulist, data)
+	if not ulist then
+		return
+	end
+
 	function ulist.luaRenderItem(button, index, data)
 		local objectReference = button.transform:GetComponent("ObjectReference")
 		local bottomButtonkeyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
@@ -2330,6 +2387,51 @@ function LuaUIUtils.setRainbowPetAppearText(textComponent, templateId)
 	end
 
 	ClientTextUtils.setText(textComponent, string.format(pg.getGameString("RAINBOW_PET_APPEAR"), LeylineFlowerUtils.getRainbowPetNameText(templateId)))
+end
+
+function LuaUIUtils.startCountdown(duration, tickCallback, finishCallback)
+	tickCallback(duration)
+
+	if duration <= 0 then
+		if finishCallback then
+			finishCallback()
+		end
+
+		return nil
+	end
+
+	local remainSeconds = duration
+	local timerId
+
+	local function onTick()
+		remainSeconds = remainSeconds - 1
+
+		if remainSeconds <= 0 then
+			TimerManager.removeTimer(timerId)
+
+			timerId = nil
+
+			tickCallback(0)
+
+			if finishCallback then
+				finishCallback()
+			end
+
+			return
+		end
+
+		tickCallback(remainSeconds)
+	end
+
+	timerId = TimerManager.addRepeatTimer(1, onTick)
+
+	return timerId
+end
+
+function LuaUIUtils.stopCountdown(timerId)
+	if timerId then
+		TimerManager.removeTimer(timerId)
+	end
 end
 
 return LuaUIUtils

@@ -8,12 +8,15 @@ local PetData = require("Data.pet_data")
 local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
+local InteractContentUtils = require("Guis.Panels.Interact.InteractContentUtils")
 
 function InteractHomeFacilityPetComponent:findObjects()
 	self.listPet = self.view.interactionNewUWidget.transform:GetComponent("ObjectReference"):GetRefValue("listPetNewUList")
 end
 
 function InteractHomeFacilityPetComponent:initView()
+	self.listPet.luaSetToPool = InteractContentUtils.clearButton
+
 	function self.listPet.luaRenderItem(button, index, data)
 		self:renderInteractionPetList(button, index, data)
 
@@ -40,28 +43,21 @@ function InteractHomeFacilityPetComponent:renderInteractionPetList(button, index
 	button.interactable = false
 end
 
-function InteractHomeFacilityPetComponent:refreshPetList()
+function InteractHomeFacilityPetComponent:getCurrentPetList()
+	local petList = {}
+
 	if not pg.game.interaction.curChooseEntId then
-		self.listPet:SetActive(false)
-
-		self.petList = {}
-
-		return
+		return petList
 	end
 
 	self.curHomeFacilityEntity = pg.getEntity(pg.game.interaction.curChooseEntId)
-	self.petList = {}
 
 	if not self.curHomeFacilityEntity then
-		self.listPet:SetActive(false)
-
-		return
+		return petList
 	end
 
 	if not pg.me or not pg.me.space or not pg.me.space.facilityAllocationInfo then
-		self.listPet:SetActive(false)
-
-		return
+		return petList
 	end
 
 	local ornamentId = self.curHomeFacilityEntity.ornamentId
@@ -79,15 +75,19 @@ function InteractHomeFacilityPetComponent:refreshPetList()
 				petInfo.btnHierarchyName = "UI_Node_Interaction_Pet_" .. k
 
 				if allocation.opId > 0 then
-					table.insert(self.petList, petInfo)
+					table.insert(petList, petInfo)
 				end
 			end
 		end
-
-		self.listPet:SetList(self.petList)
-	else
-		self.petList = {}
 	end
+
+	return petList
+end
+
+function InteractHomeFacilityPetComponent:refreshPetList(petList)
+	self.petList = petList or self:getCurrentPetList()
+
+	self.listPet:SetList(self.petList)
 
 	self.listPet.ScrollType = CS.XGUI.EScrollType.Vertical
 
@@ -98,8 +98,15 @@ function InteractHomeFacilityPetComponent:refreshPetList()
 	self.listPet:SetActive(#self.petList > 0 and true or false)
 end
 
-function InteractHomeFacilityPetComponent:onFacilityAllocateChanged()
-	self:refreshPetList()
+function InteractHomeFacilityPetComponent:releaseView()
+	self.listPet = nil
+	self.petList = nil
+	self.curHomeFacilityEntity = nil
+end
+
+function InteractHomeFacilityPetComponent:onDestroy()
+	self:releaseView()
+	UIComponent.onDestroy(self)
 end
 
 return InteractHomeFacilityPetComponent

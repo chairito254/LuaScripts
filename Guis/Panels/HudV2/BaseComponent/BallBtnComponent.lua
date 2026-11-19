@@ -1,6 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\BallBtnComponent.lua
 
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local MessageName = require("Const.MessageName")
 local ClientConst = require("Const.ClientConst")
@@ -17,11 +19,11 @@ local BallBtnComponent = Class.LightClass("BallBtnComponent", HudBaseComponent)
 
 BallBtnComponent.HUD_SKILL_HIDE_REASON_FAST_THROW = "fastThrow"
 BallBtnComponent.CAPTURE_ENTRY_STATE = {
+	FINISHING = 4,
 	FAST_DRAGGING = 3,
 	FAST_AIM = 2,
 	PENDING = 1,
-	IDLE = 0,
-	FINISHING = 4
+	IDLE = 0
 }
 BallBtnComponent.FAST_THROW_DRAG_THRESHOLD = 0.2
 BallBtnComponent.FAST_THROW_READY_TIMEOUT = 2
@@ -92,6 +94,10 @@ function BallBtnComponent:findObjects()
 end
 
 function BallBtnComponent:initView()
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
+		group = HudDistanceConst.GROUPS[2]
+	})
+
 	self:refreshInfo()
 	self:refreshBallVisible()
 

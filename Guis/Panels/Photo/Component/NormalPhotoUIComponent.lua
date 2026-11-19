@@ -28,14 +28,22 @@ local CustomTriggerData = require("Data.custom_trigger_data")
 local CustomTriggerMapData = require("Data.custom_trigger_map_data")
 local TriggerUtils = require("Common.Utils.TriggerUtils")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
+local MessageName = require("Const.MessageName")
 local logger = require("Core.Log.LoggerManager").getLogger("NormalPhotoUIComponent")
 
 NormalPhotoUIComponent.PhotoType = {
-	Selfie = "Selfie",
 	Normal = "Normal",
-	Follow = "Follow"
+	Follow = "Follow",
+	Selfie = "Selfie"
 }
 NormalPhotoUIComponent.PHOTO_EVENT_REFRESH_INTERVAL = 0.2
+NormalPhotoUIComponent.messages = {
+	[MessageName.RAINBOW_PHOTO_CHANGED] = {
+		"onRainbowPhotoChanged",
+		true
+	}
+}
 
 function NormalPhotoUIComponent:getPhotoSaveTask()
 	return self.ctrl and self.ctrl.photoComponent and self.ctrl.photoComponent.photoSaveTask
@@ -221,6 +229,87 @@ function NormalPhotoUIComponent:tryUpdateInvestigateTarget()
 			self.view.targetAppearUWidget:SetActive(false)
 
 			self._targetActive = false
+		end
+	end
+end
+
+function NormalPhotoUIComponent:initRainbowPhoto()
+	local eventId, petId, phase = ClientActivityUtils.getRainbowPhotoTargetConfig()
+
+	self.rainbowPhotoEnabled = eventId ~= nil
+
+	if pg.logInfo() then
+		logger:info("[RainbowPhoto] init enabled=%s eventId=%s phase=%s petId=%s", tostring(self.rainbowPhotoEnabled), tostring(eventId), tostring(phase), tostring(petId))
+	end
+end
+
+function NormalPhotoUIComponent:onRainbowPhotoChanged()
+	if self.rainbowPhotoEnabled ~= nil then
+		self:initRainbowPhoto()
+	end
+end
+
+function NormalPhotoUIComponent:getRainbowPhotoTargetConfig()
+	if not self.rainbowPhotoEnabled then
+		return
+	end
+
+	local eventId, petId, phase = ClientActivityUtils.getRainbowPhotoTargetConfig()
+
+	if not eventId then
+		self.rainbowPhotoEnabled = false
+	end
+
+	return eventId, petId, phase
+end
+
+function NormalPhotoUIComponent:cacheRainbowPhotoEntities()
+	local eventId, petId, phase = self:getRainbowPhotoTargetConfig()
+
+	if not eventId then
+		return
+	end
+
+	local _, _, photoEntities = self:getPuppetInViewport(true, true)
+
+	if pg.logInfo() then
+		logger:info("[RainbowPhoto] shutter eventId=%s phase=%s petId=%s visiblePetCount=%s", tostring(eventId), tostring(phase), tostring(petId), tostring(#photoEntities))
+	end
+
+	return {
+		eventId = eventId,
+		petId = petId,
+		phase = phase,
+		entities = photoEntities
+	}
+end
+
+function NormalPhotoUIComponent:reportRainbowPhoto(snapshot)
+	local eventId, petId, phase = self:getRainbowPhotoTargetConfig()
+
+	if not eventId or eventId ~= snapshot.eventId or petId ~= snapshot.petId or phase ~= snapshot.phase then
+		if pg.logInfo() then
+			logger:info("[RainbowPhoto] skipSnapshot currentEvent=%s currentPhase=%s currentPet=%s snapshotEvent=%s snapshotPhase=%s snapshotPet=%s", tostring(eventId), tostring(phase), tostring(petId), tostring(snapshot.eventId), tostring(snapshot.phase), tostring(snapshot.petId))
+		end
+
+		return
+	end
+
+	local target = self:findRainbowPhotoTarget(snapshot.entities, petId, eventId)
+
+	if pg.logInfo() then
+		logger:info("[RainbowPhoto] selectTarget eventId=%s found=%s templateId=%s shinyStyle=%s distance=%s", tostring(eventId), tostring(target ~= nil), tostring(target and target.templateId), tostring(target and target.shinyStyle), tostring(target and target.dis))
+	end
+
+	if target and pg.me:reportRainbowPhoto(eventId, target.templateId, target.shinyStyle) then
+		pg.global.showBubbleMessageRaw(pg.getGameString("RAINBOW_PHOTO_TOAST"))
+	end
+end
+
+function NormalPhotoUIComponent:findRainbowPhotoTarget(entityInfos, petId, eventId)
+	for _, info in ipairs(entityInfos) do
+		if info.templateId == petId and pg.me:canReportRainbowPhotoStyle(eventId, info.shinyStyle) then
+			return info
 		end
 	end
 end
@@ -678,6 +767,36 @@ function NormalPhotoUIComponent:initView()
 	end
 end
 
+function NormalPhotoUIComponent:applyOpenPhotoType(photoType)
+	if type(photoType) ~= "string" or not self.photoTypeOrder then
+		return
+	end
+
+	local photoTypeIndex
+
+	for index, typeName in ipairs(self.photoTypeOrder) do
+		if typeName == photoType then
+			photoTypeIndex = index
+
+			break
+		end
+	end
+
+	if not photoTypeIndex then
+		return
+	end
+
+	if self.curPhotoType == photoType and self.curPhotoTypeIndex == photoTypeIndex then
+		return
+	end
+
+	self.curPhotoTypeIndex = photoTypeIndex
+	self.curPhotoType = photoType
+
+	self:refreshPhotoType()
+	self:refreshMoveOperateUI()
+end
+
 function NormalPhotoUIComponent:refreshPhotoType(needDelay)
 	if self.curPhotoType == self.PhotoType.Normal then
 		pg.game.camera.photoCameraMode:closeFollowType()
@@ -726,9 +845,21 @@ function NormalPhotoUIComponent:refreshPhotoType(needDelay)
 		self.changePhotoTypeTimer = self:startTimer(function()
 			pg.game.camera.photoCameraMode.cameraMode:SwitchPhotoType(self.curPhotoType)
 			self:refreshPhotoTypeUI()
+
+			if self.curPhotoType == self.PhotoType.Selfie then
+				self.ctrl:notifyUIPageContext("PHOTO_SELFIE")
+			elseif self.curPhotoType == self.PhotoType.Normal then
+				self.ctrl:notifyUIPageContext("PHOTO_NORMAL")
+			end
 		end, 0.6)
 	else
 		pg.game.camera.photoCameraMode.cameraMode:SwitchPhotoType(self.curPhotoType)
+
+		if self.curPhotoType == self.PhotoType.Selfie then
+			self.ctrl:notifyUIPageContext("PHOTO_SELFIE")
+		elseif self.curPhotoType == self.PhotoType.Normal then
+			self.ctrl:notifyUIPageContext("PHOTO_NORMAL")
+		end
 	end
 
 	self.ctrl:refreshFishEyeEffect(self.curPhotoType)
@@ -1142,11 +1273,15 @@ function NormalPhotoUIComponent:openAlbumToSave(captureTime, sprite, task)
 		photoInfo = previewInfo
 	}, nil, function()
 		local onSavedPreviewClose = previewInfo.onSavedPreviewClose
+		local onUnsavedPreviewClose = previewInfo.onUnsavedPreviewClose
 
 		previewInfo.onSavedPreviewClose = nil
+		previewInfo.onUnsavedPreviewClose = nil
 
 		if onSavedPreviewClose then
 			onSavedPreviewClose()
+		elseif onUnsavedPreviewClose then
+			onUnsavedPreviewClose()
 		end
 	end)
 end
@@ -1187,6 +1322,7 @@ function NormalPhotoUIComponent:getPuppetInViewport(sortByDistance, needAdjustPo
 
 			temp[#temp + 1] = {
 				templateId = templateId,
+				shinyStyle = entity.shinyStyle,
 				dis = distance,
 				adjustPos = adjustPos,
 				gender = entity.gender
@@ -1222,7 +1358,7 @@ function NormalPhotoUIComponent:getPuppetInViewport(sortByDistance, needAdjustPo
 
 	if sortByDistance then
 		table.sort(temp, function(a, b)
-			return a.dis <= b.dis
+			return a.dis < b.dis
 		end)
 	end
 
@@ -1247,16 +1383,15 @@ function NormalPhotoUIComponent:getPuppetInViewport(sortByDistance, needAdjustPo
 		end
 	end
 
-	return res, genderFinal
+	return res, genderFinal, temp
 end
 
 function NormalPhotoUIComponent:applyInvestigateInfo(templateIds, cb)
 	self._targetTemplateId = templateIds
 
-	function self._takePhotoCb()
+	function self._takePhotoCb(savedPath)
 		if self.curPhotoInfo then
 			local templateIds = self.curTemplateIds
-			local path = self.curPhotoInfo.path
 			local sprite = self.curSprite
 			local timeStamp = self.curPhotoInfo.ts
 			local position = self.curPhotoInfo.pos
@@ -1264,7 +1399,7 @@ function NormalPhotoUIComponent:applyInvestigateInfo(templateIds, cb)
 			local genderInfos = self.curGenderInfos
 
 			if cb then
-				cb(templateIds, path, timeStamp, position, sceneId, genderInfos, sprite)
+				cb(templateIds, savedPath, timeStamp, position, sceneId, genderInfos, sprite)
 			end
 		end
 	end

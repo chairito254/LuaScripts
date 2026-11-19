@@ -14,6 +14,8 @@ local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local InteractionConst = require("Common.Const.InteractionConst")
 local ClientPetAccessoryComponent = require("Entities.SpaceEntities.CommonComponent.ClientPetAccessoryComponent")
 local HomelandConfigData = require("Data.homeland_config_data")
+local ClientModelUtils = require("Utils.ClientModelUtils")
+local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local ClientHomePet = class.Class("ClientHomePet", ClientPuppet)
 local HomePetComponents = {
 	ClientHomelandWorkComponent,
@@ -61,6 +63,18 @@ function ClientHomePet:getHomelandConfigData()
 	return {
 		petId = self.id
 	}
+end
+
+function ClientHomePet:getModelExtraData(configData)
+	local extraData = ClientHomePet.super.getModelExtraData(self, configData)
+	local label = self:getLabel() or 0
+	local displayLabel = PetTransmogUtils.getDisplayLabel(configData.petPrototypeId, label)
+
+	if extraData and displayLabel ~= label then
+		extraData.prefabResID = ClientModelUtils.getModelPrefabResId(configData, displayLabel, self:getGender() or 0)
+	end
+
+	return extraData
 end
 
 function ClientHomePet:getStepHeightUp()

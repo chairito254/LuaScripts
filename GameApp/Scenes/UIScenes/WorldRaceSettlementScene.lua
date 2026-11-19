@@ -2,21 +2,58 @@
 
 local Class = require("Core.Framework.Class")
 local ModelScene = require("GameApp.Scenes.UIScenes.ModelScene")
-local ClientConst = require("Const.ClientConst")
+local UISceneBase = require("GameApp.UIScene.UISceneBase")
 local PlayableConst = require("Common.Const.PlayableConst")
-local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 local Utils = require("Common.Utils.Utils")
-local SysConfigData = require("Data.sys_config_data")
-local WorldRaceSettlementScene = Class.LightClass("WorldRaceSettlementScene", ModelScene)
+local RaceConfigData = require("Data.racing_config_data")
+local WorldRaceSettlementScene = Class.LightClass("WorldRaceSettlementScene", UISceneBase)
 
 function WorldRaceSettlementScene:onStart()
-	ModelScene.onStart(self, {
-		type = ClientConst.ModelSceneType.ContinuousFrame
-	})
+	local globalTransform = self.scene.transform:Find("Global")
 
-	self.scene.transform.position = Vector3(0, 5000, 0)
+	if IsNil(globalTransform) then
+		return
+	end
+
+	self.objectReference = globalTransform:GetComponent("ObjectReference")
+	self.camera = self.objectReference:GetRefValue("camera")
+	self.entityRootTransform = self.objectReference:GetRefValue("entityRootTransform")
+	self.boyLight = self.objectReference:GetRefValue("boyLight")
+	self.girlLight = self.objectReference:GetRefValue("girlLight")
+
+	self.objectReference:GetRefValue("petLight").gameObject:SetActiveEx(false)
+	self.boyLight.gameObject:SetActiveEx(false)
+	self.girlLight.gameObject:SetActiveEx(false)
+	self.objectReference:GetRefValue("exclusiveTransform").gameObject:SetActiveEx(true)
+
+	local background = self.objectReference:GetRefValue("exclusiveBaseXRender").gameObject
+
+	background:SetActiveEx(true)
+	self.objectReference:GetRefValue("exclusiveTopXRender").gameObject:SetActiveEx(false)
+	UIUtils.PlayPMOfGameObjectByPMName(background, "Eff_Background_Lightsweep_01", "Assets/Res_BranchSync/Environment/UIscene/T_LVUIRacing_BackGround_Racing01_CA.png", 0, "MI_LVUIMall_BackGround_Tanglang_B379FB01")
+
+	self.camera.targetTexture = nil
+	self.camera.transform.localPosition = Vector3(-0.42, 1.05, 10.31)
+
+	self.camera:GetComponent("XCameraData"):SetFov(5.3)
+	self:onActiveChanged(self.enable)
+
 	self.winnerPlayerId = nil
 	self.winnerAnimation = nil
+end
+
+function WorldRaceSettlementScene:onActiveChanged(active)
+	if active and NotNil(self.camera) then
+		pg.global.cameraMgr:SetUISceneCamera(self.camera)
+	end
+end
+
+function WorldRaceSettlementScene:getAvatarManager()
+	return self:getIndependentAvatarManager()
+end
+
+function WorldRaceSettlementScene:checkAllEntityReady(ignoreTimeout)
+	return ModelScene.checkAllEntityReady(self, ignoreTimeout)
 end
 
 function WorldRaceSettlementScene:_clearWinner()
@@ -27,9 +64,16 @@ function WorldRaceSettlementScene:_clearWinner()
 	self.winnerPlayerId = nil
 	self.winnerAnimation = nil
 	self.waitLoadEntity = false
+
+	self.boyLight.gameObject:SetActiveEx(false)
+	self.girlLight.gameObject:SetActiveEx(false)
 end
 
 function WorldRaceSettlementScene:setWinner(winnerInfo)
+	if IsNil(self.objectReference) then
+		return false
+	end
+
 	self:_clearWinner()
 
 	if not winnerInfo or not winnerInfo.playerId or not winnerInfo.avatarPresetKey or not pg.game.avatar:getAvatarPresetData(winnerInfo.avatarPresetKey) then
@@ -46,39 +90,38 @@ function WorldRaceSettlementScene:setWinner(winnerInfo)
 
 	self.winnerPlayerId = winnerInfo.playerId
 
-	local animationKey = SysConfigData.WORLD_RACE_SETTLEMENT_ANIMATION_KEY
+	local presetData = pg.game.avatar:getAvatarPresetData(winnerInfo.avatarPresetKey)
+	local isFemale = presetData.body and math.floor(presetData.body / 10) == 1
 
-	self.winnerAnimation = PlayableConst[animationKey] or PlayableConst.Show_Idle
+	self.boyLight.gameObject:SetActiveEx(not isFemale)
+	self.girlLight.gameObject:SetActiveEx(isFemale == true)
 
-	self:showPlayerEntity({
+	local animationKey = RaceConfigData.MULTI_RACE_CHAMPION_ANIM
+
+	if Utils.isTable(animationKey) and #animationKey > 1 then
+		self.winnerAnimation = {
+			animationKey[1],
+			animationKey[2],
+			animationKey[3],
+			{
+				true
+			}
+		}
+	else
+		animationKey = Utils.isTable(animationKey) and animationKey[1] or animationKey
+		self.winnerAnimation = PlayableConst[animationKey] or PlayableConst.Show_Idle
+	end
+
+	ModelScene.showPlayerEntity(self, {
 		[self.winnerPlayerId] = {
 			avatarConfig = winnerInfo.avatarConfig,
 			curShow = curShow or {},
 			avatarPresetKey = winnerInfo.avatarPresetKey,
-			ani = self.winnerAnimation
+			ani = Utils.isTable(self.winnerAnimation) and PlayableConst.Show_Idle or self.winnerAnimation
 		}
 	}, true)
 
 	return true
-end
-
-function WorldRaceSettlementScene._getCameraParam()
-	local cameraConst = WorldRaceDungeonConst.SETTLEMENT_CAMERA
-	local defaultParam = cameraConst.DEFAULT_PARAM
-	local configParam = SysConfigData[cameraConst.GLOBAL_CONFIG_KEY]
-
-	if not Utils.isTable(configParam) then
-		configParam = defaultParam
-	end
-
-	return {
-		blendTime = 0,
-		bvScreenPos = Vector2(tonumber(configParam[1]) or defaultParam[1], tonumber(configParam[2]) or defaultParam[2]),
-		fov = tonumber(configParam[3]) or defaultParam[3],
-		distance = tonumber(configParam[4]) or defaultParam[4],
-		pitch = tonumber(configParam[5]) or defaultParam[5],
-		yaw = tonumber(configParam[6]) or defaultParam[6]
-	}
 end
 
 function WorldRaceSettlementScene:onAllEntityLoaded()
@@ -88,16 +131,14 @@ function WorldRaceSettlementScene:onAllEntityLoaded()
 		return
 	end
 
-	ModelScene.onAllEntityLoaded(self)
-	self.cameraMode:enableCamera(false)
-
-	local entities = self:getAllEntities()
-	local cameraParam = WorldRaceSettlementScene._getCameraParam()
-
-	self.cameraMode:enableCustomCamera(true, entities, cameraParam)
+	winnerEntity.eModel.modelModelView:EnableSkinnedMeshRendererUpdateWhenOffscreen()
 	self:runWhenAnimatorReady(winnerEntity, function()
 		if self.winnerPlayerId and self:getEntity(self.winnerPlayerId) == winnerEntity then
-			winnerEntity:playAnimation(self.winnerAnimation, true, nil, true)
+			if Utils.isTable(self.winnerAnimation) then
+				winnerEntity:playCfgAnimation(self.winnerAnimation)
+			else
+				winnerEntity:playAnimation(self.winnerAnimation, true, nil, true)
+			end
 		end
 	end)
 end

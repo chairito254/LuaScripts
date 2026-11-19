@@ -1,9 +1,9 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91528801.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91528801,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,38 +29,20 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
+					applyStateConflict = false,
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
+					exitCatchMode = false,
+					resetAllActions = false,
+					blockEvent = false,
+					modeType = 0,
+					blockCameraZoom = false,
+					hideTopLogo = false,
 					hideMarkShare = false,
-					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					toplogoComList = {
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true
-					}
+					hideInteractionSign = false,
+					showHud = false,
+					hideAllUI = false,
+					disableSpaceFollow = false
 				}
 			},
 			flowIn = {
@@ -78,6 +60,7 @@ return {
 		{
 			kind = 1,
 			inputs = {
+				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 6208008,
 				dialogsetCameraMovementAxisVInput = {
 					0,
@@ -86,6 +69,8 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				skipTime = 0,
@@ -93,9 +78,7 @@ return {
 				npcStaticId = -1,
 				npcId = 5190108,
 				matchAudioDuration = true,
-				duration = 0,
-				disableCamera = false,
-				chatType = 3
+				duration = 2
 			},
 			flowIn = {
 				In = 0
@@ -112,6 +95,7 @@ return {
 		{
 			kind = 1,
 			inputs = {
+				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 6208009,
 				dialogsetCameraMovementAxisVInput = {
 					0,
@@ -120,6 +104,8 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				skipTime = 0,
@@ -127,9 +113,7 @@ return {
 				npcStaticId = -1,
 				npcId = 5190108,
 				matchAudioDuration = true,
-				duration = 0,
-				disableCamera = false,
-				chatType = 3
+				duration = 3.62
 			},
 			flowIn = {
 				In = 0

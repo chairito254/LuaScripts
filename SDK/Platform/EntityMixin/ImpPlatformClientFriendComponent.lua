@@ -63,7 +63,6 @@ function M:fetchAndSyncPsnAuthCode(context)
 		end
 
 		self._psnAuthCodeFetch = nil
-		self._psnAuthCompletedRequestId = fetch.requestId
 
 		if ok ~= true then
 			print(string.format("[PSN_AUTH] FetchPlatformAuthorizationCode failed errCode=%s", tostring(errCode)))
@@ -82,6 +81,8 @@ function M:fetchAndSyncPsnAuthCode(context)
 		auth.authRequestId = fetch.requestId
 
 		self:syncPsnAuthCode(json.encode(auth))
+
+		self._psnAuthCompletedRequestId = fetch.requestId
 	end)
 
 	return true

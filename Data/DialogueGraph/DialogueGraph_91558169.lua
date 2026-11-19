@@ -1,20 +1,11 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91558169.lua
 
 return {
-	schema = 1,
-	startNodeId = 2,
 	dialogueId = 91558169,
+	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
-			kind = 6,
-			fields = {
-				retFlag = 0
-			},
-			flowIn = {
-				End = 0
-			}
-		},
-		{
 			kind = 6,
 			fields = {
 				retFlag = 0
@@ -28,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -37,8 +28,12 @@ return {
 		{
 			kind = 11,
 			fields = {
-				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = false,
+					hideTopLogo = false,
+					hideMarkShare = false,
+					hideInteractionSign = false,
+					showHud = false,
 					hideAllUI = false,
 					disableSpaceFollow = false,
 					applyStateConflict = false,
@@ -47,28 +42,17 @@ return {
 					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
-					modeType = 0,
-					blockCameraZoom = false,
-					hideTopLogo = false,
-					hideMarkShare = false,
-					hideInteractionSign = false,
-					showHud = false
+					modeType = 0
 				}
 			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
-				OnSkipStart = {
-					{
-						nodeId = 0,
-						portId = "End"
-					}
-				},
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -76,8 +60,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 6527058,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -85,16 +69,16 @@ return {
 				}
 			},
 			fields = {
-				disableCamera = false,
-				chatType = 6,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				npcId = -1,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
+				npcId = -1,
 				matchAudioDuration = true,
-				duration = 2.88
+				duration = 2.88,
+				disableCamera = false,
+				chatType = 6,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -102,8 +86,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -119,8 +103,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 1,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

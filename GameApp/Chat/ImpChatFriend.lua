@@ -156,7 +156,7 @@ end
 function ChatSystem:initFriendGroup(groups)
 	self.friendGroupList = {}
 
-	self:setFriendGroup(Const.CHAT.CHAT_DEFAULT_LIST_GROUP_ID, pg.getGameString("MY_FRIEND"))
+	self:setFriendGroup(Const.CHAT.CHAT_DEFAULT_LIST_GROUP_ID, "MY_FRIEND")
 
 	if groups then
 		for _, group in ipairs(groups) do
@@ -164,7 +164,7 @@ function ChatSystem:initFriendGroup(groups)
 		end
 	end
 
-	self:setFriendGroup(Const.CHAT.CHAT_BLACK_LIST_GROUP_ID, pg.getGameString("BLACK_LIST"), true)
+	self:setFriendGroup(Const.CHAT.CHAT_BLACK_LIST_GROUP_ID, "BLACK_LIST", true)
 end
 
 function ChatSystem:setFriendGroup(groupId, groupName, isBlackList)
@@ -360,8 +360,8 @@ function ChatSystem:showVariantFriendInvite(playerId, onAccept, onReject, onTime
 		end
 
 		pg.global.ui.tips:addHudNotice(playerId, playerInfo, "", SysConfigData.WAIT_APPLICANT_TIME, onAccept, onReject, onTimeout or onReject, {
-			tIndex = 1,
 			type = 8,
+			tIndex = 1,
 			funcName = Const.FUNCTION_NAME.FRIEND
 		})
 	end
@@ -425,8 +425,8 @@ function ChatSystem:recvFriendRequestList(result, resp)
 				end
 
 				self.friendRequestList[#self.friendRequestList + 1] = {
-					tIndex = 0,
 					type = 1,
+					tIndex = 0,
 					playerId = item.uid,
 					sourceId = decodedInfo.sourceId,
 					sourceText = sourceText
@@ -565,6 +565,7 @@ function ChatSystem:refreshFriendStatus()
 
 	self.friendList[1].label = onlineNum .. "/" .. #self.friendList[2].subItems
 
+	self:refreshChannelList()
 	pg.me:tryClientTrigger(TriggerConst.TRIGGER_TARGET_FRIENDS_NUM, TriggerConst.TRIGGER_ID_ANY)
 	facade:SendMessageCommand(MessageName.RECV_FRIEND_LIST)
 end
@@ -586,8 +587,8 @@ function ChatSystem:recvQueryPlayerInfo(uid, type, result, resp, cb, extraInfo)
 
 		if succeeded and not string.isNilOrEmpty(uid) then
 			playerInfo[1] = {
-				tIndex = 0,
 				type = 2,
+				tIndex = 0,
 				playerId = uid
 			}
 		end
@@ -832,8 +833,8 @@ function ChatSystem:recvFriendApply(applyId, info)
 	end
 
 	self.friendRequestList[#self.friendRequestList + 1] = {
-		tIndex = 0,
 		type = 1,
+		tIndex = 0,
 		playerId = applyId,
 		sourceId = decompressedInfo.sourceId,
 		sourceText = sourceText
@@ -907,7 +908,6 @@ function ChatSystem:recvFriendSyncStatus(playerId, info)
 		})
 	end
 
-	self:refreshChannelList(playerId)
 	self:refreshFriendStatus()
 end
 

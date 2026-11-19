@@ -11,9 +11,11 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local InteractUIComponent = Class.LightClass("InteractUIComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local InteractFocusUtils = require("Guis.Panels.Interact.InteractFocusUtils")
+local InteractContentUtils = require("Guis.Panels.Interact.InteractContentUtils")
 local ITEM_MAX_QUALIT = 6
 
-function InteractUIComponent:isSameInteractData(a, b)
+function InteractUIComponent:isSameRenderData(a, b)
 	if not a or not b or not a.unitRoot or not b.unitRoot then
 		return false
 	end
@@ -31,10 +33,26 @@ function InteractUIComponent:findInteractDataIndex(targetData)
 	for index = 0, interactList.itemCount - 1 do
 		local data = interactList:GetData(index)
 
-		if data == targetData or self:isSameInteractData(data, targetData) then
+		if data == targetData or InteractFocusUtils.isSameOption(data, targetData) then
 			return index
 		end
 	end
+end
+
+function InteractUIComponent:scheduleFocusProtection()
+	if self.focusProtectionFrameId then
+		return
+	end
+
+	self.focusProtectionFrameId = self:startFrameTimer(function()
+		self.focusProtectionFrameId = nil
+
+		if not self.ctrl or self.ctrl.interact ~= self or not NotNil(self.interactList) then
+			return
+		end
+
+		InteractFocusUtils.protectFocusVisible(self.interactList)
+	end, 1)
 end
 
 function InteractUIComponent:findObjects()
@@ -42,8 +60,17 @@ function InteractUIComponent:findObjects()
 end
 
 function InteractUIComponent:initView()
+	if self.focusProtectionFrameId then
+		self:killFrameTimer(self.focusProtectionFrameId)
+	end
+
+	self:refreshEntityFocus(self.selectData, false)
+
 	self.interactData = nil
+	self.selectData = nil
+	self.focusProtectionFrameId = nil
 	self.isRefreshingInteractList = false
+	self.interactList.luaSetToPool = InteractContentUtils.clearButton
 
 	function self.interactList.luaRenderItem(button, index, data)
 		button.customData = data
@@ -62,7 +89,7 @@ function InteractUIComponent:initView()
 
 		local selectData = self.interactList.selectedItem
 
-		if isSelected and selectData and self.selectData ~= selectData then
+		if isSelected and selectData and not InteractFocusUtils.isSameOption(self.selectData, selectData) then
 			local previousSelectData = self.selectData
 
 			self:syncSelectData(selectData)
@@ -140,7 +167,7 @@ function InteractUIComponent:syncSelectData(selectData)
 		return
 	end
 
-	if not self:isSameInteractData(previousSelectData, selectData) then
+	if not InteractFocusUtils.isSameOption(previousSelectData, selectData) then
 		self:refreshEntityFocus(previousSelectData, false)
 		self:refreshEntityFocus(selectData, true)
 	end
@@ -152,17 +179,15 @@ function InteractUIComponent:syncSelectData(selectData)
 	end
 end
 
-function InteractUIComponent:onInteractChange(info)
-	self:refreshInteractList(info and info.changedStartIndex)
+function InteractUIComponent:onInteractChange(info, interactData)
+	self:refreshInteractList(info and info.changedStartIndex, interactData)
 end
 
-function InteractUIComponent:refreshInteractList(changedStartIndex)
-	local interactData = self:getCurrentInteractInfo()
+function InteractUIComponent:refreshInteractList(changedStartIndex, interactData)
+	interactData = interactData or self:getCurrentInteractInfo()
 
 	if #interactData <= 0 then
 		self:syncSelectData(nil)
-
-		self.selectedListId = nil
 	end
 
 	self.interactDataCount = #interactData
@@ -193,7 +218,7 @@ function InteractUIComponent:refreshInteractList(changedStartIndex)
 		local oldEndIndex = #self.interactData
 		local newEndIndex = #interactData
 
-		while changedStartIndex <= oldEndIndex and changedStartIndex <= newEndIndex and self:isSameInteractData(self.interactData[oldEndIndex], interactData[newEndIndex]) do
+		while changedStartIndex <= oldEndIndex and changedStartIndex <= newEndIndex and self:isSameRenderData(self.interactData[oldEndIndex], interactData[newEndIndex]) do
 			oldEndIndex = oldEndIndex - 1
 			newEndIndex = newEndIndex - 1
 		end
@@ -220,7 +245,7 @@ function InteractUIComponent:refreshInteractList(changedStartIndex)
 	self.interactData = interactData
 
 	if selectIdx then
-		self.interactList:SelectItem(selectIdx)
+		self.interactList:SelectItem(selectIdx, false)
 
 		local ret, btn = self.interactList:TryGetChildAt(selectIdx)
 
@@ -234,6 +259,11 @@ function InteractUIComponent:refreshInteractList(changedStartIndex)
 	local selectData = selectIdx and interactData[selectIdx + 1] or self.interactList.selectedItem
 
 	self:syncSelectData(selectData)
+
+	if selectIdx then
+		self:scheduleFocusProtection()
+	end
+
 	LuaUIUtils.setUIViewVisible(self.view.multiSelectHintUWidget, self.interactList.itemCount > 1)
 
 	if self.view.multiSelectHintUContainer then
@@ -256,17 +286,7 @@ function InteractUIComponent:getSelectIndex(interactData)
 		return
 	end
 
-	if self.selectedListId then
-		for i, data in ipairs(interactData) do
-			if data.listId == self.selectedListId then
-				return i - 1
-			end
-		end
-	end
-
-	if #interactData > 0 then
-		return 0
-	end
+	return InteractFocusUtils.getSelectIndex(interactData, self.interactData, self.selectData)
 end
 
 function InteractUIComponent:setSelectData(data)
@@ -380,6 +400,7 @@ function InteractUIComponent:setupMultInteractBtn(button, idx, data)
 	end
 
 	keyBinding.actionPath = data.actionPath
+	keyBinding.isVirtual = false
 
 	local interactBtnIcon = data.btnIcon
 
@@ -457,20 +478,41 @@ function InteractUIComponent:setupMultInteractBtn(button, idx, data)
 	function button.luaHover()
 		self.skipGotoIndex = true
 
-		self.interactList:SelectItem(idx)
+		local index = self.interactList:GetChildIndex(button)
+
+		if index >= 0 then
+			self.interactList:SelectItem(index)
+		end
 
 		self.skipGotoIndex = nil
 	end
 end
 
 function InteractUIComponent:onDestroy()
-	self.delayShowIconBgTimers = nil
-
+	self:releaseView()
 	UIComponent.onDestroy(self)
 end
 
-function InteractUIComponent:onInputDeviceChange()
-	self.interactList:RefreshList()
+function InteractUIComponent:releaseView()
+	if self.focusProtectionFrameId then
+		self:killFrameTimer(self.focusProtectionFrameId)
+
+		self.focusProtectionFrameId = nil
+	end
+
+	for _, timer in pairs(self.delayShowIconBgTimers or {}) do
+		TimerManager.removeTimer(timer)
+	end
+
+	self.delayShowIconBgTimers = nil
+
+	self:refreshEntityFocus(self.selectData, false)
+
+	self.selectData = nil
+	self.interactData = nil
+	self.interactDataCount = 0
+	self.interactList = nil
+	self.skipGotoIndex = nil
 end
 
 function InteractUIComponent:onEmptyInteraction()

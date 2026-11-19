@@ -43,20 +43,19 @@ function PetFertilityIncubateResultCtrl:addListener()
 	end
 
 	function self.view.btnHaveitUButton.luaClick()
-		self:dismiss()
-
 		if self._closeCallBack then
 			self._closeCallBack()
 		end
+
+		self:dismiss()
 	end
 
 	function self.view.btnFertilityUButton.luaClick()
-		self:dismiss()
-
 		if self._closeCallBack then
 			self._closeCallBack()
 		end
 
+		self:dismiss()
 		LuaUIUtils.petManagementSelectPet(self._petInfo.id, true)
 	end
 end

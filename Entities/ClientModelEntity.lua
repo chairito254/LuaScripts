@@ -153,10 +153,6 @@ function ClientModelEntity:beAttached()
 end
 
 function ClientModelEntity:beDetached()
-	if self:isDead() then
-		return
-	end
-
 	self.isTrapped = false
 
 	AbilityUtils.setAbilityInvalidTarget(self, AbilityConst.INVALID_TARGET_REASONS.IS_TRAPPED, false)

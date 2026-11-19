@@ -11,9 +11,9 @@ local VolumeEffectConst = require("Const.VolumeEffectConst")
 local Utils = require("Common.Utils.Utils")
 local ClientAreaHandlerComponent = Class.Component("ClientAreaHandlerComponent")
 local StateCommand = {
+	Remove = 2,
 	Add = 1,
-	Clear = 3,
-	Remove = 2
+	Clear = 3
 }
 
 local function isAreaActive(areas, id)
@@ -113,6 +113,10 @@ function ClientAreaHandlerComponent:enterArea(id)
 	if logic then
 		self.areas[#self.areas + 1] = id
 
+		if self.isMainPlayer or self.isMainPet then
+			pg.game.audio:setAreaBgmActive(self.id, id, true)
+		end
+
 		if not Utils.isPlayer(self) or self.isMainPlayer then
 			self:serverMsg("RPC_CS_UpdateAreaInfo", self.areas)
 		end
@@ -155,6 +159,10 @@ function ClientAreaHandlerComponent:exitArea(id, isClear)
 				self:removeAreaState(state, id, i)
 			end
 		end
+	end
+
+	if self.isMainPlayer or self.isMainPet then
+		pg.game.audio:setAreaBgmActive(self.id, id, false)
 	end
 
 	self.area2LogicCache[id] = nil
@@ -464,8 +472,8 @@ function ClientAreaHandlerComponent:refreshState_AreaLimit(states)
 		local _, duration, title, effectId, blackScreenId = unpack(states[1])
 		local progress = {
 			progress = 0,
-			autoUpdate = true,
 			state = 1,
+			autoUpdate = true,
 			duration = duration,
 			title = pg.getGameString(title),
 			startTime = Time.realSecondCache
@@ -532,6 +540,12 @@ function ClientAreaHandlerComponent:teleportByAreaLimit()
 end
 
 function ClientAreaHandlerComponent:destroy()
+	if self.isMainPlayer or self.isMainPet then
+		for _, areaId in ipairs(self.areas or {}) do
+			pg.game.audio:setAreaBgmActive(self.id, areaId, false)
+		end
+	end
+
 	if self.areaStateMap == nil then
 		return
 	end

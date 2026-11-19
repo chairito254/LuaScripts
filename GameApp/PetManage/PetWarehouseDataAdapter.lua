@@ -303,6 +303,7 @@ function PetWarehouseDataAdapter:buildSummaryMap(simplifyPets, locations, pets, 
 				gender = simpleInfo.gender or 0,
 				hpRatio = simpleInfo.hpRatio or 1,
 				cp = simpleInfo.cpValue or 0,
+				crownState = simpleInfo.crownState,
 				propertyScoreStage = simpleInfo.propertyScoreStage or 0,
 				curCharacter = simpleInfo.curCharacter or 0,
 				isCatchReportingStatus = Utils.isPetCatchReporting(player, petId),
@@ -328,12 +329,12 @@ function PetWarehouseDataAdapter:buildSnapshot(player)
 		petIdsByBoxSlot = {},
 		summaries = {},
 		usage = {
+			bagUsed = 0,
 			warehouseEmpty = 0,
 			warehouseCapacity = 0,
 			warehouseUsed = 0,
 			bagEmpty = 0,
-			bagCapacity = 0,
-			bagUsed = 0
+			bagCapacity = 0
 		}
 	}
 

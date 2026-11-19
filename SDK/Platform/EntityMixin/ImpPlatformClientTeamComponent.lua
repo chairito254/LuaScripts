@@ -98,7 +98,7 @@ function M:syncTeamSpeechWithVoicePolicy(policy)
 	end
 
 	if pg.game and pg.game.setting and pg.game.setting:getTeamSpeechAutoEnter() and self:isInTeam() and not self:isInSingleTeam() and pg.game.speech and not pg.game.speech:checkMemberInRoom(pg.me.uid) then
-		self:joinSpeechChannel()
+		self:operateRtcRoomMember(true)
 	end
 end
 
@@ -189,25 +189,6 @@ function M:handleSyncTeamInfo()
 
 	if recentPlayerService then
 		recentPlayerService:reportTeamMembers(self.teamInfo, "team_sync")
-	end
-
-	if self:isInTeam() then
-		local leaderUid = tostring(self.teamInfo and self.teamInfo.leaderUid or "")
-		local isTeamLeaderChanged = not string.isNilOrEmpty(M.lastKnownTeamLeaderUid) and M.lastKnownTeamLeaderUid ~= leaderUid
-
-		if self:isTeamLeader() then
-			if isTeamLeaderChanged then
-				PlatformShellActivityService:recreateCurrentTeamActivity("team_leader_changed")
-			else
-				PlatformShellActivityService:refreshCurrentTeamActivity("team_sync_leader")
-			end
-		elseif isTeamLeaderChanged then
-			PlatformShellActivityService:clearCurrentActivity("team_leader_changed_not_leader")
-		end
-
-		M.lastKnownTeamLeaderUid = leaderUid
-	else
-		M.lastKnownTeamLeaderUid = ""
 	end
 
 	if self:isInTeam() and pg.space ~= nil and not PlatformShellJoinService:shouldDelayPremiumFeatureSessionUntilPlayerEnterScene() then

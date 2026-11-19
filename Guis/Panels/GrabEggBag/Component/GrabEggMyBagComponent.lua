@@ -179,33 +179,33 @@ function GrabEggMyBagComponent:initView()
 
 		local loadTipsData = {
 			{
-				loadState = 0,
 				buffNum = 0,
+				loadState = 0,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_1")
 			},
 			{
-				loadState = 1,
 				buffNum = 1,
+				loadState = 1,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_2")
 			},
 			{
-				loadState = 2,
 				buffNum = 2,
+				loadState = 2,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_3")
 			},
 			{
-				loadState = 3,
 				buffNum = 3,
+				loadState = 3,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_4")
 			},
 			{
-				loadState = 4,
 				buffNum = 4,
+				loadState = 4,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_5")
 			},
 			{
-				loadState = 5,
 				buffNum = 5,
+				loadState = 5,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_6")
 			}
 		}
@@ -637,8 +637,8 @@ function GrabEggMyBagComponent:onClickItem(button, data, btnDataList)
 	end
 
 	LuaUIUtils.popupPropTip({
-		showGrabEgg = true,
 		showLock = false,
+		showGrabEgg = true,
 		fromParamCount = true,
 		id = data.itemId,
 		num = data.num,
@@ -768,7 +768,7 @@ function GrabEggMyBagComponent:refreshRepairProgressOnButton(button, data, dragB
 	if not isRepairing then
 		repairCountdownUContainer:SetActive(false)
 
-		dragButton.draggable = true
+		dragButton.draggable = data ~= nil and data.itemId ~= nil
 		dragButton.dropable = true
 
 		if data then
@@ -1694,14 +1694,16 @@ end
 function GrabEggMyBagComponent:onHover(btn, needCheck)
 	self.model:setHoverData(btn.dataFromUList)
 
-	if not btn.isAnyInstanceInDragging then
+	local dragWidget = CS.XGUI.UComponent.draggingWidget
+	local dragData = not UIUtils.IsNull(dragWidget) and dragWidget.dataFromUList
+
+	if not btn.isAnyInstanceInDragging or not dragData or not dragData.itemId then
 		btn:TryChangePage("DragState", 0)
+		btn:TryChangePage("DargSel", 0)
 
 		return
 	end
 
-	local dragWidget = CS.XGUI.UComponent.draggingWidget
-	local dragData = dragWidget.dataFromUList
 	local targetData = btn.dataFromUList
 
 	if self:isChipBtnOfDraggedEquip(btn, dragData) then
@@ -1727,14 +1729,16 @@ function GrabEggMyBagComponent:onUnHover(btn, needCheck)
 		self.model:setHoverData(nil)
 	end
 
-	if not btn.isAnyInstanceInDragging then
+	local dragWidget = CS.XGUI.UComponent.draggingWidget
+	local dragData = not UIUtils.IsNull(dragWidget) and dragWidget.dataFromUList
+
+	if not btn.isAnyInstanceInDragging or not dragData or not dragData.itemId then
 		btn:TryChangePage("DragState", 0)
+		btn:TryChangePage("DargSel", 0)
 
 		return
 	end
 
-	local dragWidget = CS.XGUI.UComponent.draggingWidget
-	local dragData = dragWidget.dataFromUList
 	local targetData = btn.dataFromUList
 
 	if self:isChipBtnOfDraggedEquip(btn, dragData) then

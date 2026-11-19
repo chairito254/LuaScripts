@@ -3,14 +3,15 @@
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
 local ItemViewerData = require("Data.item_viewer_data")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local ItemViewerModel = Class.LightClass("ItemViewerModel", UIModel)
 
 ItemViewerModel.VIEWER_MODE = {
-	MODE3 = 2,
 	MODE2 = 1,
 	MODE1 = 0,
 	MODE5 = 4,
-	MODE4 = 3
+	MODE4 = 3,
+	MODE3 = 2
 }
 
 function ItemViewerModel:parseItemDataList(idList)
@@ -49,15 +50,15 @@ function ItemViewerModel:parseItemInfoInternal(id)
 	res.showPagePoint = cData.showPagePoint or 0
 	res.useExitInPrefab = cData.useExitInPrefab or 0
 	res.contentResId = cData.contentRes
-	res.title = pg.getLocalizationText(cData.title)
-	res.content = pg.getLocalizationText(cData.text)
-	res.tip = pg.getLocalizationText(cData.desc)
-	res.mode5Title = pg.getLocalizationText(cData.heading)
-	res.mode5Name = pg.getLocalizationText(cData.writer)
-	res.mode5Date = pg.getLocalizationText(cData.res)
+	res.title = LuaUIUtils.getReplacedDialogueText(cData.title)
+	res.content = LuaUIUtils.getReplacedDialogueText(cData.text)
+	res.tip = LuaUIUtils.getReplacedDialogueText(cData.desc)
+	res.mode5Title = LuaUIUtils.getReplacedDialogueText(cData.heading)
+	res.mode5Name = LuaUIUtils.getReplacedDialogueText(cData.writer)
+	res.mode5Date = LuaUIUtils.getReplacedDialogueText(cData.res)
 	res.mode5Imgs = cData.pictureList
-	res.mode5ImgInfo = pg.getLocalizationText(cData.picDesc)
-	res.mode5TxtContent = pg.getLocalizationText(cData.article)
+	res.mode5ImgInfo = LuaUIUtils.getReplacedDialogueText(cData.picDesc)
+	res.mode5TxtContent = LuaUIUtils.getReplacedDialogueText(cData.article)
 
 	if cData.resType == 1 then
 		res.mode = self.VIEWER_MODE.MODE1

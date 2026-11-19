@@ -5,6 +5,7 @@ local Time = require("Core.Common.Time")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local MessageName = require("Const.MessageName")
 local ClientConst = require("Const.ClientConst")
+local Const = require("Common.Const.Const")
 local HotkeyConst = require("Const.HotkeyConst")
 local SettingFuncListData = require("Data.setting_func_list_data")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
@@ -16,6 +17,14 @@ local VoiceUIComponent = Class.LightClass("VoiceUIComponent", HudBaseComponent)
 
 VoiceUIComponent.TOOLTIP_PRESS_DURATION = 0.3
 VoiceUIComponent.messages = {
+	[MessageName.ON_PLAYER_ENTER_SPACE] = {
+		"refreshVisible",
+		true
+	},
+	[MessageName.ON_PLAYER_LEAVE_SPACE] = {
+		"onPlayerLeaveSpace",
+		true
+	},
 	[MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE] = {
 		"refreshSpeechState",
 		true
@@ -39,10 +48,14 @@ VoiceUIComponent.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
 		"onInputDeviceChanged",
 		true
+	},
+	[MessageName.SPEECH_ROOM_MEMBER_ENTER] = {
+		"onSpeechRoomMemberEnter",
+		true
 	}
 }
 
-function VoiceUIComponent:onCtor()
+function VoiceUIComponent:onCtor(info)
 	self.buttonPressStartTime = nil
 	self.hotkeyPressStartTime = nil
 	self.buttonPressing = false
@@ -50,10 +63,15 @@ function VoiceUIComponent:onCtor()
 	self.pushToTalkMicOpened = false
 	self.voiceTooltipOpen = false
 	self.voiceTooltipMoveBlocked = false
+	self.isTeamRoom = info.isTeamRoom or false
 end
 
 function VoiceUIComponent:findObjects()
 	self.btnVoiceUButton = self.transform:GetComponent("UButton")
+
+	local objectReference = self.transform:GetComponent("ObjectReference")
+
+	self.someoneUWidget = objectReference:GetRefValue("someoneUWidget")
 end
 
 function VoiceUIComponent:getSpeakTypeSettingInfo()
@@ -69,6 +87,7 @@ end
 function VoiceUIComponent:renderTooltip(popup)
 	local objectReference = popup:GetComponent("ObjectReference")
 	local listUList = objectReference:GetRefValue("listUList")
+	local btnQuit = objectReference:GetRefValue("btnQuit")
 	local settingInfo = self:getSpeakTypeSettingInfo()
 	local optionData = ClientSettingUtils.getOptionsData({
 		info = settingInfo
@@ -86,11 +105,35 @@ function VoiceUIComponent:renderTooltip(popup)
 		function button.luaClick()
 			ClientSettingUtils.applyPlayerSettingValue(settingInfo.funcType, data.value, settingInfo.funcParam)
 			ClientSettingUtils.setLog(settingInfo.funcType, data.value)
-			listUList:SetList(optionData)
+			self.btnVoiceUButton:CloseTooltip()
 		end
 	end
 
 	listUList:SetList(optionData)
+
+	local txtNameUText = btnQuit:GetComponent("ObjectReference"):GetRefValue("txtNameUText")
+
+	ClientTextUtils.setText(txtNameUText, pg.getGameString("QUIT_SPEECH_ROOM"))
+
+	function btnQuit.luaClick()
+		pg.me:operateRtcRoomMember(false)
+		self.btnVoiceUButton:CloseTooltip()
+	end
+
+	local closeTooltipBind = KeyBindingPro.GetOrAddKeyBindingByName(popup.transform.gameObject, "closeTooltipBind")
+
+	closeTooltipBind.isVirtual = true
+	closeTooltipBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.TeamPushTalk
+
+	function closeTooltipBind.luaTrigger(inputInfo)
+		if inputInfo.phase == "Checked" then
+			return false
+		end
+
+		if inputInfo.phase == "Performed" then
+			self.btnVoiceUButton:CloseTooltip()
+		end
+	end
 end
 
 function VoiceUIComponent:setVoiceTooltipMoveBlocked(blocked)
@@ -122,6 +165,12 @@ function VoiceUIComponent:onInputDeviceChanged()
 end
 
 function VoiceUIComponent:initView()
+	if not self.isTeamRoom then
+		pg.game.speech:bindJoinSpeech(self.transform.gameObject)
+
+		self.racingJoinSpeechBind = KeyBindingPro.GetKeyBindingByName(self.transform.gameObject, "teamSpeechBind")
+	end
+
 	self:bindManualPushTalk()
 
 	function self.btnVoiceUButton.luaPress()
@@ -133,6 +182,12 @@ function VoiceUIComponent:initView()
 	end
 
 	function self.btnVoiceUButton.luaRelease()
+		if not self:isInTeamSpeechRoom() then
+			pg.me:operateRtcRoomMember(true)
+
+			return
+		end
+
 		if pg.game.setting:getTeamSpeechFreeTalk() then
 			self.btnVoiceUButton:OpenTooltip()
 
@@ -294,13 +349,29 @@ function VoiceUIComponent:refreshSpeechState()
 end
 
 function VoiceUIComponent:refreshSpeakType()
-	local freeTalk = pg.game.setting:getTeamSpeechFreeTalk()
+	if self:isInMultiPlayerTeam() and self:isInTeamSpeechRoom() then
+		local freeTalk = pg.game.setting:getTeamSpeechFreeTalk()
 
-	self.btnVoiceUButton:TryChangePage("Type", freeTalk and 1 or 0)
+		self.btnVoiceUButton:TryChangePage("Type", freeTalk and 1 or 0)
+	else
+		self.btnVoiceUButton:TryChangePage("Type", 2)
+	end
+end
+
+function VoiceUIComponent:onPlayerLeaveSpace()
+	if self.racingJoinSpeechBind then
+		self.racingJoinSpeechBind.enabled = false
+	end
 end
 
 function VoiceUIComponent:setRoomVisible(visible)
-	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
+	self:refreshSpeakType()
+
+	if self.racingJoinSpeechBind then
+		self.racingJoinSpeechBind.enabled = visible and not pg.me.isLeavingSpace and pg.space ~= nil and pg.space:isMultiRacingDungeon()
+	end
+
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) and pg.space.spaceType ~= Const.SPACE_TYPE_WORLD_RACE_MULTI then
 		visible = false
 	end
 
@@ -315,13 +386,54 @@ function VoiceUIComponent:setRoomVisible(visible)
 end
 
 function VoiceUIComponent:refreshVisible()
-	self:setRoomVisible(self:isInMultiPlayerTeam() and self:isInTeamSpeechRoom())
+	self:setRoomVisible(self:isInMultiPlayerTeam() and (not self.isTeamRoom or self:isInTeamSpeechRoom()))
 end
 
 function VoiceUIComponent:onSpeechRoomStateChange(info)
-	self:setRoomVisible(self:isInMultiPlayerTeam() and info.inSpeechRoom or false)
+	self:setRoomVisible(self:isInMultiPlayerTeam() and (not self.isTeamRoom or info.inSpeechRoom))
 	self:refreshSpeakType()
 	self:refreshSpeechState()
+
+	if info.inSpeechRoom then
+		self:hideSomeoneUWidget()
+	end
+end
+
+function VoiceUIComponent:hideSomeoneUWidget()
+	if self.someoneWidgetTimer then
+		self:killTimer(self.someoneWidgetTimer)
+
+		self.someoneWidgetTimer = nil
+	end
+
+	self.someoneUWidget:SetActive(false)
+end
+
+function VoiceUIComponent:onSpeechRoomMemberEnter()
+	if self.isTeamRoom then
+		return
+	end
+
+	if self.someoneWidgetTimer then
+		self:killTimer(self.someoneWidgetTimer)
+
+		self.someoneWidgetTimer = nil
+	end
+
+	if self.someoneUWidget.gameObject.activeSelf then
+		self.someoneUWidget:InvokeCallback(CS.XGUI.EInvokeTime.Show)
+	else
+		self.someoneUWidget:SetActive(true)
+	end
+
+	local objectReference = self.someoneUWidget.transform:GetComponent("ObjectReference")
+	local txtSomeoneUSDFText = objectReference:GetRefValue("txtSomeoneUSDFText")
+
+	ClientTextUtils.setText(txtSomeoneUSDFText, pg.getGameString("SOMEONE_ENTER_SPEECH_ROOM"))
+
+	self.someoneWidgetTimer = self:startTimer(function()
+		self:hideSomeoneUWidget()
+	end, 5)
 end
 
 function VoiceUIComponent:onHide()
@@ -330,6 +442,11 @@ function VoiceUIComponent:onHide()
 end
 
 function VoiceUIComponent:onDestroy()
+	if self.racingJoinSpeechBind then
+		self.racingJoinSpeechBind.enabled = false
+		self.racingJoinSpeechBind = nil
+	end
+
 	self:clearVoiceInputState()
 	self.btnVoiceUButton:CloseTooltip()
 	self:onVoiceTooltipPopup(false)

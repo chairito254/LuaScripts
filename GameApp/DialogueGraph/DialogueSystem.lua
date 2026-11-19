@@ -600,6 +600,8 @@ function DialogueSystem:setDialogueGraphModel(cmd, param)
 		return
 	end
 
+	self.modeType = param.modeType
+
 	if param.showHud == true then
 		SafeCallback(pg.global.ui.closeAllNormalPanel, pg.global.ui, DialogueGraphConst.CloseAllPanelWhiteList)
 	end
@@ -691,6 +693,10 @@ function DialogueSystem:setDialogueGraphModel(cmd, param)
 	end
 
 	SafeCallback(pg.me.clearTickLookAtInfo, pg.me)
+end
+
+function DialogueSystem:inMode()
+	return ToBool(self.modeType)
 end
 
 function DialogueSystem:setDialogueStateConflict(key, enable)
@@ -1429,6 +1435,7 @@ function DialogueSystem:onClearData()
 	self.stateData = {}
 	self.isEnterDialogueConflict = false
 	self.pendingFinishRpcList = {}
+	self.modeType = nil
 end
 
 function DialogueSystem:onDestroy()

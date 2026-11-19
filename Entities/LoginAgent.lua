@@ -21,18 +21,15 @@ local DefaultSceneConst = require("Common.Const.DefaultSceneConst")
 local NoticeDef = require("Common.NoticeDef")
 local IDManager = require("Core.Common.IDManager")
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local SDKLoginConfig = require("SDK.SDKLoginConfig")
-local PlatformShellActivityService = require("SDK.Platform.PlatformShellActivityService")
 local logger = LoggerManager.getLogger("LoginAgent")
 local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
 local LuaCSConst = require("Common.Const.LuaCSConst")
 local ClientXPartUtil = require("Utils.ClientXPartUtil")
 local NetworkFailureBILogger = require("Common.Utils.NetworkFailureBILogger")
 local json = require("json")
-local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local AUTH_REFRESH_INTERVAL = 3600
 local LoginAgent = class.Class("LoginAgent")
 
@@ -99,6 +96,7 @@ function LoginAgent:startLoginAttempt()
 	self._loginAttemptStartedAt = now
 	self._loginStageStartedAt = now
 	self._loginDiagnostics = {
+		is_queueing = false,
 		bind_soul_received = false,
 		role_login_request_sent = false,
 		verify_callback_received = false,
@@ -107,7 +105,6 @@ function LoginAgent:startLoginAttempt()
 		ms_gate_tcp_connected = false,
 		login_stage = "login_start",
 		waiting_for_resource = false,
-		is_queueing = false,
 		login_attempt_seq = self._loginAttemptSeq
 	}
 
@@ -252,8 +249,8 @@ end
 
 function LoginAgent:onLoginSuccess()
 	self:updateLoginDiagnostics("login_success", {
-		waiting_for_resource = false,
-		is_queueing = false
+		is_queueing = false,
+		waiting_for_resource = false
 	})
 	self:resetLoginFailureState()
 end
@@ -680,82 +677,29 @@ function LoginAgent:tryInitClientDataHelpers()
 end
 
 function LoginAgent:loginClick()
-	self:updateLoginDiagnostics("platform_eligibility")
+	local hooks = LoginAgent._platformHooks
 
-	local ui = pg and pg.global and pg.global.ui
-	local loginVisible = ui and ui:checkUIVisible(UIConst.UI_ID_LOGIN) or false
-
-	if not loginVisible then
-		self:doLoginClick()
-
-		return
+	if hooks and hooks.loginClick then
+		return hooks.loginClick(self)
 	end
 
-	local PremiumService = require("SDK.Platform.PlatformPremiumFeatureService")
-
-	PremiumService:checkEligibility(function(success, code, msg, payload)
-		if success ~= true then
-			if LoggerManager.checkLogger(LoggerConst.WARN) then
-				logger:warn("premium eligibility check failed: code=%s msg=%s", tostring(code), tostring(msg))
-			end
-
-			PlatformShellActivityService:clearCurrentActivity("login_premium_denied")
-			self:_showLoginFailedTip("LOGIN_PLATFORM_PREMIUM_FAILED")
-
-			return
-		end
-
-		self:_fetchPlatformAuthToken(function()
-			self:doLoginClick()
-		end)
-	end)
-end
-
-function LoginAgent:_fetchPlatformAuthToken(onComplete)
-	self:updateLoginDiagnostics("platform_auth")
-
-	if not PlatformBridgeLuaFacade or not PlatformBridgeLuaFacade.FetchPlatformAuthorizationCode then
-		if onComplete then
-			onComplete()
-		end
-
-		return
-	end
-
-	local TIMEOUT_MS = 10000
-
-	PlatformBridgeLuaFacade.FetchPlatformAuthorizationCode(TIMEOUT_MS, function(ok, errCode, msg, _payload)
-		if ok then
-			logger:info("平台 AuthToken 获取成功")
-		else
-			logger:warn("平台 AuthToken 获取失败: errCode=%s msg=%s", tostring(errCode), tostring(msg))
-		end
-
-		if ok ~= true then
-			self:_showLoginFailedTip("LOGIN_PLATFORM_AUTH_FAILED")
-
-			return
-		end
-
-		if onComplete then
-			onComplete()
-		end
-	end)
+	self:doLoginClick()
 end
 
 function LoginAgent:doLoginClick()
-	if SDKLoginConfig.isEnabled() then
-		if pg.global.platform:isXbox() or pg.global.platform:isXboxPC() then
-			self:updateLoginDiagnostics("sdk_ticket_refresh")
-			pg.global.sdkManager:tryRefreshTicket(function()
-				self:verifySdk()
-			end)
-		else
-			self:verifySdk()
-		end
-	else
+	if not SDKLoginConfig.isEnabled() then
 		self:verifyWithoutSdk()
+
+		return
 	end
+
+	local hooks = LoginAgent._platformHooks
+
+	if hooks and hooks.tryRefreshLoginTicket and hooks.tryRefreshLoginTicket(self) then
+		return
+	end
+
+	self:verifySdk()
 end
 
 function LoginAgent:verifySdk()
@@ -797,15 +741,15 @@ function LoginAgent:_sendVerifyRequest(methodName, args)
 	local startedAt = Time.getTickSecond()
 
 	self:updateLoginDiagnostics("verify_wait", {
-		verify_callback_error = "",
-		verify_error = "",
-		verify_success = false,
-		verify_request_id = 0,
-		verify_callback_received = false,
-		verify_request_sent = false,
-		verify_response_has_role_info = false,
 		verify_response_has_token = false,
 		verify_elapsed_ms = 0,
+		verify_callback_error = "",
+		verify_error = "",
+		verify_request_sent = false,
+		verify_request_id = 0,
+		verify_success = false,
+		verify_callback_received = false,
+		verify_response_has_role_info = false,
 		verify_method = methodName
 	})
 
@@ -846,8 +790,8 @@ function LoginAgent:genPreConfigedServers(dirConf)
 
 	local preConfigedServers = {}
 	local template = {
-		ClusterName = "",
 		StartTime = 0,
+		ClusterName = "",
 		ClusterId = Const.LOGIN_DUMMY_CLUSTERID,
 		Status = Const.SERVER_STATUS_CLOSE,
 		Custom = {}

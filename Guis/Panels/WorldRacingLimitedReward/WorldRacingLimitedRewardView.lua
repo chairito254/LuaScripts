@@ -13,14 +13,11 @@ function WorldRacingLimitedRewardView:findObjects()
 	self.titleUBaseText = objectReference:GetRefValue("titleUBaseText")
 	self.tabListUList = objectReference:GetRefValue("tabListUList")
 	self.taskListUList = objectReference:GetRefValue("taskListUList")
-
-	local summaryObjectReference = objectReference:GetRefValue("summaryObjectReference")
-
-	self.summaryUButton = summaryObjectReference:GetRefValue("chapterItem")
-	self.summaryTitleUBaseText = summaryObjectReference:GetRefValue("txtTitleUBaseText")
-	self.summaryProgressUBaseText = summaryObjectReference:GetRefValue("progressUBaseText")
-	self.summaryProgressUImage = summaryObjectReference:GetRefValue("progressUImage")
-	self.summaryRewardListUList = summaryObjectReference:GetRefValue("rewardListUList")
+	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
+	self.modeTabUComponent = objectReference:GetRefValue("modeTabUComponent")
+	self.modeTabListUList = objectReference:GetRefValue("modeTabListUList")
+	self.weeklyResetUWidget = objectReference:GetRefValue("weeklyResetUWidget")
+	self.weeklyResetUCountDown = objectReference:GetRefValue("weeklyResetUCountDown")
 end
 
 return WorldRacingLimitedRewardView

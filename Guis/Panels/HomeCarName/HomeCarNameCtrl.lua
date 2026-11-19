@@ -89,6 +89,13 @@ function HomeCarNameCtrl:submitRename()
 		self.view.inputField:SetTextWithoutNotify(newName)
 	end
 
+	if ClientTextUtils.containsRichText(newName) then
+		self.view.rootComponent:TryChangePage("Tips", 1)
+		ClientTextUtils.setText(self.view.txtTips, pg.getGameString("CONTENT_CONTAINS_RICH_TEXT"))
+
+		return
+	end
+
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("HomeCarNameCtrl create car name: ", newName)
 	end

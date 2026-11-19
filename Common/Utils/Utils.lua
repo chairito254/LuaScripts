@@ -2661,8 +2661,8 @@ function Utils.getPropertyInitDict(objType, pdd, propIndex, forceIndividualLevel
 	local individualLevelMax = Utils.getBaseIndividualLevelMax(propIndex, pdd, propdd)
 
 	return {
-		strengthPoint = 0,
 		iLvLn = 0,
+		strengthPoint = 0,
 		speciesPoint = speciesPoint,
 		indLv = lume.clamp(indLv or 0, 0, individualLevelMax)
 	}
@@ -4562,10 +4562,10 @@ function Utils.genPreviewPetInfo(templateId, level, label, botTemplateId)
 	local height = ServerUtils.getHeight(petData, bornScale)
 	local shinyStyle = Utils.isLabelShiny(label) and Utils.getRandomShinyStyle() or 0
 	local previewPetInfo = PetInfo({
-		customName = "",
 		propertyEnhancedCount = 0,
-		countId = 0,
 		propertyCountByEvent = 0,
+		customName = "",
+		countId = 0,
 		id = IDManager.genB64ID(),
 		templateId = templateId,
 		time = Time.getMillisecondUTC(),
@@ -6700,8 +6700,8 @@ function Utils.getInfoByItem(item)
 		end)
 
 		ret = {
-			isNormalEgg = false,
 			isHatching = false,
+			isNormalEgg = false,
 			genId = item:getGenID(),
 			id = item.id,
 			count = item:getCount(),
@@ -6725,8 +6725,8 @@ function Utils.getInfoByItem(item)
 		}
 	elseif Utils.isNormalPetEgg(item.id) then
 		ret = {
-			isNormalEgg = true,
 			isHatching = false,
+			isNormalEgg = true,
 			genId = item:getGenID(),
 			id = item.id,
 			count = item:getCount(),
@@ -7709,9 +7709,9 @@ end
 
 function Utils.getTitleAssessInfo(title, player, isIgnoreTime, isIgnoreLevel)
 	local info = {
-		state = "None",
 		can = false,
 		formatTime = "",
+		state = "None",
 		title = title
 	}
 
@@ -12313,171 +12313,6 @@ function Utils.checkPlayerInForceControl(player)
 	end
 
 	return false
-end
-
-function Utils.releasePet(owner, petId)
-	if owner == nil or petId == nil then
-		return
-	end
-
-	owner:callService("PetService", "releasePet", {
-		owner.uid,
-		petId
-	}, nil, {
-		callerId = owner.uid
-	})
-end
-
-function Utils.getPetInfos(owner, petIds, callbackHandler)
-	if owner == nil or petIds == nil or next(petIds) == nil then
-		return
-	end
-
-	local reqPetIds = {}
-	local pets = owner.pets
-
-	for _, petId in ipairs(petIds) do
-		if pets[petId] == nil then
-			reqPetIds[#reqPetIds + 1] = petId
-		end
-	end
-
-	if #reqPetIds == 0 then
-		callbackHandler(true)
-	end
-
-	owner:callService("PetService", "queryPetInfos", {
-		owner.uid,
-		reqPetIds,
-		{}
-	}, function(status, response)
-		if not status.status then
-			logger:error("Utils.getPetInfos error", status.status, inspect(response), owner:repr())
-			callbackHandler(false)
-
-			return
-		end
-
-		for _, retPetInfo in ipairs(response.petInfos) do
-			local petInfo = pets[retPetInfo.id]
-
-			if petInfo == nil then
-				pets[retPetInfo.id] = petInfo
-			else
-				lume.mergeInPlace(petInfo, retPetInfo)
-			end
-		end
-
-		callbackHandler(true)
-	end, {
-		callerId = owner.uid
-	})
-end
-
-function Utils.getPetAttrInfos(owner, petIds, Attrs, callbackHandler)
-	if owner == nil or petIds == nil or next(petIds) == nil then
-		return
-	end
-
-	if type(Attrs) ~= "table" then
-		return
-	end
-
-	local reqPetIds = {}
-	local pets = owner.pets
-
-	for _, petId in ipairs(petIds) do
-		if pets[petId] == nil then
-			reqPetIds[#reqPetIds + 1] = petId
-		end
-	end
-
-	if #reqPetIds == 0 then
-		callbackHandler(true)
-	end
-
-	owner:callService("PetService", "queryPetInfos", {
-		owner.uid,
-		reqPetIds,
-		Attrs
-	}, function(status, response)
-		if not status.status then
-			logger:error("Utils.getPetInfos error", status.status, inspect(response), owner:repr())
-			callbackHandler(false)
-
-			return
-		end
-
-		callbackHandler(true, response.petInfos)
-	end, {
-		callerId = owner.uid
-	})
-end
-
-function Utils.getTopCount(content, limit, priorityFunc)
-	limit = limit or Const.PUSH_PET_LIMIT
-
-	local heap = {}
-
-	local function siftUpHeap(index)
-		while index > 1 do
-			local parent = math.floor(index / 2)
-
-			if not priorityFunc(heap[index], heap[parent]) then
-				break
-			end
-
-			heap[index], heap[parent] = heap[parent], heap[index]
-			index = parent
-		end
-	end
-
-	local function siftDownHeap(index)
-		local size = #heap
-
-		while true do
-			local left = index * 2
-			local right = left + 1
-			local smallest = index
-
-			if left <= size and priorityFunc(heap[left], heap[smallest]) then
-				smallest = left
-			end
-
-			if right <= size and priorityFunc(heap[right], heap[smallest]) then
-				smallest = right
-			end
-
-			if smallest == index then
-				break
-			end
-
-			heap[index], heap[smallest] = heap[smallest], heap[index]
-			index = smallest
-		end
-	end
-
-	local function pushHeap(item)
-		if #heap < limit then
-			heap[#heap + 1] = item
-
-			siftUpHeap(#heap)
-
-			return
-		end
-
-		if priorityFunc(heap[1], item) then
-			heap[1] = item
-
-			siftDownHeap(1)
-		end
-	end
-
-	for k, v in pairs(content) do
-		pushHeap(v)
-	end
-
-	return heap
 end
 
 function Utils.satifyDoubleCondition(player, itemsDict)

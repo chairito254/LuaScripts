@@ -835,10 +835,10 @@ local data = {
 				{
 					{
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -846,8 +846,8 @@ local data = {
 							sideQualityRules = {
 								[700034] = {
 									{
-										minimum = 1,
 										maximum = 5,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -858,8 +858,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 6,
 										maximum = 10,
+										minimum = 6,
 										probabilities = {
 											0,
 											0,
@@ -870,8 +870,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 11,
 										maximum = 15,
+										minimum = 11,
 										probabilities = {
 											0,
 											0,
@@ -882,8 +882,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16,
 										maximum = false,
+										minimum = 16,
 										probabilities = {
 											0,
 											0,
@@ -896,8 +896,8 @@ local data = {
 								},
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 15999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -908,8 +908,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16000,
 										maximum = 39999,
+										minimum = 16000,
 										probabilities = {
 											0,
 											0,
@@ -920,8 +920,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = 79999,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -932,8 +932,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 80000,
 										maximum = false,
+										minimum = 80000,
 										probabilities = {
 											0,
 											0,
@@ -947,38 +947,38 @@ local data = {
 							},
 							waves = {
 								{
-									itemId = 2,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false,
 									baseQuality = 1,
-									weight = 1
+									weight = 1,
+									itemId = 2,
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								}
 							}
 						},
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
 							sideQualityRules = {
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 7999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -989,8 +989,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 8000,
 										maximum = 19999,
+										minimum = 8000,
 										probabilities = {
 											0,
 											0,
@@ -1001,8 +1001,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 20000,
 										maximum = 39999,
+										minimum = 20000,
 										probabilities = {
 											0,
 											0,
@@ -1013,8 +1013,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = false,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1028,32 +1028,32 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								}
 							}
 						}
 					},
 					{
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -1061,8 +1061,8 @@ local data = {
 							sideQualityRules = {
 								[700034] = {
 									{
-										minimum = 1,
 										maximum = 5,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1073,8 +1073,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 6,
 										maximum = 10,
+										minimum = 6,
 										probabilities = {
 											0,
 											0,
@@ -1085,8 +1085,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 11,
 										maximum = 15,
+										minimum = 11,
 										probabilities = {
 											0,
 											0,
@@ -1097,8 +1097,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16,
 										maximum = false,
+										minimum = 16,
 										probabilities = {
 											0,
 											0,
@@ -1111,8 +1111,8 @@ local data = {
 								},
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 15999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1123,8 +1123,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16000,
 										maximum = 39999,
+										minimum = 16000,
 										probabilities = {
 											0,
 											0,
@@ -1135,8 +1135,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = 79999,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1147,8 +1147,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 80000,
 										maximum = false,
+										minimum = 80000,
 										probabilities = {
 											0,
 											0,
@@ -1162,47 +1162,47 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 2,
+									weight = 2,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 2
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								}
 							}
 						},
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
 							sideQualityRules = {
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 7999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1213,8 +1213,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 8000,
 										maximum = 19999,
+										minimum = 8000,
 										probabilities = {
 											0,
 											0,
@@ -1225,8 +1225,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 20000,
 										maximum = 39999,
+										minimum = 20000,
 										probabilities = {
 											0,
 											0,
@@ -1237,8 +1237,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = false,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1252,41 +1252,41 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								}
 							}
 						}
 					},
 					{
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -1294,8 +1294,8 @@ local data = {
 							sideQualityRules = {
 								[700034] = {
 									{
-										minimum = 1,
 										maximum = 5,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1306,8 +1306,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 6,
 										maximum = 10,
+										minimum = 6,
 										probabilities = {
 											0,
 											0,
@@ -1318,8 +1318,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 11,
 										maximum = 15,
+										minimum = 11,
 										probabilities = {
 											0,
 											0,
@@ -1330,8 +1330,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16,
 										maximum = false,
+										minimum = 16,
 										probabilities = {
 											0,
 											0,
@@ -1344,8 +1344,8 @@ local data = {
 								},
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 15999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1356,8 +1356,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16000,
 										maximum = 39999,
+										minimum = 16000,
 										probabilities = {
 											0,
 											0,
@@ -1368,8 +1368,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = 79999,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1380,8 +1380,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 80000,
 										maximum = false,
+										minimum = 80000,
 										probabilities = {
 											0,
 											0,
@@ -1395,56 +1395,56 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 2,
+									weight = 2,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 2
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 4,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 4
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 3,
 									itemId = 700034,
 									qualityLeapChance = 0.7,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 3
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 2,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 2
+									pointMin = false
 								}
 							}
 						},
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
 							sideQualityRules = {
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 7999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1455,8 +1455,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 8000,
 										maximum = 19999,
+										minimum = 8000,
 										probabilities = {
 											0,
 											0,
@@ -1467,8 +1467,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 20000,
 										maximum = 39999,
+										minimum = 20000,
 										probabilities = {
 											0,
 											0,
@@ -1479,8 +1479,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = false,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1494,50 +1494,50 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 2,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 2
+									pointMin = false
 								}
 							}
 						}
 					},
 					{
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -1545,8 +1545,8 @@ local data = {
 							sideQualityRules = {
 								[700034] = {
 									{
-										minimum = 1,
 										maximum = 5,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1557,8 +1557,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 6,
 										maximum = 10,
+										minimum = 6,
 										probabilities = {
 											0,
 											0,
@@ -1569,8 +1569,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 11,
 										maximum = 15,
+										minimum = 11,
 										probabilities = {
 											0,
 											0,
@@ -1581,8 +1581,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16,
 										maximum = false,
+										minimum = 16,
 										probabilities = {
 											0,
 											0,
@@ -1595,8 +1595,8 @@ local data = {
 								},
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 15999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1607,8 +1607,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 16000,
 										maximum = 39999,
+										minimum = 16000,
 										probabilities = {
 											0,
 											0,
@@ -1619,8 +1619,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = 79999,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1631,8 +1631,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 80000,
 										maximum = false,
+										minimum = 80000,
 										probabilities = {
 											0,
 											0,
@@ -1646,65 +1646,65 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 2,
+									weight = 10,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 10
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 20,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 20
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 15,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 15
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 10,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 10
+									pointMin = false
 								},
 								{
-									itemId = 700034,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false,
 									baseQuality = 3,
-									weight = 25
+									weight = 25,
+									itemId = 700034,
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false
 								}
 							}
 						},
 						{
-							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.4,
+							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
 							sideQualityRules = {
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 7999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1715,8 +1715,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 8000,
 										maximum = 19999,
+										minimum = 8000,
 										probabilities = {
 											0,
 											0,
@@ -1727,8 +1727,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 20000,
 										maximum = 39999,
+										minimum = 20000,
 										probabilities = {
 											0,
 											0,
@@ -1739,8 +1739,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = false,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1754,58 +1754,58 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 2,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 2
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 2.5,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 2.5
+									pointMin = false
 								},
 								{
+									baseQuality = 2,
+									weight = 2.5,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 2,
-									weight = 2.5
+									pointMin = false
 								}
 							}
 						}
@@ -1814,10 +1814,10 @@ local data = {
 				{
 					[4] = {
 						{
-							qualityLeapChance = 0.7,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.7,
+							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								110908,
@@ -1826,8 +1826,8 @@ local data = {
 							sideQualityRules = {
 								[700034] = {
 									{
-										minimum = 1,
 										maximum = 17,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1838,8 +1838,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 18,
 										maximum = 34,
+										minimum = 18,
 										probabilities = {
 											0,
 											0,
@@ -1850,8 +1850,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 35,
 										maximum = 51,
+										minimum = 35,
 										probabilities = {
 											0,
 											0,
@@ -1862,8 +1862,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 52,
 										maximum = false,
+										minimum = 52,
 										probabilities = {
 											0,
 											0,
@@ -1876,8 +1876,8 @@ local data = {
 								},
 								[110908] = {
 									{
-										minimum = 1,
 										maximum = false,
+										minimum = 1,
 										probabilities = {
 											0,
 											0,
@@ -1890,8 +1890,8 @@ local data = {
 								},
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 39999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -1902,8 +1902,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = 79999,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -1914,8 +1914,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 80000,
 										maximum = 119999,
+										minimum = 80000,
 										probabilities = {
 											0,
 											0,
@@ -1926,8 +1926,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 120000,
 										maximum = false,
+										minimum = 120000,
 										probabilities = {
 											0,
 											0,
@@ -1941,74 +1941,74 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 3,
+									weight = 1,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 6,
+									weight = 1,
 									itemId = 110908,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 6,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 1,
 									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 1,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 1
+									pointMin = false
 								},
 								{
+									baseQuality = 6,
+									weight = 1,
 									itemId = 110908,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 6,
-									weight = 1
+									pointMin = false
 								}
 							}
 						},
 						{
-							qualityLeapChance = 0.7,
-							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
+							qualityLeapChance = 0.7,
+							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
 							sideQualityRules = {
 								[2] = {
 									{
-										minimum = 1,
 										maximum = 7999,
+										minimum = 1,
 										probabilities = {
 											0,
 											1,
@@ -2019,8 +2019,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 8000,
 										maximum = 19999,
+										minimum = 8000,
 										probabilities = {
 											0,
 											0,
@@ -2031,8 +2031,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 20000,
 										maximum = 39999,
+										minimum = 20000,
 										probabilities = {
 											0,
 											0,
@@ -2043,8 +2043,8 @@ local data = {
 										}
 									},
 									{
-										minimum = 40000,
 										maximum = false,
+										minimum = 40000,
 										probabilities = {
 											0,
 											0,
@@ -2058,58 +2058,58 @@ local data = {
 							},
 							waves = {
 								{
+									baseQuality = 3,
+									weight = 1.5,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 1.5
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 1.5,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 1.5
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 1.5,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 1.5
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 2,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 2
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 2.5,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 2.5
+									pointMin = false
 								},
 								{
+									baseQuality = 3,
+									weight = 2.5,
 									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false,
-									baseQuality = 3,
-									weight = 2.5
+									pointMin = false
 								}
 							}
 						}
@@ -3671,7 +3671,7 @@ local data = {
 
 			local finalAtk = math.max(atk, 0.9 * bpAtk)
 
-			return math.max((math.max(finalAtk - def, 0.1 * finalAtk) * (instantDamageV + instantDmgRate * power / 10) + additionDamageV) * elementDamageFactor * sameElementDamageRatio * abilityAdvantageRatio * epDamageRate * elementDamageAddRatio * skillDamageRatio * math.min(3, criticalDamageRatio) * math.max(0.2, 1 + takenDmgIncRateV - takenDmgDecRateV) * dmgBreakAddRatio * math.max(0.2, pvpDmg) * (1 + finalTakenDmgIncRateV) * (1 - finalTakenDmgDecRateV) * math.max(0.2, 1 + allTakenDmgIncRateV) * math.max(0.2, 1 - allTakenDmgDecRateV) * math.max(0.2, 1 + oneTakenDmgIncRateV) * math.max(0.2, 1 - oneTakenDmgDecRateV) * eggUse + (instantDamageFix - takenDmgDecFix), 0.05) * pvpFactor * math.max(0.2, 1 + playTakenDmgIncRateV) * math.max(0.2, 1 - playTakenDmgDecRateV) * (1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate)
+			return math.max(((math.max(finalAtk - def, 0.1 * finalAtk) * (instantDamageV + instantDmgRate * power / 10) + additionDamageV) * elementDamageFactor * sameElementDamageRatio * abilityAdvantageRatio * epDamageRate * elementDamageAddRatio * skillDamageRatio * math.min(3, criticalDamageRatio) * math.max(0.2, 1 + takenDmgIncRateV - takenDmgDecRateV) * dmgBreakAddRatio * math.max(0.2, pvpDmg) * (1 + finalTakenDmgIncRateV) * (1 - finalTakenDmgDecRateV) * math.max(0.2, 1 + allTakenDmgIncRateV) * math.max(0.2, 1 - allTakenDmgDecRateV) * math.max(0.2, 1 + oneTakenDmgIncRateV) * math.max(0.2, 1 - oneTakenDmgDecRateV) + (instantDamageFix - takenDmgDecFix)) * eggUse, 0.05) * pvpFactor * math.max(0.2, 1 + playTakenDmgIncRateV) * math.max(0.2, 1 - playTakenDmgDecRateV) * (1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate)
 		end
 	},
 	[3068] = {

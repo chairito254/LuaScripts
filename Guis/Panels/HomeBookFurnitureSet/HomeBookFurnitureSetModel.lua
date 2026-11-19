@@ -7,6 +7,9 @@ local HomeBookDataUtils = require("Utils.HomeBookDataUtils")
 local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local ItemData = require("Data.item_data")
 local ComposeFurnitureData = require("Data.compose_furniture_data")
+local HomeObjectData = require("Data.home_object_data")
+local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local HomeBookFurnitureSetModel = Class.LightClass("HomeBookFurnitureSetModel", UIModel)
 
 function HomeBookFurnitureSetModel:getLocalizedText(textId)
@@ -115,6 +118,35 @@ function HomeBookFurnitureSetModel:getComposePresentation(entry)
 	return self:getLocalizedText(composeConfig.name), composeConfig.icon or "", collectedCount, totalCount
 end
 
+function HomeBookFurnitureSetModel:getNormalItemLockState(entry)
+	local unlockState
+
+	if entry.sourceType == "furniture" then
+		if HomeObjectData[entry.id] then
+			unlockState = ClientHomelandUtils.getFurnitureUnlockState(entry.id, true)
+		end
+	elseif entry.secondType == 1003 then
+		local commodity = HomeBookDataUtils.getSeedCommodityConfig(entry.id)
+		local condition = commodity and commodity.condition
+
+		if condition and condition ~= 0 and not pg.me.triggerMap:isCompleteOrMeetCondition(condition) then
+			return true, LuaUIUtils.getCommodityUnlockDesc(commodity)
+		end
+	else
+		local formulaId = HomeBookDataUtils.getFormulaId(entry)
+
+		if formulaId then
+			unlockState = ClientHomelandUtils.getFormulaUnlockState(formulaId)
+		end
+	end
+
+	if unlockState then
+		return unlockState.isLocked, unlockState.lockText
+	end
+
+	return false, ""
+end
+
 function HomeBookFurnitureSetModel:buildContentData(entry, redData)
 	if entry.sourceType == "compose" then
 		local name, icon, collectedCount, totalCount = self:getComposePresentation(entry)
@@ -137,18 +169,26 @@ function HomeBookFurnitureSetModel:buildContentData(entry, redData)
 	end
 
 	local name, icon, quality = self:getItemPresentation(entry)
+	local isCollected = pg.me:isHomeHandbookItemCollected(entry.id)
+	local isLocked, lockText = false, ""
+
+	if not isCollected then
+		isLocked, lockText = self:getNormalItemLockState(entry)
+	end
 
 	return {
+		totalCount = 0,
 		progressText = "",
 		collectedCount = 0,
-		totalCount = 0,
 		id = entry.id,
 		sourceType = entry.sourceType,
 		name = name,
 		icon = icon,
 		quality = quality,
 		addGrade = entry.addGrade or 0,
-		isCollected = pg.me:isHomeHandbookItemCollected(entry.id),
+		isCollected = isCollected,
+		isLocked = isLocked,
+		lockText = lockText,
 		isNew = redData and redData[entry.id] == true or false,
 		newRedDotPath = HomeBookRedDotUtils.getContentNewPath(entry),
 		sortId = HomeBookDataUtils.getEntrySortId(entry.id)
@@ -173,12 +213,14 @@ function HomeBookFurnitureSetModel:getContentLists(thirdType)
 	local redData = HomeBookRedDotUtils.getUnreadSnapshot()
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesByThirdType(thirdType)) do
-		local data = self:buildContentData(entry, redData)
+		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+			local data = self:buildContentData(entry, redData)
 
-		if entry.sourceType == "compose" then
-			composeList[#composeList + 1] = data
-		else
-			normalList[#normalList + 1] = data
+			if entry.sourceType == "compose" then
+				composeList[#composeList + 1] = data
+			else
+				normalList[#normalList + 1] = data
+			end
 		end
 	end
 
@@ -186,6 +228,10 @@ function HomeBookFurnitureSetModel:getContentLists(thirdType)
 		return self:sortContentData(left, right)
 	end)
 	table.sort(normalList, function(left, right)
+		if left.isCollected == right.isCollected and left.quality ~= right.quality then
+			return left.quality > right.quality
+		end
+
 		return self:sortContentData(left, right)
 	end)
 

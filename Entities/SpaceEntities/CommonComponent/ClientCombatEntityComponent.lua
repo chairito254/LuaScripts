@@ -1282,8 +1282,8 @@ function ClientCombatEntityComponent:showFirstKillBossToast(bossStaticId)
 			local titleDisplayInfo = MapHelper.getMapMarkTitleDisplayInfo(staticIdInfo, MapHelper.MapMarkTitleDisplayType.Combined)
 
 			pg.global.ui.tips:showA1Tips({
-				id = "BossFirstKill",
 				priority = 10,
+				id = "BossFirstKill",
 				uniqueId = bossStaticId,
 				icon = staticIdInfo.POIIcon,
 				title = titleDisplayInfo.normal.displayText
@@ -1576,7 +1576,7 @@ function ClientCombatEntityComponent:onPassiveEnergyChange(old, new)
 			end
 		end
 
-		facade:sendMsgToUI(MessageName.ON_PASSIVE_ENERGY_CHANGED)
+		facade:sendMsgToUI(MessageName.ON_PASSIVE_ENERGY_CHANGED, self.actorId)
 	end
 end
 

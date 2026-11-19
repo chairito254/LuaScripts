@@ -425,10 +425,6 @@ end
 function ActorCombatAttribute:getSprintSpeedRatio()
 	local ratio = self:getRawAttribRatioValue(AttributeConst.speed_ratio_sprint_v) * self:getRawGroupAttribRatioValue(AttributeConst.speed_ratio_load_adjustment_v)
 
-	if self.isPet then
-		ratio = ratio * self:getRawAttribRatioValue(AttributeConst.speed_ratio_dash_v)
-	end
-
 	if self.entity:FAST_CARRY_EGG_ST() then
 		ratio = ratio * (SysConfigData.FAST_CARRY_EGG_SPEED_RATIO or 1.4)
 	end

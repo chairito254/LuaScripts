@@ -56,6 +56,14 @@ InfoPlayerMainCtrl.messages = {
 	[MessageName.ON_PROFILE_PHOTOGRAPHY_STUDIO_CHANGED] = {
 		"onProfilePhotographyStudioUidChanged",
 		true
+	},
+	[MessageName.ON_PHOTOGRAPHY_STUDIO_CHANGED] = {
+		"onProfilePhotographyStudioMembersChanged",
+		true
+	},
+	[MessageName.ON_PHOTOGRAPHY_STUDIO_CONTENT_CHANGED] = {
+		"onProfilePhotographyStudioContentChanged",
+		true
 	}
 }
 
@@ -424,17 +432,12 @@ function InfoPlayerMainCtrl:applyPhotographyStudioPreview(studioUid)
 	end
 
 	self.previewStudioUid = studioUid
+	self.profilePhotographyStudioRequestSerial = (self.profilePhotographyStudioRequestSerial or 0) + 1
 
-	local content = pg.me:getCachedPhotographyStudioContent(studioUid)
-
-	if content then
-		self:applyPhotographyStudioPreviewContent(studioUid, content)
-
-		return
-	end
+	local requestSerial = self.profilePhotographyStudioRequestSerial
 
 	pg.me:fetchStudioContent(studioUid, function(fetched, ok)
-		if self.isDestroyed or self.isClosing or self.previewStudioUid ~= studioUid then
+		if self.isDestroyed or self.isClosing or self.previewStudioUid ~= studioUid or self.profilePhotographyStudioRequestSerial ~= requestSerial then
 			return
 		end
 
@@ -477,6 +480,22 @@ function InfoPlayerMainCtrl:applyPhotographyStudioPreviewContent(studioUid, cont
 	end
 
 	self:refreshProfileShowTitles()
+end
+
+function InfoPlayerMainCtrl:onProfilePhotographyStudioMembersChanged()
+	if self.previewStudioUid and self:shouldShowProfilePhotographyStudio() then
+		self:applyPhotographyStudioPreview()
+	end
+end
+
+function InfoPlayerMainCtrl:onProfilePhotographyStudioContentChanged(data)
+	if type(data) ~= "table" or tostring(data.studioUid) ~= self.previewStudioUid or type(data.content) ~= "table" then
+		return
+	end
+
+	self.profilePhotographyStudioRequestSerial = (self.profilePhotographyStudioRequestSerial or 0) + 1
+
+	self:applyPhotographyStudioPreviewContent(self.previewStudioUid, data.content)
 end
 
 function InfoPlayerMainCtrl:onProfilePhotographyStudioUidChanged(studioUid)

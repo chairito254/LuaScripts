@@ -8,6 +8,7 @@ local MobileOperateView = Class.LightClass("MobileOperateView", UIView)
 function MobileOperateView:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
+	self.joystickRootUWidget = objectReference:GetRefValue("joystickRootUWidget")
 	self.joyStickUJoyStick = objectReference:GetRefValue("joyStickUJoyStick")
 	self.cameraCtrlUWidget = objectReference:GetRefValue("cameraCtrlUWidget")
 	self.clickObject = objectReference:GetRefValue("clickObject")

@@ -9,6 +9,8 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local HpFuseUIComponent = require("Guis.Panels.HudV2.BaseComponent.HpFuseUIComponent")
 local HpUIComponent = require("Guis.Panels.HudV2.BaseComponent.HpUIComponent")
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local MobileHpFuseUIComponent = Class.LightClass("MobileHpFuseUIComponent", HpUIComponent)
 local Utils = require("Common.Utils.Utils")
 local MessageName = require("Const.MessageName")
@@ -27,6 +29,12 @@ function MobileHpFuseUIComponent:findObjects()
 end
 
 function MobileHpFuseUIComponent:initView()
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.possessedBtn.transform, {
+		group = HudDistanceConst.GROUPS[2]
+	})
+	self.petTipHudDistanceComponent = HudDistanceUIComponent.new(self, self.petTip.transform, {
+		group = HudDistanceConst.GROUPS[2]
+	})
 	self.visibleData = self.visibleData or {}
 
 	if pg.me and pg.me.inTeammateView then

@@ -15,17 +15,24 @@ local HomeOrderRedDotUtils = require("Utils.HomeOrderRedDotUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
+local Const = require("Common.Const.Const")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
+local HomeSeasonBuffData = require("Data.home_season_buff_data")
+local HomeSeasonStageData = require("Data.home_season_stage_data")
+local HomeSeasonModuleData = require("Data.home_season_module_data")
 local HomeOrderModel = Class.LightClass("HomeOrderModel", UIModel)
 
+HomeOrderModel.ORDER_FREE_BUFF_TYPE = 9
+HomeOrderModel.ORDER_REFRESH_BUFF_TYPE = 11
 HomeOrderModel.ORDER_STATE = {
-	CLOSE = 1,
 	OPEN = 0,
-	LOCK = 2
+	LOCK = 2,
+	CLOSE = 1
 }
 HomeOrderModel.REWARD_LEVEL = {
-	LEVEL_2 = 1,
 	LEVEL_1 = 0,
-	LEVEL_3 = 2
+	LEVEL_3 = 2,
+	LEVEL_2 = 1
 }
 
 function HomeOrderModel:isFlushFuncUnlocked()
@@ -275,7 +282,53 @@ function HomeOrderModel._getRewardData(orderCfg)
 	return res
 end
 
+function HomeOrderModel.getSeasonOrderBuffValue(effectType)
+	local player = pg.me
+
+	if not HomeSeasonUtils.isSeasonAvailable(player) then
+		return nil
+	end
+
+	local stageId = HomeSeasonUtils.getCurrentStageId(player.homeSeasonId)
+	local stageInfo = HomeSeasonStageData[stageId]
+	local isBuffEnabled = false
+
+	for _, moduleId in ipairs(stageInfo and stageInfo.moduleList or EMPTY_TABLE) do
+		local moduleInfo = HomeSeasonModuleData[moduleId]
+
+		if moduleInfo and moduleInfo.seasonId == player.homeSeasonId and moduleInfo.type == Const.HOMELAND_SEASON_MODULE_TYPE.PARTY then
+			isBuffEnabled = true
+
+			break
+		end
+	end
+
+	if not isBuffEnabled then
+		return nil
+	end
+
+	local value
+
+	for buffId, state in pairs(player.homeSeasonBuffStateMap) do
+		local buffInfo = HomeSeasonBuffData[buffId]
+
+		if buffInfo and buffInfo.effectType == effectType and (state.buffTime <= 0 or state.buffTime > Time.secondCache) and (state.effectCountLimit <= 0 or state.effectCount < state.effectCountLimit) then
+			value = math.max(value or state.buffValue, state.buffValue)
+		end
+	end
+
+	return value
+end
+
+function HomeOrderModel.hasFreeSeasonOrderBuff()
+	return HomeOrderModel.getSeasonOrderBuffValue(HomeOrderModel.ORDER_FREE_BUFF_TYPE) ~= nil
+end
+
 function HomeOrderModel._checkCanSubmit(itemData)
+	if HomeOrderModel.hasFreeSeasonOrderBuff() then
+		return true
+	end
+
 	for _, v in ipairs(itemData or EMPTY_TABLE) do
 		local id, num = v[1], v[2]
 		local bagNum = ClientUtils.getItemCountById(id)

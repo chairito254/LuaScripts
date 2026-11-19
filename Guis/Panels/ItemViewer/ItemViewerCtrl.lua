@@ -66,7 +66,10 @@ end
 
 function ItemViewerCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
-	pg.me:serverMsg("RPC_CS_OnShowContent", info)
+
+	if not info.knowledgeReportHandled then
+		pg.me:reportShowContentKnowledge(info)
+	end
 end
 
 function ItemViewerCtrl:checkCanOpen(showNotice, info)

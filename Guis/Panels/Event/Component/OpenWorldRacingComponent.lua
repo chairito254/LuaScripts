@@ -10,19 +10,50 @@ local Utils = require("Common.Utils.Utils")
 local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 local UIConst = require("Const.UIConst")
 local EventWorldRacingData = require("Data.event_world_racing_data")
+local ShopClassifyData = require("Data.shop_classify_data")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local NoticeDef = require("Common.NoticeDef")
 local RedDotConst = require("Const.RedDotConst")
+local AudioConst = require("Const.AudioConst")
+local RacingConfigData = require("Data.racing_config_data")
 local OpenWorldRacingComponent = Class.LightClass("OpenWorldRacingComponent", EventContainerComponent)
 local REWARD_PREVIEW_TEXT_KEY = "OPEN_WORLD_RACING_REWARD_PREVIEW"
 local LIMITED_REWARD_TEXT_KEY = "OPEN_WORLD_RACING_LIMITED_REWARD"
+local SHOP_TEXT_KEY = "OPEN_WORLD_RACING_SHOP"
 local RANKING_TEXT_KEY = "OPEN_WORLD_RACING_RANKING"
 local SINGLE_MODE_TEXT_KEY = "OPEN_WORLD_RACING_SINGLE_MODE"
 local MULTI_MODE_TEXT_KEY = "OPEN_WORLD_RACING_MULTI_MODE"
 local TRACK_ITEM_POOL_TEXT_KEY = "OPEN_WORLD_RACING_TRACK_ITEM_POOL"
 local GOTO_TEXT_KEY = "OPEN_WORLD_RACING_GOTO"
 local NOT_OPEN_TIME_TEXT_KEY = "MATCHING_OPENTIME"
+
+function OpenWorldRacingComponent:onEnterPlayEvent()
+	EventContainerComponent.onEnterPlayEvent(self)
+
+	if self.ctrl:checkUIShow() then
+		pg.game.audio:playBgmByLevel("WorldRaceActivity", RacingConfigData.RACE_ACTIVITY_INTERFACE_BGM, AudioConst.BgmPriority.UI)
+	end
+end
+
+function OpenWorldRacingComponent:onBeforeExitPage()
+	pg.game.audio:stopBgmByLevel("WorldRaceActivity")
+end
+
+function OpenWorldRacingComponent:onShow()
+	if self.enterStage == EventContainerComponent.EnterStage.Visible then
+		pg.game.audio:playBgmByLevel("WorldRaceActivity", RacingConfigData.RACE_ACTIVITY_INTERFACE_BGM, AudioConst.BgmPriority.UI)
+	end
+end
+
+function OpenWorldRacingComponent:onHide()
+	pg.game.audio:stopBgmByLevel("WorldRaceActivity")
+end
+
+function OpenWorldRacingComponent:onDestroy()
+	pg.game.audio:stopBgmByLevel("WorldRaceActivity")
+	EventContainerComponent.onDestroy(self)
+end
 
 function OpenWorldRacingComponent:findObjects()
 	if not self:checkContentLoaded() then
@@ -52,7 +83,7 @@ function OpenWorldRacingComponent:findObjects()
 		return
 	end
 
-	self.backgroundUImage = objectReference:GetRefValue("backgroundUImage")
+	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.btnSingleUButton = objectReference:GetRefValue("btnSingleUButton")
 	self.btnMultipleUButton = objectReference:GetRefValue("btnMultipleUButton")
 	self.btnJumpUButton = objectReference:GetRefValue("btnJumpUButton")
@@ -60,6 +91,14 @@ function OpenWorldRacingComponent:findObjects()
 	self.eventTitleUContainer = objectReference:GetRefValue("eventTitleUContainer")
 	self.btnRewardUButton = objectReference:GetRefValue("btnRewardUButton")
 	self.btnRankingUButton = objectReference:GetRefValue("btnRankingUButton")
+	self.btnShopUButton = objectReference:GetRefValue("btnShopUButton")
+
+	if self.btnShopUButton then
+		local shopObjectReference = self.btnShopUButton:GetComponent("ObjectReference")
+
+		self.shopButtonText = shopObjectReference:GetRefValue("txtNameUBaseText")
+	end
+
 	self.singleModeText = objectReference:GetRefValue("btnSingleTxtNameUBaseText")
 	self.multiModeText = objectReference:GetRefValue("btnMultipleTxtNameUBaseText")
 	self.multiTimeText = objectReference:GetRefValue("btnMultipleTimeUBaseText")
@@ -95,7 +134,9 @@ function OpenWorldRacingComponent:addListener()
 
 	if self.btnJumpUButton then
 		function self.btnJumpUButton.luaClick()
-			pg.global.ui:open(UIConst.UI_ID_WORLD_RACING_PROP_DETAILS)
+			pg.global.ui:open(UIConst.UI_ID_WORLD_RACING_PROP_DETAILS, {
+				mode = self.selectedMode
+			})
 		end
 	end
 
@@ -112,6 +153,12 @@ function OpenWorldRacingComponent:addListener()
 			pg.global.ui:open(UIConst.UI_ID_RANK_BASE, {
 				rankId = WorldRaceDungeonConst.Rank.rankId
 			})
+		end
+	end
+
+	if self.btnShopUButton then
+		function self.btnShopUButton.luaClick()
+			self:openShop()
 		end
 	end
 
@@ -173,6 +220,11 @@ function OpenWorldRacingComponent:refreshPage()
 		ClientTextUtils.setText(self.rankingButtonText, pg.getGameString(RANKING_TEXT_KEY))
 	end
 
+	if self.btnShopUButton then
+		self.btnShopUButton.gameObject:SetActiveEx(true)
+		ClientTextUtils.setText(self.shopButtonText, pg.getGameString(SHOP_TEXT_KEY))
+	end
+
 	self:setSelectedMode(self.selectedMode)
 	self:refreshRedDotState()
 end
@@ -187,9 +239,19 @@ function OpenWorldRacingComponent:refreshRedDotState()
 	pg.global.setPreViewRedDot(treePath, self.btnRewardUButton, function()
 		return ClientActivityUtils.getWorldRaceRewardRedDotStyle(self.eventId)
 	end)
+	pg.global.setPreViewRedDot(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_MODE_NEW, self.eventId, WorldRaceDungeonConst.MODE.SINGLE), self.btnSingleUButton, function()
+		return ClientActivityUtils.getWorldRaceTrackNewRedDotStyle(self.eventId, WorldRaceDungeonConst.MODE.SINGLE)
+	end)
+	pg.global.setPreViewRedDot(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_MODE_NEW, self.eventId, WorldRaceDungeonConst.MODE.MULTI), self.btnMultipleUButton, function()
+		return ClientActivityUtils.getWorldRaceTrackNewRedDotStyle(self.eventId, WorldRaceDungeonConst.MODE.MULTI)
+	end)
 end
 
 function OpenWorldRacingComponent:isSelectedModeOpen()
+	if ActivityUtils.getForceOprActivityOpen(self.eventId) == true then
+		return true
+	end
+
 	if self.selectedMode ~= WorldRaceDungeonConst.MODE.MULTI then
 		return true
 	end
@@ -283,16 +345,8 @@ function OpenWorldRacingComponent:setSelectedMode(mode)
 		return
 	end
 
-	local backgroundField = mode == WorldRaceDungeonConst.MODE.MULTI and "multiIconResId" or "singleIconResId"
-	local backgroundUrl = self.activityConfig and self.activityConfig[backgroundField]
+	self.rootUComponent:TryChangePage("State", mode == WorldRaceDungeonConst.MODE.MULTI and 1 or 0)
 
-	if not backgroundUrl or backgroundUrl == "" or backgroundUrl == 0 then
-		logger:error("setSelectedMode: event_world_racing_data[%s].%s is missing or empty, eventId=%s", tostring(self.eventPhase), backgroundField, tostring(self.eventId))
-
-		return
-	end
-
-	self.backgroundUImage.url = backgroundUrl
 	self.selectedMode = mode
 
 	if self.btnSingleUButton then
@@ -304,7 +358,7 @@ function OpenWorldRacingComponent:setSelectedMode(mode)
 	end
 
 	if self.btnJumpUButton then
-		self.btnJumpUButton.gameObject:SetActiveEx(mode == WorldRaceDungeonConst.MODE.MULTI)
+		self.btnJumpUButton.gameObject:SetActiveEx(true)
 	end
 
 	if self.btnRankingUButton then
@@ -324,6 +378,26 @@ function OpenWorldRacingComponent:refreshRewardList()
 	local awardId = self.selectedMode == WorldRaceDungeonConst.MODE.MULTI and self.activityConfig.multiAwardId or self.activityConfig.singleAwardId
 
 	self.rewardListUList:SetList(awardId and LuaUIUtils.getRewardItemByDropId(awardId) or {})
+end
+
+function OpenWorldRacingComponent:openShop()
+	if LuaUIUtils.checkFuncTemporaryDisable(UIConst.UI_ID_SHOP_MAIN) then
+		return
+	end
+
+	local shopId = self.activityConfig and self.activityConfig.shopID
+
+	if not shopId or shopId == 0 or not ShopClassifyData[shopId] then
+		logger:error("openShop: table=event_world_racing_data, phase=%s, field=shopID, shop_classify_data[%s] not found", tostring(self.eventPhase), tostring(shopId))
+
+		return
+	end
+
+	pg.global.ui:open(UIConst.UI_ID_SHOP_MAIN, {
+		shopTags = {
+			shopId
+		}
+	})
 end
 
 function OpenWorldRacingComponent:openTrackPanel()

@@ -140,10 +140,6 @@ function CashShopCtrl:checkOpenExtra(info)
 		return false
 	end
 
-	if info and info.groupId and not ClientCashShopUtils.isShopTabGroupEnabled(info.groupId) then
-		return false
-	end
-
 	return true
 end
 
@@ -422,10 +418,9 @@ function CashShopCtrl:_refreshFirstTabList(preferredTabId)
 end
 
 function CashShopCtrl:navigateTo(tabId, groupId, commodityId)
-	if tabId or groupId then
+	if tabId then
 		local canOpen, tipText = self:checkOpenExtra({
-			tabId = tabId,
-			groupId = groupId
+			tabId = tabId
 		})
 
 		if not canOpen then
@@ -1740,12 +1735,6 @@ function CashShopCtrl:onCommonSwitchStateChanged()
 		return
 	end
 
-	local currentGroupId = self.model:getCurrentGroupId()
-
-	if currentGroupId and not ClientCashShopUtils.isShopTabGroupEnabled(currentGroupId) then
-		self:_closeSecondaryPopups()
-	end
-
 	self:_refreshMoneyList()
 
 	local currentTabId = self.model:getCurrentTabId()
@@ -1777,9 +1766,7 @@ function CashShopCtrl:onCommonSwitchStateChanged()
 			self.view.btnSearch.gameObject:SetActiveEx(showSearch)
 		end
 
-		if self.curComponent and self.curComponent.refreshGroupTabs then
-			self.curComponent:refreshGroupTabs()
-		elseif self.curComponent and self.curComponent.refreshPage then
+		if self.curComponent and self.curComponent.refreshPage then
 			self.curComponent:refreshPage()
 		end
 	end

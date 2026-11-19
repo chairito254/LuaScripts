@@ -273,6 +273,10 @@ function TimeSwitchCtrl:loopShowAnim(changeList, index)
 	local speed = SysConfigData.timeSwitchAnimRate and SysConfigData.timeSwitchAnimRate[#changeList] or 1
 
 	UIUtils.PlayAnimation(self.view.animTimeChange, changeList[index], function()
+		if not self.view or self:checkUIClosing() then
+			return
+		end
+
 		index = index + 1
 
 		self:loopShowAnim(changeList, index)

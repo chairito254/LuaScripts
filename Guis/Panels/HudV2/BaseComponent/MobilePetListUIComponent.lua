@@ -2,6 +2,8 @@
 
 local PetListUIComponent = require("Guis.Panels.HudV2.BaseComponent.PetListUIComponent")
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Utils = require("Common.Utils.Utils")
 local MobilePetListUIComponent = Class.LightClass("MobilePetListUIComponent", PetListUIComponent)
@@ -14,6 +16,9 @@ function MobilePetListUIComponent:findObjects()
 end
 
 function MobilePetListUIComponent:initView()
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
+		group = HudDistanceConst.GROUPS[3]
+	})
 	self.registerNonAoiEvent = false
 
 	PetListUIComponent.initView(self)
@@ -139,16 +144,12 @@ function MobilePetListUIComponent:setQuickSwitchPetTeamList()
 	end
 
 	function self.quickSwitchPetTeamUList.luaClick(button, data)
-		self.curQuickSwitchSelectIndex = data.index - 1
-
-		self.quickSwitchPetTeamUList:SelectItem(data.index)
-		self.quickSwitchPetTeamUList:GoToIndex(data.index)
-		self:onTriggerCloseQuickSwitchPanel(true)
+		self:onTriggerCloseQuickSwitchPanel(true, data.index)
 	end
 end
 
-function MobilePetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect)
-	PetListUIComponent.onTriggerCloseQuickSwitchPanel(self, isSelect)
+function MobilePetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect, formationIndex)
+	PetListUIComponent.onTriggerCloseQuickSwitchPanel(self, isSelect, formationIndex)
 
 	self.mobileQuickSelectPanelOpened = false
 

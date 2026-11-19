@@ -235,9 +235,17 @@ function ClientPhotoComponent:requestPhotoSaveTask(task, automatic)
 				end
 
 				if result ~= NoticeDef.SUCCESS then
-					self:finishPhotoSaveTask(task, false, failureReason or "photo_upload_limit")
+					failureReason = failureReason or "photo_upload_limit"
 
-					return
+					if not task.saveToLocal or failureReason ~= "photo_upload_limit" then
+						self:finishPhotoSaveTask(task, false, failureReason)
+
+						return
+					end
+
+					task.saveToCloud = false
+					task.cloudSaveFailureReason = failureReason
+					params.CheckType = Const.PhotoCheckScene.Share
 				end
 
 				submitAudit()

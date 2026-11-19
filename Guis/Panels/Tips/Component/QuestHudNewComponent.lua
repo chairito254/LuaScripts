@@ -719,18 +719,7 @@ function QuestHudNewComponent:clickSwitchPageBtn(pageType)
 		self:startTimer(function()
 			self.clickSwitchCd = false
 		end, 0.5)
-
-		self.clickSwitchPage = true
-		self.showTab = pageType
-
-		self:onRefreshTracingTabPage()
-		self:refreshAIIsInTipState(false)
-
-		if self.rootUComponent then
-			self.rootUComponent:TryChangePage("tips", 0)
-		end
-
-		pg.game.quest:removeAllQuestPathfinding()
+		self:switchQuestPageType(pageType)
 	end
 end
 
@@ -2025,7 +2014,7 @@ function QuestHudNewComponent:setSpecialTitleName(titleBtn, questId, data)
 		if not questId or questId == 0 then
 			name = QuestUtils.getEmptyTracingTitle(QuestConst.QUEST_HUD_PAGE_TYPE.GROW)
 		else
-			name = QuestUtils.getCurChapterPromoteHudTitle()
+			name = QuestUtils.getCurChapterPromoteHudTitle(QuestUtils.getChapterIdByRequestQuest(questId))
 		end
 	end
 
@@ -4016,7 +4005,7 @@ function QuestHudNewComponent:setGrowTrackHintSecondQuest(hintCom, objcvData, qu
 
 		text = self:getGrowSecondQuestText(questId, questConfig, canGet, hasGet, isSwitchPageQuest)
 
-		if not QuestUtils.isPromotionQuest(questId) then
+		if not QuestUtils.getChapterIdByRequestQuest(questId) and not QuestUtils.isPromotionQuest(questId) then
 			local treePath = string.format(RedDotConst.RedDotPath.SPECIAL_TRAIN_TAB_TREE_ITEM, secondQuestData.taskId or 0)
 
 			self.trackSpecialCanGetRewardTreePath = treePath
@@ -4076,7 +4065,7 @@ function QuestHudNewComponent:onGrowSecondQuestClick(questId, secondQuestData, c
 
 	self.isHaveCanGetReward = pg.global.ui.SpecialTrainNew.model:getCanGetRewardSpecialTrainQuestIds(questId)
 
-	if QuestUtils.isPromotionQuest(questId) then
+	if QuestUtils.getChapterIdByRequestQuest(questId) or QuestUtils.isPromotionQuest(questId) then
 		self:openSpecialTrain()
 	elseif canGet and not hasGet then
 		local questList = pg.global.ui.SpecialTrainNew.model:getSpecialTrainGetRewardList(secondQuestData.taskId)
@@ -4109,7 +4098,9 @@ function QuestHudNewComponent:onGrowSecondQuestClick(questId, secondQuestData, c
 end
 
 function QuestHudNewComponent:getGrowSecondQuestText(questId, questConfig, canGet, hasGet, isSwitchPageQuest)
-	if QuestUtils.isPromotionQuest(questId) then
+	if QuestUtils.getChapterIdByRequestQuest(questId) then
+		return pg.getGameString("SPECIAL_TRAIN_PROMOTE_LOCKED_GOPOS")
+	elseif QuestUtils.isPromotionQuest(questId) then
 		local title, content, hint = QuestUtils.getSpecialTrainHudInfo(QuestConst.SPECIAL_QUEST_HUD_STATE.CHAPTER_ADVANCE, questId)
 
 		return hint
@@ -4440,15 +4431,17 @@ function QuestHudNewComponent:onRefreshUntracingQuestItem(objcvBtn, objcvIndex, 
 	local hintCom = self:getTrackQuestHintComs(self.untraceBtnUButton)
 
 	if objcvData.isFined then
+		local rootAnim = self:getTrackQuestObjcvItemComs(objcvBtn).rootAnimation
+
 		objcvBtn:TryChangePage("QuestType", 0)
 		objcvBtn:TryChangePage("QuestState", 0)
-		UIUtils.PlayAnimations(hintCom.rootAnimation, {
+		UIUtils.PlayAnimations(rootAnim, {
 			"VX_Node_QuestHUD_Text_In_Reset_2",
 			"VX_Node_QuestHUD_Text_Out2"
 		})
 
 		local refreshTimerId = self:startTimer(function()
-			UIUtils.PlayAnimation(hintCom.rootAnimation, "VX_Node_QuestHUD_Text_In_Reset_2")
+			UIUtils.PlayAnimation(rootAnim, "VX_Node_QuestHUD_Text_In_Reset_2")
 			self:removeQuestObjective(self.untracingQuestList, self.curUntracingObjectives, objcvData)
 		end, questObjcvFinedTimeSpan, false)
 	end
@@ -4719,7 +4712,16 @@ function QuestHudNewComponent:switchQuestPageType(pageType)
 	local flagQuest = self.visibleMap.visible and self.visibleMap.questVisible
 
 	if flagQuest then
-		self:clickSwitchPageBtn(pageType)
+		self.clickSwitchPage = true
+
+		self:onRefreshTracingTabPage()
+		self:refreshAIIsInTipState(false)
+
+		if self.rootUComponent then
+			self.rootUComponent:TryChangePage("tips", 0)
+		end
+
+		pg.game.quest:removeAllQuestPathfinding()
 	else
 		self.firstShowUpdate = true
 	end

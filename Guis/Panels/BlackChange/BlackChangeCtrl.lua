@@ -36,12 +36,13 @@ function BlackChangeCtrl:blackChangeIn(inTime)
 		return
 	end
 
+	DoTweenAnimMgr.Kill(self.view.blackImage.gameObject, LuaUIUtils.TweenId(ID_FADE_OUT), false)
+
+	self.showingBlack = true
+
 	if self.view.blackImage.renderOpacity == 1 then
 		return
 	end
-
-	self.showingBlack = true
-	self.view.blackImage.renderOpacity = 0
 
 	local changeTime = inTime or 0.3
 

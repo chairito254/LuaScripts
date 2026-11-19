@@ -21,6 +21,7 @@ local AbilityConst = require("Common.Const.AbilityConst")
 local AttributeConst = require("Common.Const.AttributeConst")
 local PetAttributeCalcUtils = require("Common.Utils.PetAttributeCalcUtils")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
+local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 
 local function hasSearchText(text)
 	return not string.isNilOrEmpty(text)
@@ -476,6 +477,9 @@ function PetShareComponent:selectPet(button, data)
 	local selectTransmogScheme = PetTransmogUtils.getSelectedScheme(petInfo)
 
 	selectTransmogScheme = selectTransmogScheme and (selectTransmogScheme.getRawTable and selectTransmogScheme:getRawTable() or selectTransmogScheme)
+
+	local appearanceData = PhotographyStudioUtils.serializePetJewelryInfo(pg.me.petJewelryInfos and pg.me.petJewelryInfos[data.id], data.id)
+
 	self.selectedPetData = {
 		id = data.id,
 		name = petInfo.customName and petInfo.customName ~= "" and petInfo.customName or PetData[data.templateId].name,
@@ -488,6 +492,7 @@ function PetShareComponent:selectPet(button, data)
 		cp = data.cp,
 		gender = data.gender,
 		level = data.level,
+		fetter = petInfo.fetter,
 		isShiny = data.isShiny,
 		shinyStyle = data.shinyStyle,
 		shinyEffectReplace = petInfo.shinyEffectReplace,
@@ -515,7 +520,8 @@ function PetShareComponent:selectPet(button, data)
 		time = data.time,
 		bookNum = data.bookNum,
 		resonanceInfo = Utils.deepCopyTable(petInfo.resonanceInfo),
-		selectTransmogScheme = selectTransmogScheme
+		selectTransmogScheme = selectTransmogScheme,
+		appearanceData = appearanceData
 	}
 	self.encodedPetData = json.encode(self.selectedPetData)
 	self.inputStr = compress(self.encodedPetData)

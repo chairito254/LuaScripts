@@ -55,6 +55,9 @@ FriendTabComponent.messages = {
 	[MessageName.UPDATE_FRIEND_CUSTOM_INFO] = {
 		"refreshFriendList"
 	},
+	[MessageName.CHAT_TIP_PLAYER_INFO_UPDATE] = {
+		"refreshGroupChatList"
+	},
 	[MessageName.DISCORD_FRIENDS_REFRESH] = {
 		"refreshDiscordFriends"
 	},
@@ -557,6 +560,7 @@ function FriendTabComponent:addListener()
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 		local txtLeaveUSDFText = objectReference:GetRefValue("txtLeaveUSDFText")
 		local textInformationUSDFText = objectReference:GetRefValue("textInformationUSDFText")
+		local noDisturbingUWidget = objectReference:GetRefValue("noDisturbingUWidget")
 		local groupName = data.chatGroupName
 		local _h = FriendTabComponent._platformHooks
 
@@ -570,6 +574,10 @@ function FriendTabComponent:addListener()
 		lastMessageText = ClientTextUtils.removeRichText(lastMessageText)
 
 		ClientTextUtils.setText(textInformationUSDFText, lastMessageText)
+
+		local isNoDisturbing = pg.game.chat:checkChannelSettingStateById(data.groupId, pg.game.chat.settingType.Mute)
+
+		noDisturbingUWidget.gameObject:SetActiveEx(isNoDisturbing)
 
 		if data.markForRemove then
 			if data.notExist then
@@ -597,7 +605,7 @@ function FriendTabComponent:addListener()
 				local listOtherUList = popupObjRef:GetRefValue("listOtherUList")
 
 				function listOtherUList.luaRenderItem(popupBtn, popupIndex, popupData)
-					self:renderOtherSettingItem(popupBtn, popupIndex, popupData, data.groupId, btnSettingUButton)
+					self:renderOtherSettingItem(popupBtn, popupIndex, popupData, data.groupId, btnSettingUButton, noDisturbingUWidget)
 				end
 
 				listOtherUList:SetList(extensionFuncList)
@@ -695,7 +703,7 @@ function FriendTabComponent:resetAddFriendSearchState()
 	end
 end
 
-function FriendTabComponent:renderOtherSettingItem(button, index, data, groupId, btnSettingUButton)
+function FriendTabComponent:renderOtherSettingItem(button, index, data, groupId, btnSettingUButton, noDisturbingUWidget)
 	if data.tIndex == 0 then
 		local objectReference = button:GetComponent("ObjectReference")
 		local textTitleUSDFText = objectReference:GetRefValue("textTitleUSDFText")
@@ -721,12 +729,14 @@ function FriendTabComponent:renderOtherSettingItem(button, index, data, groupId,
 		if data.func and self.ctrl.model[data.func] then
 			function button1UButton.luaClick()
 				self.ctrl.model[data.func](self.ctrl.model, groupId, false, data.settingType)
+				self:refreshGroupNoDisturbingState(noDisturbingUWidget, groupId)
 
 				button2UButton.isSelected = false
 			end
 
 			function button2UButton.luaClick()
 				self.ctrl.model[data.func](self.ctrl.model, groupId, true, data.settingType)
+				self:refreshGroupNoDisturbingState(noDisturbingUWidget, groupId)
 
 				button1UButton.isSelected = false
 			end
@@ -746,28 +756,48 @@ function FriendTabComponent:renderOtherSettingItem(button, index, data, groupId,
 	end
 end
 
+function FriendTabComponent:refreshGroupNoDisturbingState(noDisturbingUWidget, groupId)
+	local isNoDisturbing = pg.game.chat:checkChannelSettingStateById(groupId, pg.game.chat.settingType.Mute)
+
+	noDisturbingUWidget.gameObject:SetActiveEx(isNoDisturbing)
+end
+
 function FriendTabComponent:getGroupChatLastMessageText(messageInfo)
 	if messageInfo == nil then
 		return ""
 	end
 
-	if messageInfo.subType == pg.game.chat.subMessageType.Text or messageInfo.subType == pg.game.chat.subMessageType.Audio or messageInfo.subType == pg.game.chat.subMessageType.FriendCard or messageInfo.subType == pg.game.chat.subMessageType.Picture then
-		if messageInfo.subType == pg.game.chat.subMessageType.Audio then
-			return pg.game.chat:getAudioMessageText(messageInfo)
-		elseif messageInfo.extraInfo then
-			return pg.game.chat:getTextContentFromExtraInfo(messageInfo.extraInfo) or messageInfo.textContent or ""
-		end
+	local senderPrefix = ""
+	local messageType = pg.game.chat.messageType
+	local isPlayerMessage = messageInfo.tIndex == messageType.OtherPlayer or messageInfo.tIndex == messageType.SelfPlayer
 
-		return messageInfo.textContent or ""
-	elseif messageInfo.subType == pg.game.chat.subMessageType.Emoji then
-		return pg.getGameString("CHAT_BUBBLE_EMOJI")
-	elseif messageInfo.subType == pg.game.chat.subMessageType.DungeonInvite then
-		return pg.getGameString("TEAM_INVITE")
-	elseif messageInfo.subType == pg.game.chat.subMessageType.PhotographyStudioInvite then
-		return pg.getGameString("PHOTO_STUDIO_CHAT_INVITE_MESSAGE")
+	if isPlayerMessage then
+		local playerInfo = pg.game.chat:getPlayerInfo(messageInfo.playerId)
+
+		if playerInfo and playerInfo.playerName then
+			senderPrefix = playerInfo.playerName .. ": "
+		end
 	end
 
-	return messageInfo.textContent or ""
+	if messageInfo.subType == pg.game.chat.subMessageType.Text or messageInfo.subType == pg.game.chat.subMessageType.Audio or messageInfo.subType == pg.game.chat.subMessageType.FriendCard or messageInfo.subType == pg.game.chat.subMessageType.Picture then
+		if messageInfo.subType == pg.game.chat.subMessageType.Audio then
+			return senderPrefix .. (pg.game.chat:getAudioMessageText(messageInfo) or "")
+		elseif messageInfo.extraInfo then
+			local extraText = pg.game.chat:getTextContentFromExtraInfo(messageInfo.extraInfo)
+
+			return senderPrefix .. (extraText or messageInfo.textContent or "")
+		end
+
+		return senderPrefix .. (messageInfo.textContent or "")
+	elseif messageInfo.subType == pg.game.chat.subMessageType.Emoji then
+		return senderPrefix .. pg.getGameString("CHAT_BUBBLE_EMOJI")
+	elseif messageInfo.subType == pg.game.chat.subMessageType.DungeonInvite then
+		return senderPrefix .. pg.getGameString("TEAM_INVITE")
+	elseif messageInfo.subType == pg.game.chat.subMessageType.PhotographyStudioInvite then
+		return senderPrefix .. pg.getGameString("PHOTO_STUDIO_CHAT_INVITE_MESSAGE")
+	end
+
+	return senderPrefix .. (messageInfo.textContent or "")
 end
 
 function FriendTabComponent:renderFriendItem(button, index, data)

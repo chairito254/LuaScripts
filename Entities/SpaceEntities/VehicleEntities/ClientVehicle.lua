@@ -30,6 +30,7 @@ local RouteController = require("GameApp.Controller.RouteController")
 local DandelionController = require("GameApp.Controller.DandelionController")
 local SpecialVehicleRideController = require("GameApp.Controller.SpecialVehicleRideController")
 local SpecialVehicleRideConst = require("Common.Const.SpecialVehicleRideConst")
+local ECSConst = require("Common.Const.ECSConst")
 local SpecialVehicleMoveSound = require("Entities.SpaceEntities.VehicleEntities.SpecialVehicleMoveSound")
 local TimerManager = require("Core.Timer.TimerManager")
 local Vector3 = Vector3
@@ -520,6 +521,10 @@ function ClientVehicle:getInteractionListData()
 end
 
 function ClientVehicle:destroyEntity(reason, delay)
+	if reason == ECSConst.ECS_DESTROY_REASON.Impulse and not self.isMainAuthority then
+		return
+	end
+
 	self:setVisible(ClientConst.MODEL_VISIBLE_KEY.DESTROYING, true, false)
 	pg.me:reliableServerSpaceMsg("RPC_CS_DestroyVehicleByEcs", {
 		self.actorId,

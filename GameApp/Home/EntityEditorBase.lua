@@ -110,6 +110,7 @@ function EntityEditorBase:setBuildAttachManager(buildAttachManager)
 end
 
 function EntityEditorBase:clear()
+	table.clear(self.editState)
 	self:exitBuildMode()
 end
 

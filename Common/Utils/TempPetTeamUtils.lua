@@ -133,8 +133,28 @@ function TempPetTeamUtils.conditionCatchRogue(player)
 	end
 end
 
-function TempPetTeamUtils.conditionRobEgg(player)
-	if player.space and player.space.needChangePetLevel and player.space:needChangePetLevel() then
+function TempPetTeamUtils.conditionRobEggPve(player)
+	if not player then
+		return
+	end
+
+	local space = player.space
+
+	if space and space:isRobEgg() and not space.isPvp and space.needChangePetLevel and space:needChangePetLevel() then
+		return player:getCurPetFormation(), {
+			forceLevel = SysConfigData.GrabEggPVEAverageLevel or 60
+		}
+	end
+end
+
+function TempPetTeamUtils.conditionRobEggPvp(player)
+	if not player then
+		return
+	end
+
+	local space = player.space
+
+	if space and space:isRobEgg() and space.isPvp and space.needChangePetLevel and space:needChangePetLevel() then
 		return player:getCurPetFormation(), {
 			groupAllId = 2,
 			forceLevel = SysConfigData.GrabeEggMultiPullLevel or 60,
@@ -166,7 +186,8 @@ TempPetTeamUtils.ConditionMap = {
 	[Const.PET_TEAM_TYPE_TMP_UNFAIR_PVP] = TempPetTeamUtils.conditionUnfairPvp,
 	[Const.PET_TEAM_TYPE_TMP_BOSS_CHALLENGE] = TempPetTeamUtils.conditionBossChallenge,
 	[Const.PET_TEAM_TYPE_TMP_CATCH_ROGUE] = TempPetTeamUtils.conditionCatchRogue,
-	[Const.PET_TEAM_TYPE_TMP_ROBEGG] = TempPetTeamUtils.conditionRobEgg,
+	[Const.PET_TEAM_TYPE_TMP_ROBEGG] = TempPetTeamUtils.conditionRobEggPvp,
+	[Const.PET_TEAM_TYPE_TMP_ROBEGG_PVE] = TempPetTeamUtils.conditionRobEggPve,
 	[Const.PET_TEM_TYPE_TMP_BOT_BOSSRUSH] = TempPetTeamUtils.conditionBossRush,
 	[Const.PET_TEM_TYPE_TMP_BOT_NPCDUEL] = TempPetTeamUtils.conditionNpcDuel
 }
@@ -177,6 +198,7 @@ TempPetTeamUtils.ResolvePriority = {
 	Const.PET_TEAM_TYPE_TMP_BOSS_CHALLENGE,
 	Const.PET_TEAM_TYPE_TMP_CATCH_ROGUE,
 	Const.PET_TEAM_TYPE_TMP_ROBEGG,
+	Const.PET_TEAM_TYPE_TMP_ROBEGG_PVE,
 	Const.PET_TEM_TYPE_TMP_BOT_BOSSRUSH,
 	Const.PET_TEM_TYPE_TMP_BOT_NPCDUEL
 }
@@ -624,12 +646,28 @@ function TempPetTeamUtils.buildPvpTemplateTeam(player, idList, extraParams)
 	end
 end
 
+function TempPetTeamUtils.buildRobEggPve(player, idList, extraParams)
+	for _, petId in ipairs(idList or EMPTY_TABLE) do
+		local tempPetId = player:addTempPetByPetId(petId)
+
+		if tempPetId ~= nil then
+			local tempPet = player.tempPets[tempPetId]
+
+			tempPet.level = extraParams.forceLevel
+
+			tempPet.basePropertyList:onModifyProperty()
+			player.tempFormation:insert(#player.tempFormation + 1, tempPetId)
+		end
+	end
+end
+
 TempPetTeamUtils.BuildTeamMap = {
 	[Const.PET_TEAM_TYPE_TMP_PLAYER_DUEL] = TempPetTeamUtils.buildPvpTemplateTeam,
 	[Const.PET_TEAM_TYPE_TMP_FAIR_PVP] = TempPetTeamUtils.buildFairPvp,
 	[Const.PET_TEAM_TYPE_TMP_UNFAIR_PVP] = TempPetTeamUtils.buildUnfairPvp,
 	[Const.PET_TEAM_TYPE_TMP_BOSS_CHALLENGE] = TempPetTeamUtils.buildBossChallenge,
 	[Const.PET_TEAM_TYPE_TMP_ROBEGG] = TempPetTeamUtils.buildPvpTemplateTeam,
+	[Const.PET_TEAM_TYPE_TMP_ROBEGG_PVE] = TempPetTeamUtils.buildRobEggPve,
 	[Const.PET_TEM_TYPE_TMP_BOT_BOSSRUSH] = TempPetTeamUtils.buildBossRushTemplateTeam,
 	[Const.PET_TEM_TYPE_TMP_BOT_NPCDUEL] = TempPetTeamUtils.buildPvpTemplateTeam
 }

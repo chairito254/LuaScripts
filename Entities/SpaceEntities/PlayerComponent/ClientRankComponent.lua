@@ -3,19 +3,35 @@
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local Class = require("Core.Framework.Class")
 local RankUtils = require("Utils.RankUtils")
+local CommonSwitch = require("Common.CommonSwitch")
 local ClientRankComponent = Class.Component("ClientRankComponent")
+
+local function callRankService(self, methodName, args, callback, options)
+	if not CommonSwitch.GLOBAL_RANK then
+		if callback then
+			callback({
+				status = false,
+				errmsg = "global_rank_disabled"
+			}, nil)
+		end
+
+		return false
+	end
+
+	return self:callService("RankService", methodName, args, callback, options)
+end
 
 function ClientRankComponent:getRankSetTimeMetaBatch(rankIds, callback)
 	if rankIds == nil or #rankIds > 10 then
 		self:_rankSetTimeMetaBatchCallback(callback, {
-			errmsg = "rankIds must be a list of at most 10 rank ids",
-			status = false
+			status = false,
+			errmsg = "rankIds must be a list of at most 10 rank ids"
 		}, nil)
 
 		return
 	end
 
-	self:callService("RankService", "getRankSetTimeMetaBatch", {
+	callRankService(self, "getRankSetTimeMetaBatch", {
 		rankIds
 	}, CallbackHandler(self, "_rankSetTimeMetaBatchCallback", callback), {
 		hint = "rank_set_time_meta_batch"
@@ -29,7 +45,7 @@ function ClientRankComponent:_rankSetTimeMetaBatchCallback(callback, retStatus, 
 end
 
 function ClientRankComponent:getRankTabMapping(rankId, tab1, tab2, callback)
-	self:callService("RankService", "getRankTabMapping", {
+	callRankService(self, "getRankTabMapping", {
 		rankId,
 		tab1,
 		tab2,
@@ -40,7 +56,7 @@ function ClientRankComponent:getRankTabMapping(rankId, tab1, tab2, callback)
 end
 
 function ClientRankComponent:getRankTabMappingList(callback)
-	self:callService("RankService", "getRankTabMappingList", {
+	callRankService(self, "getRankTabMappingList", {
 		RankUtils.getRankClusterId()
 	}, CallbackHandler(self, "_rankTabMappingCallback", callback), {
 		hint = "rank_tab_mapping_list"
@@ -54,7 +70,7 @@ function ClientRankComponent:_rankTabMappingCallback(callback, retStatus, respon
 end
 
 function ClientRankComponent:queryRankMembers(rankId, memberIds, callback)
-	self:callService("RankService", "queryRankMembers", {
+	callRankService(self, "queryRankMembers", {
 		rankId,
 		memberIds
 	}, CallbackHandler(self, "_rankMembersCallback", callback), {
@@ -66,15 +82,15 @@ function ClientRankComponent:queryRankMemberExtraInfo(rankId, memberIds, callbac
 	if memberIds == nil or #memberIds ~= 1 then
 		if callback then
 			callback({
-				errmsg = "memberIds must contain exactly one member id",
-				status = false
+				status = false,
+				errmsg = "memberIds must contain exactly one member id"
 			}, nil)
 		end
 
 		return
 	end
 
-	self:callService("RankService", "queryRankMemberExtraInfo", {
+	callRankService(self, "queryRankMemberExtraInfo", {
 		rankId,
 		memberIds
 	}, CallbackHandler(self, "_rankMemberExtraInfoCallback", callback), {
@@ -95,7 +111,7 @@ function ClientRankComponent:_rankMembersCallback(callback, retStatus, response)
 end
 
 function ClientRankComponent:rangeRankMembers(rankId, low, high, callback)
-	self:callService("RankService", "rangeRankMembers", {
+	callRankService(self, "rangeRankMembers", {
 		rankId,
 		low,
 		high

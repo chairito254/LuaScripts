@@ -17,6 +17,7 @@ local AbilitySettingGlobalConstData = require("Data.ability_setting_global_const
 local SysConfigData = require("Data.sys_config_data")
 local element_buff_rev_data = require("Data.element_buff_rev_data")
 local NewbieBuffUIUtils = require("Utils.NewbieBuffUIUtils")
+local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 local BuffUIUtils = {}
 
 function BuffUIUtils.sortBuff(buffA, buffB)
@@ -317,6 +318,12 @@ function BuffUIUtils.renderBuffIcon(button, data)
 end
 
 function BuffUIUtils.setBuffInfo(button, data)
+	if HomeSeasonBuffUIUtils.isHomeSeasonBuffInfo(data) then
+		HomeSeasonBuffUIUtils.setBuffInfo(button, data)
+
+		return
+	end
+
 	if NewbieBuffUIUtils.isNewbieBuffInfo(data) then
 		NewbieBuffUIUtils.setBuffInfo(button, data)
 
@@ -836,7 +843,7 @@ function BuffUIUtils.checkForbidLayerChangeFx(buffId)
 end
 
 function BuffUIUtils.checkBuffDisappearHint(uiComp, buffData)
-	if NewbieBuffUIUtils.isNewbieBuffInfo(buffData) then
+	if HomeSeasonBuffUIUtils.isHomeSeasonBuffInfo(buffData) or NewbieBuffUIUtils.isNewbieBuffInfo(buffData) then
 		return false
 	end
 

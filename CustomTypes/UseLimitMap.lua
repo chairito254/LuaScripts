@@ -5,6 +5,7 @@ local class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
 local NoticeDef = require("Common.NoticeDef")
 local LimitData = require("Data.limit_data")
+local BADGE_TOTAL_LIMIT_ID = 36
 local UseLimitMap = class.LiteClass("UseLimitMap", CustomDict)
 
 function UseLimitMap:getInfo(key)
@@ -66,11 +67,11 @@ function UseLimitMap:getRemainCount(templateId)
 end
 
 function UseLimitMap:getRealRemainCount(templateId)
-	if templateId ~= 36 then
+	if templateId ~= BADGE_TOTAL_LIMIT_ID then
 		return 0
 	end
 
-	return self:getTotalCount(templateId) - self:getRealUsedCount(templateId)
+	return math.max(0, self:getTotalCount(templateId) - self:getRealUsedCount(templateId))
 end
 
 return UseLimitMap

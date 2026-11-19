@@ -53,6 +53,10 @@ function BoxListComponent:addListener()
 end
 
 function BoxListComponent:refreshBoxList()
+	if self.ctrl:shouldHoldRecycleRefresh() then
+		return
+	end
+
 	local boxSequence = self.model:getBoxSequenceInfo()
 
 	function self.boxList.luaRenderItem(button, index, data)
@@ -553,7 +557,7 @@ function BoxListComponent:switchBox(fromIndex, toIndex)
 	sequence[toIndex] = from
 	sequence[fromIndex] = to
 
-	pg.me:serverMsg("RPC_CS_PetBoxUpdateSequence", sequence:getRawTable())
+	pg.me:serverMsg("RPC_CS_PetBoxUpdateSequence", sequence:getRawTable(), 0, false)
 end
 
 function BoxListComponent:muteBoxButtons(mute)

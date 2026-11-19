@@ -7,6 +7,7 @@ local Time = require("Core.Common.Time")
 local NoticeDef = require("Common.NoticeDef")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local TriggerConst = require("Common.Const.TriggerConst")
+local ProduceBuff = require("Common.Homeland.HomelandProduceBuffUtils")
 local PetData = require("Data.pet_data")
 local ItemData = require("Data.item_data")
 local HomeFoodSlotList = class.LiteClass("HomeFoodSlotList", CustomList)
@@ -266,6 +267,10 @@ function HomeFoodSlotList:isWorking(home)
 	return home.foodSlotNextRefreshTs > 0
 end
 
+function HomeFoodSlotList:hasFood(home)
+	return self:isWorking(home) or ProduceBuff.getEnergyCostRatio(home) == 0
+end
+
 function HomeFoodSlotList:_calcFoodCostSpeed(home)
 	local speed = 0
 
@@ -276,6 +281,10 @@ function HomeFoodSlotList:_calcFoodCostSpeed(home)
 	end
 
 	return speed
+end
+
+function HomeFoodSlotList:_calcFoodConsumeSpeed(home)
+	return self:_calcFoodCostSpeed(home) * ProduceBuff.getEnergyCostRatio(home)
 end
 
 function HomeFoodSlotList:_consumeItem()
@@ -315,7 +324,7 @@ function HomeFoodSlotList:pauseWorking(home)
 end
 
 function HomeFoodSlotList:resumeWorking(home)
-	local speed = self:_calcFoodCostSpeed(home)
+	local speed = self:_calcFoodConsumeSpeed(home)
 
 	if speed > 0 then
 		if home.foodSlotNextRefreshTs == -1 then
@@ -336,6 +345,70 @@ function HomeFoodSlotList:resumeWorking(home)
 			end
 		end
 	end
+end
+
+function HomeFoodSlotList:refreshOfflineWorking(home, fromTs, segments)
+	local remainFood = self:getSettlingItemFoodNum()
+
+	if home.foodSlotNextRefreshTs > 0 then
+		remainFood = (home.foodSlotNextRefreshTs - fromTs) * home.foodSlotCurSpeed / 60
+	elseif home.foodSlotNextRefreshTs < 0 then
+		remainFood = home.foodSlotPauseSaveFood
+	end
+
+	while remainFood <= 0 and self:_consumeItem() do
+		remainFood = remainFood + self:getSettlingItemFoodNum()
+	end
+
+	local baseSpeed = self:_calcFoodCostSpeed(home)
+	local workingSeconds = 0
+
+	for _, segment in ipairs(segments) do
+		local duration = segment.endTs - fromTs
+		local speed = baseSpeed * segment.ratio
+
+		if segment.ratio == 0 then
+			workingSeconds = workingSeconds + duration
+		elseif speed > 0 then
+			local cost = duration * speed / 60
+			local unpaidCost = cost
+
+			while unpaidCost > 0 and remainFood > 0 do
+				local consumed = math.min(unpaidCost, remainFood)
+
+				unpaidCost = unpaidCost - consumed
+				remainFood = remainFood - consumed
+
+				if remainFood == 0 then
+					self:_consumeItem()
+
+					remainFood = self:getSettlingItemFoodNum()
+				end
+			end
+
+			workingSeconds = workingSeconds + (cost - unpaidCost) * 60 / speed
+		end
+
+		fromTs = segment.endTs
+	end
+
+	home.foodSlotCurSpeed = 0
+	home.foodSlotNextRefreshTs = 0
+	home.foodSlotPauseSaveFood = 0
+
+	if remainFood > 0 then
+		local speed = self:_calcFoodConsumeSpeed(home)
+
+		if speed > 0 then
+			home.foodSlotCurSpeed = speed
+			home.foodSlotNextRefreshTs = Time.secondCache + math.round(remainFood * 60 / speed)
+		else
+			home.foodSlotNextRefreshTs = -1
+			home.foodSlotPauseSaveFood = math.floor(remainFood)
+		end
+	end
+
+	return math.round(workingSeconds)
 end
 
 function HomeFoodSlotList:refreshWorking(home, offlineFromTs)
@@ -384,7 +457,7 @@ function HomeFoodSlotList:refreshWorking(home, offlineFromTs)
 
 		if home.foodSlotNextRefreshTs > 0 then
 			local curSpeed = home.foodSlotCurSpeed
-			local newSpeed = self:_calcFoodCostSpeed(home)
+			local newSpeed = self:_calcFoodConsumeSpeed(home)
 
 			if curSpeed ~= newSpeed then
 				if newSpeed > 0 then

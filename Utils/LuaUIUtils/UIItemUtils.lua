@@ -5,6 +5,7 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local SafeCallback = require("Core.Framework.SafeCallback")
 local ItemData = require("Data.item_data")
+local ImgConditionConvertData = require("Data.img_condition_convert_data")
 local CastItemData = require("Data.cast_item_data")
 local ItemEffectData = require("Data.item_effect_data")
 local ItemShowTypeData = require("Data.item_type_show_data")
@@ -202,9 +203,9 @@ end
 
 local function createContentReadyTracker(onReady)
 	return {
-		sealed = false,
 		pending = 0,
 		finished = false,
+		sealed = false,
 		onReady = onReady
 	}
 end
@@ -606,6 +607,29 @@ return function(LuaUIUtils)
 		end
 
 		return resolvedItemId
+	end
+
+	function LuaUIUtils.getConditionConvertedImage(picName)
+		if type(picName) ~= "string" or picName == "" then
+			return picName
+		end
+
+		local convertData = ImgConditionConvertData[picName]
+		local triggerMap = pg.me and pg.me.triggerMap
+
+		if not convertData or not triggerMap then
+			return picName
+		end
+
+		if convertData.condition1 and triggerMap:isCompleteOrMeetCondition(convertData.condition1) then
+			return convertData.targetPic1 or picName
+		end
+
+		if convertData.condition2 and triggerMap:isCompleteOrMeetCondition(convertData.condition2) then
+			return convertData.targetPic2 or picName
+		end
+
+		return picName
 	end
 
 	function LuaUIUtils.getDisplayItemId(itemId, skipConditionConvert)
@@ -2151,6 +2175,9 @@ return function(LuaUIUtils)
 		local textUWidget = objectReference:GetRefValue("textUWidget")
 		local countText = objectReference:GetRefValue("countText")
 
+		LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(countText, false)
+		ClientTextUtils.setText(countText, "")
+
 		itemId = itemId or param.id or param.itemId
 		propData = propData or LuaUIUtils.getItemClientInfoById(itemId, param.invId)
 
@@ -2165,7 +2192,9 @@ return function(LuaUIUtils)
 		LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(textUWidget, showNumber)
 
 		if showNumber then
-			ClientTextUtils.setText(countText, displayCount or propData.count)
+			local ownText = ClientTextUtils.getFormatText(pg.getGameString("ITEM_OWN_TXT"), tostring(displayCount or propData.count))
+
+			ClientTextUtils.setText(textUWidget, ownText)
 		end
 	end
 
@@ -2729,7 +2758,7 @@ return function(LuaUIUtils)
 
 		if showNumber then
 			ClientTextUtils.setText(textUBaseText, pg.getGameString("ROGUE_BUFF_OWN"))
-			ClientTextUtils.setText(countText, ClientTextUtils.concatWithColonByLanguage("", displayCount or propData.count))
+			ClientTextUtils.setText(countText, displayCount or propData.count)
 		end
 
 		local countItemConfig = ItemData[countItemId]
@@ -2746,16 +2775,16 @@ return function(LuaUIUtils)
 
 			local bagCount = ClientUtils.getItemCountById(countItemId, true)
 
-			ClientTextUtils.setText(countText, ClientTextUtils.concatWithColonByLanguage("", bagCount))
+			ClientTextUtils.setText(countText, bagCount)
 
 			local homeTitle = pg.getGameString("FILTER_HOMELAND")
 
 			if pg.me and pg.me.space and pg.me.space:isHomeland() and pg.me.space:isSelfHomeland(pg.me) then
 				local homeCount = ClientUtils.getHomelandItemCountById(countItemId)
 
-				ClientTextUtils.setText(subText, ClientTextUtils.concatWithColonByLanguage(homeTitle, homeCount))
+				ClientTextUtils.setText(subText, homeTitle .. homeCount)
 			else
-				ClientTextUtils.setText(subText, ClientTextUtils.concatWithColonByLanguage(homeTitle, "--"))
+				ClientTextUtils.setText(subText, homeTitle .. "--")
 			end
 		end
 
@@ -5246,8 +5275,8 @@ return function(LuaUIUtils)
 				pg.global.ui:close(UIConst.UI_ID_COMMON_PET_TIP)
 			else
 				pg.global.ui:open(UIConst.UI_ID_COMMON_PET_TIP, {
-					addSibling = 1,
 					checkTouchBegin = false,
+					addSibling = 1,
 					autoVer = true,
 					autoHor = true,
 					templateId = data.petId,

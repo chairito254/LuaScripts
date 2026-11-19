@@ -383,7 +383,7 @@ function CashShopRedDotUtils._getCategoryTypeKey(tabId)
 end
 
 function CashShopRedDotUtils._getCashShopRedDotStyle(tabId, groupId)
-	if not tabId or groupId and not ClientCashShopUtils.isShopTabGroupEnabled(groupId) then
+	if not tabId then
 		return RedDotConst.RedDotStyle.NONE
 	end
 
@@ -410,10 +410,6 @@ function CashShopRedDotUtils._getCashShopRECOMMENDRedDotStyle()
 end
 
 function CashShopRedDotUtils.getCashShopGIFTPACK_DAILY_RedDotStyle()
-	if not ClientCashShopUtils.isShopTabGroupEnabled(CashShopConst.GiftPackTabType.Fix) then
-		return false
-	end
-
 	for id, cfg in pairs(ShopmallCommodityData) do
 		local startTime = Utils.getConfigTimeOfArea(cfg, "startTime")
 		local endTime = Utils.getConfigTimeOfArea(cfg, "endTime")
@@ -470,7 +466,7 @@ end
 function CashShopRedDotUtils.isSeasonGiftPackAvailable(commodityId, commodityData)
 	local giftData = commodityData and ShopmallGiftData[commodityData.itemId]
 
-	if not commodityData or not giftData or giftData.limitType ~= 1 or commodityData.tabGroupId ~= CashShopConst.GiftPackTabType.Fix or not ClientCashShopUtils.isShopTabGroupEnabled(commodityData.tabGroupId) or commodityData.onSale ~= 1 or ClientCashShopUtils.isCommodityEnabled and not ClientCashShopUtils.isCommodityEnabled(commodityId) or ClientCashShopUtils.getCommodityLeftLimit(commodityId) <= 0 then
+	if not commodityData or not giftData or giftData.limitType ~= 1 or commodityData.tabGroupId ~= CashShopConst.GiftPackTabType.Fix or commodityData.onSale ~= 1 or ClientCashShopUtils.isCommodityEnabled and not ClientCashShopUtils.isCommodityEnabled(commodityId) or ClientCashShopUtils.getCommodityLeftLimit(commodityId) <= 0 then
 		return false
 	end
 
@@ -513,7 +509,7 @@ function CashShopRedDotUtils.getCashShopGIFTPACK_SEASON_RedDotStyle()
 end
 
 function CashShopRedDotUtils.isWeeklyGiftPackAvailable(commodityId, commodityData)
-	if not commodityData or commodityData.tabGroupId ~= CashShopConst.GiftPackTabType.Weekly or not ClientCashShopUtils.isShopTabGroupEnabled(commodityData.tabGroupId) or commodityData.onSale ~= 1 or ClientCashShopUtils.isCommodityEnabled and not ClientCashShopUtils.isCommodityEnabled(commodityId) or ClientCashShopUtils.getCommodityLeftLimit(commodityId) <= 0 then
+	if not commodityData or commodityData.tabGroupId ~= CashShopConst.GiftPackTabType.Weekly or commodityData.onSale ~= 1 or ClientCashShopUtils.isCommodityEnabled and not ClientCashShopUtils.isCommodityEnabled(commodityId) or ClientCashShopUtils.getCommodityLeftLimit(commodityId) <= 0 then
 		return false
 	end
 
@@ -647,10 +643,6 @@ function CashShopRedDotUtils.markGiftPackTabRead(tabId)
 end
 
 function CashShopRedDotUtils.isOptionalGiftPackAvailable()
-	if not ClientCashShopUtils.isShopTabGroupEnabled(CashShopConst.GiftPackTabType.Optional) then
-		return false
-	end
-
 	for id, cfg in pairs(ShopmallCommodityData) do
 		local isEnabled = cfg and cfg.tabGroupId == CashShopConst.GiftPackTabType.Optional and cfg.onSale == 1 and (not ClientCashShopUtils.isCommodityEnabled or ClientCashShopUtils.isCommodityEnabled(id))
 
@@ -679,39 +671,32 @@ function CashShopRedDotUtils.getCashShopGIFTPACK_OPTIONAL_RedDotStyle()
 end
 
 function CashShopRedDotUtils._getCashShopMONTHLYCARDRedDotStyle(groupId)
-	if groupId then
-		if not ClientCashShopUtils.isShopTabGroupEnabled(groupId) then
-			return RedDotConst.RedDotStyle.NONE
-		end
+	local function monthCardStyle()
+		return MonthCardUtils.hasStoredReward() and RedDotConst.RedDotStyle.REWARD or RedDotConst.RedDotStyle.NONE
+	end
 
+	local function battlePassStyle()
+		return false
+	end
+
+	if groupId then
 		local cfg = ShopmallTabGroupData[groupId]
 		local pageIdx = cfg and cfg.shopType and cfg.shopType - 1
 
 		if pageIdx == CashShopConst.CardShopType.MonthCard then
-			return MonthCardUtils.hasStoredReward() and RedDotConst.RedDotStyle.REWARD or RedDotConst.RedDotStyle.NONE
+			return monthCardStyle()
 		elseif pageIdx == CashShopConst.CardShopType.BattlePass then
-			return false
+			return battlePassStyle()
 		end
 
 		return RedDotConst.RedDotStyle.NONE
 	end
 
-	local style = RedDotConst.RedDotStyle.NONE
-	local maxPriority = 0
+	local mc, bp = monthCardStyle(), battlePassStyle()
+	local mcPri = RedDotConst.RedDotStylePriority[mc] or 0
+	local bpPri = RedDotConst.RedDotStylePriority[bp] or 0
 
-	for id, cfg in pairs(ShopmallTabGroupData) do
-		if cfg.tabId == CashShopConst.CategoryType.MONTHLYCARD and ClientCashShopUtils.isShopTabGroupEnabled(id) then
-			local groupStyle = CashShopRedDotUtils._getCashShopMONTHLYCARDRedDotStyle(id)
-			local priority = RedDotConst.RedDotStylePriority[groupStyle] or 0
-
-			if maxPriority < priority then
-				style = groupStyle
-				maxPriority = priority
-			end
-		end
-	end
-
-	return style
+	return bpPri <= mcPri and mc or bp
 end
 
 function CashShopRedDotUtils._getCashShopGIFTPACKRedDotStyle(groupId)
@@ -742,7 +727,7 @@ function CashShopRedDotUtils._getCashShopGIFTPACKRedDotStyle(groupId)
 end
 
 function CashShopRedDotUtils._getCashShopEXCHANGERedDotStyle(groupId)
-	if groupId and groupId ~= CashShopConst.ExchangeShopTabType.Random or not ClientCashShopUtils.isShopTabGroupEnabled(CashShopConst.ExchangeShopTabType.Random) then
+	if groupId and groupId ~= CashShopConst.ExchangeShopTabType.Random then
 		return RedDotConst.RedDotStyle.NONE
 	end
 

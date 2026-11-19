@@ -4,6 +4,7 @@ local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local lume = require("Core.Common.lume")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
+local ProduceBuff = require("Common.Homeland.HomelandProduceBuffUtils")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local HomelandConfigData = require("Data.homeland_config_data")
 local HomeWishingStarCollectionData = require("Data.home_wishing_star_collection_data")
@@ -137,8 +138,8 @@ HomeLandUtils.ORNAMENT_TRANSFORM_FIELDS = {
 }
 HomeLandUtils.HOME_VOUCHER_SECONDS_PER_DAY = 86400
 HomeLandUtils.HOME_VOUCHER_APPEARANCE_TYPE = {
-	FORM_QUALITY = 1,
-	SHINY = 2
+	SHINY = 2,
+	FORM_QUALITY = 1
 }
 HomeLandUtils.tempAllocateInfo = {}
 
@@ -3340,7 +3341,7 @@ function HomeLandUtils.isHomelandFurnitureDrawingUnlocked(player, itemId)
 	return unlockItemId == 0 or player.unlockedHomelandFurnitureMap[itemId] == true
 end
 
-function HomeLandUtils.calcHomeVoucherProgress(info, now)
+function HomeLandUtils.calcHomeVoucherProgress(info, now, space)
 	if not info then
 		return 0
 	end
@@ -3351,13 +3352,29 @@ function HomeLandUtils.calcHomeVoucherProgress(info, now)
 	local duration = math_max(0, now - lastSettleTs)
 
 	if lastSettleTs > 0 and info.active and duration > 0 and (info.produceRate or 0) > 0 and collectLimit > 0 and progress < collectLimit then
-		return math_min(collectLimit, progress + duration * info.produceRate)
+		if not space then
+			return math_min(collectLimit, progress + duration * info.produceRate)
+		end
+
+		local baseRate = info.produceRate / (info.buffRatio or 1)
+
+		while lastSettleTs < now and progress < collectLimit do
+			local nextChangeTs = ProduceBuff.getNextChangeTs(space, lastSettleTs)
+
+			assert(not nextChangeTs or lastSettleTs < nextChangeTs, "homeland produce buff boundary must advance")
+
+			local endTs = math_min(now, nextChangeTs or now)
+			local ratio = ProduceBuff.getWishingStarRatio(space, lastSettleTs)
+
+			progress = math_min(collectLimit, progress + (endTs - lastSettleTs) * baseRate * ratio)
+			lastSettleTs = endTs
+		end
 	end
 
 	return progress
 end
 
-function HomeLandUtils.calcHomeVoucherExpectedFullTs(info)
+function HomeLandUtils.calcHomeVoucherExpectedFullTs(info, space)
 	if not info then
 		return 0
 	end
@@ -3371,7 +3388,27 @@ function HomeLandUtils.calcHomeVoucherExpectedFullTs(info)
 		return 0
 	end
 
-	return lastSettleTs + math_ceil((collectLimit - progress) / produceRate)
+	if not space then
+		return lastSettleTs + math_ceil((collectLimit - progress) / produceRate)
+	end
+
+	local baseRate = produceRate / (info.buffRatio or 1)
+	local remaining = collectLimit - progress
+
+	while remaining > 0 do
+		local ratio = ProduceBuff.getWishingStarRatio(space, lastSettleTs)
+		local rate = baseRate * ratio
+		local nextChangeTs = ProduceBuff.getNextChangeTs(space, lastSettleTs)
+
+		assert(not nextChangeTs or lastSettleTs < nextChangeTs, "homeland produce buff boundary must advance")
+
+		if not nextChangeTs or remaining <= (nextChangeTs - lastSettleTs) * rate then
+			return lastSettleTs + math_ceil(remaining / rate)
+		end
+
+		remaining = remaining - (nextChangeTs - lastSettleTs) * rate
+		lastSettleTs = nextChangeTs
+	end
 end
 
 function HomeLandUtils.isHomeVoucherFull(info)
@@ -3599,6 +3636,26 @@ end
 
 function HomeLandUtils.isHomeVoucherCollectorOrnament(ornamentInfo)
 	return ornamentInfo ~= nil and HomeLandUtils.isHomeVoucherCollectorTemplate(ornamentInfo.homeId) and ornamentInfo.areaId == Const.HOMELAND_AREA_TYPE.BUILD
+end
+
+function HomeLandUtils.isComposeSetCollected(furnitureIds, countGetter)
+	if not furnitureIds or #furnitureIds == 0 then
+		return false
+	end
+
+	local requirements = {}
+
+	for _, furnitureId in ipairs(furnitureIds) do
+		requirements[furnitureId] = (requirements[furnitureId] or 0) + 1
+	end
+
+	local collectedCount = 0
+
+	for furnitureId, needCount in pairs(requirements) do
+		collectedCount = collectedCount + math_min(countGetter(furnitureId) or 0, needCount)
+	end
+
+	return collectedCount >= #furnitureIds
 end
 
 return HomeLandUtils

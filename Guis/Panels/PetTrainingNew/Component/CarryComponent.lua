@@ -291,6 +291,27 @@ function CarryComponent:init(info)
 	self.btnSort:TryChangePage("Sort", not self.model.isAscending and 1 or 0)
 	ClientTextUtils.setText(self.txtCompound, pg.getGameString("PET_EQUIPMENT_GEM_UPGRADE_ENTRANCE_BUTTON"))
 	ClientTextUtils.setText(self.txtEmptyAssist, pg.getGameString("PET_EQUIPMENT_GEM_UPGRADE_NO_GEM_DEFAULT"))
+	self:m_notifyCarryPageContext()
+end
+
+function CarryComponent:m_notifyCarryPageContext()
+	if self.ctrl:checkUIVisible() then
+		self._pendingCarryPageContext = nil
+
+		self.ctrl:notifyUIPageContext("CARRY")
+
+		return
+	end
+
+	self._pendingCarryPageContext = true
+end
+
+function CarryComponent:onVisibleChange(visible)
+	if visible ~= true or not self._pendingCarryPageContext then
+		return
+	end
+
+	self:m_notifyCarryPageContext()
 end
 
 function CarryComponent:refreshGroupSelectorOptions()

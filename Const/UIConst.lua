@@ -6,6 +6,19 @@ local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
 local Const = require("Common.Const.Const")
 local AudioConst = require("Const.AudioConst")
 local UIConst = {
+	UI_ID_HOME_SEASON_STATION_BUILD = 465,
+	UI_ID_HOME_BOOK_SEASON_SWITCH = 462,
+	UI_ID_HOMELAND_FURNITURE_COMPLETE_CONFIRM = 464,
+	UI_ID_HOMELAND_FURNITURE_COMPLETE = 463,
+	UI_ID_PET_INTIMACY = 461,
+	UI_ID_HOME_SEASON_PARTY = 460,
+	UI_ID_HOME_SEASON_PREPARE = 459,
+	UI_ID_HOME_SEASON_DAILY_TASK = 458,
+	UI_ID_HOME_SEASON_CELEBRATION_START = 457,
+	UI_ID_HOME_SEASON_CELEBRATION_INVITE = 456,
+	UI_ID_HOME_SEASON_CELEBRATION_PREPARE = 455,
+	UI_ID_HOME_SEASON_COLLECTIONCROP_DECOMPOSE = 454,
+	UI_ID_HOME_SEASON_COLLECTIONCROP_DETAIL = 453,
 	UI_ID_HOME_SEASON_COLLECTIONCROP = 452,
 	UI_ID_HOME_SEASON_INTRO = 451,
 	UI_ID_HOME_SEASON_MAIN_PAGE = 450,
@@ -83,23 +96,91 @@ local UIConst = {
 	UI_ID_GUIDE_MODE = 305,
 	UI_ID_NPC_CALL_MULTIPLE = 304,
 	UI_ID_TRAIN_PREFERENCE = 303,
-	UI_ID_FISHING_CAPTURE_RESULT = 1351,
-	UI_ID_FISHING_CAPTURE_PURIFICATION = 1352,
-	UI_ID_FISHING_CAPTURE_HISTORY = 1353,
-	UI_ID_FISHING_CAPTURE_FAIL_RESULT = 1354,
-	UI_ID_FISHING_CAPTURE_CONTRACT = 1355,
-	UI_ID_HOME_CAR_MODIFY = 1400,
-	UI_ID_HOME_CAR_NAME = 1401,
-	UI_ID_HOME_CAR_CAMP_SWITCH = 1402,
-	UI_ID_CAMP_VISIT = 1403,
-	UI_ID_CAMP_MOVE_LOADING = 1404,
-	UI_ID_HOME_CAR_BUFF_PANEL = 1405,
-	UI_ID_HOME_STATION_MANAGE = 1406,
-	UI_ID_STATION_BUFF_COUNTDOWN = 1407,
-	UI_ID_HOMECAMP_INVITE_FRIEND = 1410,
-	UI_ID_HOMECAMP_STATION_SETTING = 1411,
-	UI_ID_HOME_CAMP_INVITE_CARD = 1408,
-	UI_ID_CAMP_MANAGER = 1420,
+	UI_ID_PET_DETAIL = 302,
+	UI_ID_MARK_SHARE_BUBBLE = 301,
+	UI_ID_BRANCH_LINE = 300,
+	UI_ID_KNOWLEDGE_POPUP = 290,
+	UI_ID_KNOWLEDGE_Details = 289,
+	UI_ID_KNOWLEDGE_Entrance = 288,
+	UI_ID_ARK_PARTY_CHOICE = 286,
+	UI_ID_SOUND_GAME = 285,
+	UI_ID_PETEVENT_SETTLEMENT = 284,
+	UI_ID_PETEVENT_PETCHOICE = 283,
+	UI_ID_COMMON_PANELLEFT_ITEM_SEL = 282,
+	UI_ID_COMMON_PET_PREVIEW = 281,
+	UI_ID_GAMEPLAY_PROGRESS = 280,
+	UI_ID_ELEMENT_STRENGTHEN_DETAILS = 902,
+	UI_ID_CATCHBOSS_NEW = 901,
+	UI_ID_CHANGE_AVATAR = 279,
+	UI_ID_CATCHBOSS = 278,
+	UI_ID_ANNOUNCEMENT = 277,
+	UI_ID_QUEST_COURSE = 276,
+	UI_ID_SURVEY = 275,
+	UI_ID_PET_TRAINING = 274,
+	UI_ID_PET_SKILL = 273,
+	UI_ID_PET_SKILL_REPLACE_QUICK = 272,
+	UI_ID_PET_PROPERTY = 271,
+	UI_ID_PVP_FRIEND = 270,
+	UI_ID_DIALOGUE_SKIP = 263,
+	UI_ID_PET_CONFIRM = 262,
+	UI_ID_COMMON_CONFIRM = 261,
+	UI_ID_PUZZLE = 260,
+	UI_ID_PET_PROP_USE_RESULT = 255,
+	UI_ID_INVENTORY_PET_PROP_USE = 254,
+	UI_ID_INVENTORY_DECOMPOSE = 253,
+	UI_ID_QR_CODE = 252,
+	UI_ID_INVENTORY_ITEM_USE = 251,
+	UI_ID_WORLD_RACE_MULTI_SETTLEMENT = 242,
+	UI_ID_WORLD_RACE_SETTLEMENT = 241,
+	UI_ID_RACING_DUNGEON = 240,
+	UI_ID_SPECIAL_TRAIN_SECTION_UNLOCKED_WATER = 237,
+	UI_ID_SPECIAL_TRAIN_CHAPTER_TIP_PANEL = 236,
+	UI_ID_OPEN_SPECIAL_TRAIN_PANEL = 235,
+	UI_ID_WORKSHOP_COVER_PRESET = 234,
+	UI_ID_WORKSHOP_SAVE_PRESET = 233,
+	UI_ID_WORKSHOP_COSTUME_STAIN = 232,
+	UI_ID_WORKSHOP_DESIGN = 231,
+	UI_ID_GAMEPAD_MENU_NEW = 230,
+	UI_ID_HUD_SCREENSHOT_SHARING = 229,
+	UI_ID_SHARE = 228,
+	UI_ID_AVATAR_IMPORT_CONFIRM = 227,
+	UI_ID_AVATAR_IMPORT = 226,
+	UI_ID_APPEARANCE_V2 = 225,
+	UI_ID_PLAYER_SKILL_FILTER = 220,
+	UI_ID_PLAYER_RENAME = 210,
+	UI_ID_PET_MANUAL_SHARE = 204,
+	UI_ID_PET_OVERVIEW = 203,
+	UI_ID_DUNGEON_INVITE = 201,
+	UI_ID_FUNC_MENU_UNLOCK = 200,
+	UI_ID_NPC_EVENT_CHAIN = 194,
+	UI_ID_PIECES_ITEM_PANEL = 193,
+	UI_ID_MOBILE_VEHICLE_INTERATION_PANEL = 196,
+	UI_ID_VEHICLE_INTERATION_PANEL = 192,
+	UI_ID_TOTEM_WORSHIP = 191,
+	UI_ID_ITEM_VIEWER = 190,
+	UI_ID_DIALOGUE_ID = 187,
+	UI_ID_SHOP_ARK = 186,
+	UI_ID_SHOP_TRANS = 185,
+	UI_ID_WHITE_SCREEN = 184,
+	UI_ID_PET_SELECTION_PANEL_NEW = 183,
+	UI_ID_NATURAL_SELECTION_PANEL = 182,
+	UI_ID_SCENE_SELECTION_PANEL = 181,
+	UI_ID_LIVE_STREAMING = 180,
+	UI_ID_BLACK_SCREEN_SKIP_PANEL = 179,
+	UI_ID_COMMON_SKIP_PANEL = 178,
+	UI_ID_PET_FERTILITY_HATCH_SCENE_HOST = 195,
+	UI_ID_PET_FERTILITY_POPUP_CHOOSE_BALL = 188,
+	UI_ID_PET_FERTILITY_CHOOSE_BALL = 177,
+	UI_ID_PET_FERTILITY_INCUBATE_RESULT = 176,
+	UI_ID_PET_FERTILITY_INCUBATE = 175,
+	UI_ID_SUBTITLES_PANEL = 174,
+	UI_ID_SKIP_PANEL = 173,
+	UI_ID_SIMPLE_VIEW = 172,
+	UI_ID_MARK_SHARE_VIEW_SIMPLE = 171,
+	UI_ID_MARK_SHARE_EDIT = 170,
+	UI_ID_MARK_SHARE_VIEW = 169,
+	UI_ID_MAP_NOURISH = 168,
+	UI_ID_PET_FERTILITY_HATCH_RESULT = 167,
 	UI_ID_COMMON_CUSTOM_INFO_TIP = 166,
 	UI_ID_PET_FERTILITY_RESULT_POP = 165,
 	UI_ID_PET_FERTILITY_RULE = 164,
@@ -108,6 +189,7 @@ local UIConst = {
 	UI_ID_LOGO_PANEL = 161,
 	UI_ID_DEVELOP_HINT_PANEL = 160,
 	UI_ID_LEY_LINES_TREE_ACTIVITY = 155,
+	UI_ID_GUIDE_INFERIOR_PANEL = 154,
 	UI_ID_GUIDE_POPUP_PANEL = 151,
 	UI_ID_GUIDE_PANEL = 150,
 	UI_ID_GROW_GIFT_SELECT_FILTER = 153,
@@ -116,6 +198,107 @@ local UIConst = {
 	UI_ID_EVENT = 148,
 	UI_ID_PET_RESEARCH_FRONT_PAGE_V2 = 147,
 	UI_ID_PET_REPORT = 146,
+	DEFAULT_CLOSE_AUDIO = "ui_sfx_normal_close",
+	DEFAULT_OPEN_AUDIO = "ui_sfx_normal_open",
+	INFOS_LAYER = "InfosLayer",
+	POPUP_LAYER = "PopupLayer",
+	PANEL_LAYER = "PanelLayer",
+	SCENE_LAYER = "SceneLayer",
+	DAMAGE_NUMBER_SRC_TYPE_BUFF = 3,
+	DAMAGE_NUMBER_SRC_TYPE_SKILL = 2,
+	DAMAGE_NUMBER_SRC_TYPE_NORMAL_ATK = 1,
+	MAX_LIST_NUM = 4,
+	NORMAL_PANEL_DEPTH_OFFSET = 13,
+	HIGHEST_NORMAL_PANEL_DEPTH = 15000,
+	MIDDLE_NORMAL_PANEL_DEPTH = 14000,
+	LOWEST_NORMAL_PANEL_DEPTH = 12000,
+	UI_PATH_PRE = "Guis.Panels.",
+	MIN_SCALE_VALUE = 0.001,
+	EPS = 0.001,
+	UI_ID_GRAB_EGG_REPORT = 5023,
+	UI_ID_PLAYER_DUEL_SETTLEMENT = 5020,
+	UI_ID_FACE_PRESET_SAVING = 5018,
+	UI_ID_PHOTOGRAPHY_STUDIO_SETTING = 5017,
+	UI_ID_APPEARANCE_OUTFIT_SETTING = 5016,
+	UI_ID_APPEARANCE_CONFLICT = 5015,
+	UI_ID_HOME_CAMP_REPORT = 5014,
+	UI_ID_ACCUSATION = 5013,
+	UI_ID_STANDBY = 9023,
+	UI_ID_HUD_DISTANCE_SETTING = 9024,
+	UI_ID_TAPTAP_STORE_EVALUATE = 9019,
+	UI_ID_FEED_GAME_ENTRY = 9021,
+	UI_ID_MAP_NOURISH_TRIBUTE = 9016,
+	UI_ID_GAME_PREORDER_GUIDE = 9017,
+	UI_ID_RESOURCE_CLEAN = 9015,
+	UI_ID_TOOLTIP_SKILL_INFO_WITH_TITLE = 9014,
+	UI_ID_VIETNAMESE_18_WARNING = 9013,
+	UI_ID_TEXT_LINK = 9012,
+	UI_ID_COMMON_INPUT = 9011,
+	UI_ID_PET_TRANSMOG_BAPTIZE_TIP = 9010,
+	UI_ID_PET_TRANSMOG_VIDEO = 9020,
+	UI_ID_PET_TRANSMOG_ITEM_GET = 9008,
+	UI_ID_PET_TRANSMOG_STAR_UPGRADE = 9007,
+	UI_ID_PET_TRANSMOG_REPLACE = 9006,
+	UI_ID_PET_TRANSMOG_SCHEME = 9005,
+	UI_ID_PET_TRANSMOG = 9004,
+	UI_ID_SIMPLE_TEXT_TIP = 9003,
+	UI_ID_RESOURCE_DOWNLOAD = 9002,
+	UI_ID_AGE_RATING = 9001,
+	UI_ID_HEALTH_ADVICE = 9000,
+	UI_ID_CREATE_ROLE_TIMELINE = 6000,
+	UI_ID_PET_BALANCE_RESET = 5201,
+	UI_ID_PET_MANAGEMENT_FREE = 5200,
+	UI_ID_PET_SHINY_HISTORY = 5151,
+	UI_ID_PET_SHINY = 5150,
+	UI_ID_TRADE_MARKET_PET_REMOVE_DETAIL = 5119,
+	UI_ID_TRADE_MARKET_PET_SELL_DETAIL = 5118,
+	UI_ID_TRADE_MARKET_HISTORY_PET = 5117,
+	UI_ID_TRADE_MARKET_HISTORY_GOODS = 5116,
+	UI_ID_TRADE_MARKET_SELL_GOODS = 5115,
+	UI_ID_TRADE_MARKET_PANIC_BUY = 5114,
+	UI_ID_TRADE_MARKET_GOODS_DETAIL = 5113,
+	UI_ID_TRADE_MARKET_HISTORY = 5112,
+	UI_ID_TRADE_MARKET_PET_BUY_DETAIL = 5111,
+	UI_ID_TRADE_MARKET_SELL_PET = 5110,
+	UI_ID_LOGIN_SERVER_MAINTENANCE = 5102,
+	UI_ID_SELECT_LANGUAGE = 5101,
+	UI_ID_LOGIN_SELECT_SERVER = 5100,
+	UI_ID_MONTHLY_CARD_REWARD = 5012,
+	UI_ID_MONTHLY_CARD_SELFIE = 5011,
+	UI_ID_QUICK_PAYMENT = 5001,
+	UI_ID_PLAYER_ENHANCE_LOADING = 4303,
+	UI_ID_PLAYER_BADGE_FIRST_UNLOCK = 4302,
+	UI_ID_PLAYER_BADGE_OBTAIN = 4301,
+	UI_ID_PLAYER_BADGE_DETAIL = 4300,
+	UI_ID_FISHING_CAPTURE_TICKET_EXCHANGE = 4212,
+	UI_ID_FISHING_CAPTURE_PETAL_SOURCE = 4211,
+	UI_ID_LITTLE_FIRE_GARDEN_MANUAL = 4210,
+	UI_ID_PET_DISPATCH_START_TIPS = 4202,
+	UI_ID_PET_DISPATCH_SURVEY_COMPLETED = 4203,
+	UI_ID_PET_DISPATCH_PET_SELECT = 4206,
+	UI_ID_PET_DISPATCH_TASK = 4205,
+	UI_ID_FRIEND_GROUP_SETUP = 4002,
+	UI_ID_FRIEND_SETUP = 4001,
+	UI_ID_INVITE_FRIEND = 4000,
+	UI_ID_PET_RESONANCE_FINAL_BREAK = 3104,
+	UI_ID_PET_RESONANCE_BREAK = 3103,
+	UI_ID_PET_RECOMMEND_STRENGTH_POINT = 3102,
+	UI_ID_PET_BATCH_STRENGTH_RULE = 3101,
+	UI_ID_PET_BATCH_STRENGTH_POINT = 3100,
+	UI_ID_INCUBATOR = 3000,
+	UI_ID_NPC_DUEL_NAMEIN = 2141,
+	UI_ID_NPC_DUEL_START = 2140,
+	UI_DEATH_SPECTATE = 2130,
+	UI_SPECIAL_ENERGY_BAR = 2121,
+	UI_OCTOPUS_GASHAPON = 2120,
+	UI_ID_AVATAR_FUSION = 2100,
+	UI_ID_ROGUE_BOOK_MAIN = 1721,
+	UI_ID_ROGUE_BOOK_ENTER = 1720,
+	UI_ID_FISSURE_INFO = 1701,
+	UI_ID_FISSURE_MAIN = 1700,
+	UI_ID_COMMON_WAITING = 2001,
+	UI_ID_NETWORK_DIAG = 2002,
+	UI_ID_NET_LOADING = 2000,
 	UI_ID_PET_RESEARCH_LOADING = 145,
 	UI_ID_PET_RESEARCH_PREVIEW_STAR_POPUP = 144,
 	UI_ID_PET_RESEARCH_COUNTRY_PAGE = 143,
@@ -154,91 +337,16 @@ local UIConst = {
 	UI_ID_TOWER_STAGE_INFO = 110,
 	UI_ID_TOWER_BUFF_DETAIL = 109,
 	UI_ID_TOWER_MAIN = 108,
-	UI_ID_INCUBATOR = 3000,
-	UI_ID_PET_BATCH_STRENGTH_POINT = 3100,
-	UI_ID_PET_BATCH_STRENGTH_RULE = 3101,
-	UI_ID_PET_RECOMMEND_STRENGTH_POINT = 3102,
-	UI_ID_PET_RESONANCE_BREAK = 3103,
-	UI_ID_PET_RESONANCE_FINAL_BREAK = 3104,
-	UI_ID_INVITE_FRIEND = 4000,
-	UI_ID_FRIEND_SETUP = 4001,
-	UI_ID_FRIEND_GROUP_SETUP = 4002,
-	UI_ID_PET_DISPATCH_TASK = 4205,
-	UI_ID_PET_DISPATCH_PET_SELECT = 4206,
-	UI_ID_PET_DISPATCH_SURVEY_COMPLETED = 4203,
-	UI_ID_PET_DISPATCH_START_TIPS = 4202,
-	UI_ID_LITTLE_FIRE_GARDEN_MANUAL = 4210,
-	UI_ID_FISHING_CAPTURE_PETAL_SOURCE = 4211,
-	UI_ID_FISHING_CAPTURE_TICKET_EXCHANGE = 4212,
-	UI_ID_PLAYER_BADGE_DETAIL = 4300,
-	UI_ID_PLAYER_BADGE_OBTAIN = 4301,
-	UI_ID_PLAYER_BADGE_FIRST_UNLOCK = 4302,
-	UI_ID_PLAYER_ENHANCE_LOADING = 4303,
-	UI_ID_QUICK_PAYMENT = 5001,
-	UI_ID_MONTHLY_CARD_SELFIE = 5011,
-	UI_ID_MONTHLY_CARD_REWARD = 5012,
-	UI_ID_LOGIN_SELECT_SERVER = 5100,
-	UI_ID_SELECT_LANGUAGE = 5101,
-	UI_ID_LOGIN_SERVER_MAINTENANCE = 5102,
-	UI_ID_TRADE_MARKET_SELL_PET = 5110,
-	UI_ID_TRADE_MARKET_PET_BUY_DETAIL = 5111,
-	UI_ID_TRADE_MARKET_HISTORY = 5112,
-	UI_ID_TRADE_MARKET_GOODS_DETAIL = 5113,
-	UI_ID_TRADE_MARKET_PANIC_BUY = 5114,
-	UI_ID_TRADE_MARKET_SELL_GOODS = 5115,
-	UI_ID_TRADE_MARKET_HISTORY_GOODS = 5116,
-	UI_ID_TRADE_MARKET_HISTORY_PET = 5117,
-	UI_ID_TRADE_MARKET_PET_SELL_DETAIL = 5118,
-	UI_ID_TRADE_MARKET_PET_REMOVE_DETAIL = 5119,
-	UI_ID_PET_SHINY = 5150,
-	UI_ID_PET_SHINY_HISTORY = 5151,
-	UI_ID_PET_MANAGEMENT_FREE = 5200,
-	UI_ID_PET_BALANCE_RESET = 5201,
-	UI_ID_CREATE_ROLE_TIMELINE = 6000,
-	UI_ID_HEALTH_ADVICE = 9000,
-	UI_ID_AGE_RATING = 9001,
-	UI_ID_RESOURCE_DOWNLOAD = 9002,
-	UI_ID_SIMPLE_TEXT_TIP = 9003,
-	UI_ID_PET_TRANSMOG = 9004,
-	UI_ID_PET_TRANSMOG_SCHEME = 9005,
-	UI_ID_PET_TRANSMOG_REPLACE = 9006,
-	UI_ID_PET_TRANSMOG_STAR_UPGRADE = 9007,
-	UI_ID_PET_TRANSMOG_ITEM_GET = 9008,
-	UI_ID_PET_TRANSMOG_VIDEO = 9020,
-	UI_ID_PET_TRANSMOG_BAPTIZE_TIP = 9010,
-	UI_ID_COMMON_INPUT = 9011,
-	UI_ID_TEXT_LINK = 9012,
-	UI_ID_VIETNAMESE_18_WARNING = 9013,
-	UI_ID_TOOLTIP_SKILL_INFO_WITH_TITLE = 9014,
-	UI_ID_RESOURCE_CLEAN = 9015,
-	UI_ID_GAME_PREORDER_GUIDE = 9017,
-	UI_ID_MAP_NOURISH_TRIBUTE = 9016,
-	UI_ID_FEED_GAME_ENTRY = 9021,
-	UI_ID_TAPTAP_STORE_EVALUATE = 9019,
-	UI_ID_STANDBY = 9023,
-	UI_ID_ACCUSATION = 5013,
-	UI_ID_HOME_CAMP_REPORT = 5014,
-	UI_ID_APPEARANCE_CONFLICT = 5015,
-	UI_ID_APPEARANCE_OUTFIT_SETTING = 5016,
-	UI_ID_PHOTOGRAPHY_STUDIO_SETTING = 5017,
-	UI_ID_PLAYER_DUEL_SETTLEMENT = 5020,
-	EPS = 0.001,
-	MIN_SCALE_VALUE = 0.001,
-	UI_PATH_PRE = "Guis.Panels.",
-	LOWEST_NORMAL_PANEL_DEPTH = 12000,
-	MIDDLE_NORMAL_PANEL_DEPTH = 14000,
-	HIGHEST_NORMAL_PANEL_DEPTH = 15000,
-	NORMAL_PANEL_DEPTH_OFFSET = 13,
-	MAX_LIST_NUM = 4,
-	DAMAGE_NUMBER_SRC_TYPE_NORMAL_ATK = 1,
-	DAMAGE_NUMBER_SRC_TYPE_SKILL = 2,
-	DAMAGE_NUMBER_SRC_TYPE_BUFF = 3,
-	SCENE_LAYER = "SceneLayer",
-	PANEL_LAYER = "PanelLayer",
-	POPUP_LAYER = "PopupLayer",
-	INFOS_LAYER = "InfosLayer",
-	DEFAULT_OPEN_AUDIO = "ui_sfx_normal_open",
-	DEFAULT_CLOSE_AUDIO = "ui_sfx_normal_close",
+	UI_ID_APPEARANCE_OUTFIT = 107,
+	UI_ID_CHAIN_ATTACK = 106,
+	UI_ID_PHOTO_IDENTIFY = 105,
+	UI_PLAYER_RAISE_STAR = 104,
+	UI_ID_PET_SKILL_LEARN = 103,
+	UI_ID_TEAM_CHALLENGE_INVITE = 102,
+	UI_ID_GAME_INSTANCE = 101,
+	UI_ID_PET_LEVEL_UP = 100,
+	UI_ID_APPEARANCE = 99,
+	UI_ID_NPC_CALL = 98,
 	UI_ID_PET_EVOLVE_PET_SHOW = 97,
 	UI_ID_REPLACE_FEATURE_POPUP_PVP = 96,
 	UI_ID_DEAD_PANEL = 95,
@@ -327,97 +435,6 @@ local UIConst = {
 	UI_ID_TIPS = 4,
 	UI_ID_TOPLOGO = 3,
 	UI_ID_LOGIN = 1,
-	UI_ID_PET_DETAIL = 302,
-	UI_ID_MARK_SHARE_BUBBLE = 301,
-	UI_ID_BRANCH_LINE = 300,
-	UI_ID_KNOWLEDGE_POPUP = 290,
-	UI_ID_KNOWLEDGE_Details = 289,
-	UI_ID_KNOWLEDGE_Entrance = 288,
-	UI_ID_ARK_PARTY_CHOICE = 286,
-	UI_ID_SOUND_GAME = 285,
-	UI_ID_PETEVENT_SETTLEMENT = 284,
-	UI_ID_PETEVENT_PETCHOICE = 283,
-	UI_ID_COMMON_PANELLEFT_ITEM_SEL = 282,
-	UI_ID_COMMON_PET_PREVIEW = 281,
-	UI_ID_GAMEPLAY_PROGRESS = 280,
-	UI_ID_ELEMENT_STRENGTHEN_DETAILS = 902,
-	UI_ID_CATCHBOSS_NEW = 901,
-	UI_ID_CHANGE_AVATAR = 279,
-	UI_ID_CATCHBOSS = 278,
-	UI_ID_ANNOUNCEMENT = 277,
-	UI_ID_QUEST_COURSE = 276,
-	UI_ID_SURVEY = 275,
-	UI_ID_PET_TRAINING = 274,
-	UI_ID_PET_SKILL = 273,
-	UI_ID_PET_SKILL_REPLACE_QUICK = 272,
-	UI_ID_PET_PROPERTY = 271,
-	UI_ID_PVP_FRIEND = 270,
-	UI_ID_DIALOGUE_SKIP = 263,
-	UI_ID_PET_CONFIRM = 262,
-	UI_ID_COMMON_CONFIRM = 261,
-	UI_ID_PUZZLE = 260,
-	UI_ID_PET_PROP_USE_RESULT = 255,
-	UI_ID_INVENTORY_PET_PROP_USE = 254,
-	UI_ID_INVENTORY_DECOMPOSE = 253,
-	UI_ID_QR_CODE = 252,
-	UI_ID_INVENTORY_ITEM_USE = 251,
-	UI_ID_WORLD_RACE_MULTI_SETTLEMENT = 242,
-	UI_ID_WORLD_RACE_SETTLEMENT = 241,
-	UI_ID_RACING_DUNGEON = 240,
-	UI_ID_SPECIAL_TRAIN_SECTION_UNLOCKED_WATER = 237,
-	UI_ID_SPECIAL_TRAIN_CHAPTER_TIP_PANEL = 236,
-	UI_ID_OPEN_SPECIAL_TRAIN_PANEL = 235,
-	UI_ID_WORKSHOP_COVER_PRESET = 234,
-	UI_ID_WORKSHOP_SAVE_PRESET = 233,
-	UI_ID_WORKSHOP_COSTUME_STAIN = 232,
-	UI_ID_WORKSHOP_DESIGN = 231,
-	UI_ID_GAMEPAD_MENU_NEW = 230,
-	UI_ID_HUD_SCREENSHOT_SHARING = 229,
-	UI_ID_SHARE = 228,
-	UI_ID_AVATAR_IMPORT_CONFIRM = 227,
-	UI_ID_AVATAR_IMPORT = 226,
-	UI_ID_APPEARANCE_V2 = 225,
-	UI_ID_PLAYER_SKILL_FILTER = 220,
-	UI_ID_PLAYER_RENAME = 210,
-	UI_ID_PET_MANUAL_SHARE = 204,
-	UI_ID_PET_OVERVIEW = 203,
-	UI_ID_DUNGEON_INVITE = 201,
-	UI_ID_FUNC_MENU_UNLOCK = 200,
-	UI_ID_NPC_EVENT_CHAIN = 194,
-	UI_ID_PIECES_ITEM_PANEL = 193,
-	UI_ID_MOBILE_VEHICLE_INTERATION_PANEL = 196,
-	UI_ID_VEHICLE_INTERATION_PANEL = 192,
-	UI_ID_TOTEM_WORSHIP = 191,
-	UI_ID_ITEM_VIEWER = 190,
-	UI_ID_DIALOGUE_ID = 187,
-	UI_ID_SHOP_ARK = 186,
-	UI_ID_SHOP_TRANS = 185,
-	UI_ID_WHITE_SCREEN = 184,
-	UI_ID_PET_SELECTION_PANEL_NEW = 183,
-	UI_ID_NATURAL_SELECTION_PANEL = 182,
-	UI_ID_SCENE_SELECTION_PANEL = 181,
-	UI_ID_LIVE_STREAMING = 180,
-	UI_ID_BLACK_SCREEN_SKIP_PANEL = 179,
-	UI_ID_COMMON_SKIP_PANEL = 178,
-	UI_ID_PET_FERTILITY_HATCH_SCENE_HOST = 195,
-	UI_ID_PET_FERTILITY_POPUP_CHOOSE_BALL = 188,
-	UI_ID_PET_FERTILITY_CHOOSE_BALL = 177,
-	UI_ID_PET_FERTILITY_INCUBATE_RESULT = 176,
-	UI_ID_PET_FERTILITY_INCUBATE = 175,
-	UI_ID_SUBTITLES_PANEL = 174,
-	UI_ID_SKIP_PANEL = 173,
-	UI_ID_SIMPLE_VIEW = 172,
-	UI_ID_MARK_SHARE_VIEW_SIMPLE = 171,
-	UI_ID_MARK_SHARE_EDIT = 170,
-	UI_ID_MARK_SHARE_VIEW = 169,
-	UI_ID_MAP_NOURISH = 168,
-	UI_ID_PET_FERTILITY_HATCH_RESULT = 167,
-	UI_ID_ROGUE_BOOK_ENTER = 1720,
-	UI_ID_FISSURE_INFO = 1701,
-	UI_ID_FISSURE_MAIN = 1700,
-	UI_ID_COMMON_WAITING = 2001,
-	UI_ID_NETWORK_DIAG = 2002,
-	UI_ID_NET_LOADING = 2000,
 	UI_ID_EVENT_HALLLOWEEN_PERFUME_RESULT = 1664,
 	UI_ID_EVENT_HALLLOWEEN_PERFUME_BLENDING = 1663,
 	UI_ID_EVENT_HALLLOWEEN_COLLECTION = 1662,
@@ -459,23 +476,23 @@ local UIConst = {
 	UI_ID_PAUSE_PANEL = 1500,
 	UI_ID_HOME_CAMP_CHOOSE_EXPLORE_AREA = 1422,
 	HOME_CAR_CAM_DISPATCH_REWARDS = 1421,
-	UI_ID_NPC_DUEL_NAMEIN = 2141,
-	UI_ID_NPC_DUEL_START = 2140,
-	UI_DEATH_SPECTATE = 2130,
-	UI_SPECIAL_ENERGY_BAR = 2121,
-	UI_OCTOPUS_GASHAPON = 2120,
-	UI_ID_AVATAR_FUSION = 2100,
-	UI_ID_ROGUE_BOOK_MAIN = 1721,
-	UI_ID_APPEARANCE_OUTFIT = 107,
-	UI_ID_CHAIN_ATTACK = 106,
-	UI_ID_PHOTO_IDENTIFY = 105,
-	UI_PLAYER_RAISE_STAR = 104,
-	UI_ID_PET_SKILL_LEARN = 103,
-	UI_ID_TEAM_CHALLENGE_INVITE = 102,
-	UI_ID_GAME_INSTANCE = 101,
-	UI_ID_PET_LEVEL_UP = 100,
-	UI_ID_APPEARANCE = 99,
-	UI_ID_NPC_CALL = 98,
+	UI_ID_CAMP_MANAGER = 1420,
+	UI_ID_HOME_CAMP_INVITE_CARD = 1408,
+	UI_ID_HOMECAMP_STATION_SETTING = 1411,
+	UI_ID_HOMECAMP_INVITE_FRIEND = 1410,
+	UI_ID_STATION_BUFF_COUNTDOWN = 1407,
+	UI_ID_HOME_STATION_MANAGE = 1406,
+	UI_ID_HOME_CAR_BUFF_PANEL = 1405,
+	UI_ID_CAMP_MOVE_LOADING = 1404,
+	UI_ID_CAMP_VISIT = 1403,
+	UI_ID_HOME_CAR_CAMP_SWITCH = 1402,
+	UI_ID_HOME_CAR_NAME = 1401,
+	UI_ID_HOME_CAR_MODIFY = 1400,
+	UI_ID_FISHING_CAPTURE_CONTRACT = 1355,
+	UI_ID_FISHING_CAPTURE_FAIL_RESULT = 1354,
+	UI_ID_FISHING_CAPTURE_HISTORY = 1353,
+	UI_ID_FISHING_CAPTURE_PURIFICATION = 1352,
+	UI_ID_FISHING_CAPTURE_RESULT = 1351,
 	UI_ID_FISHING_CAPTURE_MAIN = 1350,
 	UI_ID_CATCH_ROGUE_RESULT = 1302,
 	UI_ID_CATCH_ROGUE_PET_BAG = 1301,
@@ -556,6 +573,7 @@ local UIConst = {
 	UI_Pb_Event_EcologicalSurvey = 751,
 	UI_ID_Event_PetSave_Manual = 750,
 	UI_ID_ITEM_COMPOSITE_POPUP_SINGLE = 700,
+	UI_ID_PHOTOGRAPHY_STUDIO_IMPORT = 658,
 	UI_ID_VIP_JUMP_SCAN_CODE = 657,
 	UI_ID_PHOTO_LIGHT_DIY = 656,
 	UI_ID_PHOTOGRAPHY_INVITE = 655,
@@ -591,55 +609,23 @@ local UIConst = {
 	UI_ID_ROG_LEVEL_SELECT = 502,
 	UI_ID_ROG_ULTIMATE_UPGRADE = 501,
 	UI_ID_ROG_ULTIMATE_UNLOCK = 500,
-	UI_ID_HOME_BOOK_SEASON_SWITCH = 462,
-	UI_ID_HOMELAND_FURNITURE_COMPLETE_CONFIRM = 464,
-	UI_ID_HOMELAND_FURNITURE_COMPLETE = 463,
-	UI_ID_PET_INTIMACY = 461,
-	UI_ID_HOME_SEASON_PARTY = 460,
-	UI_ID_HOME_SEASON_PREPARE = 459,
-	UI_ID_HOME_SEASON_DAILY_TASK = 458,
-	UI_ID_HOME_SEASON_CELEBRATION_START = 457,
-	UI_ID_HOME_SEASON_CELEBRATION_INVITE = 456,
-	UI_ID_HOME_SEASON_CELEBRATION_PREPARE = 455,
-	UI_ID_HOME_SEASON_COLLECTIONCROP_DECOMPOSE = 454,
-	UI_ID_HOME_SEASON_COLLECTIONCROP_DETAIL = 453
+	UI_ID_HOME_SEASON_STATION_CONSECRATE = 466
 }
 
 UIConst.PLATFORM_CONSOLE = {}
 UIConst.WeatherState = {
-	sun = 1,
-	thunder = 4,
 	snow = 3,
-	rain = 2
+	rain = 2,
+	sun = 1,
+	thunder = 4
 }
 UIConst.UI_ADAPTER_VISIBILITY_STATE = {
-	UI_HIDE_KEEP_UI_SCENE = 4,
-	UI_HIDE_FORCE = 3,
 	PANEL_COVERED = 2,
-	VISIBLE = 1
+	VISIBLE = 1,
+	UI_HIDE_KEEP_UI_SCENE = 4,
+	UI_HIDE_FORCE = 3
 }
 UIConst.UI_HIDE_KEY = {
-	QUEST_CHAPTER = 100026,
-	PiecesItem = 100025,
-	GROUP_SING = 100024,
-	TOTEM_WORSHIP = 100023,
-	HUD_BREAK_CTRL_TEMP = 100022,
-	HUD_BREAK_CTRL_BURST = 100021,
-	DIALOAGUE_GRAPH = 100020,
-	DIE = 100019,
-	TAKE_PHOTO = 100018,
-	PET_EVOLVE = 100017,
-	ULTIMATE = 100016,
-	SpecialItem = 100015,
-	LEVEL = 100014,
-	Skill = 100013,
-	Dialogue = 100012,
-	MINI_GAME = 100011,
-	ARK_CAMP_ACTIVE = 100010,
-	HUD_BREAK_CTRL = 100009,
-	CLIENT_UTILS = 100008,
-	CUTSCENE = 100007,
-	QTE_CTRL = 100001,
 	CLIENT_EVENT = 200000,
 	GM_OBSERVE = 130004,
 	CARRY_ENT = 130003,
@@ -666,7 +652,28 @@ UIConst.UI_HIDE_KEY = {
 	PLAYER_INFO_CARD = 100030,
 	AFK = 100029,
 	PUPPET_DEATH_CAM_ANIM = 100028,
-	SpecialTrain = 100027
+	SpecialTrain = 100027,
+	QUEST_CHAPTER = 100026,
+	PiecesItem = 100025,
+	GROUP_SING = 100024,
+	TOTEM_WORSHIP = 100023,
+	HUD_BREAK_CTRL_TEMP = 100022,
+	HUD_BREAK_CTRL_BURST = 100021,
+	DIALOAGUE_GRAPH = 100020,
+	DIE = 100019,
+	TAKE_PHOTO = 100018,
+	PET_EVOLVE = 100017,
+	ULTIMATE = 100016,
+	SpecialItem = 100015,
+	LEVEL = 100014,
+	Skill = 100013,
+	Dialogue = 100012,
+	MINI_GAME = 100011,
+	ARK_CAMP_ACTIVE = 100010,
+	HUD_BREAK_CTRL = 100009,
+	CLIENT_UTILS = 100008,
+	CUTSCENE = 100007,
+	QTE_CTRL = 100001
 }
 UIConst.UI_HIDE_KEY_CONFIGS = {
 	[UIConst.UI_HIDE_KEY.TAKE_PHOTO] = {
@@ -711,21 +718,22 @@ UIConst.FUNC_MENU_HIDE_TIP = {
 	TipAreaConst.AREAS.MI,
 	TipAreaConst.AREAS.PA2
 }
+UIConst.HOTKEY_OPACITY = 0.75
 UIConst.UI_CONFIGS = {
 	[UIConst.UI_ID_HEALTH_ADVICE] = {
-		resID = "$UI_Pb_Login_Advice.prefab",
 		blockCommonQuit = true,
 		module = "cnHealthAdvice",
+		resID = "$UI_Pb_Login_Advice.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_TOPLOGO] = {
-		hideByOutOfView = true,
 		isPermanent = false,
-		needRaycaster = false
+		needRaycaster = false,
+		hideByOutOfView = true
 	},
 	[UIConst.UI_ID_AGE_RATING] = {
-		resID = "$UI_Pb_Login_AgeRating.prefab",
 		module = "cnAgeRating",
+		resID = "$UI_Pb_Login_AgeRating.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOGIN] = {
@@ -735,85 +743,86 @@ UIConst.UI_CONFIGS = {
 		gamepadModel = true
 	},
 	[UIConst.UI_ID_HUD_V2] = {
+		hideByOutOfView = true,
 		resID = "$UI_Pb_Hud.prefab",
-		orderWidget = 0,
-		platformSensitive = true,
 		module = "hudV2",
+		platformSensitive = true,
+		orderWidget = 0,
 		ignore = true,
 		syncLoad = true,
-		hideByOutOfView = true,
-		uiType = UIConst.SCENE_LAYER
+		uiType = UIConst.SCENE_LAYER,
+		hotkeyOpacity = UIConst.HOTKEY_OPACITY
 	},
 	[UIConst.UI_ID_FEED_GAME_ENTRY] = {
-		resID = "$UI_Pb_Event_TikTok_Game.prefab",
-		orderWidget = 1,
 		module = "feedGameEntry",
+		orderWidget = 1,
 		ignore = true,
+		resID = "$UI_Pb_Event_TikTok_Game.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_STANDBY] = {
-		resID = "$XGUI_RPanel/Popup/UI_Pb_Standby.prefab",
-		blockCommonQuit = true,
 		module = "standby",
+		blockCommonQuit = true,
 		timeStop = 0,
 		fullScreen = true,
+		resID = "$XGUI_RPanel/Popup/UI_Pb_Standby.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_HUD_MOBILE_OPERATE] = {
-		resID = "$UI_Pb_Operate_Mobile.prefab",
-		blockCommonQuit = true,
-		platformSensitive = true,
 		module = "mobileOperate",
+		platformSensitive = true,
 		orderWidget = -2,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Operate_Mobile.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_MOBILE_VEHICLE_INTERATION_PANEL] = {
-		resID = "$UI_Node_Hud_InteractionBtn.prefab",
+		module = "MobileVehicleInteration",
 		blockCommonQuit = true,
 		orderWidget = 10,
-		module = "MobileVehicleInteration",
 		ignore = true,
+		resID = "$UI_Node_Hud_InteractionBtn.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_EVENT] = {
-		resID = "$UI_Pb_Event.prefab",
-		fullScreen = true,
-		blackBgDuration = 1,
 		module = "event",
+		blackBgDuration = 1,
+		fullScreen = true,
+		resID = "$UI_Pb_Event.prefab",
 		functionID = Const.FUNCTION_IDS.ACTIVITYCENTER,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_SELECT] = {
-		resID = "$UI_Pb_Event_PetSelectPanel.prefab",
 		module = "petSelect",
 		fullScreen = true,
+		resID = "$UI_Pb_Event_PetSelectPanel.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_GROW_GIFT_SELECT] = {
-		resID = "$UI_Pb_Event_GrowthGift_Self.prefab",
 		module = "growthGiftSelect",
 		fullScreen = true,
+		resID = "$UI_Pb_Event_GrowthGift_Self.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.GROW_GIFT_SELECT_SCENE,
 		uiSceneResId = AddressDataConst.UI_GROW_GIFT_SELECT_SCENE
 	},
 	[UIConst.UI_ID_GROW_GIFT_SELECT_FILTER] = {
-		resID = "$UI_Pop_Event_Filter.prefab",
 		module = "growthGiftSelectFilter",
+		resID = "$UI_Pop_Event_Filter.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LEY_LINES_TREE_ACTIVITY] = {
-		resID = "$UI_Pop_Event_LeylinesTree_Activity.prefab",
 		module = "leyLinesTreeActivity",
+		resID = "$UI_Pop_Event_LeylinesTree_Activity.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_MANAGEMENT] = {
-		deferUISceneLoad = true,
 		blockCommonQuit = true,
-		initRegister = true,
+		deferUISceneLoad = true,
 		blurBg = true,
+		initRegister = true,
 		keepUISceneOnPanelCovered = true,
 		addBlackChange = {
 			0.1,
@@ -830,94 +839,94 @@ UIConst.UI_CONFIGS = {
 		initRegister = true
 	},
 	[UIConst.UI_ID_PLAYER_ENHANCEMENT] = {
-		resID = "$UI_Pb_Personal_New.prefab",
 		blockCommonQuit = true,
-		bgm = "BGM_Panel_PlayerEnhancement",
 		fullScreen = true,
+		bgm = "BGM_Panel_PlayerEnhancement",
+		resID = "$UI_Pb_Personal_New.prefab",
 		uiSceneName = UISceneConst.PLAYER_ENHANCE_SCENE,
 		uiSceneResId = AddressDataConst.UI_SCENE_PLAYER_ENHANCE
 	},
 	[UIConst.UI_ID_MAP] = {
-		disableVirtualMouseToggle = true,
 		blockCommonQuit = true,
 		initRegister = 1,
+		disableVirtualMouseToggle = true,
 		blackBgDuration = 1
 	},
 	[UIConst.UI_ID_BUFF_TIPS] = {
 		initRegister = true
 	},
 	[UIConst.UI_ID_HATRED_ARROW_TIP] = {
-		hideByOutOfView = true,
-		needRaycaster = false
+		needRaycaster = false,
+		hideByOutOfView = true
 	},
 	[UIConst.UI_ID_LOADING] = {
-		MutexDisplay = true,
-		lockCursor = true,
-		needRaycaster = false,
-		orderWidget = 1000,
 		fullScreen = true,
+		lockCursor = true,
+		orderWidget = 1000,
+		MutexDisplay = true,
 		forceHideTips = true,
+		needRaycaster = false,
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_TAPTAP_STORE_EVALUATE] = {
-		resID = "$UI_Popup_Panel_Long_Evaluate.prefab",
-		fullScreen = false,
 		module = "tapTapStoreEvaluate",
+		fullScreen = false,
+		resID = "$UI_Popup_Panel_Long_Evaluate.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOADING_SHOW] = {
 		lockCursor = true
 	},
 	[UIConst.UI_ID_AVATAR_LOADING] = {
-		resID = "$UI_Pb_AvatarLoading.prefab",
-		blockCommonQuit = true,
 		isModel = true,
 		module = "avatarLoading",
-		orderWidget = 99,
-		syncLoad = true,
-		lockCursor = true,
-		MutexDisplay = true,
-		bgm = "None",
 		fullScreen = true,
-		uiType = "InfosLayer"
+		uiType = "InfosLayer",
+		resID = "$UI_Pb_AvatarLoading.prefab",
+		blockCommonQuit = true,
+		lockCursor = true,
+		orderWidget = 99,
+		MutexDisplay = true,
+		syncLoad = true,
+		bgm = "None"
 	},
 	[UIConst.UI_ID_REPORT] = {
-		MutexDisplay = true,
 		blockCommonQuit = true,
+		MutexDisplay = true,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CONFIG] = {
-		isModel = true,
-		orderWidget = 9999
+		orderWidget = 9999,
+		isModel = true
 	},
 	[UIConst.UI_ID_CONFIG_TOPPING] = {
-		hideByOutOfView = true,
-		orderWidget = 200000
+		orderWidget = 200000,
+		hideByOutOfView = true
 	},
 	[UIConst.UI_PLAYER_RAISE_STAR] = {
-		resID = "$UI_Pb_Hud_StarRise.prefab",
-		fullScreen = true,
 		module = "playerStarRaise",
+		fullScreen = true,
+		resID = "$UI_Pb_Hud_StarRise.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CHAIN_ATTACK] = {
-		resID = "$UI_Pb_QTE.prefab",
-		orderWidget = -1.5,
 		module = "chainAttack",
+		orderWidget = -1.5,
 		ignore = true,
+		resID = "$UI_Pb_QTE.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_PHOTO_SHOW_TIP] = {
-		resID = "$UI_Pb_PopUp_ShowPhoto.prefab",
-		orderWidget = 100,
 		module = "photoTip",
+		orderWidget = 100,
+		resID = "$UI_Pb_PopUp_ShowPhoto.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_PET_EVOLUTION] = {
-		resID = "$UI_Pb_PetManagement_Cultivate.prefab",
+		module = "petEvolution",
 		orderWidget = 100,
 		keepUISceneOnPanelCovered = true,
-		module = "petEvolution",
+		resID = "$UI_Pb_PetManagement_Cultivate.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_TRAINING_SCENE,
 		uiSceneResId = AddressDataConst.UI_PET_MANAGEMENT_TRAINING_SCENE,
@@ -926,10 +935,10 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_PET_MANAGEMENT_UPSKILL] = {
-		resID = "$UI_Pb_PetSkill_ColoredGlaze.prefab",
-		bgm = "BGM_UI_GrowthInterface",
 		module = "petUpSkill",
+		bgm = "BGM_UI_GrowthInterface",
 		fullScreen = true,
+		resID = "$UI_Pb_PetSkill_ColoredGlaze.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		addBlackChange = {
 			0.1,
@@ -937,15 +946,15 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_PET_MANAGEMENT_UPSKILL_SUC] = {
-		resID = "$UI_Pop_PetManage_SkillStrengthen.prefab",
 		module = "petUpSkillSuc",
+		resID = "$UI_Pop_PetManage_SkillStrengthen.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_MANAGEMENT_CARRYCONTACT] = {
-		resID = "$UI_Pb_PetManage_CarryContact.prefab",
-		bgm = "BGM_UI_GrowthInterface",
 		module = "petCarryContact",
+		bgm = "BGM_UI_GrowthInterface",
 		fullScreen = true,
+		resID = "$UI_Pb_PetManage_CarryContact.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		addBlackChange = {
 			0.1,
@@ -953,40 +962,44 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_TIPS] = {
-		resID = "$XGUI_RPanel/Popup/UI_Pb_TipsGene_Frame.prefab",
 		blockCommonQuit = true,
+		orderWidget = 9000,
 		hideByOutOfView = true,
-		orderWidget = 9000
+		resID = "$XGUI_RPanel/Popup/UI_Pb_TipsGene_Frame.prefab",
+		hotkeyOpacityScopes = {
+			questAreaUWidget = UIConst.HOTKEY_OPACITY,
+			cFArea = UIConst.HOTKEY_OPACITY
+		}
 	},
 	[UIConst.UI_ID_COMMON_PET_TIP] = {
-		resID = "$UI_Node_PetInfo_Element_Tips.prefab",
-		keepTextLinkOnOpen = true,
+		module = "commonPetTip",
 		uiType = "InfosLayer",
-		module = "commonPetTip"
+		keepTextLinkOnOpen = true,
+		resID = "$UI_Node_PetInfo_Element_Tips.prefab"
 	},
 	[UIConst.UI_ID_COMMON_ITEM_TIP] = {
 		gamepadPass = true,
-		resID = "$UI_Pb_PropInfoPanel.prefab",
+		gamepadModel = true,
 		keepTextLinkOnOpen = true,
-		gamepadModel = true
+		resID = "$UI_Pb_PropInfoPanel.prefab"
 	},
 	[UIConst.UI_ID_CLUE_SEEK_TIP] = {
+		module = "CommonClueSeekTip",
 		resID = "$UI_Tips_ItemInfo.prefab",
+		orderWidget = 100,
+		ignore = true,
 		gamepadPass = true,
 		keepTextLinkOnOpen = true,
-		module = "CommonClueSeekTip",
-		ignore = true,
-		orderWidget = 100,
 		gamepadModel = true,
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_COMMON_PLAYER_SKILL_TIP] = {
-		resID = "$UI_Node_SkillTree_InfoTip.prefab",
-		orderWidget = 98,
-		keepTextLinkOnOpen = true,
 		module = "commonPlayerSkillTip",
+		keepTextLinkOnOpen = true,
+		orderWidget = 98,
 		ignore = true,
-		uiType = "InfosLayer"
+		uiType = "InfosLayer",
+		resID = "$UI_Node_SkillTree_InfoTip.prefab"
 	},
 	[UIConst.UI_ID_QUEST_PANEL] = {
 		blackBgDuration = 1
@@ -1001,15 +1014,15 @@ UIConst.UI_CONFIGS = {
 		resID = "$UI_Pb_Inventory_Compound.prefab"
 	},
 	[UIConst.UI_ID_ITEM_COMPOSITE_POPUP_SINGLE] = {
-		resID = "$UI_Pb_Popup_HomeManufacture.prefab",
 		module = "itemCompositePopupSingle",
+		resID = "$UI_Pb_Popup_HomeManufacture.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_RESEARCH_DETAIL_V2] = {
-		resID = "$UI_Pb_PetManual_Explore.prefab",
-		bgm = "BGM_UI_PetManual",
-		fullScreen = 1,
 		module = "petResearchDetailV2",
+		fullScreen = 1,
+		bgm = "BGM_UI_PetManual",
+		resID = "$UI_Pb_PetManual_Explore.prefab",
 		uiSceneName = UISceneConst.PET_RESEARCH_DETAIL_V3,
 		uiSceneResId = AddressDataConst.UI_Handbook_Scene_3Day,
 		uiType = UIConst.PANEL_LAYER,
@@ -1019,55 +1032,55 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_PET_RESEARCH_PET_REWARD] = {
-		resID = "$UI_Pb_PetManual_ResearchProgress.prefab",
-		bgm = "BGM_UI_PetManual",
 		module = "petResearchPetReward",
 		fullScreen = true,
+		bgm = "BGM_UI_PetManual",
+		resID = "$UI_Pb_PetManual_ResearchProgress.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_RESEARCH_FRONT_PAGE] = {
-		resID = "$UI_Pb_ElectronicManual.prefab",
-		bgm = "BGM_UI_PetManual",
 		module = "petResearchFrontPage",
+		bgm = "BGM_UI_PetManual",
+		resID = "$UI_Pb_ElectronicManual.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_RESEARCH_FRONT_PAGE_V2] = {
-		resID = "$UI_Pb_ElectronicManual_New.prefab",
-		bgm = "BGM_UI_PetManual",
 		module = "petResearchFrontPageV2",
+		bgm = "BGM_UI_PetManual",
+		resID = "$UI_Pb_ElectronicManual_New.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_RESEARCH_COUNTRY_PAGE] = {
-		resID = "$UI_Pb_ElectronicManual_NationalCollection.prefab",
-		bgm = "BGM_UI_PetManual",
 		module = "petResearchCountryPage",
 		fullScreen = true,
+		bgm = "BGM_UI_PetManual",
+		resID = "$UI_Pb_ElectronicManual_NationalCollection.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PHOTO] = {
-		resID = "$UI_Pb_PhotographNew.prefab",
 		blockCommonQuit = true,
-		noBgmAttenuation = true
+		noBgmAttenuation = true,
+		resID = "$UI_Pb_PhotographNew.prefab"
 	},
 	[UIConst.UI_ID_ALBUM] = {
-		resID = "$UI_Pb_PetManual_Album.prefab",
-		fullScreen = true,
 		module = "album",
+		fullScreen = true,
+		resID = "$UI_Pb_PetManual_Album.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_ALBUM_SINGLE_PHOTO] = {
-		resID = "$UI_Pb_PetManual_Album_ViewPhoto.prefab",
-		fullScreen = true,
 		module = "albumPhoto",
+		fullScreen = true,
+		resID = "$UI_Pb_PetManual_Album_ViewPhoto.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_FIRST_SHOW] = {
-		resID = "$UI_Pb_Hud_PetFirst.prefab",
 		blockCommonQuit = true,
-		orderWidget = 100,
-		module = "firstPetShow",
-		ignore = true,
 		fullScreen = false,
+		resID = "$UI_Pb_Hud_PetFirst.prefab",
+		module = "firstPetShow",
+		orderWidget = 100,
+		ignore = true,
 		uiType = UIConst.SCENE_LAYER,
 		uiSceneName = UISceneConst.PET_FIRST_MEET,
 		uiSceneResId = AddressDataConst.UI_First_Meet_Scene_Prefab,
@@ -1077,42 +1090,42 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_PLAYER_RENAME] = {
-		resID = "$UI_Pb_Pop_Personal_ToolTip.prefab",
-		ignore = true,
 		module = "playerRename",
+		ignore = true,
+		resID = "$UI_Pb_Pop_Personal_ToolTip.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_INTERACT_SECOND] = {
-		resID = "$UI_Pb_Interaction.prefab",
-		hideByOutOfView = true,
 		module = "interactSecond",
+		hideByOutOfView = true,
+		resID = "$UI_Pb_Interaction.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_SKILL_FILTER] = {
-		resID = "$UI_Node_Personal_Filter.prefab",
-		ignore = true,
 		module = "playerSkillFilter",
+		ignore = true,
+		resID = "$UI_Node_Personal_Filter.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_RESEARCH_PREVIEW_STAR_POPUP] = {
-		resID = "$UI_Pop_CampCar_LevelRewards.prefab",
-		ignore = true,
 		module = "playerResearchStarPreview",
+		ignore = true,
+		resID = "$UI_Pop_CampCar_LevelRewards.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_RESEARCH_LOADING] = {
-		resID = "$UI_Pb_ElectronicManual_LoadingPage.prefab",
-		blockCommonQuit = true,
-		orderWidget = 1000,
 		module = "petResearchLoading",
-		ignore = true,
 		fullScreen = true,
+		orderWidget = 1000,
+		ignore = true,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_ElectronicManual_LoadingPage.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_PET_RESEARCH] = {
-		bgm = "BGM_UI_PetManual",
 		blockCommonQuit = true,
 		blackBgDuration = 1,
+		bgm = "BGM_UI_PetManual",
 		addBlackChange = {
 			0.1,
 			0.3
@@ -1126,31 +1139,31 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_PET_REPORT] = {
-		resID = "$UI_Pb_PetManual_SubmitPetReport.prefab",
-		blockCommonQuit = true,
 		module = "petReport",
-		enableMainCamera = true,
+		blockCommonQuit = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_PetManual_SubmitPetReport.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_BOSS_DUNGEON] = {
-		resID = "$UI_Pb_GameDungeonInfo.prefab",
-		fullScreen = true,
 		module = "activeDungeon",
+		fullScreen = true,
+		resID = "$UI_Pb_GameDungeonInfo.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISSURE_MAIN] = {
-		resID = "$UI_Pb_GameMode_Fissure_Main.prefab",
 		module = "fissure",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_GameMode_Fissure_Main.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISSURE_INFO] = {
-		resID = "$UI_Pb_GameMode_Fissure_Buff_Pop.prefab",
 		module = "fissureInfo",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_GameMode_Fissure_Buff_Pop.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PVP_REWARD] = {
@@ -1159,10 +1172,10 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.PVP_MAIN_REWARD
 	},
 	[UIConst.UI_ID_CHAT] = {
-		MutexDisplay = true,
-		fullScreen = true,
 		enableMainCamera = true,
-		disableVirtualMouseToggle = true
+		fullScreen = true,
+		disableVirtualMouseToggle = true,
+		MutexDisplay = true
 	},
 	[UIConst.UI_ID_PVP_MENU] = {
 		blockCommonQuit = true,
@@ -1170,9 +1183,9 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.PVP_MAIN_PET_NAME
 	},
 	[UIConst.UI_ID_TEAM_ROOM] = {
-		hairLayerCount = 8,
 		blockCommonQuit = true,
 		fullScreen = true,
+		hairLayerCount = 8,
 		addBlackChange = {
 			0.1,
 			0.3
@@ -1181,40 +1194,40 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.TeamRoomScene
 	},
 	[UIConst.UI_ID_PET_TRAINING_NEW] = {
-		keepUISceneOnPanelCovered = true,
 		bgm = "BGM_UI_GrowthInterface",
+		keepUISceneOnPanelCovered = true,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_TRAINING_SCENE2,
 		uiSceneResId = AddressDataConst.UI_PET_MANAGEMENT_TRAINING_SCENE2
 	},
 	[UIConst.UI_ID_PET_INHERITANCE_MAIN] = {
-		resID = "$UI_Pb_PetManage_InheritWait.prefab",
-		orderWidget = 1000,
 		module = "petInheritMain",
+		orderWidget = 1000,
 		timeStop = 1,
 		fullScreen = true,
+		resID = "$UI_Pb_PetManage_InheritWait.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_INHERITANCE_MAIN_SCENE,
 		uiSceneResId = AddressDataConst.PET_EXCHANGE_WAIT_SCENE_Prefab
 	},
 	[UIConst.UI_ID_PET_INHERITANCE_CHOOSE] = {
-		resID = "$UI_Pb_PetManage_Inherit_SelPet.prefab",
-		orderWidget = 1000,
 		module = "petInheritChoose",
+		orderWidget = 1000,
 		timeStop = 1,
+		resID = "$UI_Pb_PetManage_Inherit_SelPet.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_INHERITANCE_CHOOSE_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_PET_INHERITANCE_RESULT] = {
-		resID = "$UI_Pop_PetManage_Inherited.prefab",
-		orderWidget = 1000,
 		module = "petInheritResult",
+		orderWidget = 1000,
 		timeStop = 1,
+		resID = "$UI_Pop_PetManage_Inherited.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_PET_EVOLVE_PET_SHOW] = {
-		resID = "$UI_Pb_Manual_Evolve_PetShowNew.prefab",
-		blockCommonQuit = true
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Manual_Evolve_PetShowNew.prefab"
 	},
 	[UIConst.UI_ID_PVP_BATTLE] = {
 		resID = "$UI_Pb_PVP.prefab"
@@ -1225,44 +1238,44 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.PVP_MAIN_CHOSE_BP
 	},
 	[UIConst.UI_ID_CREATE_PLAYER_PANEL] = {
-		resID = "$UI_Pb_Avatar_Naming.prefab",
-		isModel = true,
 		module = "createPlayer",
+		isModel = true,
 		fullScreen = false,
+		resID = "$UI_Pb_Avatar_Naming.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PHOTO_SHOW] = {
-		resID = "$UI_Pb_Photography_VideoDetails.prefab",
 		module = "photoShow",
+		resID = "$UI_Pb_Photography_VideoDetails.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CHAT_PHOTOGRAPH] = {
-		resID = "$UI_Popup_Chat_Photograph_View.prefab",
 		module = "chatPhotograph",
+		resID = "$UI_Popup_Chat_Photograph_View.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_TRAIT_POPUP_DETAIL] = {
-		resID = "$UI_Pb_Popup_HabitDetails.prefab",
-		fullScreen = true,
 		module = "traitPopupDetail",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_HabitDetails.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_SHOP_MAIN] = {
-		fullScreen = true,
 		orderWidget = 1000,
+		fullScreen = true,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_SHOP_TRANS] = {
-		resID = "$UI_Pb_Shop_ARKTransition.prefab",
-		orderWidget = 10001,
 		module = "shopTrans",
+		orderWidget = 10001,
+		resID = "$UI_Pb_Shop_ARKTransition.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_SHOP_ARK] = {
-		resID = "$UI_Pb_Shop_ARK.prefab",
-		orderWidget = 1000,
 		module = "shopARK",
+		orderWidget = 1000,
 		fullScreen = true,
+		resID = "$UI_Pb_Shop_ARK.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.AFK_SHOP_SCENE
 	},
@@ -1270,199 +1283,199 @@ UIConst.UI_CONFIGS = {
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FUNC_MENU_UNLOCK] = {
-		resID = "$UI_Pb_Function_Unlock.prefab",
 		blockCommonQuit = true,
 		module = "funcMenuUnlock",
 		fullScreen = true,
+		resID = "$UI_Pb_Function_Unlock.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_DUNGEON_INVITE] = {
-		resID = "$UI_Node_TeamRoom_InviteFloat.prefab",
-		fullScreen = false,
 		module = "dungeonInvite",
+		fullScreen = false,
+		resID = "$UI_Node_TeamRoom_InviteFloat.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_OVERVIEW] = {
-		resID = "$UI_Pb_PetManual_Overview.prefab",
-		fullScreen = true,
 		module = "petOverview",
+		fullScreen = true,
+		resID = "$UI_Pb_PetManual_Overview.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_MANUAL_SHARE] = {
-		resID = "$UI_Pb_PetManual_Share.prefab",
-		blockCommonQuit = true,
-		isModel = false,
-		module = "petManualShare",
-		ignore = true,
 		gamepadPass = true,
+		isModel = false,
 		needRaycaster = false,
 		fullScreen = false,
+		module = "petManualShare",
+		resID = "$UI_Pb_PetManual_Share.prefab",
+		blockCommonQuit = true,
+		ignore = true,
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_PUZZLE] = {
-		resID = "$UI_Pb_Jigsaw.prefab",
 		module = "puzzle",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Jigsaw.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_PLATEINFO] = {
-		resID = "$UI_Pb_Home_PlateInfo.prefab",
 		module = "homelandPlateInfo",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Home_PlateInfo.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_COMMON_CONFIRM] = {
-		resID = "$UI_Pb_Common_Tip_Warn.prefab",
-		blockCommonQuit = true,
+		syncLoad = true,
 		isModel = true,
+		timeStop = 1,
+		fullScreen = true,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Common_Tip_Warn.prefab",
 		module = "commonConfirm",
 		orderWidget = 2000,
-		syncLoad = true,
-		timeStop = 1,
 		enableMainCamera = true,
-		fullScreen = true,
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_DIALOGUE_SKIP] = {
-		resID = "$UI_Pb_Dialogue_Skip.prefab",
-		blockCommonQuit = true,
+		syncLoad = true,
 		isModel = true,
+		timeStop = 1,
+		fullScreen = true,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Dialogue_Skip.prefab",
 		module = "dialogueSkip",
 		orderWidget = 2000,
-		syncLoad = true,
-		timeStop = 1,
 		enableMainCamera = true,
-		fullScreen = true,
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_PET_CONFIRM] = {
-		resID = "$UI_Pop_PetSave_Confirm.prefab",
-		orderWidget = 1000,
 		module = "petConfirm",
+		orderWidget = 1000,
 		ignore = true,
+		resID = "$UI_Pop_PetSave_Confirm.prefab",
 		uiType = UIConst.INFOS_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_FUNC_MENU] = {
-		MutexDisplay = false,
 		blockCommonQuit = true,
-		resID = "$UI_Pb_FunMenu_New.prefab",
 		forceShowTips = true,
+		MutexDisplay = false,
 		fullScreen = false,
+		resID = "$UI_Pb_FunMenu_New.prefab",
 		hideTipAreas = UIConst.FUNC_MENU_HIDE_TIP
 	},
 	[UIConst.UI_ID_CHANGE_AVATAR] = {
-		resID = "$UI_Pb_Popup_Menu_ChangeAvatar.prefab",
 		module = "changeAvatar",
+		resID = "$UI_Pb_Popup_Menu_ChangeAvatar.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_GAMEPLAY_PROGRESS] = {
-		resID = "$UI_Pb_Popup_CommonInterobject_Countdown.prefab",
-		ignore = true,
 		module = "gameplayProgress",
+		ignore = true,
+		resID = "$UI_Pb_Popup_CommonInterobject_Countdown.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_STATION_BUFF_COUNTDOWN] = {
-		resID = "$UI_Pb_Popup_StationBuff_CountDown.prefab",
-		ignore = true,
 		module = "stationBuffCountDown",
+		ignore = true,
+		resID = "$UI_Pb_Popup_StationBuff_CountDown.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_SOUND_GAME] = {
-		resID = "$UI_Pb_Hud_GameMod_Music.prefab",
-		ignore = true,
 		module = "soundGame",
+		ignore = true,
+		resID = "$UI_Pb_Hud_GameMod_Music.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_WORKSHOP_DESIGN] = {
-		resID = "$UI_Pb_Avatar_Design_Entrance.prefab",
-		fullScreen = true,
 		module = "workShopDesign",
+		fullScreen = true,
+		resID = "$UI_Pb_Avatar_Design_Entrance.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_WORKSHOP_COSTUME_STAIN] = {
-		resID = "$UI_Pb_Avatar_Dress_Design.prefab",
-		fullScreen = true,
 		module = "workShopCostumeStain",
+		fullScreen = true,
+		resID = "$UI_Pb_Avatar_Dress_Design.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_WORKSHOP_SAVE_PRESET] = {
-		resID = "$UI_Pop_Avatar_Design_SaveData.prefab",
-		fullScreen = true,
 		module = "workShopSavePreset",
+		fullScreen = true,
+		resID = "$UI_Pop_Avatar_Design_SaveData.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_WORKSHOP_COVER_PRESET] = {
-		resID = "$UI_Pop_Avatar_Design_CoverData.prefab",
-		fullScreen = true,
 		module = "workShopCoverPreset",
+		fullScreen = true,
+		resID = "$UI_Pop_Avatar_Design_CoverData.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_EXCHANGE_SELECT] = {
-		resID = "$UI_Pb_PetExchange_Select.prefab",
 		module = "petExchangeSelect",
 		fullScreen = true,
+		resID = "$UI_Pb_PetExchange_Select.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_PET_EXCHANGE_WAIT] = {
-		resID = "$UI_Pb_PetExchange_Wait.prefab",
-		blockCommonQuit = true,
-		fullScreen = true,
 		module = "petExchangeWait",
+		fullScreen = true,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_PetExchange_Wait.prefab",
 		uiSceneName = UISceneConst.PET_EXCHANGE_WAIT_SCENE,
 		uiSceneResId = AddressDataConst.PET_EXCHANGE_WAIT_SCENE_Prefab,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_EXCHANGE_COUNTDOWN] = {
-		resID = "$UI_Pb_Exchange_CountDown.prefab",
-		blockCommonQuit = true,
 		module = "petExchangeCountdown",
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Exchange_CountDown.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_EXCHANGE_TIP] = {
-		resID = "$UI_Node_PetExchange_Tips.prefab",
+		module = "petExchangeTip",
 		gamepadPass = true,
 		keepTextLinkOnOpen = true,
-		module = "petExchangeTip",
 		ignore = true,
+		resID = "$UI_Node_PetExchange_Tips.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_VARIANT_PROCESS] = {
-		resID = "$UI_Pb_MainClose.prefab",
-		keepUISceneOnPanelCovered = true,
 		module = "petVariantProcess",
 		fullScreen = true,
+		keepUISceneOnPanelCovered = true,
+		resID = "$UI_Pb_MainClose.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_VARIANT_PROCESS_SCENE,
 		uiSceneResId = AddressDataConst.PET_VARIANT_PROCESS_SCENE
 	},
 	[UIConst.UI_ID_PET_VARIANT_RESULT] = {
-		resID = "$UI_Pb_Popup_Levelup_New.prefab",
 		module = "petVariantResult",
 		fullScreen = true,
+		resID = "$UI_Pb_Popup_Levelup_New.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		addBlurBg = {
 			1
 		}
 	},
 	[UIConst.UI_ID_PET_GIFT_TIPS] = {
-		resID = "$UI_Node_Tip_PetCharInfo_Home.prefab",
+		module = "petGiftTips",
 		gamepadPass = true,
 		keepTextLinkOnOpen = true,
-		module = "petGiftTips",
 		ignore = true,
+		resID = "$UI_Node_Tip_PetCharInfo_Home.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_GIFT_TIPS_RECOMMEND] = {
-		resID = "$UI_Node_PetCharacter_Tips.prefab",
-		keepTextLinkOnOpen = true,
 		module = "petGiftTipsRecommend",
+		keepTextLinkOnOpen = true,
 		ignore = true,
+		resID = "$UI_Node_PetCharacter_Tips.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_GUIDE_PANEL] = {
@@ -1475,49 +1488,49 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_PROP_SELECT] = {
-		resID = "$UI_Pop_Map_LeylinesTree_AddProp.prefab",
 		module = "propSelectCom",
+		resID = "$UI_Pop_Map_LeylinesTree_AddProp.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CAPTURE_BALL] = {
-		resID = "$UI_Node_Hud_BallOpen.prefab",
-		platformSensitive = true,
 		module = "captureBall",
+		platformSensitive = true,
 		ignore = true,
+		resID = "$UI_Node_Hud_BallOpen.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_THROW_PANEL] = {
-		resID = "$UI_Pb_Hud_Panel_Throw.prefab",
-		platformSensitive = true,
 		module = "throwPanel",
+		platformSensitive = true,
 		ignore = true,
+		resID = "$UI_Pb_Hud_Panel_Throw.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_CRAWL] = {
-		resID = "$UI_Node_Hud_CrawlPanel.prefab",
-		platformSensitive = true,
 		module = "crawl",
+		platformSensitive = true,
 		ignore = true,
+		resID = "$UI_Node_Hud_CrawlPanel.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_QTE_TIMELINE] = {
-		resID = "$UI_Pb_RapidClick.prefab",
-		noBgmAttenuation = true,
 		module = "qteTimeline",
-		enableMainCamera = true,
+		noBgmAttenuation = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_RapidClick.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_AVATAR] = {
 		blockCommonQuit = true
 	},
 	[UIConst.UI_ID_AVATAR_MAIN] = {
-		resID = "$UI_Pb_Avatar_PinchFace_Entrance.prefab",
 		module = "avatarMain",
+		fullScreen = true,
 		keepUISceneOnPanelCovered = true,
+		resID = "$UI_Pb_Avatar_PinchFace_Entrance.prefab",
 		fullScreenKeepBgm = true,
 		hairLayerCount = 8,
-		fullScreen = true,
 		uiType = UIConst.PANEL_LAYER,
 		addBlackChange = {
 			0.1,
@@ -1527,54 +1540,54 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.AVATAR_ACCESSORY_RES
 	},
 	[UIConst.UI_ID_APPEARANCE_PREVIEW] = {
-		resID = "$UI_Pb_Appearance_Preview.prefab",
-		fullScreen = true,
 		module = "appearancePreview",
+		fullScreen = true,
+		resID = "$UI_Pb_Appearance_Preview.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_AVATAR_TIP] = {
-		resID = "$UI_Pop_Avatar_PinchFace_Save.prefab",
-		blockCommonQuit = true,
 		module = "avatarTip",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pop_Avatar_PinchFace_Save.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_ACCESSORY] = {
-		resID = "$UI_Pb_Avatar_PetAccessories.prefab",
-		fullScreen = true,
 		module = "accessoryPet",
+		fullScreen = true,
+		resID = "$UI_Pb_Avatar_PetAccessories.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_ACCESSORY_PRESET] = {
-		resID = "$UI_Pb_Avatar_Panel_Outfit.prefab",
-		fullScreen = true,
 		module = "accessoryPetPreset",
+		fullScreen = true,
+		resID = "$UI_Pb_Avatar_Panel_Outfit.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_ACCESS_PET_BOX] = {
-		resID = "$UI_Pb_Avatar_PetBox.prefab",
-		fullScreen = true,
 		module = "accessoryPetBox",
+		fullScreen = true,
+		resID = "$UI_Pb_Avatar_PetBox.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_SKIP_PANEL] = {
-		resID = "$UI_Pb_SkipPanel.prefab",
-		blockCommonQuit = true,
 		module = "SkipPanel",
+		blockCommonQuit = true,
+		resID = "$UI_Pb_SkipPanel.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_SUBTITLES_PANEL] = {
-		resID = "$UI_Pb_Subtitles.prefab",
-		isModel = false,
 		module = "SubtitlesPanel",
+		isModel = false,
 		ignore = true,
 		syncLoad = true,
+		resID = "$UI_Pb_Subtitles.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_ITEM_VIEWER] = {
-		resID = "$UI_Pb_ItemView.prefab",
-		fullScreen = true,
 		module = "itemViewer",
+		fullScreen = true,
+		resID = "$UI_Pb_ItemView.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.ITEM_VIEWER_SCENE,
 		uiSceneResId = AddressDataConst.ITEM_VIEWER_CONTAINER,
@@ -1584,26 +1597,26 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_PIECES_ITEM_PANEL] = {
-		resID = "$UI_Pb_FragmentInfo.prefab",
-		fullScreen = true,
 		module = "PiecesItemTip",
+		fullScreen = true,
+		resID = "$UI_Pb_FragmentInfo.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_NPC_EVENT_CHAIN] = {
-		resID = "$UI_Pb_Npc_ViewEvents.prefab",
-		orderWidget = 10,
-		noBgmAttenuation = true,
 		module = "QuestNpcEventChain",
-		enableMainCamera = true,
+		noBgmAttenuation = true,
+		orderWidget = 10,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Npc_ViewEvents.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_OPEN_SPECIAL_TRAIN_PANEL] = {
-		resID = "$UI_Pb_Train_MainPanel.prefab",
 		blockCommonQuit = true,
-		orderWidget = 10,
-		module = "SpecialTrainNew",
 		fullScreen = true,
+		resID = "$UI_Pb_Train_MainPanel.prefab",
+		module = "SpecialTrainNew",
+		orderWidget = 10,
 		enableMainCamera = true,
 		uiSceneName = UISceneConst.PET_SPECIAL_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_SPECIAL_TRAIN_SCENE_Prefab,
@@ -1615,86 +1628,86 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_SPECIAL_TRAIN_CHAPTER_TIP_PANEL] = {
-		resID = "$UI_Pb_Train_ChapterTips.prefab",
-		isModel = false,
 		module = "SpecialTrainChapterTip",
+		isModel = false,
+		resID = "$UI_Pb_Train_ChapterTips.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_SPECIAL_TRAIN_SECTION_UNLOCKED_WATER] = {
-		resID = "$UI_Pb_SectionUnlocked_Water.prefab",
-		isModel = false,
 		module = "SpecialTrainSectionUnlocked",
 		fullScreen = true,
+		isModel = false,
+		resID = "$UI_Pb_SectionUnlocked_Water.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_INVENTORY_ITEM_USE] = {
-		resID = "$UI_Pop_Inventory_ItemUse_New.prefab",
-		fullScreen = true,
 		module = "InventoryItemUse",
+		fullScreen = true,
+		resID = "$UI_Pop_Inventory_ItemUse_New.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_QR_CODE] = {
-		resID = "$UI_Pb_QRCode.prefab",
-		fullScreen = true,
 		module = "QRCode",
+		fullScreen = true,
+		resID = "$UI_Pb_QRCode.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_INVENTORY_DECOMPOSE] = {
-		resID = "$UI_Pop_InventoryRecycle_Confirm.prefab",
-		fullScreen = true,
 		module = "InventoryDecompose",
+		fullScreen = true,
+		resID = "$UI_Pop_InventoryRecycle_Confirm.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_INVENTORY_PET_PROP_USE] = {
-		resID = "$UI_Pb_Inventory_UseProp.prefab",
 		module = "InventoryPetPropUse",
 		fullScreen = true,
+		resID = "$UI_Pb_Inventory_UseProp.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_PET_PROP_USE_RESULT] = {
-		resID = "$UI_Pb_Popup_UseProp.prefab",
-		fullScreen = true,
 		module = "PetPropUseResult",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_UseProp.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_INVENTORY] = {
-		resID = "$UI_Pb_Inventory_New.prefab",
 		blockCommonQuit = true,
 		blurBg = true,
 		enableMainCamera = true,
+		resID = "$UI_Pb_Inventory_New.prefab",
 		functionID = Const.FUNCTION_IDS.BAG
 	},
 	[UIConst.UI_ID_ELEMENT_STRENGTHEN_DETAILS] = {
-		resID = "$UI_Pop_ElementStrengthen_Details.prefab",
 		module = "elementStrengthenDetails",
+		resID = "$UI_Pop_ElementStrengthen_Details.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_CHANGE_FORM] = {
-		resID = "$UI_Pb_Popup_PetRaising.prefab",
-		fullScreen = true,
 		module = "PetChangeForm",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_PetRaising.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_CHANGE_FORM_SMALL] = {
-		resID = "$UI_Pb_Popup_PetRaisingSmall.prefab",
-		fullScreen = true,
 		module = "PetChangeFormSmall",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_PetRaisingSmall.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PVP_FRIEND] = {
-		resID = "$UI_Pb_Popup_PvpBattle_InviteFriends.prefab",
-		fullScreen = true,
 		module = "pvpFriend",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_PvpBattle_InviteFriends.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_AI_ASSISTANT] = {
-		resID = "$UI_Node_Guide_Plot.prefab",
-		blockCommonQuit = true,
-		orderWidget = 10,
 		module = "aiAssistant",
 		lockCursor = true,
+		orderWidget = 10,
+		blockCommonQuit = true,
+		resID = "$UI_Node_Guide_Plot.prefab",
 		uiType = UIConst.SCENE_LAYER,
 		hideTipAreas = {
 			TipAreaConst.AREAS.B,
@@ -1702,132 +1715,132 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_SURVEY] = {
-		resID = "$UI_Pb_Popup_ResearchTime.prefab",
-		fullScreen = true,
 		module = "Survey",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_ResearchTime.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_ANNOUNCEMENT] = {
-		resID = "$UI_Pb_Popup_GameAnnouncement.prefab",
-		blurBg = true,
 		module = "announcement",
 		fullScreen = true,
+		blurBg = true,
+		resID = "$UI_Pb_Popup_GameAnnouncement.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CATCHBOSS] = {
-		resID = "$UI_Pb_CatchBoss.prefab",
-		blockCommonQuit = true,
-		orderWidget = 10,
 		module = "catchBoss",
+		orderWidget = 10,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_CatchBoss.prefab",
 		uiType = UIConst.SCENE_LAYER,
 		hideTipAreas = {
 			TipAreaConst.AREAS.CF
 		}
 	},
 	[UIConst.UI_ID_CATCHBOSS_NEW] = {
-		resID = "$UI_Pb_CatchBoss_New.prefab",
-		orderWidget = 10,
 		module = "catchBossNew",
+		orderWidget = 10,
+		resID = "$UI_Pb_CatchBoss_New.prefab",
 		uiType = UIConst.SCENE_LAYER,
 		hideTipAreas = {
 			TipAreaConst.AREAS.CF
 		}
 	},
 	[UIConst.UI_ID_BRANCH_LINE] = {
-		resID = "$UI_Pb_Popup_MapBranchList.prefab",
-		orderWidget = 10,
 		module = "branchLine",
+		orderWidget = 10,
 		fullScreen = true,
+		resID = "$UI_Pb_Popup_MapBranchList.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PICTURE] = {
-		resID = "$UI_Pb_Image.prefab",
+		module = "picture",
 		blockCommonQuit = true,
 		isModel = true,
-		module = "picture",
+		resID = "$UI_Pb_Image.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_PET_DETAIL] = {
-		resID = "$UI_Pb_Train_PetDetails.prefab",
-		orderWidget = 30,
-		syncLoad = true,
 		module = "PetDetailTip",
+		orderWidget = 30,
 		fullScreen = true,
+		syncLoad = true,
+		resID = "$UI_Pb_Train_PetDetails.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_TRAIN_PREFERENCE] = {
-		resID = "$UI_Pb_Train_Preference.prefab",
-		orderWidget = 20,
 		module = "TrainPreference",
+		orderWidget = 20,
 		fullScreen = true,
+		resID = "$UI_Pb_Train_Preference.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_NPC_CALL_MULTIPLE] = {
-		resID = "$UI_Pb_AiCommunicate_PhoneCallMultiple.prefab",
-		isModel = false,
 		module = "NpcCallMultiple",
+		isModel = false,
 		ignore = true,
+		resID = "$UI_Pb_AiCommunicate_PhoneCallMultiple.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		hideTipAreas = {
 			TipAreaConst.EDGE_AREAS.Quest
 		}
 	},
 	[UIConst.UI_ID_VITALITY] = {
-		resID = "$UI_Pb_Popup_VitalityValue.prefab",
-		isModel = true,
 		module = "debugVitality",
+		isModel = true,
 		ignore = true,
+		resID = "$UI_Pb_Popup_VitalityValue.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_VITALITY_V0] = {
-		resID = "$UI_Pb_Pop_EnergySystem.prefab",
 		module = "vitalityV0",
+		resID = "$UI_Pb_Pop_EnergySystem.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_VITALITY_GOT] = {
-		resID = "$UI_Pb_Pop_EnergySupplement.prefab",
 		module = "vitalityGot",
+		resID = "$UI_Pb_Pop_EnergySupplement.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_VITALITY_REDEEM] = {
-		resID = "$UI_Pb_Popup_HomeManufacture.prefab",
 		module = "vitalityRedeem",
+		resID = "$UI_Pb_Popup_HomeManufacture.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_GUIDE_MODE] = {
-		resID = "$UI_Pb_GuideSettings.prefab",
-		fullScreen = true,
 		module = "GuideMode",
+		fullScreen = true,
+		resID = "$UI_Pb_GuideSettings.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CHARACTER_APPEARANCE] = {
-		resID = "$UI_Pb_NameIn.prefab",
-		noBgmAttenuation = true,
 		module = "QuestCharacterAppearance",
-		enableMainCamera = true,
+		noBgmAttenuation = true,
 		fullScreen = true,
+		enableMainCamera = true,
 		isModel = false,
+		resID = "$UI_Pb_NameIn.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		openAudio = AudioConst.EVENT_CHARACTER_DEBUT
 	},
 	[UIConst.UI_ID_QUEST_ARRIVAL_TIP] = {
-		resID = "$UI_Pb_Dynamic_Text.prefab",
-		ignore = true,
 		module = "QuestArrivalTip",
-		enableMainCamera = true,
+		ignore = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Dynamic_Text.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_DEAD_PANEL] = {
-		resID = "$UI_Pb_Reborn_New.prefab",
-		blockCommonQuit = true
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Reborn_New.prefab"
 	},
 	[UIConst.UI_ID_APPEARANCE_V2] = {
-		hairLayerCount = 8,
 		blockCommonQuit = true,
 		keepUISceneOnPanelCovered = true,
+		hairLayerCount = 8,
 		addBlackChange = {
 			0.1,
 			0.3
@@ -1839,103 +1852,103 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_AVATAR_IMPORT] = {
-		resID = "$UI_Node_Avatar_LoadData.prefab",
-		fullScreen = true,
 		module = "avatarImport",
+		fullScreen = true,
+		resID = "$UI_Node_Avatar_LoadData.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_AVATAR_IMPORT_CONFIRM] = {
-		resID = "$UI_Node_Avatar_LoadData_Confirrm.prefab",
-		fullScreen = true,
 		module = "avatarImportConfirm",
+		fullScreen = true,
+		resID = "$UI_Node_Avatar_LoadData_Confirrm.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_SHARE] = {
-		resID = "$UI_Node_Photograph_PhotoShow.prefab",
-		fullScreen = true,
 		module = "share",
+		fullScreen = true,
+		resID = "$UI_Node_Photograph_PhotoShow.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HUD_SCREENSHOT_SHARING] = {
-		resID = "$UI_Popup_Hud_Screenshot_Sharing.prefab",
-		fullScreen = true,
 		module = "hudScreenshotSharing",
+		fullScreen = true,
+		resID = "$UI_Popup_Hud_Screenshot_Sharing.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_FERTILITY_INCUBATE] = {
-		resID = "$UI_Pb_PetFertility_Incubate.prefab",
-		blockCommonQuit = true,
 		module = "PetFertilityIncubate",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_PetFertility_Incubate.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.SOUL_EGG_EVOLUTION_SCENE,
 		uiSceneResId = AddressDataConst.UI_EVOLUTION_LIGHT_SCENE
 	},
 	[UIConst.UI_ID_PET_FERTILITY_INCUBATE_RESULT] = {
-		resID = "$UI_Pb_PetFertility_Incubate_ResultGet.prefab",
+		module = "PetFertilityIncubateResult",
 		blockCommonQuit = true,
 		isModel = false,
-		module = "PetFertilityIncubateResult",
+		resID = "$UI_Pb_PetFertility_Incubate_ResultGet.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.SOUL_EGG_EVOLUTION_SCENE,
 		uiSceneResId = AddressDataConst.UI_EVOLUTION_LIGHT_SCENE
 	},
 	[UIConst.UI_ID_PET_FERTILITY_CHOOSE_BALL] = {
-		resID = "$UI_Pb_PetFerility_ChooseBall.prefab",
-		orderWidget = 1000,
 		module = "petFertilityChooseBall",
+		orderWidget = 1000,
+		resID = "$UI_Pb_PetFerility_ChooseBall.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.SOUL_EGG_EVOLUTION_SCENE,
 		uiSceneResId = AddressDataConst.UI_EVOLUTION_LIGHT_SCENE
 	},
 	[UIConst.UI_ID_PET_FERTILITY_POPUP_CHOOSE_BALL] = {
-		resID = "$UI_Pb_Popup_PetFertility_ChooseBall.prefab",
 		module = "petFertilityChooseBallPopup",
+		resID = "$UI_Pb_Popup_PetFertility_ChooseBall.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_FERTILITY_HATCH_SCENE_HOST] = {
-		resID = "$UI_Pb_MainClose.prefab",
-		orderWidget = -2,
-		isModel = false,
 		module = "petFertilityHatchSceneHost",
+		orderWidget = -2,
 		ignore = true,
+		isModel = false,
+		resID = "$UI_Pb_MainClose.prefab",
 		uiType = UIConst.SCENE_LAYER,
 		uiSceneName = UISceneConst.SOUL_EGG_EVOLUTION_SCENE,
 		uiSceneResId = AddressDataConst.UI_EVOLUTION_LIGHT_SCENE
 	},
 	[UIConst.UI_ID_COMMON_SKIP_PANEL] = {
-		resID = "$UI_Pb_CommonSkipPanel.prefab",
-		blockCommonQuit = true,
-		isModel = false,
 		module = "CommonSkip",
-		ignore = true,
 		openAudio = "",
 		orderWidget = 1000,
+		ignore = true,
+		isModel = false,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_CommonSkipPanel.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_BLACK_SCREEN_SKIP_PANEL] = {
-		resID = "$UI_Pb_BlackScreen_Skip.prefab",
-		orderWidget = 2000,
 		module = "BlackScreenSkip",
-		fullScreen = true,
+		orderWidget = 2000,
 		forceHideTips = true,
+		fullScreen = true,
+		resID = "$UI_Pb_BlackScreen_Skip.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_LIVE_STREAMING] = {
-		resID = "$UI_Pb_LiveStreaming.prefab",
+		module = "LiveStreaming",
 		blockCommonQuit = true,
 		orderWidget = 9,
-		module = "LiveStreaming",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_LiveStreaming.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_DIALOGUE_ID] = {
-		resID = "$UI_Pb_Dialogue_ID.prefab",
+		module = "DialogueID",
 		blockCommonQuit = true,
 		orderWidget = 10000,
-		module = "DialogueID",
 		ignore = true,
+		resID = "$UI_Pb_Dialogue_ID.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_PET_FERTILITY] = {
@@ -1944,18 +1957,18 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.PET_BALL_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_ROG_ULTIMATE_UPGRADE] = {
-		fullScreen = false,
 		blockCommonQuit = true,
+		fullScreen = false,
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_ROG_ULTIMATE_UNLOCK] = {
 		blockCommonQuit = true
 	},
 	[UIConst.UI_ID_PET_SELECTION_PANEL_NEW] = {
-		resID = "$UI_Pb_PetSelection_UI.prefab",
-		noBgmAttenuation = true,
 		module = "PetSelectionPanelNew",
+		noBgmAttenuation = true,
 		fullScreen = true,
+		resID = "$UI_Pb_PetSelection_UI.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_SKILL_REPLACE_QUICK] = {
@@ -1963,150 +1976,150 @@ UIConst.UI_CONFIGS = {
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_LV_REWARD] = {
-		resID = "$UI_Pb_PersonalLevelUp.prefab",
-		bgm = "BGM_Panel_PlayerEnhancement",
 		module = "playerLvReward",
 		fullScreen = true,
+		bgm = "BGM_Panel_PlayerEnhancement",
+		resID = "$UI_Pb_PersonalLevelUp.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_ASSESS] = {
-		resID = "$UI_Tips_Assessment_Page_Popup.prefab",
-		fullScreen = true,
 		module = "playerAssess",
+		fullScreen = true,
+		resID = "$UI_Tips_Assessment_Page_Popup.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_EDITOR] = {
-		resID = "$UI_Pb_Home_Editor.prefab",
-		blockCommonQuit = true,
-		allowNavWithMouse = true,
 		module = "homelandEditor",
-		enableMainCamera = true,
+		blockCommonQuit = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		allowNavWithMouse = true,
+		resID = "$UI_Pb_Home_Editor.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		openAudio = AudioConst.EVENT_HOME_ARCHITECTURE_MODEL
 	},
 	[UIConst.UI_ID_HOMELAND_PLACE_EDITOR] = {
-		resID = "$UI_Pb_Home_Placement.prefab",
 		module = "homelandPlacement",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Home_Placement.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_MULTI_SELECT] = {
-		resID = "$UI_Pb_Home_MultipleChoice.prefab",
-		allowNavWithMouse = true,
 		module = "homelandMultiSelect",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		allowNavWithMouse = true,
+		resID = "$UI_Pb_Home_MultipleChoice.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_SET_FORMULA] = {
-		resID = "$UI_Pb_Popup_HomeItemSet.prefab",
 		module = "homelandSetFormula",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Popup_HomeItemSet.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_FACILITY_INFO] = {
-		resID = "$UI_Pb_Home_ItemInfo.prefab",
 		module = "homelandFacilityInfo",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Home_ItemInfo.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_FACILITY_INFO_TIP] = {
-		resID = "$UI_Node_HomeItemState.prefab",
-		orderWidget = 98,
-		keepTextLinkOnOpen = true,
 		module = "homelandFacilityInfoTip",
+		keepTextLinkOnOpen = true,
+		orderWidget = 98,
 		ignore = true,
+		resID = "$UI_Node_HomeItemState.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_HOME_FACILITY_SET_PET] = {
-		resID = "$UI_Pb_PetSelectPanel2.prefab",
 		module = "homelandFacilitySelectPet",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_PetSelectPanel2.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_HOME_FACILITY_INFO_DETAIL] = {
-		resID = "$UI_Node_HomeItemStateDetails.prefab",
-		orderWidget = 98,
-		keepTextLinkOnOpen = true,
 		module = "homelandFacilityInfoDetail",
+		keepTextLinkOnOpen = true,
+		orderWidget = 98,
 		ignore = true,
+		resID = "$UI_Node_HomeItemStateDetails.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_HOME_MUSIC_PLAYER] = {
-		resID = "$UI_Pop_Home_MusicPlayer.prefab",
-		noBgmAttenuation = true,
-		isModel = true,
 		module = "homeMusicPlayer",
-		enableMainCamera = true,
+		isModel = true,
+		noBgmAttenuation = true,
 		fullScreen = false,
+		enableMainCamera = true,
+		resID = "$UI_Pop_Home_MusicPlayer.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_GASHAPON] = {
-		resID = "$UI_Pb_Home_EggMachine.prefab",
-		noBgmAttenuation = true,
-		isModel = true,
 		module = "homeGashapon",
-		enableMainCamera = true,
+		isModel = true,
+		noBgmAttenuation = true,
 		fullScreen = false,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Home_EggMachine.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_GASHAPON_RULE] = {
-		resID = "$UI_Pop_Home_EggMachine.prefab",
-		noBgmAttenuation = true,
 		module = "homeGashaponRule",
+		noBgmAttenuation = true,
 		fullScreen = false,
+		resID = "$UI_Pop_Home_EggMachine.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_PET_MANAGEMENT_NEW] = {
-		resID = "$UI_Pb_Home_ManagePet.prefab",
-		fullScreen = true,
 		module = "homelandPetManageNew",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_ManagePet.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_HOMELAND_PLOT_MANAGEMENT_NEW] = {
-		resID = "$UI_Pb_Home_ManagePlot.prefab",
-		fullScreen = true,
 		module = "homelandPlotManageNew",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_ManagePlot.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_AREA_MANAGE] = {
-		fullScreen = true,
 		module = "homelandAreaManage",
+		fullScreen = true,
 		resID = AddressDataConst.HOME_UI_PANEL_AREA,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_FURNITURE_DESIGN] = {
-		resID = "$UI_Pb_Home_FurnitureDesign.prefab",
-		fullScreen = true,
 		module = "homelandFurnitureDesign",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_FurnitureDesign.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_FURNITURE_COMPOSE_DETAIL] = {
-		resID = "$UI_Pb_Home_FurnitureCompose.prefab",
-		fullScreen = true,
 		module = "homelandFurnitureComposeDetail",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_FurnitureCompose.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_FURNITURE_COMPLETE] = {
-		resID = "$UI_Pb_Home_FurnitureComplete.prefab",
-		fullScreen = true,
 		module = "homelandFurnitureComplete",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_FurnitureComplete.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_FURNITURE_COMPLETE_CONFIRM] = {
-		resID = "$UI_Pb_Home_FurnitureCompleteConfirm.prefab",
-		isModel = true,
 		module = "homelandFurnitureCompleteConfirm",
+		isModel = true,
 		fullScreen = false,
+		resID = "$UI_Pb_Home_FurnitureCompleteConfirm.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PVP_PET_SET] = {
@@ -2114,66 +2127,66 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_HOME_INVENTORY] = {
-		resID = "$UI_Pb_Home_WareHouse.prefab",
 		module = "homelandInventory",
 		fullScreen = true,
+		resID = "$UI_Pb_Home_WareHouse.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		openAudio = AudioConst.EVENT_HOME_STOREHOUSE_OPEN
 	},
 	[UIConst.UI_ID_GAMEPAD_MENU] = {
-		resID = "$UI_Node_Hud_Function_Console.prefab",
 		module = "gamepadMenu",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Node_Hud_Function_Console.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_GAMEPAD_MENU_NEW] = {
-		resID = "$UI_Pb_Hud_Function_Wheel_Console.prefab",
-		orderWidget = 8000,
-		isModel = true,
 		module = "gamepadMenuNew",
-		enableMainCamera = true,
+		isModel = true,
+		orderWidget = 8000,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Hud_Function_Wheel_Console.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_PET_ACTION] = {
-		resID = "$UI_Pb_Home_PetReport_In.prefab",
 		module = "homelandPetAct",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Home_PetReport_In.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_LEVEL_UP] = {
-		resID = "$UI_Pb_Popup_Home_ItemUpGrade.prefab",
-		fullScreen = true,
 		module = "homelandLevelUp",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_Home_ItemUpGrade.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_EDITOR_TOPLOGO] = {
-		orderWidget = -1,
 		module = "homelandEditorTopLogo",
+		orderWidget = -1,
 		syncLoad = true,
 		resID = AddressDataConst.HOME_EDITOR_TOPLOGO_PANEL,
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_EDITOR_SETTING] = {
 		module = "homelandEditorSetting",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
 		resID = AddressDataConst.HOME_EDITOR_SETTING,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_PLAYER_EDITOR_SETTING] = {
-		resID = "$UI_Pop_Home_SettingEdit.prefab",
 		module = "homelandPlayerEditorSetting",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pop_Home_SettingEdit.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_FURNITURE_STORE] = {
-		resID = "$UI_Node_Home_FurnitureStore.prefab",
-		addBlackChangeOnClose = true,
 		module = "homelandFurnitureStore",
+		addBlackChangeOnClose = true,
+		resID = "$UI_Node_Home_FurnitureStore.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.FURNITURE_STORE_SCENE,
 		uiSceneResId = AddressDataConst.ITEM_VIEWER_CONTAINER,
@@ -2183,10 +2196,10 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_HOMELAND_MAIN_PAGE] = {
-		resID = "$UI_Pb_Home_CampingCar_Main.prefab",
-		fullScreen = true,
 		module = "homelandMainPage",
+		fullScreen = true,
 		keepUISceneOnPanelCovered = true,
+		resID = "$UI_Pb_Home_CampingCar_Main.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.HOME_CAR_SCENE,
 		uiSceneResId = AddressDataConst.UI_HOME_CAR_SCENE,
@@ -2196,211 +2209,223 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_HOMELAND_CAR_LEVEL_UP] = {
-		resID = "$UI_Pb_Home_CampingCar_Expansion.prefab",
-		fullScreen = true,
 		module = "homeCarLevelUp",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_CampingCar_Expansion.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.HOME_CAR_SCENE,
 		uiSceneResId = AddressDataConst.UI_HOME_CAR_SCENE
 	},
 	[UIConst.UI_ID_HOMELAND_CAR_COMP_LEVEL_UP] = {
-		resID = "$UI_Pb_Home_CampingCar_Levelup.prefab",
-		fullScreen = true,
 		module = "homeCarLevelUpComp",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_CampingCar_Levelup.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.HOME_CAR_SCENE,
 		uiSceneResId = AddressDataConst.UI_HOME_CAR_SCENE
 	},
 	[UIConst.UI_ID_HOME_ORDER] = {
-		resID = "$UI_Pb_HomeOrder.prefab",
-		fullScreen = true,
 		module = "homeOrder",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeOrder.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_BOOK] = {
-		resID = "$UI_Pb_HomeCollection_Main.prefab",
-		keepUISceneOnPanelCovered = true,
 		module = "homeBook",
 		fullScreen = true,
+		keepUISceneOnPanelCovered = true,
+		resID = "$UI_Pb_HomeCollection_Main.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.FURNITURE_STORE_SCENE,
 		uiSceneResId = AddressDataConst.ITEM_VIEWER_CONTAINER
 	},
 	[UIConst.UI_ID_HOME_SEASON_COLLECTIONCROP] = {
-		resID = "$UI_Pb_HomeCollection_SeasonMain.prefab",
-		fullScreen = true,
 		module = "homelandCollectionCrop",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_SeasonMain.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_COLLECTIONCROP_DETAIL] = {
-		resID = "$UI_Pb_HomeCollection_SeasonDetails.prefab",
-		fullScreen = true,
 		module = "homelandCollectionCropDetail",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_SeasonDetails.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_COLLECTIONCROP_DECOMPOSE] = {
-		resID = "$UI_Pop_HomeCollection_Decompose.prefab",
-		fullScreen = true,
 		module = "homelandCollectionCropDecompose",
+		fullScreen = true,
+		resID = "$UI_Pop_HomeCollection_Decompose.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_BOOK_FURNITURE_SET] = {
-		resID = "$UI_Pb_HomeCollection_FurnitureSet.prefab",
-		fullScreen = true,
 		module = "homeBookFurnitureSet",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_FurnitureSet.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_BOOK_SCORE_REWARD] = {
-		resID = "$UI_Pb_HomeCollection_ScoreReward.prefab",
-		fullScreen = true,
 		module = "homeBookScoreReward",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_ScoreReward.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_BOOK_SCORE_POPUP] = {
-		resID = "$UI_Pop_HomeCollection_Score.prefab",
-		fullScreen = true,
 		module = "homeBookScorePopup",
+		fullScreen = true,
+		resID = "$UI_Pop_HomeCollection_Score.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_BOOK_SEASON] = {
-		resID = "$UI_Pb_HomeCollection_Season.prefab",
-		keepUISceneOnPanelCovered = true,
 		module = "homeBookSeason",
 		fullScreen = true,
+		keepUISceneOnPanelCovered = true,
+		resID = "$UI_Pb_HomeCollection_Season.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.FURNITURE_STORE_SCENE,
 		uiSceneResId = AddressDataConst.ITEM_VIEWER_CONTAINER
 	},
 	[UIConst.UI_ID_HOME_BOOK_SEASON_SWITCH] = {
-		resID = "$UI_Pb_HomeCollection_SeasonSwitch.prefab",
-		fullScreen = true,
 		module = "homeBookSeasonSwitch",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_SeasonSwitch.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_BOOK_CROP_DETAIL] = {
-		resID = "$UI_Pb_HomeCollection_DetailsCrop.prefab",
-		fullScreen = true,
 		module = "homeBookCropDetail",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_DetailsCrop.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_BOOK_FURNITURE_DETAIL] = {
-		resID = "$UI_Pb_HomeCollection_DetailsSuit.prefab",
-		fullScreen = true,
 		module = "homeBookFurnitureDetail",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_DetailsSuit.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_PET_ELEMENT_ABILITY] = {
-		resID = "$UI_Pop_Home_PetElementAbility.prefab",
 		module = "homePetElementAbility",
+		resID = "$UI_Pop_Home_PetElementAbility.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_PET_APPEARANCE_ABILITY] = {
-		resID = "$UI_Pop_Home_PetAppearanceAbility.prefab",
 		module = "homePetAppearanceAbility",
+		resID = "$UI_Pop_Home_PetAppearanceAbility.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_INTIMACY] = {
-		resID = "$UI_Pb_Popup_PetIntimacy.prefab",
-		orderWidget = 2001,
-		isModel = true,
 		module = "petIntimacy",
+		isModel = true,
+		orderWidget = 2001,
+		resID = "$UI_Pb_Popup_PetIntimacy.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_HOME_PLANTS_MANUAL_DETAIL] = {
-		resID = "$UI_Pb_Home_PokedexDetails.prefab",
 		module = "homePlantsManualDetail",
+		resID = "$UI_Pb_Home_PokedexDetails.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_PLANTS_SEND] = {
-		resID = "$UI_Pb_HomeCollection_Friendl_Popup.prefab",
 		module = "homePlantsSend",
+		resID = "$UI_Pb_HomeCollection_Friendl_Popup.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOMECAMP_INVITE_FRIEND] = {
-		resID = "$UI_Pop_Home_Station_InviteFriend.prefab",
 		module = "homeCampInviteFriend",
+		resID = "$UI_Pop_Home_Station_InviteFriend.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOMECAMP_STATION_SETTING] = {
-		resID = "$UI_Pop_Home_StationSetting.prefab",
 		module = "homeCampStationSetting",
+		resID = "$UI_Pop_Home_StationSetting.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_MAIN_PAGE] = {
-		fullScreen = true,
 		module = "homelandSeasonMainPage",
+		fullScreen = true,
 		resID = AddressDataConst.HOME_ID_SEASON_MAIN_PAGE,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_INTRO] = {
-		fullScreen = true,
 		module = "homelandSeasonIntro",
+		fullScreen = true,
 		resID = AddressDataConst.HOME_ID_SEASON_INTRO,
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_CELEBRATION_PREPARE] = {
-		resID = "$UI_Pop_Home_SeasonalEvent_HarvestInvite.prefab",
 		module = "homelandSeasonCelebrationPrepare",
+		resID = "$UI_Pop_Home_SeasonalEvent_HarvestInvite.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_CELEBRATION_INVITE] = {
-		resID = "$UI_Pop_Home_Station_InviteFriend.prefab",
 		module = "homelandSeasonCelebrationInvite",
+		resID = "$UI_Pop_Home_Station_InviteFriend.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_CELEBRATION_START] = {
-		resID = "$UI_Pb_Hud_HomeSeasonalEvent_Tips.prefab",
 		module = "homelandSeasonCelebrationStart",
+		resID = "$UI_Pb_Hud_HomeSeasonalEvent_Tips.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_DAILY_TASK] = {
-		resID = "$UI_Pb_Home_SeasonalEvent_Daily.prefab",
-		fullScreen = true,
 		module = "homelandSeasonDailyTask",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_SeasonalEvent_Daily.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_PREPARE] = {
-		resID = "$UI_Pb_Home_SeasonalEvent_Prepare.prefab",
-		fullScreen = true,
 		module = "homelandSeasonPrepare",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_SeasonalEvent_Prepare.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_SEASON_PARTY] = {
-		resID = "$UI_Pop_Home_SeasonalEvent_Harvest.prefab",
 		module = "homelandSeasonParty",
+		resID = "$UI_Pop_Home_SeasonalEvent_Harvest.prefab",
 		uiType = UIConst.POPUP_LAYER
+	},
+	[UIConst.UI_ID_HOME_SEASON_STATION_BUILD] = {
+		module = "homeSeasonStationBuild",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_SeasonBuild.prefab",
+		uiType = UIConst.PANEL_LAYER
+	},
+	[UIConst.UI_ID_HOME_SEASON_STATION_CONSECRATE] = {
+		module = "homeSeasonStationConsecrate",
+		fullScreen = true,
+		resID = "$UI_Pb_HomeCollection_Consecrate.prefab",
+		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TOWER_STAGE_INFO] = {
 		resID = "$UI_Pb_Tower_PairView.prefab"
 	},
 	[UIConst.UI_ID_TOWER_PAUSE] = {
-		resID = "$UI_Pb_PausePanel.prefab",
 		module = "towerPause",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_PausePanel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PAUSE_PANEL] = {
-		resID = "$UI_Pb_PausePanel.prefab",
 		module = "pausePanel",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_PausePanel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FUNC_MENU_EXIT] = {
-		resID = "$UI_Pop_FunMenu_Exit.prefab",
 		module = "funMenuExit",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pop_FunMenu_Exit.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CASH_SHOP] = {
-		resID = "$UI_Pb_CashShop.prefab",
-		mobileHighQuality = true,
-		module = "cashShop",
 		keepUISceneOnPanelCovered = true,
-		hairLayerCount = 8,
 		fullScreen = true,
+		resID = "$UI_Pb_CashShop.prefab",
+		module = "cashShop",
+		mobileHighQuality = true,
+		hairLayerCount = 8,
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CASH_SCENE,
 		addBlackChange = {
@@ -2410,96 +2435,96 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.CASH_SHOP_SCENE
 	},
 	[UIConst.UI_ID_CASH_GIFT] = {
-		resID = "$UI_Pop_GiftDetails.prefab",
 		module = "cashGift",
+		resID = "$UI_Pop_GiftDetails.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CASH_SEARCH] = {
-		resID = "$UI_Node_CashShop_SearchAppearance.prefab",
 		module = "cashSearch",
+		resID = "$UI_Node_CashShop_SearchAppearance.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CASH_FILTER] = {
-		resID = "$UI_Node_CashShop_FilterSort.prefab",
 		module = "cashFilter",
+		resID = "$UI_Node_CashShop_FilterSort.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CASH_ACCESSORY_ADJUST] = {
-		resID = "$UI_Pb_CashShop_Accessory.prefab",
 		module = "cashShopAccessoryAdjust",
+		resID = "$UI_Pb_CashShop_Accessory.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CASH_CONFIRMATION_SCREEN] = {
-		resID = "$UI_Pb_Confirmation_Screen.prefab",
 		module = "cashConfirmationScreen",
+		resID = "$UI_Pb_Confirmation_Screen.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CASH_CART] = {
-		resID = "$UI_Pop_ManageCart.prefab",
 		module = "cashCart",
+		resID = "$UI_Pop_ManageCart.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CASH_SHOP_PENALTY_TIP] = {
-		resID = "$UI_Node_TextInfo.prefab",
 		module = "cashShopPenaltyTip",
+		resID = "$UI_Node_TextInfo.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PAYMENT_DEDUCT] = {
-		resID = "$UI_Pb_PaymentPanell_Deduct.prefab",
-		blockCommonQuit = true,
-		forceHideOtherUI = true,
 		module = "paymentDeduct",
+		forceHideOtherUI = true,
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_PaymentPanell_Deduct.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_LOTTERY] = {
-		resID = "$UI_Pb_Event_Lottery_Panel.prefab",
 		module = "lottery",
 		fullScreen = true,
+		resID = "$UI_Pb_Event_Lottery_Panel.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.LOTTERY_SCENE
 	},
 	[UIConst.UI_ID_LOTTERY_OTHER_REWARD] = {
-		resID = "$UI_Pb_Popup_Event_Lottery.prefab",
 		module = "lotteryOtherReward",
+		resID = "$UI_Pb_Popup_Event_Lottery.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOTTERY_SHOP] = {
-		resID = "$UI_Pb_Event_Lottery_Shop.prefab",
-		fullScreen = true,
 		module = "lotteryShop",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Lottery_Shop.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_LOTTERY_REWARD] = {
-		resID = "$UI_Pop_Event_Lottery_Reward.prefab",
 		module = "lotteryReward",
+		resID = "$UI_Pop_Event_Lottery_Reward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOTTERY_REWARD_SHARE] = {
-		resID = "$UI_Pop_Event_Lottery_Reward_Share.prefab",
 		module = "lotteryRewardShare",
+		resID = "$UI_Pop_Event_Lottery_Reward_Share.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOTTERY_RESULT] = {
-		resID = "$UI_Pb_Event_Lottery_Result.prefab",
 		module = "lotteryResult",
+		resID = "$UI_Pb_Event_Lottery_Result.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOTTERY_HISTORY] = {
-		resID = "$UI_Pop_Lottery_History.prefab",
 		module = "lotteryHistory",
+		resID = "$UI_Pop_Lottery_History.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOTTERY_SHARE_REWARD] = {
-		resID = "$UI_Pop_Lottery_Reward.prefab",
 		module = "lotteryShareReward",
+		resID = "$UI_Pop_Lottery_Reward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_BP_PERMIT] = {
-		resID = "$UI_Pb_BP_Permit_Panel.prefab",
-		fullScreen = true,
 		module = "battlePass",
+		fullScreen = true,
 		keepUISceneOnPanelCovered = true,
+		resID = "$UI_Pb_BP_Permit_Panel.prefab",
 		functionID = Const.FUNCTION_IDS.BATTLEPASS,
 		addBlackChange = {
 			0.1,
@@ -2510,396 +2535,396 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.BATTLE_PASS_RES
 	},
 	[UIConst.UI_ID_BP_EXCHANGE] = {
-		resID = "$UI_Pb_BP_CashShop_Exchange.prefab",
 		module = "bpExchange",
+		resID = "$UI_Pb_BP_CashShop_Exchange.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_BP_CORE_REWARD] = {
-		resID = "$UI_Pb_BP_CoreReward.prefab",
 		module = "coreReward",
+		resID = "$UI_Pb_BP_CoreReward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_BP_OBTAIN] = {
-		resID = "$UI_Pb_BP_ObtainPanel.prefab",
 		module = "bpObtain",
+		resID = "$UI_Pb_BP_ObtainPanel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_BUY_LV] = {
-		resID = "$UI_Pop_PurchaseLevel.prefab",
 		module = "bpBuyLv",
+		resID = "$UI_Pop_PurchaseLevel.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_BP_GIFT] = {
-		resID = "$UI_Pop_BP_Gift.prefab",
 		module = "bpGift",
+		resID = "$UI_Pop_BP_Gift.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_BP_PURCHASE] = {
-		resID = "$UI_Pb_BP_PurchasePage_Panel.prefab",
 		module = "bpPurchase",
 		fullScreen = true,
+		resID = "$UI_Pb_BP_PurchasePage_Panel.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.BP_PURCHASE_SCENE,
 		uiSceneResId = AddressDataConst.BATTLE_PASS_RES2
 	},
 	[UIConst.UI_ID_GIFT_PACK_REWARD] = {
-		resID = "$UI_Pop_GiftPack.prefab",
 		module = "giftPackReward",
+		resID = "$UI_Pop_GiftPack.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_BP_Get] = {
-		resID = "$UI_Pb_Event_Get_Panel.prefab",
 		module = "bpGet",
+		resID = "$UI_Pb_Event_Get_Panel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_Morphling] = {
-		resID = "$UI_Pb_Hud_Morphling.prefab",
-		ignore = true,
 		module = "Morphling",
+		ignore = true,
+		resID = "$UI_Pb_Hud_Morphling.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_SEASON_LOBBY] = {
-		resID = "$UI_Pb_Event_Season.prefab",
-		fullScreen = true,
 		module = "SeasonLobby",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Season.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_SEASON_SHOP] = {
-		resID = "$UI_Pb_Event_Season_Shop.prefab",
-		fullScreen = true,
 		module = "seasonShop",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Season_Shop.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_SEASON_CALENDAR] = {
-		resID = "$UI_Pop_Event_Season_Overview.prefab",
-		blurBg = true,
 		module = "seasonCalendar",
 		fullScreen = true,
+		blurBg = true,
+		resID = "$UI_Pop_Event_Season_Overview.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_SEASON_ACHIEVEMENT] = {
-		resID = "$UI_Pb_Event_Season_Achievement.prefab",
-		fullScreen = true,
 		module = "seasonAchievement",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Season_Achievement.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_SEASON_HEAD_TIPS] = {
-		resID = "$UI_Pop_Event_Season_Tips2.prefab",
-		fullScreen = true,
 		module = "SeasonHeadTips",
+		fullScreen = true,
+		resID = "$UI_Pop_Event_Season_Tips2.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_EVENT_HALLLOWEEN] = {
-		resID = "$UI_Pb_Event_Halloween_Room.prefab",
-		fullScreen = true,
 		module = "EventHalloween",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Halloween_Room.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_HALLLOWEEN_TASK] = {
-		resID = "$UI_Pop_Event_Halloween.prefab",
-		fullScreen = true,
 		module = "EventHalloweenTask",
+		fullScreen = true,
+		resID = "$UI_Pop_Event_Halloween.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_HALLLOWEEN_COLLECTION] = {
-		resID = "$UI_Pb_Event_Halloween_Collection.prefab",
-		fullScreen = true,
 		module = "EventHalloweenCollection",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Halloween_Collection.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_HALLLOWEEN_PERFUME_BLENDING] = {
-		resID = "$UI_Pb_Event_Halloween_PlayGame.prefab",
-		fullScreen = true,
 		module = "EventHalloweenPerfumeBlending",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Halloween_PlayGame.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_HALLLOWEEN_PERFUME_RESULT] = {
-		resID = "$UI_Pb_Event_Halloween_Settlement.prefab",
-		fullScreen = false,
 		module = "EventHalloweenPerfumeResult",
+		fullScreen = false,
+		resID = "$UI_Pb_Event_Halloween_Settlement.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_TOWER_LEVEL_DETAIL] = {
-		resID = "$UI_Pb_Tower_LevelDetail_Frame.prefab",
 		module = "towerLevelDetail",
+		resID = "$UI_Pb_Tower_LevelDetail_Frame.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TOWER_WEEKLY_REWARD] = {
-		resID = "$UI_Pb_Tower_WeeklyRewards.prefab",
 		module = "towerWeeklyReward",
+		resID = "$UI_Pb_Tower_WeeklyRewards.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TOWER_SELECT_PET] = {
-		resID = "$UI_Pb_Tower_Team_Modification.prefab",
 		module = "towerSelectPet",
+		resID = "$UI_Pb_Tower_Team_Modification.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_TOWER_SETTLEMENT] = {
-		resID = "$UI_Pb_Tower_Settlement.prefab",
-		blockCommonQuit = true,
 		module = "towerSettlement",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Tower_Settlement.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_TOWER_SELECT_STYLE] = {
-		resID = "$UI_Pb_Tower_StylePreselection.prefab",
-		fullScreen = true,
 		module = "towerSelectStyle",
+		fullScreen = true,
+		resID = "$UI_Pb_Tower_StylePreselection.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_QUEST_VLOG] = {
-		resID = "$UI_Pb_VlogShow.prefab",
-		noBgmAttenuation = true,
 		module = "QuestVlog",
+		noBgmAttenuation = true,
 		fullScreen = true,
+		resID = "$UI_Pb_VlogShow.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_MAP_AREA_FILTER] = {
-		resID = "$UI_Popup_Quest_Place_Filtrate.prefab",
-		gamepadModel = true,
 		module = "MapAreaFilter",
+		gamepadModel = true,
+		resID = "$UI_Popup_Quest_Place_Filtrate.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_TOWER_EVENT_DIALOGUE] = {
-		resID = "$UI_Pb_Tower_Event_Dialogue.prefab",
-		blockCommonQuit = true,
 		module = "towerEventDialogue",
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Tower_Event_Dialogue.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TOWER_FAST_TRAIN] = {
-		resID = "$UI_Pb_Tower_Training_Pop.prefab",
-		fullScreen = true,
 		module = "towerFastTrain",
+		fullScreen = true,
+		resID = "$UI_Pb_Tower_Training_Pop.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_TOWER_DAILY_REWARD] = {
-		resID = "$UI_Pb_Tower_DailyRewards.prefab",
-		fullScreen = true,
 		module = "towerDailyReward",
+		fullScreen = true,
+		resID = "$UI_Pb_Tower_DailyRewards.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_TOWER_SEASON_WEEKLY_REWARD] = {
-		resID = "$UI_Pb_Tower_WeeklyRewards_New_All.prefab",
 		module = "towerSeasonWeeklyReward",
+		resID = "$UI_Pb_Tower_WeeklyRewards_New_All.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_RECOMMEND_PET] = {
-		resID = "$UI_Pb_Popup_Recommend_Aniimo.prefab",
-		fullScreen = true,
 		module = "recommendPet",
+		fullScreen = true,
+		resID = "$UI_Pb_Popup_Recommend_Aniimo.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_CARRY_STRENGTH] = {
-		resID = "$UI_Pb_PetManage_CarryStrengthen.prefab",
-		bgm = "BGM_UI_GrowthInterface",
 		module = "petCarryStrength",
 		fullScreen = true,
+		bgm = "BGM_UI_GrowthInterface",
+		resID = "$UI_Pb_PetManage_CarryStrengthen.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_TRAINING_SCENE2,
 		uiSceneResId = AddressDataConst.UI_PET_MANAGEMENT_TRAINING_SCENE2
 	},
 	[UIConst.UI_ID_PET_CARRY_STRENGTH_RESULT] = {
-		resID = "$UI_Pop_PetManage_CarryStrengthen.prefab",
-		fullScreen = true,
 		module = "petCarryStrengthResult",
+		fullScreen = true,
+		resID = "$UI_Pop_PetManage_CarryStrengthen.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOMELAND_LEVEL_UP_RESULT] = {
-		resID = "$UI_Pop_Home_LevelUp_Result.prefab",
-		fullScreen = true,
 		module = "homelandLevelUpResult",
+		fullScreen = true,
+		resID = "$UI_Pop_Home_LevelUp_Result.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_CARRY_ASSIST_STRENGTH] = {
-		resID = "$UI_Pb_PetManage_CarryJewel_Compound.prefab",
-		bgm = "BGM_UI_GrowthInterface",
 		module = "petCarryAssistStrength",
 		fullScreen = true,
+		bgm = "BGM_UI_GrowthInterface",
+		resID = "$UI_Pb_PetManage_CarryJewel_Compound.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_TRAINING_SCENE2,
 		uiSceneResId = AddressDataConst.UI_PET_MANAGEMENT_TRAINING_SCENE2
 	},
 	[UIConst.UI_ID_PET_CARRY_ASSIST_STRENGTH_RESULT] = {
-		resID = "$UI_Pop_PetManage_CarryJewelCompound.prefab",
-		fullScreen = true,
 		module = "petCarryAssistStrengthResult",
+		fullScreen = true,
+		resID = "$UI_Pop_PetManage_CarryJewelCompound.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_CARRY_RECOMMEND] = {
-		resID = "$UI_Pop_PetManagement_RecommendBatch.prefab",
-		fullScreen = false,
 		module = "petRecommendBatchCarry",
+		fullScreen = false,
+		resID = "$UI_Pop_PetManagement_RecommendBatch.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_SELECT_BOX] = {
-		resID = "$UI_Pop_PetManage_CarryPetBox.prefab",
 		module = "petSelectBox",
 		fullScreen = true,
+		resID = "$UI_Pop_PetManage_CarryPetBox.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_PLAYER_INFO_CARD] = {
-		resID = "$UI_Pb_PlayerInfoCard_Panel.prefab",
-		isModel = false,
 		module = "PlayerInfo",
-		enableMainCamera = true,
+		isModel = false,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_PlayerInfoCard_Panel.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		uiSceneName = UISceneConst.MODEL_SCENE,
 		uiSceneResId = AddressDataConst.UI_Model_Scene
 	},
 	[UIConst.UI_ID_INFO_PLAYER_CARD] = {
-		resID = "$UI_Pb_InfoPlayer_Card_Panel.prefab",
-		blockCommonQuit = true,
-		isModel = false,
 		module = "infoPlayerCard",
-		enableMainCamera = true,
 		gamepadModel = true,
+		blockCommonQuit = true,
+		enableMainCamera = true,
+		isModel = false,
+		resID = "$UI_Pb_InfoPlayer_Card_Panel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_INFO_PLAYER_MAIN] = {
+		module = "infoPlayerMain",
+		fullScreen = true,
+		keepUISceneOnPanelCovered = true,
 		resID = "$UI_Pb_InfoPlayer_Main.prefab",
 		blockCommonQuit = true,
-		module = "infoPlayerMain",
-		keepUISceneOnPanelCovered = true,
-		hairLayerCount = 8,
 		enableMainCamera = true,
-		fullScreen = true,
+		hairLayerCount = 8,
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.AVATAR_SCENE,
 		uiSceneResId = AddressDataConst.AVATAR_ACCESSORY_RES
 	},
 	[UIConst.UI_ID_CHANGE_NAME] = {
-		resID = "$UI_Pb_Popup_Menu_ChangeName.prefab",
-		blockCommonQuit = true,
 		module = "changeName",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Popup_Menu_ChangeName.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_COMMON_TEXT_INPUT] = {
-		resID = "$UI_Pb_Popup_Menu_InputText.prefab",
-		blockCommonQuit = true,
 		module = "commonTextInput",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Popup_Menu_InputText.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_COMMON_TIP_INPUT] = {
-		resID = "$UI_Pb_Tips_Input.prefab",
-		blockCommonQuit = true,
-		isModel = true,
 		module = "commonTipInput",
+		isModel = true,
 		orderWidget = 3000,
 		fullScreen = false,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Tips_Input.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PLAY_FLUTE] = {
-		resID = "$UI_Pb_SocialEncounter_SocialEncounter_Dizi.prefab",
 		module = "playFlute",
+		resID = "$UI_Pb_SocialEncounter_SocialEncounter_Dizi.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_SELECT_POPUP] = {
-		resID = "$UI_Pb_Chat_Pet_Share_Popup.prefab",
 		module = "petSelectPopup",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Chat_Pet_Share_Popup.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.PET_MANAGEMENT_PREVIEW_SCENE_Prefab
 	},
 	[UIConst.UI_ID_FRIEND_INTIMACY] = {
-		resID = "$UI_Popup_ChatFriend_Intimacy.prefab",
 		module = "friendIntimacy",
+		resID = "$UI_Popup_ChatFriend_Intimacy.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FRIEND_INTIMACY_EXPLAIN] = {
-		resID = "$UI_Pop_Likability_Gain_Explain.prefab",
-		fullScreen = true,
 		module = "FriendIntimacyExplain",
+		fullScreen = true,
+		resID = "$UI_Pop_Likability_Gain_Explain.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_RANK_BASE] = {
-		resID = "$UI_Pb_Ranking.prefab",
-		fullScreen = true,
 		module = "RankBase",
+		fullScreen = true,
+		resID = "$UI_Pb_Ranking.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_RANK_REWARD] = {
-		resID = "$UI_Pop_Ranking_Reward.prefab",
 		module = "RankReward",
+		resID = "$UI_Pop_Ranking_Reward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_RANK_FILTER] = {
-		resID = "$UI_Pop_Ranking_Filter.prefab",
 		module = "RankFilter",
+		resID = "$UI_Pop_Ranking_Filter.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_SPACE_FOLLOW_MEMBER] = {
-		resID = "$UI_Popup_ChatFriend_Select.prefab",
-		orderWidget = 2000,
-		isModel = true,
 		module = "spaceFollowMember",
-		enableMainCamera = true,
+		isModel = true,
+		orderWidget = 2000,
 		fullScreen = true,
 		syncLoad = true,
+		enableMainCamera = true,
+		resID = "$UI_Popup_ChatFriend_Select.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_SPACE_FOLLOW_GIVE_CONFIRM] = {
-		resID = "$UI_Popup_ChatFriend_Confurm.prefab",
-		orderWidget = 2001,
-		isModel = true,
 		module = "spaceFollowGiveConfirm",
-		enableMainCamera = true,
+		isModel = true,
+		orderWidget = 2001,
 		fullScreen = true,
 		syncLoad = true,
+		enableMainCamera = true,
+		resID = "$UI_Popup_ChatFriend_Confurm.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_INTERACT_GESTURE] = {
-		resID = "$UI_Pb_EmoticonPanel.prefab",
 		blockCommonQuit = true,
-		isModel = false,
 		module = "interactGesture",
 		orderWidget = 20000,
+		isModel = false,
+		resID = "$UI_Pb_EmoticonPanel.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_SCREEN_EFFECT] = {
-		resID = "$UI_Pb_Screen_Effect.prefab",
-		initRegister = 1,
 		module = "screenEffect",
 		ignore = true,
+		initRegister = 1,
+		resID = "$UI_Pb_Screen_Effect.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_EXCHANGE_ITEM] = {
-		resID = "$UI_Pb_Popup_HomeManufacture.prefab",
 		module = "exchangeItem",
+		resID = "$UI_Pb_Popup_HomeManufacture.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_ROG_VENTURE_REWARD] = {
-		resID = "$UI_Pb_Tower_Venture_Reward.prefab",
 		module = "rogVentureReward",
+		resID = "$UI_Pb_Tower_Venture_Reward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_ROGUE_AUTO_UNLOCK_POPUP] = {
-		resID = "$UI_Pop_Tower_Automatic_Unlock.prefab",
-		blockCommonQuit = true,
-		autoUnlockMaxDifficultyLabel = 2,
 		module = "rogueAutoUnlockPopup",
+		blockCommonQuit = true,
 		fullScreen = true,
+		autoUnlockMaxDifficultyLabel = 2,
+		resID = "$UI_Pop_Tower_Automatic_Unlock.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_SHOP_GIFT_RECEIVE] = {
-		resID = "$UI_Pb_CashShop_ReceiveGift.prefab",
-		fullScreen = false,
 		module = "shopGiftReceive",
+		fullScreen = false,
+		resID = "$UI_Pb_CashShop_ReceiveGift.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_MODE] = {
-		resID = "$UI_Pb_GameMod_GrabEggs_Copy.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsMode",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GameMod_GrabEggs_Copy.prefab",
 		addBlackChange = {
 			0.4,
 			0.3
@@ -2907,29 +2932,29 @@ UIConst.UI_CONFIGS = {
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_BAG] = {
-		resID = "$UI_Pb_BagSortPanel.prefab",
-		blockCommonQuit = true,
 		module = "grabEggBag",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_BagSortPanel.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_RESULT] = {
-		resID = "$UI_Pb_GarbEggs_Result.prefab",
-		fullScreen = true,
 		module = "grabEggResult",
+		fullScreen = true,
+		resID = "$UI_Pb_GarbEggs_Result.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_OPEN_EYES] = {
-		resID = "$UI_Pb_ShiftingEgg_OpenEye.prefab",
-		fullScreen = true,
 		module = "grabEggOpenEyes",
+		fullScreen = true,
+		resID = "$UI_Pb_ShiftingEgg_OpenEye.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_SETTLEMENT] = {
-		resID = "$UI_Pb_GrabEggs_Settlement.prefab",
-		blockCommonQuit = true,
 		module = "grabEggSettlement",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GrabEggs_Settlement.prefab",
 		addBlackChange = {
 			0.1,
 			0.3
@@ -2937,83 +2962,83 @@ UIConst.UI_CONFIGS = {
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_SETTLEMENT_RANK] = {
-		resID = "$UI_Pb_GarbEggs_Season_Rank_Settlement.prefab",
-		blockCommonQuit = true,
 		module = "grabEggSettlementRank",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GarbEggs_Season_Rank_Settlement.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_SEASONINFO_POPUP] = {
-		resID = "$UI_Pop_Season_Rank_Details.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsSeasonInfo",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pop_Season_Rank_Details.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_TALENT] = {
-		resID = "$UI_Pb_GarbEggs_TalentTree_Main.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsTalent",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GarbEggs_TalentTree_Main.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TEAM_ROOM_DUNGEON_SELECT] = {
-		resID = "$UI_Popup_TeamRoom_PlayingMethod_Select.prefab",
-		blockCommonQuit = true,
 		module = "teamRoomDungeonSelect",
+		blockCommonQuit = true,
+		resID = "$UI_Popup_TeamRoom_PlayingMethod_Select.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_CALCINATION] = {
-		resID = "$UI_Pb_GarbEggs_Calcination_Collectibles.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsCalcination",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GarbEggs_Calcination_Collectibles.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CALCINATION_SCENE,
 		uiSceneResId = AddressDataConst.UI_CALCINATION_SCENE
 	},
 	[UIConst.UI_ID_GRAB_EGGS_COLLECTION] = {
-		resID = "$UI_Pb_GrabEggs_Collection_Show.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsCollection",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GrabEggs_Collection_Show.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.ILLUSTRATED_GUIDE_SCENE,
 		uiSceneResId = AddressDataConst.UI_ILLUSTRATED_GUIDE_SCENE
 	},
 	[UIConst.UI_ID_GRAB_EGGS_COLLECTION_DETAIL] = {
-		resID = "$UI_Pb_GrabEggs_Collection_Show_Detail_Exhibition.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsCollectionDetail",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GrabEggs_Collection_Show_Detail_Exhibition.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.ILLUSTRATED_GUIDE_C_SCENE,
 		uiSceneResId = AddressDataConst.UI_ILLUSTRATED_GUIDE_C_SCENE
 	},
 	[UIConst.UI_ID_GRAB_EGGS_SEASON_RANK_MAIN] = {
-		resID = "$UI_Pb_GarbEggs_Season_Rank_Main.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsSeasonRankMain",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GarbEggs_Season_Rank_Main.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_SEASON_RANK_OVERVIEW] = {
-		resID = "$UI_Pb_GarbEggs_Season_Rank_Reward.prefab",
-		blockCommonQuit = true,
 		module = "grabEggsSeasonRankOverview",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_GarbEggs_Season_Rank_Reward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_GRAB_EGGS_SEASON_CHALLENGE] = {
-		resID = "$UI_Pb_GrabEggs_Season_Challenge.prefab",
-		fullScreen = true,
 		module = "grabEggsSeasonChallenge",
+		fullScreen = true,
+		resID = "$UI_Pb_GrabEggs_Season_Challenge.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CREATE_PLAYER_RENAME] = {
-		resID = "$UI_Pb_InputName.prefab",
-		blockCommonQuit = true,
 		module = "createPlayerRename",
+		blockCommonQuit = true,
+		resID = "$UI_Pb_InputName.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_ROG_BUFF_SELECT] = {
@@ -3023,161 +3048,169 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_RACING_DUNGEON] = {
-		ignore = true,
-		blockCommonQuit = true
+		blockCommonQuit = true,
+		ignore = true
 	},
 	[UIConst.UI_ID_WORLD_RACE_SETTLEMENT] = {
-		resID = "$UI_Pb_Racing_Settlement.prefab",
-		blockCommonQuit = true,
-		isModel = true,
 		module = "worldRaceSettlement",
+		blockCommonQuit = true,
 		enableMainCamera = true,
+		isModel = true,
+		resID = "$UI_Pb_Racing_Settlement.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_WORLD_RACE_MULTI_SETTLEMENT] = {
-		resID = "$UI_Pb_Racing_Settle.prefab",
-		blockCommonQuit = true,
 		module = "worldRaceMultiSettlement",
-		enableMainCamera = false,
+		blockCommonQuit = true,
 		fullScreen = true,
+		enableMainCamera = false,
+		uiSceneResId = "$P_Racing_Scene.prefab",
+		resID = "$UI_Pb_Racing_Settle.prefab",
 		uiType = UIConst.PANEL_LAYER,
-		uiSceneName = UISceneConst.WORLD_RACE_SETTLEMENT_SCENE,
-		uiSceneResId = AddressDataConst.UI_Model_Scene
+		uiSceneName = UISceneConst.WORLD_RACE_SETTLEMENT_SCENE
 	},
 	[UIConst.UI_ID_BLACK_CHANGE] = {
-		resID = "$UI_Pb_BlackChange.prefab",
+		module = "blackChange",
 		blockCommonQuit = true,
 		orderWidget = 99999,
-		module = "blackChange",
 		ignore = true,
 		isPermanent = true,
 		hideByOutOfView = true,
+		resID = "$UI_Pb_BlackChange.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_BLACK_BG] = {
+		module = "blackBg",
+		needRaycaster = false,
+		isPermanent = true,
 		resID = "$UI_Pb_BlackBg.prefab",
 		blockCommonQuit = true,
 		orderWidget = 99999,
-		module = "blackBg",
 		ignore = true,
 		syncLoad = true,
-		needRaycaster = false,
-		isPermanent = true,
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_VOTING_FEATURE] = {
-		resID = "$UI_Pb_VotingFeature.prefab",
-		orderWidget = 10001,
 		module = "votingFeature",
+		orderWidget = 10001,
 		ignore = true,
-		uiType = "InfosLayer"
+		uiType = "InfosLayer",
+		resID = "$UI_Pb_VotingFeature.prefab"
 	},
 	[UIConst.UI_ID_FRIEND_GIFT] = {
-		resID = "$UI_Popup_ChatPanel_Gift.prefab",
-		fullScreen = true,
 		module = "friendGift",
+		fullScreen = true,
+		resID = "$UI_Popup_ChatPanel_Gift.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FRIEND_GIFT_BUY] = {
-		resID = "$UI_Pb_Pop_Chat_Buy.prefab",
 		module = "friendGiftBuy",
+		resID = "$UI_Pb_Pop_Chat_Buy.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FRIENDSHIP_UP] = {
-		resID = "$UI_Pop_LikabilityUp.prefab",
-		fullScreen = true,
 		module = "friendshipUp",
+		fullScreen = true,
+		resID = "$UI_Pop_LikabilityUp.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		uiSceneName = UISceneConst.MODEL_SCENE,
 		uiSceneResId = AddressDataConst.UI_Model_Scene
 	},
 	[UIConst.UI_ID_MAIL] = {
-		resID = "$UI_Pb_Email_System.prefab",
-		fullScreen = true,
 		module = "chatMail",
+		fullScreen = true,
+		resID = "$UI_Pb_Email_System.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PHOTO_LOGO] = {
-		resID = "$UI_Pb_PhotoLogo.prefab",
-		isModel = false,
 		module = "photoLogo",
+		isModel = false,
 		ignore = true,
+		resID = "$UI_Pb_PhotoLogo.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		hideTipAreas = {
 			TipAreaConst.AREAS.C
 		}
 	},
 	[UIConst.UI_ID_PHOTO_SAVE_TEMPLATE] = {
-		resID = "$UI_Pb_Popup_SaveAsTemplate.prefab",
 		module = "photoSaveTemplate",
+		resID = "$UI_Pb_Popup_SaveAsTemplate.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PHOTO_DOWNLOAD_TEMPLATE] = {
-		resID = "$UI_Pb_Template_Information.prefab",
 		module = "photoDownloadTemplate",
+		resID = "$UI_Pb_Template_Information.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PHOTO_SCAN_CODE] = {
-		resID = "$UI_Pb_Template_Information_Use.prefab",
 		module = "photoScanCode",
+		resID = "$UI_Pb_Template_Information_Use.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PHOTOGRAPHY_STUDIO_EDIT] = {
-		resID = "$UI_Pb_Photographic_Studio.prefab",
-		blockCommonQuit = true,
-		isModel = false,
 		module = "PhotographyStudioEdit",
+		isModel = false,
+		blockCommonQuit = true,
 		fullScreen = false,
+		resID = "$UI_Pb_Photographic_Studio.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PHOTOGRAPHY_INVITE] = {
-		resID = "$UI_Pb_Pop_Photograph_Friend_Invite.prefab",
 		module = "PhotographyStudioInvite",
+		resID = "$UI_Pb_Pop_Photograph_Friend_Invite.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PHOTO_LIGHT_DIY] = {
-		resID = "$UI_Popup_Photograph_Diy.prefab",
-		isModel = false,
 		module = "photoLightDiy",
+		isModel = false,
+		resID = "$UI_Popup_Photograph_Diy.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
+	[UIConst.UI_ID_PHOTOGRAPHY_STUDIO_IMPORT] = {
+		module = "photographyStudioImport",
+		isModel = false,
+		blockCommonQuit = true,
+		fullScreen = false,
+		resID = "$UI_Avatar_Data_Storage.prefab",
+		uiType = UIConst.PANEL_LAYER
+	},
 	[UIConst.UI_ID_VIP_JUMP_SCAN_CODE] = {
-		resID = "$UI_Pb_Template_Information_Use.prefab",
 		module = "vipJumpScanCode",
+		resID = "$UI_Pb_Template_Information_Use.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HELP] = {
-		enableMainCamera = true,
-		syncLoad = true
+		syncLoad = true,
+		enableMainCamera = true
 	},
 	[UIConst.UI_ID_NETWORK_DIAG] = {
-		resID = "$UI_Pop_Network_Diag.prefab",
-		fullScreen = true,
 		module = "networkDiag",
+		fullScreen = true,
+		resID = "$UI_Pop_Network_Diag.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_NET_LOADING] = {
-		resID = "$UI_Loading_CrazyWork.prefab",
-		blockCommonQuit = true,
-		isModel = true,
 		module = "netLoading",
-		enableMainCamera = true,
-		fullScreen = true,
+		blockCommonQuit = true,
 		orderWidget = 1900,
+		fullScreen = true,
+		enableMainCamera = true,
+		isModel = true,
+		resID = "$UI_Loading_CrazyWork.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_COMMON_WAITING] = {
-		resID = "$UI_Loading_CrazyWork.prefab",
-		blockCommonQuit = true,
 		isModel = true,
 		module = "commonWaiting",
-		gamepadModel = true,
-		syncLoad = true,
-		orderWidget = 1899,
-		gamepadPass = false,
+		blockCommonQuit = true,
+		fullScreen = true,
 		disableVirtualMouseToggle = true,
 		enableMainCamera = true,
-		fullScreen = true,
+		resID = "$UI_Loading_CrazyWork.prefab",
+		gamepadPass = false,
+		orderWidget = 1899,
+		syncLoad = true,
+		gamepadModel = true,
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_COMMON_USE_CONFIRM] = {
@@ -3196,8 +3229,8 @@ UIConst.UI_CONFIGS = {
 		blockCommonQuit = true
 	},
 	[UIConst.UI_ID_QUIZ] = {
-		forceShowTips = true,
 		blockCommonQuit = true,
+		forceShowTips = true,
 		hideTipAreas = {
 			TipAreaConst.AREAS.CF
 		},
@@ -3210,91 +3243,91 @@ UIConst.UI_CONFIGS = {
 		enableMainCamera = true
 	},
 	[UIConst.UI_ID_PEEP_EXIT] = {
-		resID = "$UI_Pb_Hud_Frame_Exit.prefab",
-		ignore = true,
 		module = "peepExit",
+		ignore = true,
+		resID = "$UI_Pb_Hud_Frame_Exit.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_RESOURCE_DOWNLOAD] = {
-		resID = "$UI_Pb_Popup_ResourceDownload.prefab",
 		module = "resourceDownload",
+		resID = "$UI_Pb_Popup_ResourceDownload.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_RESOURCE_CLEAN] = {
-		resID = "$UI_Pb_Popup_ResourceClean.prefab",
 		module = "resourceClean",
+		resID = "$UI_Pb_Popup_ResourceClean.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_GAME_PREORDER_GUIDE] = {
-		resID = "$UI_Pb_Popup_Abroad_Download.prefab",
 		module = "gamePreorderGuide",
+		resID = "$UI_Pb_Popup_Abroad_Download.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_MAP_NOURISH_TRIBUTE] = {
-		resID = "$UI_Pb_Map_Tribute.prefab",
-		orderWidget = 999,
 		module = "nourishTribute",
+		orderWidget = 999,
 		fullScreen = true,
+		resID = "$UI_Pb_Map_Tribute.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_PHOTO_RECOGNIZE] = {
-		resID = "$UI_Pb_Event_PhotoRecognition.prefab",
 		module = "eventPhotoRecognize",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Event_PhotoRecognition.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_TASK_PANEL] = {
-		resID = "$UI_Pop_Event_EarthVeins_Tasks.prefab",
-		fullScreen = false,
 		module = "eventTaskPanel",
+		fullScreen = false,
+		resID = "$UI_Pop_Event_EarthVeins_Tasks.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_WORLD_RACING_LIMITED_REWARD] = {
-		resID = "$UI_Pb_Limited_Time_Challenge.prefab",
-		fullScreen = true,
 		module = "worldRacingLimitedReward",
+		fullScreen = true,
+		resID = "$UI_Pb_Limited_Time_Challenge.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_WORLD_RACING_MAP] = {
-		resID = "$UI_Pb_Map_Multiplayer_Racing.prefab",
-		fullScreen = true,
 		module = "worldRacingMap",
+		fullScreen = true,
+		resID = "$UI_Pb_Map_Multiplayer_Racing.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_WORLD_RACING_PROP_DETAILS] = {
-		resID = "$UI_Pop_Racing_Prop_Details.prefab",
 		module = "worldRacingPropDetails",
+		resID = "$UI_Pop_Racing_Prop_Details.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_WORLD_RACING_BUFF_CHOOSE] = {
-		resID = "$UI_Pb_Racing_Buff_Choose.prefab",
-		fullScreen = true,
 		module = "worldRacingBuffChoose",
+		fullScreen = true,
+		resID = "$UI_Pb_Racing_Buff_Choose.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TARGET_ELEMENT_POPUP] = {
-		resID = "$UI_Pb_Popup_ElementTarget.prefab",
-		isModel = true,
 		module = "targetElementPopup",
+		isModel = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Popup_ElementTarget.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CHAIN_ATTACK_RESPOND] = {
-		resID = "$UI_Node_Hud_Coordination.prefab",
-		blockCommonQuit = true,
 		module = "chainAttackRespond",
-		ignore = true,
 		fullScreen = false,
+		blockCommonQuit = true,
+		ignore = true,
+		resID = "$UI_Node_Hud_Coordination.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_BOSS_RUSH_MAIN] = {
+		noBgmAttenuation = true,
+		fullScreen = true,
+		keepUISceneOnPanelCovered = true,
 		resID = "$UI_Pb_BossMod_Main.prefab",
 		module = "bossRushMain",
-		noBgmAttenuation = true,
-		keepUISceneOnPanelCovered = true,
 		bgm = "BGM_TowerMultiplayer_Menu",
-		fullScreen = true,
 		addBlackChange = {
 			0.1,
 			0.3
@@ -3304,150 +3337,150 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.UI_BOSS_RUSH_SCENE
 	},
 	[UIConst.UI_ID_BOSS_RUSH_CHALLENGE] = {
-		resID = "$UI_Pb_BossMod_BossChallenge.prefab",
-		noBgmAttenuation = true,
 		module = "bossRushChallenge",
-		bgm = "BGM_TowerMultiplayer_Menu",
 		fullScreen = false,
+		noBgmAttenuation = true,
+		bgm = "BGM_TowerMultiplayer_Menu",
+		resID = "$UI_Pb_BossMod_BossChallenge.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.BOSS_RUSH_SCENE,
 		uiSceneResId = AddressDataConst.UI_BOSS_RUSH_SCENE
 	},
 	[UIConst.UI_ID_BOSS_RUSH_BATTLE_RESULT] = {
-		resID = "$UI_Pb_BossMod_ChallengeResult.prefab",
 		module = "bossRushBattleResult",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_BossMod_ChallengeResult.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_BOSS_RUSH_BATTLE_DETAIL_RESULT] = {
-		resID = "$UI_Pb_BossMod_ResultCard.prefab",
 		module = "bossRushBattleDetailResult",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_BossMod_ResultCard.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_BOSS_RUSH_SEASON] = {
-		resID = "$UI_Pb_Season_Schedule.prefab",
-		noBgmAttenuation = true,
 		module = "bossRushSeason",
-		bgm = "BGM_TowerMultiplayer_Menu",
 		fullScreen = false,
+		noBgmAttenuation = true,
+		bgm = "BGM_TowerMultiplayer_Menu",
+		resID = "$UI_Pb_Season_Schedule.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.BOSS_RUSH_SCENE,
 		uiSceneResId = AddressDataConst.UI_BOSS_RUSH_SCENE
 	},
 	[UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT] = {
-		resID = "$UI_Pb_BossMod_BuffPanel.prefab",
-		fullScreen = true,
 		module = "bossRushBuffSelect",
+		fullScreen = true,
+		resID = "$UI_Pb_BossMod_BuffPanel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_BOSS_RUSH_ROUTE] = {
-		resID = "$UI_Pop_BossMod_ChallengeRoute.prefab",
 		module = "bossRushRoute",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pop_BossMod_ChallengeRoute.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_BOSS_RUSH_REWARD] = {
-		resID = "$UI_Pop_BossMod_RewardPanel.prefab",
 		module = "bossRushReward",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pop_BossMod_RewardPanel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_DIRECT_PURCHASE] = {
-		resID = "$UI_Pb_Popup_DirectPurchase.prefab",
 		module = "directPurchase",
+		resID = "$UI_Pb_Popup_DirectPurchase.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_DIRECT_PURCHASE_TIPS] = {
-		resID = "$UI_Node_DirectPurchase_Tips.prefab",
+		module = "directPurchaseTips",
 		gamepadPass = true,
 		keepTextLinkOnOpen = true,
-		module = "directPurchaseTips",
 		ignore = true,
+		resID = "$UI_Node_DirectPurchase_Tips.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_COMMON_PET_PREVIEW] = {
-		resID = "$UI_Node_PetView.prefab",
-		fullScreen = false,
 		module = "petPreview",
+		fullScreen = false,
+		resID = "$UI_Node_PetView.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CATCH_ROGUE_ENTRY] = {
-		resID = "$UI_Pb_Tower_CatchPet.prefab",
-		fullScreen = true,
 		module = "catchRogueEntry",
+		fullScreen = true,
+		resID = "$UI_Pb_Tower_CatchPet.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_COMMON_PANELLEFT_ITEM_SEL] = {
-		resID = "$UI_Node_PanelLeft_ItemSel.prefab",
-		fullScreen = false,
 		module = "commonLeftItemSel",
+		fullScreen = false,
+		resID = "$UI_Node_PanelLeft_ItemSel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CATCH_ROGUE_PET_BAG] = {
-		resID = "$UI_Pb_PetCatchBag.prefab",
-		fullScreen = true,
 		module = "catchRoguePetBag",
+		fullScreen = true,
+		resID = "$UI_Pb_PetCatchBag.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CATCH_ROGUE_RESULT] = {
-		resID = "$UI_Pb_Tower_CatchPetResult.prefab",
-		fullScreen = true,
 		module = "catchRogueResult",
+		fullScreen = true,
+		resID = "$UI_Pb_Tower_CatchPetResult.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_MAIN] = {
-		resID = "$UI_Pb_Event_GameDungeonInfo_BossCatch.prefab",
-		blockCommonQuit = true,
 		module = "fishingCapture",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Event_GameDungeonInfo_BossCatch.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_RESULT] = {
-		resID = "$UI_Pb_Event_BossCatch_Result_Suc.prefab",
-		blockCommonQuit = true,
 		module = "fishingCaptureResult",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Event_BossCatch_Result_Suc.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_PURIFICATION] = {
-		resID = "$UI_Pb_Even_BossCatch_Purification.prefab",
-		blockCommonQuit = true,
 		module = "fishingCapturePurification",
-		enableMainCamera = true,
+		blockCommonQuit = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Even_BossCatch_Purification.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_HISTORY] = {
-		resID = "$UI_Pop_BossCatch_History.prefab",
 		module = "fishingCaptureHistory",
+		resID = "$UI_Pop_BossCatch_History.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_FAIL_RESULT] = {
-		resID = "$UI_Pb_Event_BossCatch_Result.prefab",
-		blockCommonQuit = true,
 		module = "fishingCaptureFailResult",
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Event_BossCatch_Result.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_CONTRACT] = {
-		resID = "$UI_Pb_Even_BossCatch_Contract.prefab",
+		module = "fishingCaptureContract",
 		blockCommonQuit = true,
 		noBgmAttenuation = true,
-		module = "fishingCaptureContract",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_Even_BossCatch_Contract.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PETEVENT_PETCHOICE] = {
-		resID = "$UI_Pb_PetEvent_PetChoice.prefab",
 		blockCommonQuit = true,
 		module = "vitalityPetChoice",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Pb_PetEvent_PetChoice.prefab",
 		addBlackChange = {
 			0.1,
 			0.3
@@ -3455,11 +3488,11 @@ UIConst.UI_CONFIGS = {
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PETEVENT_SETTLEMENT] = {
-		resID = "$UI_Pb_Event_Settlement.prefab",
 		blockCommonQuit = true,
+		fullScreen = true,
+		resID = "$UI_Pb_Event_Settlement.prefab",
 		module = "vitalitySettlement",
 		enableMainCamera = true,
-		fullScreen = true,
 		addBlackChange = {
 			0.1,
 			0.3
@@ -3469,72 +3502,72 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.AVATAR_SCENE_VITALITY_CONTEST_LS
 	},
 	[UIConst.UI_ID_AVATAR_FUSION] = {
-		resID = "$UI_Pb_Avatar_Fusion.prefab",
-		blockCommonQuit = true,
 		module = "avatarFusion",
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Avatar_Fusion.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_ARK_PARTY_CHOICE] = {
-		resID = "$UI_Node_Event_ArkParty.prefab",
 		module = "arkPartyChoice",
-		enableMainCamera = true,
 		fullScreen = true,
+		enableMainCamera = true,
+		resID = "$UI_Node_Event_ArkParty.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_Event_PetSave_Manual] = {
-		resID = "$UI_Pb_Event_ManualDetail.prefab",
-		fullScreen = true,
 		module = "eventPetSaveManual",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_ManualDetail.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_Pb_Event_EcologicalSurvey] = {
-		resID = "$UI_Pb_Event_EcologicalSurvey.prefab",
-		fullScreen = true,
 		module = "eventEcoTraceTask",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_EcologicalSurvey.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_Pb_Event_ResearchCenter] = {
-		resID = "$UI_Pb_Event_ResearchCenterNew.prefab",
-		fullScreen = true,
 		module = "eventEcoTraceResearch",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_ResearchCenterNew.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_Pb_Event_FriendPanel] = {
-		resID = "$UI_Pb_Event_FriendPanel.prefab",
-		fullScreen = false,
 		module = "eventFriend",
+		fullScreen = false,
+		resID = "$UI_Pb_Event_FriendPanel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_CAR_MODIFY] = {
+		module = "homeCarModify",
 		blockCommonQuit = true,
 		fullScreen = true,
-		module = "homeCarModify",
 		resID = AddressDataConst.HOME_CAR_MODIFY_UI,
 		uiSceneName = UISceneConst.HOME_CAR_SCENE,
 		uiSceneResId = AddressDataConst.UI_HOME_CAR_SCENE,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_CAR_NAME] = {
-		blockCommonQuit = true,
 		module = "homeCarName",
+		blockCommonQuit = true,
 		resID = AddressDataConst.HOME_CAR_NAME_UI,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_CAR_BUFF_PANEL] = {
-		resID = "$UI_Pop_CampCar_BuffPanel.prefab",
 		module = "homeCarBuffPanel",
+		resID = "$UI_Pop_CampCar_BuffPanel.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_CAR_CAMP_SWITCH] = {
-		fullScreen = true,
 		module = "homeCarCampSwitch",
+		fullScreen = true,
 		resID = AddressDataConst.HOME_CAR_CAMP_SWITCH_UI,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_HOME_STATION_MANAGE] = {
-		resID = "$UI_Pb_Home_Station.prefab",
-		fullScreen = true,
 		module = "homeStationManage",
+		fullScreen = true,
+		resID = "$UI_Pb_Home_Station.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CAMP_VISIT] = {
@@ -3543,10 +3576,10 @@ UIConst.UI_CONFIGS = {
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_CAMP_MOVE_LOADING] = {
-		MutexDisplay = true,
 		blockCommonQuit = true,
 		module = "homeCampMoveLoading",
 		orderWidget = 1001,
+		MutexDisplay = true,
 		fullScreen = true,
 		resID = AddressDataConst.HOME_CAR_CAMP_MOVE_LOADING,
 		uiType = UIConst.INFOS_LAYER
@@ -3560,16 +3593,16 @@ UIConst.UI_CONFIGS = {
 		uiSceneResId = AddressDataConst.HOME_CAMP_RVPETS_SCENE_Prefab
 	},
 	[UIConst.HOME_CAR_CAM_DISPATCH_REWARDS] = {
-		orderWidget = 999,
 		module = "homeCampDispatchRewards",
+		orderWidget = 999,
 		fullScreen = true,
 		resID = AddressDataConst.HOME_CAR_CAM_DISPATCH_REWARDS,
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_CAMP_CHOOSE_EXPLORE_AREA] = {
-		resID = "$UI_Pop_Home_Delegation_ChooseArea.prefab",
 		module = "homeCampChooseExploreArea",
 		fullScreen = false,
+		resID = "$UI_Pop_Home_Delegation_ChooseArea.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		uiSceneName = UISceneConst.HOME_CAMP_RVPETS_SCENE,
 		uiSceneResId = AddressDataConst.HOME_CAMP_RVPETS_SCENE_Prefab
@@ -3578,352 +3611,362 @@ UIConst.UI_CONFIGS = {
 		resID = "$UI_Pb_Tower_SelectLevelNew.prefab"
 	},
 	[UIConst.UI_ID_INCUBATOR] = {
-		resID = "$UI_Pop_Home_Incubator.prefab",
-		fullScreen = false,
 		module = "incubator",
+		fullScreen = false,
+		resID = "$UI_Pop_Home_Incubator.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_SCHOOL_GUIDE] = {
-		resID = "$UI_Pb_Event_SchoolGuide.prefab",
-		fullScreen = true,
-		blackBgDuration = 1,
 		module = "schoolGuide",
+		blackBgDuration = 1,
+		fullScreen = true,
+		resID = "$UI_Pb_Event_SchoolGuide.prefab",
 		functionID = Const.FUNCTION_IDS.SCHOOLGUIDE,
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_INVITE_FRIEND] = {
-		resID = "$UI_Popup_Invite_Friend.prefab",
-		fullScreen = false,
 		module = "inviteFriend",
+		fullScreen = false,
+		resID = "$UI_Popup_Invite_Friend.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FRIEND_SETUP] = {
-		resID = "$UI_Popup_ChatPanel_Friend_SetUp.prefab",
-		fullScreen = false,
 		module = "friendSetup",
+		fullScreen = false,
+		resID = "$UI_Popup_ChatPanel_Friend_SetUp.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_FRIEND_GROUP_SETUP] = {
-		resID = "$UI_Popup_ChatPanel_Friend_GroupManagement.prefab",
-		fullScreen = false,
 		module = "friendGroupSetup",
+		fullScreen = false,
+		resID = "$UI_Popup_ChatPanel_Friend_GroupManagement.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_QUEST_CHAPTER] = {
-		MutexDisplay = false,
-		resID = "$UI_Pb_Quest_ChapterAppearEmptyPanel.prefab"
+		resID = "$UI_Pb_Quest_ChapterAppearEmptyPanel.prefab",
+		MutexDisplay = false
 	},
 	[UIConst.UI_ID_PET_BATCH_STRENGTH_POINT] = {
-		resID = "$UI_Pop_PetManagement_TalentPanel.prefab",
-		fullScreen = false,
 		module = "petBatchStrengthPoint",
+		fullScreen = false,
+		resID = "$UI_Pop_PetManagement_TalentPanel.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_BATCH_STRENGTH_RULE] = {
-		resID = "$UI_Pb_PetManagement_TalentInfoPanel.prefab",
-		fullScreen = false,
 		module = "petBatchSPointsRule",
+		fullScreen = false,
+		resID = "$UI_Pb_PetManagement_TalentInfoPanel.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_PET_RECOMMEND_STRENGTH_POINT] = {
-		resID = "$UI_Pop_PetManagement_AddInfoPanel.prefab",
-		fullScreen = false,
 		module = "petRecommendBatchAddPPoint",
+		fullScreen = false,
+		resID = "$UI_Pop_PetManagement_AddInfoPanel.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_EVENT_AREA_ACTIVITY] = {
-		resID = "$UI_Pb_Event_WaterArea_TaskList.prefab",
-		fullScreen = true,
 		module = "areaActivity",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_WaterArea_TaskList.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_EVENT_AREA_ACTIVITY_REWARD] = {
-		resID = "$UI_Pb_Event_WaterArea_Reward.prefab",
-		fullScreen = false,
 		module = "areaActivityReward",
+		fullScreen = false,
+		resID = "$UI_Pb_Event_WaterArea_Reward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_RESONANCE_BREAK] = {
-		resID = "$UI_Pb_PetManagement_SceneStarUpgrade.prefab",
-		fullScreen = true,
 		module = "starUpBreak",
+		fullScreen = true,
+		resID = "$UI_Pb_PetManagement_SceneStarUpgrade.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_SIMPLE_TEXT_TIP] = {
-		orderWidget = 10,
-		keepTextLinkOnOpen = true,
 		module = "simpleTextTip",
-		ignore = true,
 		gamepadPass = true,
+		orderWidget = 10,
+		ignore = true,
+		keepTextLinkOnOpen = true,
 		resID = AddressDataConst.UI_SIMPLE_TEXT_TIP,
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_TOOLTIP_SKILL_INFO_WITH_TITLE] = {
-		orderWidget = 2000,
-		keepTextLinkOnOpen = true,
 		module = "tooltipSkillInfoWithTitle",
-		ignore = true,
 		gamepadPass = true,
+		orderWidget = 2000,
+		ignore = true,
+		keepTextLinkOnOpen = true,
 		resID = AddressDataConst.UI_TOOLTIP_SKILL_INFO_WITH_TITLE,
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_PET_RESONANCE_FINAL_BREAK] = {
-		resID = "$UI_Pb_PetManagement_Cultivate_SceneStarUpgradeBig.prefab",
-		fullScreen = true,
 		module = "starUpFinalBreak",
+		fullScreen = true,
+		resID = "$UI_Pb_PetManagement_Cultivate_SceneStarUpgradeBig.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_GUIDE_POPUP_PANEL] = {
 		blockCommonQuit = true
 	},
 	[UIConst.UI_OCTOPUS_GASHAPON] = {
-		resID = "$UI_Node_Hud_Octopus_Gashapon.prefab",
 		module = "octopusGashapon",
-		ignore = true,
 		fullScreen = false,
+		ignore = true,
+		resID = "$UI_Node_Hud_Octopus_Gashapon.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_SPECIAL_ENERGY_BAR] = {
-		resID = "$UI_Node_Hud_Special_Energy.prefab",
-		blockCommonQuit = true,
 		module = "specialEnergyBar",
-		ignore = true,
 		fullScreen = false,
+		blockCommonQuit = true,
+		ignore = true,
+		resID = "$UI_Node_Hud_Special_Energy.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_PET_DISPATCH_TASK] = {
-		resID = "$UI_Pb_Event_ThemeMonth_ChooseSurvey_New.prefab",
-		fullScreen = false,
 		module = "petDispatchTask",
+		fullScreen = false,
+		resID = "$UI_Pb_Event_ThemeMonth_ChooseSurvey_New.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_DISPATCH_PET_SELECT] = {
-		resID = "$UI_Pb_Event_ThemeMonth_List.prefab",
-		fullScreen = false,
 		module = "petDispatchPetSelect",
+		fullScreen = false,
+		resID = "$UI_Pb_Event_ThemeMonth_List.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_DISPATCH_SURVEY_COMPLETED] = {
-		resID = "$UI_Pop_Event_ThemeMonth_SurveyCompleted.prefab",
-		fullScreen = false,
 		module = "petDispatchSurveyCompleted",
+		fullScreen = false,
+		resID = "$UI_Pop_Event_ThemeMonth_SurveyCompleted.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_DISPATCH_START_TIPS] = {
-		resID = "$UI_Pb_Event_ThemeMonth_Dispatch.prefab",
-		fullScreen = false,
 		module = "petDispatchStartTips",
+		fullScreen = false,
+		resID = "$UI_Pb_Event_ThemeMonth_Dispatch.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LITTLE_FIRE_GARDEN_MANUAL] = {
-		resID = "$UI_Pop_Event_TikTok.prefab",
-		fullScreen = false,
 		module = "littleFireGardenManual",
+		fullScreen = false,
+		resID = "$UI_Pop_Event_TikTok.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_PETAL_SOURCE] = {
-		resID = "$UI_Pb_Event_BossCatchReward.prefab",
-		fullScreen = true,
 		module = "fishingCapturePetalSource",
+		fullScreen = true,
+		resID = "$UI_Pb_Event_BossCatchReward.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_FISHING_CAPTURE_TICKET_EXCHANGE] = {
-		resID = "$UI_Pb_Even_BossCatch_Create.prefab",
-		fullScreen = true,
 		module = "fishingCaptureTicketExchange",
+		fullScreen = true,
+		resID = "$UI_Pb_Even_BossCatch_Create.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_DEATH_SPECTATE] = {
-		resID = "$UI_Pb_GrabEggs_Spectate.prefab",
 		module = "spectate",
-		ignore = true,
 		fullScreen = true,
+		ignore = true,
+		resID = "$UI_Pb_GrabEggs_Spectate.prefab",
 		uiType = UIConst.SCENE_LAYER
 	},
 	[UIConst.UI_ID_QUICK_PAYMENT] = {
-		resID = "$UI_Pop_QuickPayment.prefab",
-		blockCommonQuit = true,
 		module = "quickPayment",
+		blockCommonQuit = true,
 		fullScreen = false,
+		resID = "$UI_Pop_QuickPayment.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_MONTHLY_CARD_SELFIE] = {
-		resID = "$UI_Pop_MonthlyCard_Selfie.prefab",
-		fullScreen = true,
 		module = "monthlyCardSelfie",
+		fullScreen = true,
+		resID = "$UI_Pop_MonthlyCard_Selfie.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_MONTHLY_CARD_REWARD] = {
-		resID = "$UI_Pop_MonthlyCard_Reward.prefab",
-		fullScreen = false,
 		module = "monthlyCardReward",
+		fullScreen = false,
+		resID = "$UI_Pop_MonthlyCard_Reward.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_NPC_DUEL_START] = {
-		resID = "$UI_Pb_BattleRoom_Main2.prefab",
 		module = "npcDuelStart",
 		fullScreen = true,
+		resID = "$UI_Pb_BattleRoom_Main2.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.NPC_DUEL_START_PREVIEW_SCENE,
 		uiSceneResId = AddressDataConst.NPC_DUEL_START_SCENE_Prefab
 	},
 	[UIConst.UI_ID_NPC_DUEL_NAMEIN] = {
-		resID = "$UI_Pb_BattleRoom_NameIn.prefab",
-		blockCommonQuit = true,
 		module = "npcDuelNameIn",
+		blockCommonQuit = true,
 		fullScreen = false,
+		resID = "$UI_Pb_BattleRoom_NameIn.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_HOME_CAMP_INVITE_CARD] = {
-		resID = "$UI_Pop_Home_Station_Invite.prefab",
-		orderWidget = 2000,
-		isModel = true,
 		module = "homeCampInviteCard",
-		enableMainCamera = true,
+		isModel = true,
+		orderWidget = 2000,
 		fullScreen = true,
+		enableMainCamera = true,
 		syncLoad = true,
+		resID = "$UI_Pop_Home_Station_Invite.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_BADGE_DETAIL] = {
-		resID = "$UI_Node_Personal_Badge_Details.prefab",
-		fullScreen = false,
 		module = "badgeDetail",
+		fullScreen = false,
+		resID = "$UI_Node_Personal_Badge_Details.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_BADGE_OBTAIN] = {
-		resID = "$UI_Node_Personal_Badge_Popup.prefab",
-		forceHideOtherUI = true,
 		module = "badgeObtain",
+		forceHideOtherUI = true,
 		enableMainCamera = true,
+		resID = "$UI_Node_Personal_Badge_Popup.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_BADGE_FIRST_UNLOCK] = {
-		resID = "$UI_Node_Personal_Badge_FristAcquire.prefab",
 		module = "badgeUnlockShow",
+		resID = "$UI_Node_Personal_Badge_FristAcquire.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_ENHANCE_LOADING] = {
-		resID = "$UI_Pb_Personal_LoadingPage.prefab",
-		blockCommonQuit = true,
 		module = "playerEnhanceLoading",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Personal_LoadingPage.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOGIN_SELECT_SERVER] = {
-		resID = "$UI_Pb_Login_SelectServer.prefab",
-		blockCommonQuit = true,
 		module = "loginSelectServer",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pb_Login_SelectServer.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_SELECT_LANGUAGE] = {
-		resID = "$XGUI_RPanel/Popup/UI_Pb_SelectLanguage.prefab",
-		blockCommonQuit = true,
 		module = "selectLanguage",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$XGUI_RPanel/Popup/UI_Pb_SelectLanguage.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LOGIN_SERVER_MAINTENANCE] = {
-		resID = "$UI_Pop_Login_ServerMaintenance.prefab",
-		blockCommonQuit = true,
 		module = "loginServerMaintenance",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pop_Login_ServerMaintenance.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_TRANSMOG] = {
-		resID = "$UI_Pb_PetBaptize.prefab",
-		hairLayerCount = 8,
 		module = "petTransmog",
 		fullScreen = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_PetBaptize.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_TRANSMOG_SCENE,
 		uiSceneResId = AddressDataConst.REFINING_SCENE
 	},
 	[UIConst.UI_ID_PET_TRANSMOG_SCHEME] = {
-		resID = "$UI_Pop_PetBaptize_TempPlan.prefab",
-		fullScreen = false,
 		module = "petTransmogScheme",
+		fullScreen = false,
+		resID = "$UI_Pop_PetBaptize_TempPlan.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_TRANSMOG_REPLACE] = {
-		resID = "$UI_Pop_PetBaptize_PlanChange.prefab",
-		fullScreen = false,
 		module = "petTransmogReplace",
+		fullScreen = false,
+		resID = "$UI_Pop_PetBaptize_PlanChange.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_TRANSMOG_STAR_UPGRADE] = {
-		resID = "$UI_Pop_PetBaptize_StarUpgrade.prefab",
-		fullScreen = false,
 		module = "petTransmogStarUpgrade",
+		fullScreen = false,
+		resID = "$UI_Pop_PetBaptize_StarUpgrade.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_TRANSMOG_ITEM_GET] = {
-		resID = "$UI_Pop_PetBaptize_ItemGet.prefab",
-		fullScreen = false,
 		module = "petTransmogItemGet",
+		fullScreen = false,
+		resID = "$UI_Pop_PetBaptize_ItemGet.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_TRANSMOG_VIDEO] = {
-		resID = "$UI_Pb_PetBaptize_Video.prefab",
-		fullScreen = false,
 		module = "petTransmogVideo",
+		fullScreen = false,
+		resID = "$UI_Pb_PetBaptize_Video.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_TRANSMOG_BAPTIZE_TIP] = {
-		resID = "$UI_Tips_PetBaptize.prefab",
-		orderWidget = 10,
-		keepTextLinkOnOpen = true,
 		module = "petTransmogBaptizeTip",
 		ignore = true,
+		orderWidget = 10,
 		fullScreen = false,
 		gamepadPass = true,
+		keepTextLinkOnOpen = true,
+		resID = "$UI_Tips_PetBaptize.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_COMMON_INPUT] = {
-		resID = "$UI_Pb_Common_Input.prefab",
-		blockCommonQuit = true,
-		isModel = true,
 		module = "commonInput",
+		isModel = true,
 		orderWidget = 3000,
 		fullScreen = false,
+		blockCommonQuit = true,
+		resID = "$UI_Pb_Common_Input.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_TEXT_LINK] = {
-		resID = "$UI_Pb_TextLink.prefab",
-		orderWidget = 1800,
-		isModel = true,
 		module = "textLink",
-		enableMainCamera = true,
+		isModel = true,
+		orderWidget = 1800,
 		fullScreen = true,
+		enableMainCamera = true,
 		disableTextLinkHotkey = true,
+		resID = "$UI_Pb_TextLink.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
 	[UIConst.UI_ID_VIETNAMESE_18_WARNING] = {
-		resID = "$UI_Pb_Vietnamese_18Warning.prefab",
-		orderWidget = 100000,
 		module = "vietnamese18Warning",
+		orderWidget = 100000,
 		ignore = true,
 		isPermanent = true,
+		resID = "$UI_Pb_Vietnamese_18Warning.prefab",
 		uiType = UIConst.INFOS_LAYER
 	},
-	[UIConst.UI_ID_SETTING_KEY_ATTENTION] = {
-		resID = "$UI_Pb_Pop_Setting_Attention_Console.prefab",
+	[UIConst.UI_ID_HUD_DISTANCE_SETTING] = {
+		module = "hudDistanceSetting",
+		orderWidget = 1000,
+		timeStop = 1,
+		fullScreen = true,
+		enableMainCamera = 1,
 		isModel = true,
+		resID = "$UI_Node_Hud_Distance_Set_Pop.prefab",
+		uiType = UIConst.PANEL_LAYER
+	},
+	[UIConst.UI_ID_SETTING_KEY_ATTENTION] = {
 		module = "settingKeyAttention",
+		isModel = true,
+		resID = "$UI_Pb_Pop_Setting_Attention_Console.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_SETTING_KEY_ATTENTION_CONSOLE] = {
-		resID = "$UI_Pb_Pop_Setting_Attention_Console.prefab",
-		isModel = true,
 		module = "settingKeyAttentionConsole",
+		isModel = true,
+		resID = "$UI_Pb_Pop_Setting_Attention_Console.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_LEYLINE_TREE] = {
 		fullScreen = true
 	},
 	[UIConst.UI_ID_ACCUSATION] = {
-		resID = "$UI_Pb_Popup_Report.prefab",
 		module = "accusation",
+		resID = "$UI_Pb_Popup_Report.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		hideTipAreas = {
 			TipAreaConst.EDGE_AREAS.QuestArea,
@@ -3931,8 +3974,17 @@ UIConst.UI_CONFIGS = {
 		}
 	},
 	[UIConst.UI_ID_HOME_CAMP_REPORT] = {
-		resID = "$UI_Pb_Popup_Report_1.prefab",
 		module = "homeCampReport",
+		resID = "$UI_Pb_Popup_Report_1.prefab",
+		uiType = UIConst.POPUP_LAYER,
+		hideTipAreas = {
+			TipAreaConst.EDGE_AREAS.QuestArea,
+			TipAreaConst.AREAS.CF
+		}
+	},
+	[UIConst.UI_ID_GRAB_EGG_REPORT] = {
+		module = "grabEggReport",
+		resID = "$UI_Pb_Popup_Report_1.prefab",
 		uiType = UIConst.POPUP_LAYER,
 		hideTipAreas = {
 			TipAreaConst.EDGE_AREAS.QuestArea,
@@ -3949,144 +4001,155 @@ UIConst.UI_CONFIGS = {
 		needRaycaster = false
 	},
 	[UIConst.UI_ID_TRADE_MARKET_SELL_PET] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_SellPet.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketSellPet",
+		hairLayerCount = 8,
 		fullScreen = true,
+		resID = "$UI_Pb_CashShop_AuctionHouse_SellPet.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TRADE_MARKET_PET_BUY_DETAIL] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_PetDetail.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketPetBuyDetail",
 		fullScreen = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_CashShop_AuctionHouse_PetDetail.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CASH_SCENE,
 		uiSceneResId = AddressDataConst.CASH_SHOP_SCENE
 	},
 	[UIConst.UI_ID_TRADE_MARKET_HISTORY] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_History.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketHistory",
+		hairLayerCount = 8,
 		fullScreen = true,
+		resID = "$UI_Pb_CashShop_AuctionHouse_History.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TRADE_MARKET_GOODS_DETAIL] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_GoodsDetail.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketGoodsDetail",
 		fullScreen = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_CashShop_AuctionHouse_GoodsDetail.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CASH_SCENE,
 		uiSceneResId = AddressDataConst.CASH_SHOP_SCENE
 	},
 	[UIConst.UI_ID_TRADE_MARKET_PANIC_BUY] = {
-		resID = "$UI_Pop_AuctionHouse_PanicBuying.prefab",
-		blockCommonQuit = true,
 		module = "tradeMarketPanicBuy",
+		blockCommonQuit = true,
 		fullScreen = true,
+		resID = "$UI_Pop_AuctionHouse_PanicBuying.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_TRADE_MARKET_SELL_GOODS] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_SellProps.prefab",
-		fullScreen = true,
 		module = "tradeMarketSellGoods",
+		fullScreen = true,
+		resID = "$UI_Pb_CashShop_AuctionHouse_SellProps.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_CREATE_ROLE_TIMELINE] = {
-		resID = "$UI_Pb_Avatar_Video.prefab",
-		blockCommonQuit = true,
 		module = "createRoleTimeline",
-		hairLayerCount = 8,
 		fullScreen = true,
+		blockCommonQuit = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_Avatar_Video.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.AVATAR_CREATE_ROLE_SCENE,
 		uiSceneResId = AddressDataConst.AVATAR_CREATE_ROLE_SCENE
 	},
 	[UIConst.UI_ID_TRADE_MARKET_HISTORY_GOODS] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_HistoryPropsDetail.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketHistoryGoods",
 		fullScreen = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_CashShop_AuctionHouse_HistoryPropsDetail.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CASH_SCENE,
 		uiSceneResId = AddressDataConst.CASH_SHOP_SCENE
 	},
 	[UIConst.UI_ID_TRADE_MARKET_HISTORY_PET] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_HistoryPetDetail.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketHistoryPet",
 		fullScreen = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_CashShop_AuctionHouse_HistoryPetDetail.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CASH_SCENE,
 		uiSceneResId = AddressDataConst.CASH_SHOP_SCENE
 	},
 	[UIConst.UI_ID_TRADE_MARKET_PET_SELL_DETAIL] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_PetDetail.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketPetSellDetail",
 		fullScreen = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_CashShop_AuctionHouse_PetDetail.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CASH_SCENE,
 		uiSceneResId = AddressDataConst.CASH_SHOP_SCENE
 	},
 	[UIConst.UI_ID_TRADE_MARKET_PET_REMOVE_DETAIL] = {
-		resID = "$UI_Pb_CashShop_AuctionHouse_PetDetail.prefab",
-		hairLayerCount = 8,
 		module = "tradeMarketPetRemoveDetail",
 		fullScreen = true,
+		hairLayerCount = 8,
+		resID = "$UI_Pb_CashShop_AuctionHouse_PetDetail.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.CASH_SCENE,
 		uiSceneResId = AddressDataConst.CASH_SHOP_SCENE
 	},
 	[UIConst.UI_ID_ROGUE_BOOK_ENTER] = {
-		resID = "$UI_Pb_Tower_Collection_Enter.prefab",
-		fullScreen = true,
 		module = "rogueBookEnter",
+		fullScreen = true,
+		resID = "$UI_Pb_Tower_Collection_Enter.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_ROGUE_BOOK_MAIN] = {
-		resID = "$UI_Pb_Tower_Collection_Main.prefab",
-		fullScreen = true,
 		module = "rogueBook",
+		fullScreen = true,
+		resID = "$UI_Pb_Tower_Collection_Main.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_APPEARANCE_CONFLICT] = {
-		resID = "$UI_Popup_Avatar_Stuff.prefab",
 		module = "appearanceConflict",
+		resID = "$UI_Popup_Avatar_Stuff.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_APPEARANCE_OUTFIT_SETTING] = {
-		resID = "$UI_Node_Avatar_Set.prefab",
 		module = "appearanceOutfitSetting",
+		resID = "$UI_Node_Avatar_Set.prefab",
+		uiType = UIConst.POPUP_LAYER
+	},
+	[UIConst.UI_ID_PHOTOGRAPHY_STUDIO_SETTING] = {
+		module = "photographyStudioSetting",
+		resID = "$UI_Node_Avatar_Set.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
 	[UIConst.UI_ID_PET_SHINY] = {
-		resID = "$UI_Pb_PetManage_Shiny.prefab",
 		module = "petShiny",
+		resID = "$UI_Pb_PetManage_Shiny.prefab",
 		uiType = UIConst.PANEL_LAYER,
 		uiSceneName = UISceneConst.PET_SHINY_SCENE,
 		uiSceneResId = AddressDataConst.UI_PET_SHINY_SCENE
 	},
 	[UIConst.UI_ID_PET_SHINY_HISTORY] = {
-		resID = "$UI_Pop_PetManage_Shiny.prefab",
 		module = "petShinyHistory",
+		resID = "$UI_Pop_PetManage_Shiny.prefab",
 		uiType = UIConst.POPUP_LAYER
 	},
+	[UIConst.UI_ID_FACE_PRESET_SAVING] = {
+		module = "avatarFacePresetSaving",
+		fullScreen = true,
+		resID = "$UI_Pb_Avatar_Face_Tip.prefab",
+		uiType = UIConst.PANEL_LAYER
+	},
 	[UIConst.UI_ID_PET_MANAGEMENT_FREE] = {
-		resID = "$UI_Pb_PetManage_Free.prefab",
 		module = "petManagementFree",
+		resID = "$UI_Pb_PetManage_Free.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PLAYER_DUEL_SETTLEMENT] = {
-		resID = "$UI_Pb_CasualSparring_Settlement.prefab",
-		fullScreen = false,
 		module = "playerDuelSettlement",
+		fullScreen = false,
+		resID = "$UI_Pb_CasualSparring_Settlement.prefab",
 		uiType = UIConst.PANEL_LAYER
 	},
 	[UIConst.UI_ID_PET_BALANCE_RESET] = {
-		resID = "$UI_Pb_PetManagement_Give_Tip.prefab",
 		module = "petBalanceReset",
+		resID = "$UI_Pb_PetManagement_Give_Tip.prefab",
 		uiType = UIConst.POPUP_LAYER
 	}
 }
@@ -4096,18 +4159,18 @@ UIConst.PLATFORM = {
 	Console = bit.lshift(1, 2)
 }
 UIConst.UIState = {
-	None = 0,
 	Loaded = 2,
-	Loading = 1
+	Loading = 1,
+	None = 0
 }
 UIConst.UI_HIDE_DEFAULT_WHITELIST = {}
 UIConst.RICH_TEXT_LINK_TYPE = {
-	ITEM = "item",
 	SURVEY = "webSurvey",
-	SOURCE = "source",
+	HELP = "help",
 	APPEAR_HELP = "appearHelp",
-	WEB = "web",
-	HELP = "help"
+	ITEM = "item",
+	SOURCE = "source",
+	WEB = "web"
 }
 UIConst.RICH_TEXT_LINK_TYPE_EX = {
 	BANSHU = 100
@@ -4151,18 +4214,18 @@ UIConst.QUALITY_TO_NAME = {
 	"orange"
 }
 UIConst.BossMechanismIconType = {
-	Slider = 1,
 	Stage = 3,
-	MinMax = 2
+	MinMax = 2,
+	Slider = 1
 }
 UIConst.ITEM_STATE = {
-	LACK = 0,
 	EXCHANGE = 2,
-	FULL = 1
+	FULL = 1,
+	LACK = 0
 }
 UIConst.ITEM_INFO_STATE = {
-	PROP = 0,
-	SHOP = 1
+	SHOP = 1,
+	PROP = 0
 }
 UIConst.ITEM_STATE_COLOR = {
 	[UIConst.ITEM_STATE.LACK] = "Item_Lack",
@@ -4170,8 +4233,6 @@ UIConst.ITEM_STATE_COLOR = {
 	[UIConst.ITEM_STATE.EXCHANGE] = "Item_ExChange"
 }
 UIConst.DAMAGE_UI_TYPE_DESC = {
-	NULL = "null",
-	ENEMY = "enemy",
 	PLAYER_PET = "playerPet",
 	PLAYER = "player",
 	NORMAL_DISPLAY = "normal",
@@ -4186,12 +4247,14 @@ UIConst.DAMAGE_UI_TYPE_DESC = {
 	NON_CRITICAL = "Basic",
 	CRITICAL = "Critical",
 	NON_BREAK = "nonbreak",
-	BREAK = "break"
+	BREAK = "break",
+	NULL = "null",
+	ENEMY = "enemy"
 }
 UIConst.LOAD_STATE = {
-	LOADING = 1,
 	NONE = 0,
-	LOADED = 2
+	LOADED = 2,
+	LOADING = 1
 }
 UIConst.CD_LIMIT = 0.5
 UIConst.UI_BREAK_CTRL_HIDE_WHITELIST = {
@@ -4199,42 +4262,42 @@ UIConst.UI_BREAK_CTRL_HIDE_WHITELIST = {
 	[UIConst.UI_ID_DAMAGE_NUMBER] = true
 }
 UIConst.SKILL_STATE = {
-	NORMAL = 0,
-	LACK_ENERGY = 1
+	LACK_ENERGY = 1,
+	NORMAL = 0
 }
 UIConst.PET_SCENE_POSTITION = Vector3.New(10000, 0, 10000)
 UIConst.PET_BALL_DROPPED_ITEM_TYPE = {
-	BREED = 3,
 	EXERCISE = 2,
-	FOOD = 1
+	FOOD = 1,
+	BREED = 3
 }
 UIConst.NAME_STATE = {
-	None = 0,
 	DIALOGUE = 2,
 	COMBAT = 1,
-	DIALOGUE_GRAPH = 4
+	DIALOGUE_GRAPH = 4,
+	None = 0
 }
 UIConst.HEALTH_STATE = {
+	NAME_INFO = 1,
+	NAME = 0,
 	TEAM_ONLY = 5,
 	NONE = -1,
 	PET_BLOOD = 4,
 	BLOOD = 3,
-	NAME_BLOOD = 2,
-	NAME_INFO = 1,
-	NAME = 0
+	NAME_BLOOD = 2
 }
 UIConst.TOPLOGO_NPC_STATE = {
-	CLOSE = "Close",
 	FAR = "Far",
+	CLOSE = "Close",
 	HIDE = "Hide"
 }
 UIConst.GIFT_TYPE = {
-	HOME = 1,
-	BATTLE = 2
+	BATTLE = 2,
+	HOME = 1
 }
 UIConst.GIFT_SHOW_TYPE = {
-	ABILITY = 2,
-	GIFT = 1
+	GIFT = 1,
+	ABILITY = 2
 }
 UIConst.TOPLOGO_NPC_DIS = {
 	FAR = 1,
@@ -4242,79 +4305,78 @@ UIConst.TOPLOGO_NPC_DIS = {
 	HIDE = 0
 }
 UIConst.PHOTO_TYPE = {
-	BUBBLE = 1,
-	HIDDEN = 5,
 	IDENTIFY = 4,
 	DESC = 3,
-	TIP = 2
+	TIP = 2,
+	BUBBLE = 1,
+	HIDDEN = 5
 }
 UIConst.LET_GO_STATE = {
-	stop = 3,
 	go = 2,
-	back = 1
+	back = 1,
+	stop = 3
 }
 UIConst.QUESTION_MARK_TYPE = {
-	ORANGE = "Orange",
 	RED = "Red",
-	GRAY = "Gray"
+	GRAY = "Gray",
+	ORANGE = "Orange"
 }
 UIConst.TOPLOGO_VISIBLE_KEY = {
-	DIALOGUE_GRAPH = 6,
-	DIALOGUE = 4,
-	GROUP_SING = 3,
-	RIDING_VEHICLE = 8,
-	HOME_WORK_STATE = 7,
 	PET_FERTILITY = 5,
 	PHOTO = 2,
 	PET_REPORT = 1,
 	DEFAULT = 0,
-	CAPACITY_LIMIT = 9,
 	MAIN_PET = 10,
 	DIALOGUE_GRAPH_PLAYERHUB = 11,
-	PHOTO_PANEL = 12
+	PHOTO_PANEL = 12,
+	GROUP_SING = 3,
+	DIALOGUE_GRAPH = 6,
+	DIALOGUE = 4,
+	CAPACITY_LIMIT = 9,
+	RIDING_VEHICLE = 8,
+	HOME_WORK_STATE = 7
 }
 UIConst.MENU_EXIT_BTN_TYPE = {
+	Confirm = 0,
 	ReturnLogin = 4,
 	ExitGame = 3,
 	Unknown = 2,
-	Cancel = 1,
-	Confirm = 0
+	Cancel = 1
 }
 UIConst.TOPLOGO_COMPONENT = {
-	PET_FERTILITY = "petFertility",
-	SHOW_TITLES = "showTitles",
-	CHAT = "chat",
-	PLAYER_CHAT = "playerChat",
 	CALL_FRIENDS = "callFriends",
 	ICON = "icon",
-	GRAB_EGG_STATE = "grabEgg",
 	ALERT = "alert",
 	BUBBLE = "bubble",
+	GRAB_EGG_STATE = "grabEgg",
 	TEAM_MATE = "teamMate",
-	COMBAT = "combat",
+	PHOTO = "photo",
 	FOCUS = "focus",
-	SPACE_FOLLOW = "spaceFollow",
+	SHOW_TITLES = "showTitles",
 	SOCIAL = "social",
-	ACTION_STATE = "actionState",
+	SPACE_FOLLOW = "spaceFollow",
 	FACILITY = "facility",
-	INTERACT_SIGN = "interactSign",
+	ACTION_STATE = "actionState",
 	WORK_STATE = "workState",
 	WATER_STORAGE = "waterStorage",
 	VLOG = "vlog",
-	PET_LEVEL_UP = "petLevelUp",
+	PET_FERTILITY = "petFertility",
 	TEAM_SPEECH = "teamSpeech",
-	PHOTO = "photo",
-	QUEST = "quest",
-	WEAK = "weak",
-	PLAYERHUB = "playerHub",
 	BATTLE_ROOM = "battleRoom",
+	QUEST = "quest",
+	PET_LEVEL_UP = "petLevelUp",
+	PLAYERHUB = "playerHub",
+	WEAK = "weak",
 	PET_EXCHANGE = "petExchange",
+	INTERACT_SIGN = "interactSign",
 	PET_CHAT = "petChat",
-	NPC = "npc"
+	NPC = "npc",
+	COMBAT = "combat",
+	CHAT = "chat",
+	PLAYER_CHAT = "playerChat"
 }
 UIConst.QUESTION_MARK_TIMEOUT = 4
 UIConst.HUD_MODE = {
-	PHOTO = 10,
 	NPC_DUEL = 11,
 	CATCH_ROGUE = 9,
 	BOSS_RUSH = 8,
@@ -4325,7 +4387,8 @@ UIConst.HUD_MODE = {
 	TEMPLE = 3,
 	ROGUE_DUNGEON = 2,
 	BATTLE_HUD = 1,
-	HUD = 0
+	HUD = 0,
+	PHOTO = 10
 }
 UIConst.HUD_LEFT_PANEL_TYPE = {
 	[UIConst.HUD_MODE.HUD] = 1,
@@ -4340,8 +4403,6 @@ UIConst.HUD_LEFT_PANEL_TYPE = {
 	[UIConst.HUD_MODE.CATCH_ROGUE] = 2
 }
 UIConst.MAP_CONST = {
-	FIXED_MAP_HEIGHT = 4000,
-	FIXED_MAP_WIDTH = 4000,
 	MAX_CUSTOM_MARK_COUNT = 100,
 	MAX_INTEGER = 999999999,
 	MINIMAP_UI_RADIUS = 240,
@@ -4353,6 +4414,8 @@ UIConst.MAP_CONST = {
 	GAMEPAD_MOVE_PIXELS_PER_FRAME_AT_60_FPS = 40,
 	FIXED_MAP_RECT_HEIGHT = 2700,
 	FIXED_MAP_RECT_WIDTH = 4800,
+	FIXED_MAP_HEIGHT = 4000,
+	FIXED_MAP_WIDTH = 4000,
 	VALID_SCENE = {
 		100,
 		3000
@@ -4429,11 +4492,11 @@ UIConst.FuncMenuId = {
 	TimeDungeon = 141
 }
 UIConst.UITipPriority = {
-	Mid_Lower_AI_Helper = 557,
-	Mid_Lower_Under_Tip = 601,
 	Edge_Quest = 830,
 	Edge_Challenge = 831,
-	Tip_Max = 999
+	Tip_Max = 999,
+	Mid_Lower_AI_Helper = 557,
+	Mid_Lower_Under_Tip = 601
 }
 UIConst.TopLogoEnterRange = 40
 UIConst.TopLogoLodNearRange = 20
@@ -4443,8 +4506,8 @@ UIConst.TipMutBlackList = {
 	UIConst.UI_ID_DIALOGUE_DIALOG
 }
 UIConst.BossCombatState = {
-	Leaving = 2,
 	Normal = 0,
+	Leaving = 2,
 	InBattle = 1
 }
 UIConst.RogueCloseUI = {
@@ -4459,70 +4522,67 @@ UIConst.DungeonCloseUI = {
 	UIConst.UI_ID_TEAM_ROOM
 }
 UIConst.AppearanceMask = {
+	HAIR = 3,
 	CLOTHES = 2,
 	ACCESSORY = 1,
-	MAKEUP = 4,
-	HAIR = 3
+	MAKEUP = 4
 }
 UIConst.HANDBOOK_PAGE_IDX = {
-	SURVEY_FORM = 11,
 	INTERACT = 10,
 	FORM = 6,
 	DISTRIBUTE = 5,
 	ALBUM = 4,
 	TOPIC = 3,
-	EVOLUTION = 2,
 	SURVEY = 0,
-	ABILITY = 1
+	EVOLUTION = 2,
+	ABILITY = 1,
+	SURVEY_FORM = 11
 }
 UIConst.HOMECAR_MODE_IDX = {
-	MAINPAGE = 1,
 	MODIFYSKIN = 6,
 	MODIFYTOP = 5,
 	MODIFYSHAPE = 4,
 	DECORATION = 3,
-	UPGRADE = 2
+	UPGRADE = 2,
+	MAINPAGE = 1
 }
 UIConst.HOME_DESIGN_MODE = {
+	SHAREDESIGN = 3,
 	SYSTEMDESIGN = 2,
 	MYDESIGN = 1,
-	CREATE = 4,
-	SHAREDESIGN = 3
+	CREATE = 4
 }
 UIConst.HOME_COMPOSE_MODE = {
-	COMBINATION = 1,
-	PLAN = 2
+	PLAN = 2,
+	COMBINATION = 1
 }
 UIConst.HOME_PLANTS_SEND_MODE = {
-	HELP = 2,
-	GIFT = 1
+	GIFT = 1,
+	HELP = 2
 }
 UIConst.CUSTOM_TEXT_REPLACE_PATTERN = {
-	PLAYER_NAME = "#playerName#",
 	PLAYER_GENDER = "#playerGender#",
+	PLAYER_NAME = "#playerName#",
 	PLAYER_CHOOSE_TWIN_NAME = "#chosenTwinName#"
 }
 UIConst.PARSE_REPLACE_TEXT_MAP = {
-	PLAYER_NAME = "parsePlayerName",
 	PLAYER_GENDER = "parsePlayerGender",
+	PLAYER_NAME = "parsePlayerName",
 	PLAYER_CHOOSE_TWIN_NAME = "parseChosenTwinPuppetName"
 }
 UIConst.INTERACT_TEXT_REPLACE_PATTERN = "#npcName#"
 UIConst.SKILL_TYPE = {
+	COMBATS = 1,
 	SPECIAL = 4,
 	EXPLORE = 3,
-	PASSIVE = 2,
-	COMBATS = 1
+	PASSIVE = 2
 }
 UIConst.UI_HIDE_MATE_KEY = {
-	ENABLE_FORCE_CHANGE_COMBAT_PET = "enableForceChangeCombatPet",
 	CATCH_MODE = "CatchMode",
+	ENABLE_FORCE_CHANGE_COMBAT_PET = "enableForceChangeCombatPet",
 	QUSET_CHAPTER = "QuestChapter"
 }
 UIConst.DAMAGE_NUMBER_TYPE = {
-	NUMBER_NORMAL = 8,
-	NUMBER_LOW_POWERFUL = 7,
-	NUMBER_LOW_BREAK = 6,
 	NUMBER_LOW = 5,
 	EXECUTE = 4,
 	STATUS = 3,
@@ -4537,47 +4597,50 @@ UIConst.DAMAGE_NUMBER_TYPE = {
 	NUMBER_HIGH_BREAK = 12,
 	NUMBER_HIGH = 11,
 	NUMBER_NORMAL_POWERFUL = 10,
-	NUMBER_NORMAL_BREAK = 9
+	NUMBER_NORMAL_BREAK = 9,
+	NUMBER_NORMAL = 8,
+	NUMBER_LOW_POWERFUL = 7,
+	NUMBER_LOW_BREAK = 6
 }
 UIConst.INVENTORY_CARD = {
+	CARD_IDX = 1,
 	CARD_EMPTY_IDX = 0,
-	CARD_SLOT_IDX = 2,
-	CARD_IDX = 1
+	CARD_SLOT_IDX = 2
 }
 UIConst.RTM_RTCROOM_TYPE = {
+	VOICE_ROOM = 1,
 	INVALID_ROOM = 0,
-	VIDEO_ROOM = 2,
-	VOICE_ROOM = 1
+	VIDEO_ROOM = 2
 }
 UIConst.RTM_RTCP2P_TYPE = {
+	VOICE = 1,
 	INVALID = 0,
-	VIDEO = 2,
-	VOICE = 1
+	VIDEO = 2
 }
 UIConst.RTM_RTCP2PEVENT = {
+	ACCEPT = 3,
 	CANCEL = 1,
-	CLOSE = 2,
 	NoAnswer = 5,
-	REFUSE = 4,
-	ACCEPT = 3
+	CLOSE = 2,
+	REFUSE = 4
 }
 UIConst.RTM_RTCADMIN_COMMAND = {
+	FORBID_SENDING_VIDEO = 4,
 	ALLOW_SENDING_AUDIO = 3,
 	FORBID_SENDING_AUDIO = 2,
 	DISMISS_ADMINISTRATOR = 1,
 	APPOINT_ADMINISTRATOR = 0,
 	CLOSE_OTHERS_MICRO_CAMERA = 7,
 	CLOSE_OTHERS_MICRO_PHONE = 6,
-	ALLOW_SENDING_VIDEO = 5,
-	FORBID_SENDING_VIDEO = 4
+	ALLOW_SENDING_VIDEO = 5
 }
 UIConst.QUEST_COURSE_BLACK_LIST = {
 	UIConst.UI_ID_FUNC_MENU
 }
 UIConst.RESIST_STATE = {
+	NONE = 1,
 	HEAVY = 2,
-	LIGHT = 0,
-	NONE = 1
+	LIGHT = 0
 }
 UIConst.PET_LIST_PET_STATE = {
 	NORMAL = 0,
@@ -4585,27 +4648,27 @@ UIConst.PET_LIST_PET_STATE = {
 	DEAD = 1
 }
 UIConst.PET_CROWN_STATE = {
+	SILVER = 1,
 	NONE = 0,
-	GOLD = 2,
-	SILVER = 1
+	GOLD = 2
 }
 UIConst.EVENT_TAB_TYPE = {
+	DAILY = 2,
 	ACTIVITY = 1,
-	SCHOOL_GUIDE = 3,
-	DAILY = 2
+	SCHOOL_GUIDE = 3
 }
 UIConst.EVENT_WEEKWISH_PAGE_STATE = {
+	PRAYERS = 1,
 	BEGIN = 0,
 	EGG_GET = 3,
-	EGG_APPEAR = 2,
-	PRAYERS = 1
+	EGG_APPEAR = 2
 }
 UIConst.DESCRIPTION_ITEM_TYPE = {
+	TITLE = 1,
 	TAB_NAME = 5,
 	ORDER_TEXT = 4,
 	NORMAL_TEXT = 3,
-	SUB_TITLE = 2,
-	TITLE = 1
+	SUB_TITLE = 2
 }
 UIConst.DESCRIPTION_ITEM_TYPE_2_TINDEX = {
 	[UIConst.DESCRIPTION_ITEM_TYPE.SUB_TITLE] = 0,
@@ -4613,17 +4676,17 @@ UIConst.DESCRIPTION_ITEM_TYPE_2_TINDEX = {
 	[UIConst.DESCRIPTION_ITEM_TYPE.NORMAL_TEXT] = 2
 }
 UIConst.DESCRIPTION_POP_UP_TYPE = {
+	HAVE_BTN = 1,
 	NO_BTN = 0,
 	TAB_BTN = 3,
-	HAVE_TAB = 2,
-	HAVE_BTN = 1
+	HAVE_TAB = 2
 }
 UIConst.NEW_PET_BATTLE_TYPE = {
-	ENERGY = "ENERGY",
-	HEAL = "HEAL",
-	SUP = "SUP",
 	DPS = "DPS",
-	BREAK = "BREAK"
+	BREAK = "BREAK",
+	HEAL = "HEAL",
+	ENERGY = "ENERGY",
+	SUP = "SUP"
 }
 UIConst.PET_FUNCTION_TEXT_MAP = {
 	[UIConst.NEW_PET_BATTLE_TYPE.DPS] = "petFunctionTextDPS",
@@ -4640,13 +4703,13 @@ UIConst.PET_FUNCTION_PAGE_INDEX_MAP = {
 	[UIConst.NEW_PET_BATTLE_TYPE.ENERGY] = 1
 }
 UIConst.GRAB_EGG_BAG_TYPE = {
-	EMPTY = 0,
-	NEARBY_ITEM = 7,
 	PLAYER_BAG = 5,
 	DEATH_BOX_MONSTER = 4,
 	DEATH_BOX_PLAYER = 3,
 	RESOURCE_BOX = 2,
-	INVENTORY = 1
+	INVENTORY = 1,
+	EMPTY = 0,
+	NEARBY_ITEM = 7
 }
 UIConst.GRAB_EGG_ITEM_USE_TYPE = {
 	CALCINATION = 8,
@@ -4674,23 +4737,23 @@ UIConst.ROGUE_FROM_TYPE = {
 	CATCH_ROGUE = 0
 }
 UIConst.PET_SLOT_DISPLAY_TYPE = {
-	TradeMarketPetOverview = 4,
 	Normal = 1,
+	TradeMarketPet = 3,
 	Homeland = 2,
-	TradeMarketPet = 3
+	TradeMarketPetOverview = 4
 }
 UIConst.PET_SLOT_SUB_DISPLAY_TYPE = {
-	Homeland_Camp = 2,
-	Normal = 1
+	Normal = 1,
+	Homeland_Camp = 2
 }
 UIConst.HOMECAR_UPGRADE_TYPE = {
 	HomeCar = 1,
 	Decoration = 2
 }
 UIConst.AIR_WALL_TIP_TYPE = {
-	None = 0,
 	A3Text = 1,
-	Dialogue = 1
+	Dialogue = 1,
+	None = 0
 }
 UIConst.AIR_WALL_TIP_ID = {
 	GRAB_EGG_PVP_AIR_WALL = 300401
@@ -4731,8 +4794,8 @@ UIConst.IOS_REVIEW_LOCK_FUNC = {
 }
 UIConst.PetMgrTabType = {
 	WAREHOUSE = 2,
-	EXPLORE = 1,
-	BATTLE = 0
+	BATTLE = 0,
+	EXPLORE = 1
 }
 UIConst.PetMgrTabType2Name = {
 	[0] = "BATTLE",
@@ -4753,8 +4816,8 @@ UIConst.STARCOMP_POS = {
 UIConst.DISPLAY_RESIST_TIME = 3
 UIConst.GlazeType = {
 	Upgrade = 1,
-	None = 0,
-	Upgraded = 2
+	Upgraded = 2,
+	None = 0
 }
 UIConst.GlazeSkillPos = {
 	After = "after",
@@ -4785,17 +4848,17 @@ UIConst.UI_SCENE_PRESENTATION_TIMEOUT_SECONDS = 0.5
 UIConst.BLUR_BG_INCLUDE_UI = 0
 UIConst.BLUR_BG_ONLY_SCENE = 1
 UIConst.Pet_ProperDetail_SubDesType = {
-	None = 0,
-	ElementRestrain = 2,
+	Info = 1,
 	ElementResist = 3,
-	Info = 1
+	ElementRestrain = 2,
+	None = 0
 }
 UIConst.BLUR_TIMING = {
-	COMPONENT_DEFAULT = 0,
-	MANUAL_RECAPTURE = 4,
 	DELAY = 3,
 	AFTER_SHOW = 2,
-	BEFORE_OPEN = 1
+	BEFORE_OPEN = 1,
+	COMPONENT_DEFAULT = 0,
+	MANUAL_RECAPTURE = 4
 }
 UIConst.BLUR_DEFAULT_TIMEOUT_FRAMES = 3
 UIConst.BLUR_TARGET = {
@@ -4864,17 +4927,21 @@ UIConst.UI_BLUR_CONFIGS = {
 	[UIConst.UI_ID_PLAYER_LV_REWARD] = {
 		timing = UIConst.BLUR_TIMING.BEFORE_OPEN,
 		target = UIConst.BLUR_TARGET.INCLUDE_UI
+	},
+	[UIConst.UI_ID_COMMON_USE_CONFIRM] = {
+		timing = UIConst.BLUR_TIMING.BEFORE_OPEN,
+		target = UIConst.BLUR_TARGET.INCLUDE_UI
 	}
 }
 UIConst.GAMEPAD_ONLY_SETTING_FUNC_TYPES = {
-	gyroscopeRatio = true,
-	rumbleRatio = true,
-	gamepadRightStickDeadzone = true,
-	gamepadLeftStickDeadzone = true,
 	invertVerticalLook = true,
 	invertHorizontalLook = true,
 	holdToEnterCatchMode = true,
-	gamepadCursorSpeed = true
+	gamepadCursorSpeed = true,
+	gyroscopeRatio = true,
+	rumbleRatio = true,
+	gamepadRightStickDeadzone = true,
+	gamepadLeftStickDeadzone = true
 }
 UIConst.NON_GAMEPAD_ONLY_SETTING_FUNC_TYPES = {
 	invertHorizontalLookMouse = true,

@@ -168,7 +168,11 @@ function EventPhotoRecognizeCtrl:reportPhotoData()
 		else
 			local key = ClientConst.PrefKey.EventFormResearch .. self.eventId
 
-			pg.global.prefsCacheUtils:setString(key, self.photoPath)
+			if string.isNilOrEmpty(self.photoPath) then
+				pg.global.prefsCacheUtils:deleteKey(key)
+			else
+				pg.global.prefsCacheUtils:setString(key, self.photoPath)
+			end
 
 			local genderKey = ClientConst.PrefKey.EventFormResearchGender .. self.eventId
 

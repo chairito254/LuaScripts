@@ -3,29 +3,85 @@
 local logger = require("Core.Log.LoggerManager").getLogger("InteractSecondView")
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
+local LuaUIUtils = require("Utils.LuaUIUtils")
+local InteractContentUtils = require("Guis.Panels.Interact.InteractContentUtils")
 local InteractSecondView = Class.LightClass("InteractSecondView", UIView)
 
 function InteractSecondView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
-	self.multiSelectHintUWidget = self.objectReference:GetRefValue("multiSelectHintUWidget")
-	self.petSwitchCtrlInteractBtn = self.objectReference:GetRefValue("petSwitchCtrlInteractBtn")
-	self.petSwitchCtrlInteractBtnKB = self.objectReference:GetRefValue("petSwitchCtrlInteractBtnKB")
-	self.petSwitchCtrlIcon = self.objectReference:GetRefValue("petSwitchCtrlIcon")
-	self.catchUButton = self.objectReference:GetRefValue("catchUButton")
-	self.panelCaptureUWidget = self.objectReference:GetRefValue("panelCaptureUWidget")
-	self.interactionNewUWidget = self.objectReference:GetRefValue("interactionNewUWidget")
-	self.dialogueUWidget = self.objectReference:GetRefValue("dialogueUWidget")
-	self.textInfoUSDFText = self.objectReference:GetRefValue("textInfoUSDFText")
-	self.txtNameUSDFText = self.objectReference:GetRefValue("txtNameUSDFText")
-	self.multiSelectHintUContainer = self.objectReference:GetRefValue("multiSelectHintUContainer")
-end
-
-function InteractSecondView:registerObjects()
-	self.listUList = self.interactionNewUWidget.transform:GetComponent("ObjectReference"):GetRefValue("listUList")
+	self.interactionUContainer = self.objectReference:GetRefValue("interactionUContainer")
+	self.panelCaptureUContainer = self.objectReference:GetRefValue("panelCaptureUContainer")
+	self.dialogueUContainer = self.objectReference:GetRefValue("dialogueUContainer")
 end
 
 function InteractSecondView:initView()
-	return
+	self.interactionUContainer:SetActive(false)
+	self.panelCaptureUContainer:SetActive(false)
+	self.dialogueUContainer:SetActive(false)
+end
+
+function InteractSecondView:bindInteractionContent(content)
+	local objectReference = content:GetComponent("ObjectReference")
+
+	self.multiSelectHintUWidget = objectReference:GetRefValue("multiSelectHintUWidget")
+	self.petSwitchCtrlInteractBtn = objectReference:GetRefValue("petSwitchCtrlInteractBtn")
+	self.interactionNewUWidget = objectReference:GetRefValue("interactionNewUWidget")
+	self.multiSelectHintUContainer = objectReference:GetRefValue("multiSelectHintUContainer")
+	self.equipmentWidget = objectReference:GetRefValue("equipmentWidget")
+	self.listUList = self.interactionNewUWidget.transform:GetComponent("ObjectReference"):GetRefValue("listUList")
+
+	local listPet = self.interactionNewUWidget:GetComponent("ObjectReference"):GetRefValue("listPetNewUList")
+
+	self.petSwitchCtrlInteractBtn:SetActive(false)
+	self.equipmentWidget:SetActive(false)
+	listPet:SetActive(false)
+	self.interactionNewUWidget:SetActive(true)
+	LuaUIUtils.setUIViewVisible(self.listUList, true)
+end
+
+function InteractSecondView:unbindInteractionContent()
+	if self.listUList then
+		InteractContentUtils.unbindList(self.listUList)
+	end
+end
+
+function InteractSecondView:releaseInteractionContent()
+	if self.listUList then
+		InteractContentUtils.clearList(self.listUList)
+	end
+
+	self.listUList = nil
+	self.multiSelectHintUWidget = nil
+	self.petSwitchCtrlInteractBtn = nil
+	self.interactionNewUWidget = nil
+	self.multiSelectHintUContainer = nil
+	self.equipmentWidget = nil
+
+	self.interactionUContainer:DestroyContent()
+	self.interactionUContainer:SetActive(false)
+end
+
+function InteractSecondView:bindDialogueContent(content)
+	local objectReference = content:GetComponent("ObjectReference")
+
+	self.dialogueUWidget = objectReference:GetRefValue("dialogueUWidget")
+	self.textInfoUSDFText = objectReference:GetRefValue("textInfoUSDFText")
+	self.txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+end
+
+function InteractSecondView:releaseDialogueContent()
+	self.dialogueUWidget = nil
+	self.textInfoUSDFText = nil
+	self.txtNameUSDFText = nil
+
+	self.dialogueUContainer:DestroyContent()
+	self.dialogueUContainer:SetActive(false)
+end
+
+function InteractSecondView:delayDestroyUIView()
+	self:releaseInteractionContent()
+	self:releaseDialogueContent()
+	UIView.delayDestroyUIView(self)
 end
 
 return InteractSecondView

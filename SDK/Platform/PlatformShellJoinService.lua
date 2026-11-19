@@ -16,18 +16,20 @@ local PlatformNoticeUtils = require("SDK.Platform.PlatformNoticeUtils")
 local NoticeDef = require("Common.NoticeDef")
 local EventConst = require("Common.Const.EventConst")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
+local PlayStationSessionLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlayStationSessionLuaFacade
+local XboxActivityLuaFacade = CS.FunPlus.WorldX.SDK.Platform.XboxActivityLuaFacade
 local PlatformShellJoinService = {}
 
 PlatformShellJoinService.SHELL_JOIN_MULTIPLAYER_PRIVILEGE_TIMEOUT_SENTINEL = -1
 PlatformShellJoinService.SHELL_JOIN_MULTIPLAYER_PRIVILEGE_TIMEOUT_SECONDS = 30
 PlatformShellJoinService.TEAM_FUNCTION_NAME = Const.FUNCTION_NAME.TEAM
 PlatformShellJoinService.CONNECTION_STRING_LOG_SAFE_FIELDS = {
-	serverId = true,
 	tokenType = true,
 	inviteWorldType = true,
 	contextType = true,
 	clusterName = true,
-	clusterId = true
+	clusterId = true,
+	serverId = true
 }
 
 local function clearActivityForDroppedEnterWorldToken(sourceReason, tokenType)
@@ -39,12 +41,12 @@ local function clearActivityForDroppedEnterWorldToken(sourceReason, tokenType)
 end
 
 PlatformShellJoinService.state = {
-	delayPremiumFeatureSessionUntilPlayerEnterScene = false,
-	initialized = false,
-	multiplayerPrivilegeRequestId = 0,
-	selectedPreLoginConnectionString = "",
 	ownerUserId = "",
 	multiplayerPrivilegeUiPending = false,
+	initialized = false,
+	delayPremiumFeatureSessionUntilPlayerEnterScene = false,
+	multiplayerPrivilegeRequestId = 0,
+	selectedPreLoginConnectionString = "",
 	pendingTokens = {},
 	pendingMultiplayerPrivilegeEvents = {}
 }
@@ -115,8 +117,18 @@ function PlatformShellJoinService.isPlatformSupported()
 	return PlatformBridgeLuaFacade and PlatformBridgeLuaFacade.IsSupported and PlatformBridgeLuaFacade.IsSupported() == true
 end
 
-function PlatformShellJoinService.supportsMultiplayerActivity()
-	return PlatformBridgeLuaFacade and PlatformBridgeLuaFacade.SupportsMultiplayerActivity and PlatformBridgeLuaFacade.SupportsMultiplayerActivity() == true
+function PlatformShellJoinService.supportsShellJoin()
+	local family = PlatformBridgeLuaFacade.GetPlatformFamily()
+
+	if family == PlatformIdentityUtils.Family.PlayStation then
+		return PlayStationSessionLuaFacade.IsSupported() == true
+	end
+
+	if family == PlatformIdentityUtils.Family.Xbox then
+		return XboxActivityLuaFacade.IsSupported() == true
+	end
+
+	return false
 end
 
 function PlatformShellJoinService.isRuntimeReady()
@@ -188,10 +200,6 @@ function PlatformShellJoinService.formatConnectionStringForLog(connectionString)
 
 	if source == "" then
 		return "<empty>"
-	end
-
-	if not PlatformPrivacyUtils:shouldRedactSensitiveLogs() then
-		return source
 	end
 
 	local parts = {}
@@ -429,11 +437,11 @@ function PlatformShellJoinService.isGameServerConnected()
 end
 
 function PlatformShellJoinService.logShellInvitePayload(action, payload)
-	logger:info("PlatformShellJoinService._processPendingTokens %s tokenType=%s contextType=%s inviterGameUid=%s serverId=%s inviteTokenLen=%s", tostring(action), tostring(payload and payload.tokenType or ""), tostring(payload and payload.contextType or ""), tostring(payload and payload.inviterGameUid or ""), tostring(payload and payload.serverId or ""), tostring(#tostring(payload and payload.inviteToken or "")))
+	logger:info("[ShellJoin] action=%s tokenType=%s contextType=%s inviterGameUid=%s serverId=%s inviteTokenLen=%s", tostring(action), tostring(payload and payload.tokenType or ""), tostring(payload and payload.contextType or ""), tostring(payload and payload.inviterGameUid or ""), tostring(payload and payload.serverId or ""), tostring(#tostring(payload and payload.inviteToken or "")))
 end
 
 function PlatformShellJoinService.sendShellInviteAccept(payload)
-	PlatformShellJoinService.logShellInvitePayload("send_rpc", payload)
+	PlatformShellJoinService.logShellInvitePayload("accept_rpc", payload)
 	PlatformShellJoinService.markDelayPremiumFeatureSessionUntilPlayerEnterScene(payload and payload.tokenType)
 	pg.me:serverMsg("RPC_CS_AcceptPlatformShellInvite", payload)
 
@@ -981,7 +989,7 @@ function PlatformShellJoinService.acceptPendingToken(connectionString, parsedFie
 end
 
 function PlatformShellJoinService:isSupported()
-	return PlatformShellJoinService.isPlatformSupported() and PlatformShellJoinService.supportsMultiplayerActivity()
+	return PlatformShellJoinService.isPlatformSupported() and PlatformShellJoinService.supportsShellJoin()
 end
 
 function PlatformShellJoinService:init(runtimeReady)
@@ -990,7 +998,7 @@ function PlatformShellJoinService:init(runtimeReady)
 	end
 
 	if not self:isSupported() then
-		logger:warn("PlatformShellJoinService:init aborted: not supported isPlatformSupported=%s supportsMultiplayerActivity=%s", tostring(PlatformShellJoinService.isPlatformSupported()), tostring(PlatformShellJoinService.supportsMultiplayerActivity()))
+		logger:warn("PlatformShellJoinService:init aborted: not supported isPlatformSupported=%s supportsShellJoin=%s", tostring(PlatformShellJoinService.isPlatformSupported()), tostring(PlatformShellJoinService.supportsShellJoin()))
 
 		return false
 	end
@@ -1228,7 +1236,7 @@ function PlatformShellJoinService:_pumpShellJoinEvents()
 		return
 	end
 
-	logger:info("PlatformShellJoinService._pumpShellJoinEvents selected total=%s uniqueValid=%s dropped=%s connectionString=%s", tostring(totalCount), tostring(uniqueValidCount), tostring(math.max(totalCount - 1, 0)), PlatformShellJoinService.formatConnectionStringForLog(selectedEvent.ConnectionString))
+	logger:info("[ShellJoin] received total=%s uniqueValid=%s dropped=%s", tostring(totalCount), tostring(uniqueValidCount), tostring(math.max(totalCount - 1, 0)))
 	PlatformShellJoinService.enqueueShellJoinEventAfterMultiplayerPrivilege(selectedEvent)
 end
 

@@ -418,6 +418,7 @@ function DungeonNode:registerPorts()
 	DungeonNode.super.registerPorts(self)
 
 	self.flowOut_Out = self:addFlowOutput("Out")
+	self.flowOut_Init = self:addFlowOutput("Init")
 	self.valueInput_EventName = self:addValueInput("EventName")
 	self.eventParams = self.nodeData.eventParams or {}
 	self.preActions = self.nodeData.preActions or {}
@@ -496,6 +497,7 @@ function DungeonNode:On_In_PortCalled(context, inputPortName)
 	end
 
 	self:addEventListen(context, eventName, listener)
+	self.flowOut_Init:call(context)
 end
 
 return DungeonNode

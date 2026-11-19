@@ -862,8 +862,8 @@ function HudV2Ctrl:openCashShop()
 
 	if pg.me and pg.me:isInFishingCapture() then
 		pg.global.ui:open(UIConst.UI_ID_CASH_SHOP, {
-			tabId = 5,
 			fromPage = "main_menu",
+			tabId = 5,
 			showTabs = {
 				3,
 				5,
@@ -925,9 +925,9 @@ function HudV2Ctrl:openSpecialTrain()
 	QuestUtils.openSpecialTrainPanel()
 end
 
-function HudV2Ctrl:openPhotoPanel(preset, snapshot)
+function HudV2Ctrl:openPhotoPanel(preset, snapshot, photoType)
 	if self.LD then
-		self.LD:openPhotoPanel(preset, snapshot)
+		self.LD:openPhotoPanel(preset, snapshot, photoType)
 	end
 end
 
@@ -1754,8 +1754,8 @@ function HudV2Ctrl:refreshSneakHint()
 		local displayText = isMobileInteract and pg.getGameString("GLIDE_TIPS_MOBILE") or pg.getGameString("GLIDE_TIPS")
 
 		pg.global.ui.tips:pushAreaManagerData({
-			itemKey = "UnderTips",
 			duration = 99999,
+			itemKey = "UnderTips",
 			areaType = TipAreaConst.AREAS.B,
 			displayText = displayText
 		})

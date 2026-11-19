@@ -19,6 +19,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local ItemConst = require("Common.Const.ItemConst")
 local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
 local Time = require("Core.Common.Time")
+local TimerManager = require("Core.Timer.TimerManager")
 local ClientFKeyInteractBase = require("Entities.SpaceEntities.CommonComponent.ClientFKeyInteractBase")
 local NpcIdData = require("Data.npc_id_data")
 local QuestInteract = require("Entities.SpaceEntities.CommonComponent.NpcInteract.QuestInteract")
@@ -82,8 +83,10 @@ function ClientNpcInteractComponent:getInteractiveDist()
 	if self.getInteractionListData then
 		local interactionListData = self:getInteractionListData()
 
-		for _, interactData in ipairs(interactionListData) do
-			interactiveDist = math.max(interactiveDist, interactData.interactiveDist or 0, interactData.interactiveIconDist or 0)
+		if interactionListData then
+			for _, interactData in ipairs(interactionListData) do
+				interactiveDist = math.max(interactiveDist, interactData.interactiveDist or 0, interactData.interactiveIconDist or 0)
+			end
 		end
 	end
 

@@ -8,7 +8,8 @@ function LoginServerMaintenanceView:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
 	self.txtTitleUSDFText = objectReference:GetRefValue("txtTitleUSDFText")
-	self.txtDetailUSDFText = objectReference:GetRefValue("txtDetailUSDFText")
+	self.detailUScrollRect = objectReference:GetRefValue("detailUScrollRect")
+	self.txtDetailUSDFText = self.detailUScrollRect.content
 	self.txtConfirmUSDFText = objectReference:GetRefValue("txtConfirmUSDFText")
 	self.txtOfficialWebsiteUSDFText = objectReference:GetRefValue("txtOfficialWebsiteUSDFText")
 	self.btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")

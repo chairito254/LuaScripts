@@ -70,19 +70,19 @@ function InteractGestureComponent:playEndAnim(ent, endAnim)
 end
 
 InteractGestureComponent.InteractPlayType = {
-	Direct = 1,
 	Event = 3,
-	FaceTarget = 2
+	FaceTarget = 2,
+	Direct = 1
 }
 InteractGestureComponent.InteractionAnimationType = {
+	SimpleInteract = 2,
+	Single = 1,
 	None = 0,
 	LieOnLeg = 22,
 	Lie = 21,
 	MultiDanceSyncAnimation = 12,
 	MultiDance = 11,
-	HumanPetInteract = 3,
-	SimpleInteract = 2,
-	Single = 1
+	HumanPetInteract = 3
 }
 InteractGestureComponent.AppearanceObjectType = {
 	Pet = 1,
@@ -1128,11 +1128,11 @@ function InteractGestureComponent:getInteractionSession(data, selfEntity, target
 	end
 
 	local animParams = {
-		selfPosZ = 0,
 		selfPosX = 0,
+		selfYaw = 0,
+		selfPosZ = 0,
 		anchorLength = 0,
 		anchorWidth = 0,
-		selfYaw = 0,
 		type = initialType
 	}
 
@@ -2313,15 +2313,16 @@ function InteractGestureComponent:recommendGesture(cfgId)
 		hudCtrl:showRecommendGesture(true, {
 			icon = appearanceActionData.icon,
 			func = function()
-				self:playAnim({
-					res1 = appearanceActionData.res1,
-					actionSound = appearanceActionData.actionSound
-				}, true)
+				if InteractGestureFuncData[1].actions[cfgId] then
+					self:playSingleAction(InteractGestureFuncData[1].actions[cfgId])
+				end
 			end
 		})
 
 		if self.recommendTimer then
 			TimerManager.removeTimer(self.recommendTimer)
+
+			self.recommendTimer = nil
 		end
 
 		self.recommendTimer = TimerManager.addTimer(10, function()
@@ -2329,6 +2330,20 @@ function InteractGestureComponent:recommendGesture(cfgId)
 				hudCtrl:showRecommendGesture(false)
 			end
 		end)
+	end
+end
+
+function InteractGestureComponent:hideRecommendGesture()
+	if self.recommendTimer then
+		TimerManager.removeTimer(self.recommendTimer)
+
+		self.recommendTimer = nil
+	end
+
+	local hudCtrl = pg.global.ui.hudV2
+
+	if hudCtrl and hudCtrl.showRecommendGesture then
+		hudCtrl:showRecommendGesture(false)
 	end
 end
 

@@ -117,7 +117,7 @@ function LoginCtrl:onCreate(info)
 	ServerListHelper.startPullServerList(false, function(category, errInfo)
 		self:onServerListPullFailed(category, errInfo)
 	end)
-	pg.global.ui.announcement.model:reqAnnouncementList()
+	self:refreshAnnouncementForSelectedServer()
 
 	appFacade.entityManager.loadNoGoEntity = true
 	appFacade.entityManager.batchKccJob = true
@@ -265,7 +265,7 @@ function LoginCtrl:addListener()
 			return
 		end
 
-		pg.global.ui.announcement.model:getAnnouncementData(true)
+		pg.global.ui.announcement.model:getAnnouncementData(true, false, self:getSelectedAnnouncementServerName())
 	end
 
 	function self.view.quitBtn.luaClick()
@@ -474,13 +474,6 @@ function LoginCtrl:onLanguageSelectionConfirmed(loginView)
 	self:tryStartAutoLogin()
 end
 
-function LoginCtrl:checkMaintenanceBeforeEnterGame()
-	local dirConf = ClientUtils.getDirConf()
-	local serverComponent = self.loginServerComponent
-
-	MaintenanceHelper.checkBeforeEnterGame(dirConf, serverComponent and serverComponent.selectServerId, serverComponent and serverComponent.selectServerName)
-end
-
 function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 	if not string.isNilOrEmpty(shellJoinClusterId) then
 		self._pendingShellJoinClusterId = tostring(shellJoinClusterId)
@@ -495,11 +488,12 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 		shellJoinClusterName = self._pendingShellJoinClusterName
 	end
 
+	ClientUtils.tryWithLogErrorEx(MaintenanceHelper.requestMaintenanceStatus)
+
 	if self:tryOpenLanguageSelection() then
 		return
 	end
 
-	ClientUtils.tryWithLogErrorEx(LoginCtrl.checkMaintenanceBeforeEnterGame, self)
 	CS.FunPlus.WorldX.Utils.LuaUtils.LuaTraceStart(3, "LuaLoginClick", 10, "")
 
 	if SDKLoginConfig.isEnabled() then
@@ -608,8 +602,6 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 	local targetServer = ClientRepo.netHandler:getTargetServer(GlobalData.ServerId)
 
 	if targetServer == nil then
-		ClientUtils.showBubbleMessageRaw(pg.getGameString("SERVER_LIST_EMPTY"), 3)
-
 		return
 	end
 
@@ -1038,6 +1030,12 @@ end
 function LoginCtrl:startLoginStateWatchdog()
 	self:stopLoginStateWatchdog()
 
+	local hooks = LoginCtrl._platformHooks
+
+	if hooks and hooks.shouldDeferLoginWatchdog and hooks.shouldDeferLoginWatchdog(self, ClientRepo.loginAgent) then
+		return
+	end
+
 	self.loginStateWatchdogSeq = (self.loginStateWatchdogSeq or 0) + 1
 
 	local seq = self.loginStateWatchdogSeq
@@ -1207,6 +1205,11 @@ function LoginCtrl:tryStartAutoLogin()
 			end
 		end
 	end
+end
+
+function LoginCtrl:onOpen(info)
+	UICtrl.onOpen(self, info)
+	ClientUtils.tryWithLogErrorEx(MaintenanceHelper.requestMaintenanceStatus)
 end
 
 function LoginCtrl:onShow()
@@ -1686,7 +1689,36 @@ function LoginCtrl:pressLoginButton(fr)
 	self:onLoginClick()
 end
 
+function LoginCtrl:getSelectedAnnouncementServerName()
+	local serverComponent = self.loginServerComponent
+	local server = serverComponent and serverComponent.serverList and serverComponent.serverList[serverComponent.selectServerIndex]
+
+	return server and server.ClusterName or ""
+end
+
+function LoginCtrl:refreshAnnouncementForSelectedServer()
+	local serverComponent = self.loginServerComponent
+
+	if not serverComponent then
+		return
+	end
+
+	local selectedServerName = self:getSelectedAnnouncementServerName()
+	local serverName = string.lower(selectedServerName)
+
+	if self._announcementServerName == serverName then
+		return
+	end
+
+	local announcementModel = pg.global.ui.announcement.model
+
+	self._announcementServerName = serverName
+
+	announcementModel:reqAnnouncementList(selectedServerName)
+end
+
 function LoginCtrl:onServerSelected(fr, servList, idx, servId, servName, server)
+	self:refreshAnnouncementForSelectedServer()
 	ClientXPartQuery.tryGetUserLastScene()
 end
 

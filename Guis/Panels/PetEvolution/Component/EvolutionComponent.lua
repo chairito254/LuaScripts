@@ -15,6 +15,7 @@ local bit = bit
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local PetData = require("Data.pet_data")
+local PetConfigData = require("Data.pet_config_data")
 local lshift = bit.lshift
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
@@ -27,7 +28,6 @@ local AddressDataConst = require("Const.AddressDataConst")
 function EvolutionComponent:findObjects()
 	self.objectReference = self.view.evolutionUComponent.transform:GetComponent("ObjectReference")
 	self.qualityUButton = self.objectReference:GetRefValue("qualityUButton")
-	self.conditionList = self.objectReference:GetRefValue("conditionList")
 	self.itemList = self.objectReference:GetRefValue("itemList")
 	self.btnEvolveUButton = self.objectReference:GetRefValue("btnEvolveUButton")
 	self.titleUText = self.objectReference:GetRefValue("titleUText")
@@ -38,14 +38,19 @@ function EvolutionComponent:findObjects()
 	self.selected = self.objectReference:GetRefValue("selected")
 	self.branchInfoUWidget = self.objectReference:GetRefValue("branchInfoUWidget")
 	self.detailInfoListChar = self.objectReference:GetRefValue("detailInfoListChar")
-	self.unlockTitleUWidget = self.objectReference:GetRefValue("unlockTitleUWidget")
-	self.unlockListUList = self.objectReference:GetRefValue("unlockListUList")
 	self.manualPetSkillUButton = self.objectReference:GetRefValue("manualPetSkillUButton")
 	self.consumeUWidget = self.objectReference:GetRefValue("consumeUWidget")
 	self.branchInfoUComponent = self.objectReference:GetRefValue("branchInfoUComponent")
 
 	local branchInfoObjectReference = self.branchInfoUComponent:GetComponent("ObjectReference")
 
+	self.scrollListUScrollRect = branchInfoObjectReference:GetRefValue("scrollListUScrollRect")
+
+	local contentObjectReference = self.scrollListUScrollRect.content.transform:GetComponent("ObjectReference")
+
+	self.unlockTitleUWidget = contentObjectReference:GetRefValue("unlockTitleUWidget")
+	self.unlockListUList = contentObjectReference:GetRefValue("unlockListUList")
+	self.conditionList = contentObjectReference:GetRefValue("listUList")
 	self.elementListUList = branchInfoObjectReference:GetRefValue("elementListUList")
 	self.listTagUList = branchInfoObjectReference:GetRefValue("listTagUList")
 
@@ -55,6 +60,8 @@ function EvolutionComponent:findObjects()
 	end
 
 	self.formName = branchInfoObjectReference:GetRefValue("formName")
+	self.iconUImage = branchInfoObjectReference:GetRefValue("iconUImage")
+	self.textUSDFText = branchInfoObjectReference:GetRefValue("textUSDFText")
 	self.evolveBtnName = self.btnEvolveUButton.transform:GetComponent("ObjectReference"):GetRefValue("txtNameUText")
 	self.timers = {}
 	self.consoleSelectedAnchor = self.objectReference:GetRefValue("consoleselectedAnchorTransform")
@@ -574,6 +581,12 @@ function EvolutionComponent:showEvolveCondition()
 		self.elementListUList:SetActive(true)
 
 		local targetPetData = PetData[branchInfo.targetPetId] or {}
+		local petType = targetPetData.functionId
+
+		self.iconUImage.url = PetConfigData.petFunctionIcon[petType]
+
+		ClientTextUtils.setText(self.textUSDFText, pg.getLocalizationText(PetConfigData[string.format("petFunctionText%s", petType)]))
+
 		local _, elementListData = LuaUIUtils.getElementInfo(targetPetData.elementType, targetPetData.mainElementType)
 
 		for _, elementData in ipairs(elementListData) do
@@ -628,6 +641,7 @@ function EvolutionComponent:showEvolveCondition()
 	ClientTextUtils.setText(self.titleUText, nameStr)
 	ClientTextUtils.setText(self.nameChangeUSDFText, nameStr)
 	ClientTextUtils.setText(self.nameChange1USDFText, nameStr)
+	self.scrollListUScrollRect:GoToPos(Vector2.zero, true)
 end
 
 function EvolutionComponent:getEvolutionNormalConditionData(handbookState, normalConditions, isPlayerCondition)

@@ -13,6 +13,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local Utils = require("Common.Utils.Utils")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
+local ClientModelUtils = require("Utils.ClientModelUtils")
 local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
@@ -27,11 +28,11 @@ local EnergyAccessoriesRankData = require("Data.energy_accessories_rank_data")
 
 VitalitySettlementCtrl.BonusType = {
 	Personality = "personality",
-	Ability = "ability",
-	Evolution = "evolution",
 	Form = "form",
+	Evolution = "evolution",
 	Position = "position",
-	Attribute = "attribute"
+	Attribute = "attribute",
+	Ability = "ability"
 }
 VitalitySettlementCtrl.BonusTypeOrder = {
 	"Ability",
@@ -42,9 +43,9 @@ VitalitySettlementCtrl.BonusTypeOrder = {
 	"Evolution"
 }
 VitalitySettlementCtrl.ShowStage = {
-	Accessory = 3,
 	Multiplier = 2,
-	Base = 1
+	Base = 1,
+	Accessory = 3
 }
 VitalitySettlementCtrl.SCORE_STAGE_RUMBLE_NAMES = {
 	"CommonLight",
@@ -100,10 +101,10 @@ function VitalitySettlementCtrl:onCreate(info)
 	self.isDestroyed = false
 	self.petScoreData = info.petScoreData or {}
 	self.accessoryScoreData = info.accessoryScoreData or {
-		totalScore = 0,
 		tagCount = 0,
 		tagScore = 0,
 		fashion = 0,
+		totalScore = 0,
 		tagScores = {},
 		accessoryScores = {}
 	}
@@ -223,6 +224,7 @@ function VitalitySettlementCtrl:wearTryAccess()
 		local scale = Vector3.New(attachInfo.scale, attachInfo.scale, attachInfo.scale)
 
 		modelInfo:AddAttachInfo(attachInfo.resId, attachInfo.instanceId, attachInfo.attachHp, attachInfo.localPosition, attachInfo.localRotation, scale, false)
+		ClientModelUtils.scheduleResetAttachBoneProxy(curEnt, attachInfo.attachHp)
 		modelView:RefreshModels()
 	end
 end

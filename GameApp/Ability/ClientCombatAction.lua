@@ -490,10 +490,24 @@ function ClientCombatAction:stopEffectStr(actionData, combatContext)
 		local masterEntity = targetEntity.getMasterEntity and targetEntity:getMasterEntity() or targetEntity
 
 		if masterEntity.inheritEffectMap and masterEntity.inheritEffectMap[effectStr] then
+			local stoppedPetIds = {}
+
 			for _, petId in ipairs(masterEntity.petPrepareList) do
 				local petEntity = pg.getEntity(petId)
 
-				if petEntity ~= targetEntity and petEntity then
+				if petEntity ~= targetEntity and petEntity and not stoppedPetIds[petId] then
+					stoppedPetIds[petId] = true
+
+					petEntity:stopEffect(effectStr, reclaim, nil, true, linkActorId)
+				end
+			end
+
+			for _, petId in ipairs(masterEntity.petExploreList) do
+				local petEntity = pg.getEntity(petId)
+
+				if petEntity ~= targetEntity and petEntity and not stoppedPetIds[petId] then
+					stoppedPetIds[petId] = true
+
 					petEntity:stopEffect(effectStr, reclaim, nil, true, linkActorId)
 				end
 			end
@@ -815,6 +829,11 @@ function ClientCombatAction:playHitSound(actionData, combatContext)
 
 	local attackData = hitParams.attackData
 	local hitPos = hitParams.targetHitPos
+
+	if hitPos == nil then
+		return false
+	end
+
 	local entityConfigData = Utils.getEntityConfigData(targetEntity)
 	local combatRTPCType = ClientAbilityUtils.getCombatRTPCType(combatContext, targetEntity, true)
 
@@ -8372,7 +8391,7 @@ function ClientCombatAction:getWater(actionData, combatContext)
 	end
 end
 
-function CombatAction:setTopLogoWeak(actionData, combatContext)
+function ClientCombatAction:setTopLogoWeak(actionData, combatContext)
 	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target)
 	local targetEntity = pg.getEntityByActorId(targetActorId)
 

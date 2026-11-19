@@ -32,7 +32,10 @@ function WorldRacingTeamComponent:onCtor(info)
 	self.dungeonSceneId = info and info.dungeonSceneId
 	self.hardLv = info and info.hardLv
 	self.panelObjectReference = info and info.panelObjectReference
-	self.isConfirming = false
+
+	local teamMatchTip = pg.global.ui.tips.teamMatchTip
+
+	self.isConfirming = teamMatchTip and (teamMatchTip.isCountDownPlaying or teamMatchTip.worldRacingWaitingEnterSceneId ~= nil) or false
 end
 
 function WorldRacingTeamComponent:getRefValue(key)
@@ -181,7 +184,15 @@ function WorldRacingTeamComponent:refreshTeamMemberList()
 		return
 	end
 
-	self.listUList:SetList(self:getTeamMemberData())
+	local memberData = self:getTeamMemberData()
+
+	if self.listUList.itemCount == #memberData then
+		for index, data in ipairs(memberData) do
+			self.listUList:SetElement(index - 1, data)
+		end
+	else
+		self.listUList:SetList(memberData)
+	end
 end
 
 function WorldRacingTeamComponent:onMatchEntryInteractableChange(interactable)
@@ -248,6 +259,10 @@ function WorldRacingTeamComponent:renderMemberItem(button, data)
 end
 
 function WorldRacingTeamComponent:openInvite()
+	if not self:canInviteMember() then
+		return
+	end
+
 	if not self.dungeonSceneId then
 		logger:error("openInvite: track scene is unavailable, hardLv=%s", tostring(self.hardLv))
 

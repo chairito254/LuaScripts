@@ -186,14 +186,14 @@ loader.registerDynamicHooks("Guis.Panels.HomeStationManage.Component.HomeCurrent
 })
 loader.registerDynamicHooks("Utils.PetManagementUtils", "SDK.Platform.UIBridge.ImpPlatformDetailComponent", {
 	{
-		methodName = "refreshSourcePlayerName",
-		hookName = "refreshPetUtilSourcePlayerName"
+		hookName = "refreshPetUtilSourcePlayerName",
+		methodName = "refreshSourcePlayerName"
 	}
 }, "_platformImpPlatformDetailComponent")
 loader.registerDynamicHooks("Guis.Panels.PetManagement.Component.DetailComponent", "SDK.Platform.UIBridge.ImpPlatformDetailComponent", {
 	{
-		methodName = "refreshSourcePlayerName",
-		hookName = "refreshDetailSourcePlayerName"
+		hookName = "refreshDetailSourcePlayerName",
+		methodName = "refreshSourcePlayerName"
 	}
 })
 loader.registerDynamicHooks("Guis.Panels.InfoPlayerCard.InfoPlayerCardCtrl", "SDK.Platform.UIBridge.ImpPlatformInfoPlayerCardCtrl", {
@@ -248,6 +248,11 @@ loader.registerDynamicHooks("Guis.Panels.HomeCampReport.HomeCampReportCtrl", "SD
 		methodName = "renderPlayerName"
 	}
 }, "_platformImpPlatformHomeCampReportCtrl")
+loader.registerDynamicHooks("Guis.Panels.PlayerReportBase.PlayerReportBaseCtrl", "SDK.Platform.UIBridge.ImpPlatformPlayerReportCtrl", {
+	{
+		methodName = "renderPlayerName"
+	}
+}, "_platformImpPlatformPlayerReportCtrl")
 loader.registerDynamicHooks("Guis.Panels.TopLogo.Node.TopLogoCarBoard", "SDK.Platform.UIBridge.ImpPlatformTopLogoCarBoard", {
 	{
 		methodName = "refreshBoardName"
@@ -306,12 +311,12 @@ loader.registerDynamicHooks("Guis.Panels.TopLogo.Component.TopLogoCombatComponen
 }, "_platformTopLogoOnlineID")
 loader.registerDynamicMembers("Guis.Panels.Chat.Component.FriendTabComponent", "SDK.Platform.UIBridge.ImpPlatformFriendTabComponent", {
 	{
-		fieldName = "ConsolePlatformType",
-		memberType = "value"
+		memberType = "value",
+		fieldName = "ConsolePlatformType"
 	},
 	{
-		fieldName = "FriendChannelType",
-		memberType = "value"
+		memberType = "value",
+		fieldName = "FriendChannelType"
 	},
 	{
 		fieldName = "getConsolePlatformType"
@@ -747,6 +752,9 @@ loader.registerDynamicHooks("Guis.Panels.Login.LoginCtrl", "SDK.Platform.UIBridg
 	},
 	{
 		methodName = "refreshLoginButtonInteractable"
+	},
+	{
+		methodName = "shouldDeferLoginWatchdog"
 	}
 }, "_platformImpPlatformLoginCtrl")
 loader.registerDynamicHooks("Entities.LoginAgent", "SDK.Platform.UIBridge.ImpPlatformLoginAgent", {
@@ -755,6 +763,12 @@ loader.registerDynamicHooks("Entities.LoginAgent", "SDK.Platform.UIBridge.ImpPla
 	},
 	{
 		methodName = "checkPlatformEntryPrivilege"
+	},
+	{
+		methodName = "loginClick"
+	},
+	{
+		methodName = "tryRefreshLoginTicket"
 	}
 }, "_platformImpPlatformLoginAgent")
 loader.registerDynamicHooks("GameApp.Core.GameApp", "SDK.Platform.UIBridge.ImpPlatformGameApp", {
@@ -1003,8 +1017,8 @@ loader.registerDynamicHooks("GameApp.Chat.ChatSystem", "SDK.Platform.EntityMixin
 		methodName = "getVisibleChannelMessageListData"
 	},
 	{
-		methodName = "shouldShowChatMessagePresentation",
-		hookName = "shouldShowPlatformMessage"
+		hookName = "shouldShowPlatformMessage",
+		methodName = "shouldShowChatMessagePresentation"
 	},
 	{
 		methodName = "getChatGroupDisplayName"

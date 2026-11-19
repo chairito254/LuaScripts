@@ -12,6 +12,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIConst = require("Const.UIConst")
 local HomeCampConst = require("Common.Const.HomeCampConst")
 local TimerManager = require("Core.Timer.TimerManager")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeCampStationSettingCtrl = Class.LightClass("HomeCampStationSettingCtrl", UICtrl)
 local CONFIRM_LONG_PRESS_DURATION = 0.55
 local CONFIRM_LONG_PRESS_TRIGGER = 0.25
@@ -89,12 +90,14 @@ function HomeCampStationSettingCtrl:refreshConsoleBarState()
 end
 
 function HomeCampStationSettingCtrl:onConfirmDissolveOrLeave()
+	local seasonConfirmText = HomeSeasonUtils.getStationChangeConfirmText(pg.me)
+
 	if self.isManager then
-		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), pg.getGameString("HOMECAR_DISBANDMENT_STATION_TIP"), function()
+		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), seasonConfirmText or pg.getGameString("HOMECAR_DISBANDMENT_STATION_TIP"), function()
 			self:onDissolveCamp()
 		end)
 	else
-		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), pg.getGameString("HOMECAR_LEAVE_STATION_TIP"), function()
+		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), seasonConfirmText or pg.getGameString("HOMECAR_LEAVE_STATION_TIP"), function()
 			self:onLeaveCamp()
 		end)
 	end

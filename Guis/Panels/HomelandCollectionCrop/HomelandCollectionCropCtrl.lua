@@ -21,6 +21,7 @@ local HomeSeasonMutationCollectionRewardData = require("Data.home_season_mutatio
 local HomelandConfigData = require("Data.homeland_config_data")
 local HomeSeasonConfigData = require("Data.home_season_config_data")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
+local HomeSeasonModuleData = require("Data.home_season_module_data")
 local HomeSeasonMutationCountLevelData = require("Data.home_season_mutation_count_level_data")
 local HomeSeasonMutationHarvestIndexData = require("Data.home_season_mutation_harvest_index_data")
 local HomeSeasonModuleData = require("Data.home_season_module_data")
@@ -556,8 +557,8 @@ function HomelandCollectionCropCtrl:renderMutationBonusTooltip(popup, data, leve
 
 	if data.isMax then
 		rows[#rows + 1] = {
-			tIndex = 0,
-			textKey = "FULL_LEVELED"
+			textKey = "FULL_LEVELED",
+			tIndex = 0
 		}
 	end
 

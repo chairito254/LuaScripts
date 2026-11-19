@@ -1,5 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\CustomRichTextUtils.lua
 
+local LoggerManager = require("Core.Log.LoggerManager")
+local LoggerConst = require("Core.Log.LoggerConst")
+local Utils = require("Common.Utils.Utils")
 local FormulaExplictData = require("Data.formula_explict_data")
 local GameStringConfig = require("Data.gamestring_config_data")
 local AttributeConst = require("Common.Const.AttributeConst")
@@ -9,6 +12,7 @@ local TimelineCalcValData = require("Data.timeline_calc_value_data")
 local BuffCalcValueData = require("Data.buff_calc_value_data")
 local BuffConfigData = require("Data.buff_config_data")
 local CustomRichTextUtils = {}
+local logger = LoggerManager.getLogger("CustomRichTextUtils")
 
 local function isEmpty(value)
 	return value == nil or value == ""
@@ -34,14 +38,52 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 		return s
 	end
 
-	local function formatValue(value, isPercent, formatStr)
+	local function hasFormulaByPetCacheProp(calcData)
+		return Utils.isTable(calcData) and calcData.formulaByPetCacheProp ~= nil
+	end
+
+	local function isPercentFormat(format)
+		return string.find(format, "%%%.?%d*f") ~= nil
+	end
+
+	local function isIntegerFormat(format)
+		return string.find(format, "%d", 1, true) ~= nil
+	end
+
+	local function formatDisplayNumber(format, value, calcData)
+		if hasFormulaByPetCacheProp(calcData) and type(format) == "string" then
+			local beforeValue = value
+
+			if isPercentFormat(format) or isIntegerFormat(format) then
+				value = math.fixedFloat(value)
+			end
+
+			local fixedValue = value
+
+			if isIntegerFormat(format) then
+				if value >= 0 then
+					value = math.floor(value)
+				else
+					value = math.ceil(value)
+				end
+			end
+
+			if (isPercentFormat(format) or isIntegerFormat(format)) and LoggerManager.checkLogger(LoggerConst.INFO) then
+				logger:info("公式结算格式化 format=%s 处理前=%s 两位小数=%s 显示用=%s", tostring(format), tostring(beforeValue), tostring(fixedValue), tostring(value))
+			end
+		end
+
+		return string.format(format, value)
+	end
+
+	local function formatValue(value, isPercent, formatStr, calcData)
 		local needPercent = isPercent ~= nil and isPercent ~= false and isPercent ~= 0 and isPercent ~= ""
 
 		if needPercent then
 			value = value * 100
 		end
 
-		local result = isEmpty(formatStr) and tostring(trimDecimal(value)) or string.format(formatStr, value)
+		local result = isEmpty(formatStr) and tostring(trimDecimal(value)) or formatDisplayNumber(formatStr, value, calcData)
 
 		if needPercent then
 			result = result .. "%"
@@ -62,11 +104,11 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 			end
 		end
 
-		local val1 = formatValue(math.abs(explictData.minNum * baseValue), explictData.isPercent, explictData.formatStr)
+		local val1 = formatValue(math.abs(explictData.minNum * baseValue), explictData.isPercent, explictData.formatStr, calcData)
 		local val2 = tostring(trimDecimal(math.abs(explictData.rate)))
 		local val3 = getLocalizationText(explictData.name)
-		local val4 = formatValue(math.abs(explictData.upRate * explictData.rate * baseValue), explictData.isPercent2, explictData.formatStr2)
-		local val5 = formatValue(math.abs(explictData.maxNum * baseValue), explictData.isPercent3, explictData.formatStr3)
+		local val4 = formatValue(math.abs(explictData.upRate * explictData.rate * baseValue), explictData.isPercent2, explictData.formatStr2, calcData)
+		local val5 = formatValue(math.abs(explictData.maxNum * baseValue), explictData.isPercent3, explictData.formatStr3, calcData)
 		local iconUrl = explictData.icon
 		local val6 = isEmpty(iconUrl) and "" or iconUrl
 
@@ -88,11 +130,11 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 			local result = math.abs(calcData.calcValue) or 0
 
 			if type(result) == "number" and format then
-				if isDecimal then
-					result = string.format(format, result)
-				else
-					result = string.format(format, result * 100)
+				if not isDecimal then
+					result = result * 100
 				end
+
+				result = formatDisplayNumber(format, result, calcData)
 			elseif not format then
 				result = trimDecimal(result)
 			end
@@ -153,7 +195,7 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 			end
 
 			if type(value) == "number" and format then
-				value = formatValue(value, not isDecimal, format)
+				value = formatValue(value, not isDecimal, format, calcData)
 			elseif not format then
 				value = trimDecimal(value)
 			end

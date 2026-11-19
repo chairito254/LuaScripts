@@ -12,11 +12,9 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
-local PetRenameValidator = require("Utils.PetRenameValidator")
 local PetData = require("Data.pet_data")
 local PetConfigData = require("Data.pet_config_data")
 local PetLevelData = require("Data.pet_level_data")
-local NoticeDef = require("Common.NoticeDef")
 local math_floor = math.floor
 local string_format = string.format
 
@@ -30,6 +28,10 @@ function PetCardInfoComponent:ctor(petInfoUComponent, extraData)
 	self.petElementUList = objectReference:GetRefValue("petElementUList")
 	self.numCPUText = objectReference:GetRefValue("numCPUText")
 	self.btnRenameUButton = objectReference:GetRefValue("btnRenameUButton")
+	self.btnRenameUButton.luaClick = nil
+
+	self.btnRenameUButton:SetActive(false)
+
 	self.btnFavoriteUButton = objectReference:GetRefValue("btnFavoriteUButton")
 	self.numLevelUText = objectReference:GetRefValue("numLevelUText")
 	self.expSlider = objectReference:GetRefValue("expSlider")
@@ -60,10 +62,6 @@ function PetCardInfoComponent:ctor(petInfoUComponent, extraData)
 		local rayBox = self.btnFavoriteUButton.transform:Find("RayBox").gameObject
 
 		rayBox:SetActiveEx(not isForbidFavoriteClick)
-	end
-
-	function self.btnRenameUButton.luaClick()
-		self:showRename()
 	end
 
 	function self.btnLevelUButton.luaClick()
@@ -148,33 +146,6 @@ function PetCardInfoComponent:onClickFavoriteBtn()
 	end
 
 	PetManagementUtils.setRenderFavoriteToolTips(self.btnFavoriteUButton, self.petId)
-end
-
-function PetCardInfoComponent:showRename()
-	if not self.petId then
-		return
-	end
-
-	if not PetRenameValidator.canRenamePet() then
-		pg.global.showBubbleMessage(NoticeDef.FORBID_CHANGE_PET_NAME)
-
-		return
-	end
-
-	local title = pg.getGameString("RENAME_TIPS_PET")
-	local id = self.petId
-	local text = PetManagementUtils.getPetL10nName(self.petId)
-
-	pg.global.ui.tips:setIsModel(true)
-	pg.global.ui.tips:showCommonInput(title, function(newName)
-		pg.me:serverMsg("RPC_CS_CustomPetName", id, newName)
-		pg.global.ui.tips:setIsModel(false)
-	end, function()
-		pg.global.ui.tips:setIsModel(false)
-	end, {
-		characterLimit = 14,
-		text = text or ""
-	})
 end
 
 function PetCardInfoComponent:refreshStarUpContainer()

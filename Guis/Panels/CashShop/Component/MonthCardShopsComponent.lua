@@ -91,10 +91,6 @@ function MonthCardShopsComponent:_resolveSceneBg(itemUIBack)
 end
 
 function MonthCardShopsComponent:_showBattlePassPet(appearanceData)
-	if self._groupSwitchEmpty or self.ctrl.curComponent ~= self then
-		return
-	end
-
 	local avatarComponent = self.ctrl.avatarComponent
 
 	if not avatarComponent then
@@ -118,46 +114,14 @@ function MonthCardShopsComponent:_showBattlePassPet(appearanceData)
 	avatarComponent:showPetByModelingId(bpData.passPetModelingId, animKey, posXYZ, rotXYZ, scaleXYZ, nil, nil, appearanceData, 0)
 end
 
-function MonthCardShopsComponent:setGroupContentEmpty(empty)
-	local wasEmpty = self._groupSwitchEmpty
-
-	CashShopContainerComponent.setGroupContentEmpty(self, empty)
-
-	if empty then
-		local cashShopMoneyList = self.ctrl.view.moneyListUButton
-
-		cashShopMoneyList.gameObject:SetActiveEx(true)
-
-		if self._showingBP then
-			RechargeUtils.setupMoneyList(cashShopMoneyList)
-		end
-
-		self._showingBP = false
-
-		self:HideStoreIcon()
-
-		if self.ctrl._refreshBPRotateConsoleBar then
-			self.ctrl:_refreshBPRotateConsoleBar()
-		end
-	elseif wasEmpty and self.entered then
-		self:ShowStoreIcon()
-	end
-end
-
 function MonthCardShopsComponent:refreshPage()
-	if self._groupSwitchEmpty or not self:checkContentLoaded() then
+	if not self:checkContentLoaded() then
 		return
 	end
 
 	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.BattlePass)
 	local phase = actData and actData.activityBase and actData.activityBase.activityPhase or 0
 	local bpActive = phase ~= 0
-
-	if not bpActive and not ClientCashShopUtils.isShopTabGroupEnabled(401) then
-		self:setGroupContentEmpty(true)
-
-		return
-	end
 
 	if bpActive then
 		self:_refreshBattlePassSeasonObjects(phase)
@@ -276,7 +240,7 @@ function MonthCardShopsComponent:_getMonthCardInvokeTarget()
 end
 
 function MonthCardShopsComponent:onBattlePassChange()
-	self:refreshGroupTabs()
+	self:refreshPage()
 end
 
 function MonthCardShopsComponent:HideStoreIcon()
@@ -313,10 +277,7 @@ function MonthCardShopsComponent:onEnterPage(tabId)
 	self.entered = true
 
 	CashShopContainerComponent.onEnterPage(self, tabId)
-
-	if not self._groupSwitchEmpty then
-		self:ShowStoreIcon()
-	end
+	self:ShowStoreIcon()
 end
 
 function MonthCardShopsComponent:onDestroy()
@@ -330,7 +291,7 @@ function MonthCardShopsComponent:onVisibleChange(visible)
 	logger:info("MonthCardShopsComponent:onVisibleChange visible:%s, self.entered:%s", tostring(visible), tostring(self.entered))
 	CashShopContainerComponent.onVisibleChange(self, visible)
 
-	if visible and self.entered and not self._groupSwitchEmpty then
+	if visible and self.entered then
 		self:ShowStoreIcon()
 	else
 		self:HideStoreIcon()

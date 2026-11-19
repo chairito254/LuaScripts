@@ -11,6 +11,7 @@ local Utils = require("Common.Utils.Utils")
 local LevelUpComponent = Class.LightClass("LevelUpComponent", UIComponent)
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
+local AddressDataConst = require("Const.AddressDataConst")
 
 function LevelUpComponent:findObjects()
 	return
@@ -50,7 +51,8 @@ function LevelUpComponent:overrideAddListener()
 
 		PetManagementUtils.customRefreshBuffInfoTooltip(toolTip, PetManagementDataHelper.BuffInfoToolTipType.Buff, {
 			buffName = pg.getGameString("CURRENT_PET_EXP"),
-			buffDesc = detailStr
+			buffDesc = detailStr,
+			buffIcon = AddressDataConst.UI_EXP_ICON_PATH
 		})
 	end
 

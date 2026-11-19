@@ -123,34 +123,34 @@ function AppearanceV2Model:getTitleTabList()
 	local res = {}
 
 	table.insert(res, {
-		tIndex = 0,
-		componentName = "player",
 		controller = 0,
-		text = "ROLE"
+		text = "ROLE",
+		tIndex = 0,
+		componentName = "player"
 	})
 
 	local defaultPetId = pg.me:getAvatarFirstOrDefaultPetId()
 
 	if not string.isNilOrEmpty(defaultPetId) then
 		table.insert(res, {
-			tIndex = 1,
-			componentName = "pet",
 			controller = 1,
-			text = "PET"
+			text = "PET",
+			tIndex = 1,
+			componentName = "pet"
 		})
 	end
 
 	table.insert(res, {
-		tIndex = 1,
-		componentName = "workShopHome",
 		controller = 2,
-		text = "DESIGN"
+		text = "DESIGN",
+		tIndex = 1,
+		componentName = "workShopHome"
 	})
 	table.insert(res, {
-		tIndex = 2,
-		componentName = "photoStudioEdit",
 		controller = 3,
-		text = "PHOTO_STUDIO"
+		text = "PHOTO_STUDIO",
+		tIndex = 2,
+		componentName = "photoStudioEdit"
 	})
 
 	return res
@@ -850,22 +850,22 @@ AppearanceV2Model.Operation = {
 			subOps = {
 				{
 					tIndex = 0,
-					minValue = -200,
 					maxValue = 200,
+					minValue = -200,
 					opName = 1,
 					displayName = 59381762
 				},
 				{
 					tIndex = 0,
-					minValue = -200,
 					maxValue = 200,
+					minValue = -200,
 					opName = 2,
 					displayName = 56026640
 				},
 				{
 					tIndex = 0,
-					minValue = -200,
 					maxValue = 200,
+					minValue = -200,
 					opName = 3,
 					displayName = 47151758
 				}
@@ -876,22 +876,22 @@ AppearanceV2Model.Operation = {
 			subOps = {
 				{
 					tIndex = 0,
-					minValue = -200,
 					maxValue = 200,
+					minValue = -200,
 					opName = 5,
 					displayName = 57605298
 				},
 				{
 					tIndex = 0,
-					minValue = -200,
 					maxValue = 200,
+					minValue = -200,
 					opName = 6,
 					displayName = 35417729
 				},
 				{
 					tIndex = 0,
-					minValue = -200,
 					maxValue = 200,
+					minValue = -200,
 					opName = 7,
 					displayName = 41352984
 				}
@@ -902,8 +902,8 @@ AppearanceV2Model.Operation = {
 			subOps = {
 				{
 					tIndex = 0,
-					minValue = 5,
 					maxValue = 0.1,
+					minValue = 5,
 					opName = 8,
 					displayName = 65641329
 				}
@@ -957,9 +957,9 @@ function AppearanceV2Model:buildPetAccessoryPointList()
 	local sourceList = AppearanceJewelryPointData[self.adjustPetProId]
 	local pointList = {
 		{
+			name = "APPEARANCE_PET_ACCESSORY_DEFAULT_POINT",
 			index = 1,
-			isDefault = true,
-			name = "APPEARANCE_PET_ACCESSORY_DEFAULT_POINT"
+			isDefault = true
 		}
 	}
 
@@ -1484,7 +1484,7 @@ function AppearanceV2Model:refreshAccessInfo(accessInfo)
 		accessInfo.slot = v.point
 		accessInfo.instanceId = string.format("%d_%d", v.point, accessInfo.accessoryId)
 
-		local petInfo = pg.me:getPetInfo(v.petId)
+		local petInfo = pg.me:getPetInfo(v.petId) or pg.me.simplifyPets and pg.me.simplifyPets[v.petId]
 
 		accessInfo.refPetIcon = LuaUIUtils.getPetIcon(PetData[petInfo.templateId].iconName, LuaUIUtils.PET_ICON, petInfo.label, petInfo.gender)
 		accessInfo.showRedDot = self:redDot_CheckPetOptionItemState(accessInfo)
@@ -2482,7 +2482,29 @@ function AppearanceV2Model:saveAccessTransToLocal(callback)
 	end
 end
 
+function AppearanceV2Model:checkCanReplacePetAccessory(genId)
+	local record = self:checkAccessEquipped(genId)
+
+	if not record or not pg.me.simplifyPets or not pg.me.simplifyPets[record.petId] then
+		return true
+	end
+
+	pg.global.showBubbleMessageRaw(string.format(pg.getGameString("PET_ACCESSORY_APPLY_FAIL_1"), 1), 3)
+
+	return false
+end
+
 function AppearanceV2Model:equipAccess2Server(setInfo, callback)
+	for _, info in ipairs(setInfo) do
+		if info[3] and not self:checkCanReplacePetAccessory(info[2]) then
+			if callback then
+				callback(false)
+			end
+
+			return
+		end
+	end
+
 	local petId = self.adjustPetCurId
 
 	pg.me:serverMsg("RPC_CS_MultiSetPetJewelry", petId, setInfo, callback)

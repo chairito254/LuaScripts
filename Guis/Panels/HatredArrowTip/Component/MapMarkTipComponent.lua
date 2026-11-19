@@ -69,8 +69,8 @@ MapMarkTipComponent.INVALID_SHOW_DIST = {
 MapMarkTipComponent.relatedScreenWidth = 3840
 MapMarkTipComponent.relatedScreenHeight = 2160
 MapMarkTipComponent.POSITION_TYPE = {
-	FIXED_POS = 1,
-	ENTITY_POS = 2
+	ENTITY_POS = 2,
+	FIXED_POS = 1
 }
 
 local function setUrl(obj, lastUrl, newUrl)
@@ -511,6 +511,12 @@ end
 function MapMarkTipComponent:getMarkStatus(sceneId, markType, spawnerId)
 	if not self.markMap then
 		return Const.MAP_MARK_STATUS_HIDE
+	end
+
+	local markInfo = self.mapMarkTipData[spawnerId] or pg.game.map:getMarkInfo(spawnerId)
+
+	if markInfo and markInfo.markConfigId == LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID then
+		return MapHelper.getRainbowPetMarkStatus(spawnerId)
 	end
 
 	if pg.game.map:getTempWhiteListMarkData(spawnerId) then
@@ -1052,6 +1058,10 @@ function MapMarkTipComponent:checkPosInScreenGuidanceRegion(targetPos)
 end
 
 function MapMarkTipComponent:checkNormalVisibleDistance(data, targetPos, minDis, maxDis)
+	if targetPos[1] == InvalidPosValue then
+		return false, -1
+	end
+
 	local sqrDistance = Vector3.SqrDistance(targetPos, self.playerPos)
 
 	if minDis < sqrDistance and sqrDistance < maxDis then
@@ -1066,6 +1076,10 @@ function MapMarkTipComponent:checkNormalVisibleDistance(data, targetPos, minDis,
 end
 
 function MapMarkTipComponent:checkTrackVisibleDistance(data, targetPos)
+	if targetPos[1] == InvalidPosValue then
+		return false, -1
+	end
+
 	local sqrDistance = Vector3.SqrDistance(targetPos, self.playerPos)
 
 	if not self.ctrl:canShowTrack(self.ctrl.TRACK_PRIORITY.MAP_MARK, MapMarkTipHelper.GetTrackTargetPos(data, targetPos)) then
@@ -1079,6 +1093,53 @@ function MapMarkTipComponent:checkPosInCameraBlocked(targetPos)
 	local success = PhysicsUtils.checkCameraRayCastToPosBlocked(targetPos)
 
 	return success
+end
+
+function MapMarkTipComponent:clearRainbowPetMark(mark)
+	local node = mark.rainbowPetNode
+
+	if not node then
+		return
+	end
+
+	mark.rainbowPetNode = nil
+
+	if node.taskId then
+		self.view:cancelUIAsyncTask(node.taskId)
+	end
+
+	if NotNil(node.obj) then
+		self.view:destroyInstance(node.obj)
+	end
+end
+
+function MapMarkTipComponent:initRainbowPetMark(mark, spawnerId)
+	local node = {}
+
+	mark.rainbowPetNode = node
+
+	mark.icon:SetActive(false)
+
+	local iconTransform = mark.icon.transform
+
+	node.taskId = self.view:addPrefabWithPathAsync(iconTransform.parent, AddressDataConst.UI_MARK_NODE_CULTIVATE, function(obj)
+		node.taskId = nil
+
+		if mark.rainbowPetNode ~= node or not NotNil(mark.obj) then
+			self.view:destroyInstance(obj.gameObject)
+
+			return
+		end
+
+		node.obj = obj.gameObject
+
+		local rect = obj.gameObject:GetComponent("RectTransform")
+
+		rect.anchoredPosition = iconTransform.anchoredPosition
+		rect.localScale = iconTransform.localScale
+
+		LuaUIUtils.renderRainbowPetIcon(node.obj, MapHelper.getRainbowPetTemplateIdByPointId(spawnerId))
+	end, false, true, 0)
 end
 
 function MapMarkTipComponent:clearPvpNestMark(mark)
@@ -1149,6 +1210,10 @@ end
 
 function MapMarkTipComponent:updateUrl(mapMarkData, data)
 	local instanceId = data.spawnerId
+
+	if data.markConfigId == LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID then
+		return
+	end
 
 	if GrabEggPvpNestMark.isMark(instanceId, data.markConfigId, pg.game.map.mainSceneId) then
 		self:renderPvpNestMark(mapMarkData, instanceId)
@@ -1703,7 +1768,9 @@ function MapMarkTipComponent:updateData(mapMarkArrow, instanceId, data)
 		end
 	end
 
-	if markConfigId ~= Const.MAP_MARK_ALLY then
+	if markConfigId == LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID then
+		self:initRainbowPetMark(mapMarkArrow, instanceId)
+	elseif markConfigId ~= Const.MAP_MARK_ALLY then
 		self:updateUrl(mapMarkArrow, data)
 	end
 
@@ -1834,6 +1901,7 @@ function MapMarkTipComponent:GetFromCache()
 end
 
 function MapMarkTipComponent:AddCache(tip)
+	self:clearRainbowPetMark(tip)
 	self:clearPvpNestMark(tip)
 
 	if tip.taskId then

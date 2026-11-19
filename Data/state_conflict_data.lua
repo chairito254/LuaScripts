@@ -928,6 +928,10 @@ local data = {
 			"",
 			0
 		},
+		SPACE_FOLLOW_ST = {
+			"",
+			0
+		},
 		SPECIAL_ATTACK_ST = {
 			"特殊形态",
 			1
@@ -1351,6 +1355,7 @@ local data = {
 			"PATHFINDING_ST",
 			"REPAIR_GEAR_ST",
 			"SOCIAL_ANIM_ST",
+			"SPACE_FOLLOW_ST",
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
@@ -2433,6 +2438,7 @@ local data = {
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SOCIAL_ANIM_ST",
+			"SPACE_FOLLOW_ST",
 			"SPECIAL_VEHICLE_RIDE_ST",
 			"SPEED_BURST_ST",
 			"SURF_ST",
@@ -4054,6 +4060,7 @@ local data = {
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SOCIAL_ANIM_ST",
+			"SPACE_FOLLOW_ST",
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
@@ -5324,6 +5331,7 @@ local data = {
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SOCIAL_ANIM_ST",
+			"SPACE_FOLLOW_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
 		},
@@ -6472,6 +6480,7 @@ local data = {
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SOCIAL_ANIM_ST",
+			"SPACE_FOLLOW_ST",
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
@@ -6944,6 +6953,7 @@ local data = {
 			"HUG_ENT_ST",
 			"REPAIR_GEAR_ST",
 			"SOCIAL_ANIM_ST",
+			"SPACE_FOLLOW_ST",
 			"SPECIAL_VEHICLE_RIDE_ST"
 		}
 	},
@@ -7739,6 +7749,7 @@ local data = {
 			"SKILL_AIM_ST",
 			"SKILL_GLIDING_ST",
 			"SOCIAL_ANIM_ST",
+			"SPACE_FOLLOW_ST",
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",

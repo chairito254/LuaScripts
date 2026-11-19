@@ -12,6 +12,7 @@ local Const = require("Common.Const.Const")
 local SceneData = require("Data.scene_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local HomeCampUtils = require("Utils.HomeCampUtils")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeChangeStationComponent = Class.LightClass("HomeChangeStationComponent", UIComponent)
 
 function HomeChangeStationComponent:onCtor(info)
@@ -365,9 +366,19 @@ function HomeChangeStationComponent:onSpecifyBtnClick()
 end
 
 function HomeChangeStationComponent:confirm()
-	pg.me:changeCamp(self.campId, 0, function()
-		self.ctrl:close()
-	end)
+	local confirmText = HomeSeasonUtils.getStationChangeConfirmText(pg.me)
+
+	if confirmText then
+		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), confirmText, function()
+			pg.me:changeCamp(self.campId, 0, function()
+				self.ctrl:close()
+			end)
+		end)
+	else
+		pg.me:changeCamp(self.campId, 0, function()
+			self.ctrl:close()
+		end)
+	end
 end
 
 function HomeChangeStationComponent:onDestroy()

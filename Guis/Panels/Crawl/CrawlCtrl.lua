@@ -14,7 +14,7 @@ local CrawlCtrl = Class.LightClass("CrawlCtrl", UICtrl)
 CrawlCtrl.messages = {
 	[MessageName.MAGNESIS_MODE_CHANGE] = {
 		"onCrawlModeChange",
-		true
+		false
 	},
 	[MessageName.MAGNESIS_AIM] = {
 		"onMagnesisAimChange",
@@ -26,7 +26,7 @@ CrawlCtrl.messages = {
 	},
 	[MessageName.SKILL_FREE_AIM] = {
 		"onFreeAimModeChange",
-		true
+		false
 	}
 }
 

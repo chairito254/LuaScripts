@@ -26,9 +26,9 @@ local HomelandFacilityData = require("Data.homeland_facility_data")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 
 HomelandPlotManageNewModel.ENABLEUNLOCK_TYPE = {
-	Unlocked = 0,
 	CannotUnlock = 2,
-	Unlockable = 1
+	Unlockable = 1,
+	Unlocked = 0
 }
 HomelandPlotManageNewModel.UNIT_LENGTH = 180
 HomelandPlotManageNewModel.ZONE_WIDTH = 20
@@ -396,7 +396,7 @@ function HomelandPlotManageNewModel:calcCurrWorkload(ornamentId)
 		end
 	end
 
-	return workLoad
+	return workLoad * facilityInfo.envWorkRatio
 end
 
 function HomelandPlotManageNewModel:getFinalFormulaList(ornamentId, facilityInfo)

@@ -49,8 +49,8 @@ local FILTER_TYPE_NON_BREAK = 5
 local ITEM_OBTAIN_ADVANCE_TIME = 1
 
 ItemBatchComponent.BatchType = {
-	Sub = 2,
-	Add = 1
+	Add = 1,
+	Sub = 2
 }
 
 function ItemBatchComponent:findObjects()
@@ -676,7 +676,7 @@ function ItemBatchComponent:_handleSideItemBatchInternal(resList, me, showDelay,
 
 	for s, resInfo in ipairs(resList) do
 		for _, resSingle in ipairs(resInfo) do
-			local itemId, itemCount, targetId = unpack(resSingle)
+			local itemId, itemCount, targetId = resSingle[1], resSingle[2], resSingle[3]
 			local iData = ItemData[itemId]
 
 			if iData then
@@ -750,7 +750,7 @@ end
 function ItemBatchComponent:_handleLightItemBatchInternal(resList, showDelay)
 	for s, resInfo in pairs(resList) do
 		for _, resSingle in ipairs(resInfo) do
-			local itemId, itemCount, targetId = unpack(resSingle)
+			local itemId, itemCount, targetId = resSingle[1], resSingle[2], resSingle[3]
 			local iData = ItemData[itemId]
 
 			if iData then
@@ -939,7 +939,7 @@ function ItemBatchComponent:handleFullScreenNonBreakItemBatch(notifyList, itemTy
 
 	for _, resInfo in pairs(resList) do
 		for _, resSingle in ipairs(resInfo) do
-			local itemId, itemCount, _ = unpack(resSingle)
+			local itemId, itemCount = resSingle[1], resSingle[2]
 
 			itemList[#itemList + 1] = {
 				itemId = itemId,
@@ -1012,7 +1012,7 @@ end
 function ItemBatchComponent:_handleSpecialItemBatchInternal(resList, showDelay)
 	for s, resInfo in pairs(resList) do
 		for _, resSingle in ipairs(resInfo) do
-			local itemId, itemCount, targetId = unpack(resSingle)
+			local itemId, itemCount, targetId = resSingle[1], resSingle[2], resSingle[3]
 			local msg = LuaUIUtils.getSpecialItemInfo(itemId, itemCount, true)
 
 			if msg ~= nil and not Bitset.getBit(pg.me.notifiedItemSet, itemId) then

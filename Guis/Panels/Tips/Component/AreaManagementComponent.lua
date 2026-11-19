@@ -6,6 +6,7 @@ local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
 local ToastRecycleController = require("Guis.Panels.Tips.ToastRecycleController")
 local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
+local UIConst = require("Const.UIConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("AreaManagementComponent")
@@ -49,6 +50,45 @@ function AreaManagementComponent:onFrameUpdate()
 	self.nextUpdateTime = now + TipAreaConst.TICK_INTERVAL
 
 	self:onUpdate()
+	self:refreshNpcCallState()
+end
+
+function AreaManagementComponent:isBITipVisible()
+	if self._destroying or not self.ctrl:checkUIVisible() then
+		return false
+	end
+
+	local area = self.areas[TipAreaConst.AREAS.BI]
+
+	if area == nil or not area.visible then
+		return false
+	end
+
+	for _, item in pairs(area.curFrame) do
+		if item.realVisible and item:hasRecycleRunningData() and (item.uContainer == nil or NotNil(item.uContainer.content)) and item.uWidget.gameObject.activeInHierarchy and item.uWidget.isVisible then
+			return true
+		end
+	end
+
+	return false
+end
+
+function AreaManagementComponent:refreshNpcCallState()
+	local npcCall = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_NPC_CALL)
+
+	if npcCall then
+		npcCall:setHiddenByBITips(self:isBITipVisible())
+	end
+
+	local bArea = self.areas[TipAreaConst.AREAS.B]
+
+	if bArea then
+		bArea:setDialogueVisible(not self._destroying and self.ctrl:checkUIVisible() and bArea.visible and npcCall ~= nil and npcCall:isNpcCallVisible())
+	end
+end
+
+function AreaManagementComponent:onVisibleChange(visible)
+	self:refreshNpcCallState()
 end
 
 function AreaManagementComponent:refreshAreaUIHideState(areaType, area, hideAreas, forceHideTip, needFullScreenHide)
@@ -96,6 +136,8 @@ function AreaManagementComponent:onUIVisibleChanged(hideAreas, forceHideTip, nee
 			area:setWaitingShowState(false)
 		end
 	end
+
+	self:refreshNpcCallState()
 end
 
 function AreaManagementComponent:onStartOpenLoadingUI(uid)
@@ -202,6 +244,10 @@ function AreaManagementComponent:recycleAreaWithType(areaType)
 end
 
 function AreaManagementComponent:onDestroy()
+	self._destroying = true
+
+	self:refreshNpcCallState()
+
 	if self.tickFrameId then
 		TimerManager.delFrameCb(self.tickFrameId)
 

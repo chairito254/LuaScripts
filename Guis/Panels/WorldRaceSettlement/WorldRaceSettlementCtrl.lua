@@ -7,6 +7,8 @@ local UICtrl = require("Guis.UICtrl")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local Utils = require("Common.Utils.Utils")
+local AudioConst = require("Const.AudioConst")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local WorldRaceSettlementCtrl = Class.LightClass("WorldRaceSettlementCtrl", UICtrl)
 
 WorldRaceSettlementCtrl.messages = {
@@ -34,6 +36,32 @@ end
 function WorldRaceSettlementCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 	self:onSettlementChanged(info)
+	pg.game.audio:playEvent("SFX_WorldRacing_SingleFinish_02")
+end
+
+function WorldRaceSettlementCtrl:onShow()
+	UICtrl.onShow(self)
+	pg.game.audio:registerAudioBgmEvent(self, CallbackHandler(self, "_onBgmEvent"))
+	pg.game.audio:playBgmByLevel("WorldRaceSettlement", "BGM_UI_RacingEnd", AudioConst.BgmPriority.UI)
+end
+
+function WorldRaceSettlementCtrl:_onBgmEvent(eventType)
+	if self:checkUIShow() and AudioConst.checkCallbackType(eventType, AudioConst.AkCallbackType.AK_EndOfEvent) then
+		pg.game.audio:unregisterAudioBgmEvent(self)
+		pg.game.audio:playBgmByLevel("WorldRaceSettlement", "BGM_UI_RacingCompetition", AudioConst.BgmPriority.UI)
+	end
+end
+
+function WorldRaceSettlementCtrl:onHide()
+	pg.game.audio:unregisterAudioBgmEvent(self)
+	pg.game.audio:stopBgmByLevel("WorldRaceSettlement")
+	UICtrl.onHide(self)
+end
+
+function WorldRaceSettlementCtrl:onDestroy()
+	pg.game.audio:unregisterAudioBgmEvent(self)
+	pg.game.audio:stopBgmByLevel("WorldRaceSettlement")
+	UICtrl.onDestroy(self)
 end
 
 function WorldRaceSettlementCtrl:onBtnRetry()

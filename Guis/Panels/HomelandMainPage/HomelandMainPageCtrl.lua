@@ -18,6 +18,7 @@ local HomelandConfigData = require("Data.homeland_config_data")
 local TimerManager = require("Core.Timer.TimerManager")
 local NoticeDef = require("Common.NoticeDef")
 local ClientUtils = require("Utils.ClientUtils")
+local HOME_CAR_RENAME_COOLDOWN_SECONDS = 5
 
 HomelandMainPageCtrl.messages = {
 	[MessageName.HOMECAR_VISITORS_INFO] = {
@@ -330,25 +331,35 @@ function HomelandMainPageCtrl:addListener()
 end
 
 function HomelandMainPageCtrl:showHomeCarRenameInput()
+	if self.pendingHomeCarRename ~= nil or self.homeCarRenameCooldownTimer ~= nil then
+		return
+	end
+
 	pg.global.ui.tips:showCommonInput(pg.getGameString("HOMCAR_CHANGE_NAME"), function(newName)
 		self:submitHomeCarRename(newName)
 
 		return true
 	end, nil, {
-		noSensitiveWordsCheck = true,
 		errorHide = true,
 		characterLimit = 20,
+		noSensitiveWordsCheck = true,
 		text = self.homeCarBaseInfo.name
 	})
 end
 
 function HomelandMainPageCtrl:submitHomeCarRename(newName)
-	if self.pendingHomeCarRename ~= nil then
+	if self.pendingHomeCarRename ~= nil or self.homeCarRenameCooldownTimer ~= nil then
 		return
 	end
 
 	if string.isNilOrEmpty(newName) then
 		newName = pg.getFormatText(pg.getGameString("HOMELANE_NAME"), pg.me.playerName)
+	end
+
+	if ClientTextUtils.containsRichText(newName) then
+		pg.global.ui.commonTipInput:showErrorMsg("CONTENT_CONTAINS_RICH_TEXT")
+
+		return
 	end
 
 	self.homeCarRenameRequestId = (self.homeCarRenameRequestId or 0) + 1
@@ -361,6 +372,7 @@ function HomelandMainPageCtrl:submitHomeCarRename(newName)
 		inputView = pg.global.ui.commonTipInput.view
 	}
 
+	self:startHomeCarRenameCooldown(self.pendingHomeCarRename.inputView)
 	self.model:changeHomelandName(newName, function(noticeId, noticeArgs)
 		local pending = self.pendingHomeCarRename
 
@@ -371,6 +383,36 @@ function HomelandMainPageCtrl:submitHomeCarRename(newName)
 		if noticeId ~= NoticeDef.SUCCESS then
 			self:onHomeCarNameResult(requestId, noticeId, noticeArgs)
 		end
+	end)
+end
+
+function HomelandMainPageCtrl:updateHomeCarRenameCooldownView(inputView, remainSeconds)
+	if self.view and self.view.btnEditUButton then
+		self.view.btnEditUButton.interactable = remainSeconds <= 0
+	end
+
+	local inputCtrl = pg.global.ui.commonTipInput
+
+	if inputCtrl == nil or inputCtrl.view ~= inputView then
+		return
+	end
+
+	inputView.btnConfirm.interactable = remainSeconds <= 0
+
+	local confirmText = pg.getGameString("ENSURE")
+
+	if remainSeconds > 0 then
+		confirmText = pg.getFormatText(pg.getGameString("CHANGENAME_BUTTON_UPDATE"), confirmText, remainSeconds)
+	end
+
+	ClientTextUtils.setText(inputView.btnConfirmTxtName, confirmText)
+end
+
+function HomelandMainPageCtrl:startHomeCarRenameCooldown(inputView)
+	self.homeCarRenameCooldownTimer = LuaUIUtils.startCountdown(HOME_CAR_RENAME_COOLDOWN_SECONDS, function(remainSeconds)
+		self:updateHomeCarRenameCooldownView(inputView, remainSeconds)
+	end, function()
+		self.homeCarRenameCooldownTimer = nil
 	end)
 end
 
@@ -425,6 +467,13 @@ end
 
 function HomelandMainPageCtrl:onDestroy()
 	self.pendingHomeCarRename = nil
+
+	if self.homeCarRenameCooldownTimer then
+		LuaUIUtils.stopCountdown(self.homeCarRenameCooldownTimer)
+
+		self.homeCarRenameCooldownTimer = nil
+	end
+
 	self.petComfortVale = nil
 	self.furnitureComfortValue = nil
 	self.liuliPetComfortValue = nil

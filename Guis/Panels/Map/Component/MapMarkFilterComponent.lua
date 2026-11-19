@@ -133,6 +133,7 @@ function MapMarkFilterComponent:openPanel()
 	self.view.chooseList.gameObject:SetActiveEx(false)
 	self.ctrl:renderMultiIconSelectBox(false)
 	self.view:setLocationInfoActive(false)
+	self.view:setTaskPerformanceActive(false)
 	self.ctrl:refreshMapLayerSwitchHotkeyVisible()
 	self.view.fakeCustomMarkUButton.gameObject:SetActiveEx(false)
 

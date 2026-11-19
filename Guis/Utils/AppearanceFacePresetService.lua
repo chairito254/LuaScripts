@@ -1,8 +1,12 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AppearanceFacePresetService.lua
 
+local MakeupSuitData = require("Data.appearance_makeup_preset_data")
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearanceCustomData = require("Data.appearance_custom_data")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local PresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
 local AppearanceFacePresetService = {}
@@ -29,35 +33,45 @@ local function clearDisplayResult(player, category, slotId)
 end
 
 AppearanceFacePresetService.TEXT_KEY = {
-	SAVING_CONSUME = "APPEARANCE_CONSUME_TEXT",
-	ENTER_PINCH_FACE = "ENTER_PINCH_FACE",
-	SAVING_BACK = "BACK_TO_PRE",
-	MAKEUP_PRESET_TYPE = "MAKEUP_PRESET_TYPE",
 	SLOT_UNLOCK = "APPEARANCE_FACE_PRESET_SLOT_UNLOCK",
-	UNLOCK_DESC = "HOME_BUY_DESC",
+	SCULPT_PRESET_APPLIED = "APPEARANCE_FACE_SCULPT_PRESET_APPLIED",
 	SAVING_FULL_DESC = "APPEARANCE_FACE_PRESET_SAVING_FULL_DESC",
+	MAKEUP_PRESET_APPLIED = "APPEARANCE_FACE_MAKEUP_PRESET_APPLIED",
 	SAVING_FULL_TITLE = "APPEARANCE_FACE_PRESET_SAVING_FULL_TITLE",
+	ENTER_PINCH_FACE = "ENTER_PINCH_FACE",
 	SAVING_DESC = "APPEARANCE_FACE_PRESET_SAVING_DESC",
+	MAKEUP_PRESET_TYPE = "MAKEUP_PRESET_TYPE",
 	SAVING_TITLE = "APPEARANCE_FACE_PRESET_SAVING_TITLE",
+	UNLOCK_DESC = "HOME_BUY_DESC",
 	PRESET_DEFAULT_NAME = "APPEARANCE_FACE_PRESET_DEFAULT_NAME",
 	PRESET_UNSET = "APPEARANCE_FACE_PRESET_UNSET",
 	MAKEUP_CUSTOM_TAB = "APPEARANCE_FACE_MAKEUP_CUSTOM_TAB",
-	MAKEUP_SUIT_TAB = "APPEARANCE_FACE_MAKEUP_SUIT_TAB",
-	MAKEUP_TAB = "APPEARANCE_FACE_MAKEUP_TAB",
 	UNLOCK_TITLE = "UNLOCK_TITLE",
-	SCULPT_TAB = "APPEARANCE_FACE_SCULPT_TAB",
+	MAKEUP_SUIT_TAB = "APPEARANCE_FACE_MAKEUP_SUIT_TAB",
 	SCULPT_PRESET_TYPE = "SCULPT_PRESET_TYPE",
+	MAKEUP_TAB = "APPEARANCE_FACE_MAKEUP_TAB",
+	SCULPT_TAB = "APPEARANCE_FACE_SCULPT_TAB",
 	FACE_TAB = "APPEARANCE_FACE_TAB",
 	MAKEUP_PRESET_DESC = "APPEARANCE_FACE_MAKEUP_PRESET_DESC",
-	SCULPT_PRESET_DESC = "APPEARANCE_FACE_SCULPT_PRESET_DESC"
+	SCULPT_PRESET_DESC = "APPEARANCE_FACE_SCULPT_PRESET_DESC",
+	SAVING_CONSUME = "APPEARANCE_CONSUME_TEXT",
+	SAVING_BACK = "BACK_TO_PRE"
 }
 
-function AppearanceFacePresetService.getPresetName(name, slotId)
+function AppearanceFacePresetService.getPresetName(name, slotId, category)
 	if name and name ~= "" then
 		return name
 	end
 
+	if category == "face" and slotId == 1 then
+		return pg.getGameString("APPEARANCE_FACE_DEFAULT")
+	end
+
 	local defaultName = pg.getGameString(AppearanceFacePresetService.TEXT_KEY.PRESET_DEFAULT_NAME)
+
+	if category == "face" and slotId > 1 then
+		slotId = slotId - 1
+	end
 
 	return string.format(defaultName, slotId)
 end
@@ -65,14 +79,20 @@ end
 AppearanceFacePresetService.SOURCE = "appearance_face"
 AppearanceFacePresetService.STANDARD_SOURCE = "avatar_face"
 AppearanceFacePresetService.SAVE_TYPE = {
-	MAKEUP = 2,
-	FACE = 1
+	FACE = 1,
+	MAKEUP = 2
 }
 AppearanceFacePresetService.CREATION_PRESET_ICON = "$UI_Img_Avatar_PhotographRoom_GeneralPresetPlaceholderFemale.png"
 
 function AppearanceFacePresetService.getPresetDefaultIcon(category, slotId, hasContent)
 	if category == "face" and slotId == 1 and hasContent then
 		return AppearanceFacePresetService.CREATION_PRESET_ICON
+	end
+end
+
+function AppearanceFacePresetService.getPresetDefaultIcon(category, slotId, hasContent)
+	if category == "face" and slotId == 1 and hasContent then
+		return LuaUIUtils.getConditionConvertedImage(AppearanceVariableData.APPEARANCE_FACE_DEFAULT_PIC)
 	end
 end
 
@@ -116,6 +136,114 @@ local function isConfiguredSlot(category, slotId)
 	return config[prefix .. "CostType"] ~= nil and config[prefix .. "CostNum"] ~= nil
 end
 
+local makeupOwnershipMappings = {}
+
+local function isSavedMakeupAvailable(player, preset, category)
+	local snapshot = category == "face" and preset.avatarConfig or preset.makeupSnapshot
+
+	if type(snapshot) ~= "string" or snapshot == "" then
+		for _, configId in pairs(preset.customShow or {}) do
+			if configId > 0 and not AppearanceOwnershipUtils.isOwned(player, configId) then
+				return false
+			end
+		end
+
+		return true
+	end
+
+	local config = PresetUtils.decodeConfig(snapshot)
+
+	if not config then
+		return false
+	end
+
+	local assetId = config.makeupPartAssetId
+
+	if not assetId or assetId <= 0 then
+		assetId = AvatarUtils.getPartAssetIdByPreset(config.presetKey or pg.game.avatar:getPresetKey(player), "makeup")
+	end
+
+	if not assetId then
+		return true
+	end
+
+	local mapping = makeupOwnershipMappings[assetId]
+
+	if not mapping then
+		local ok, source = pcall(require, string.format("Data.Avatar.makeup.makeup_%s_data", assetId))
+
+		if not ok or type(source) ~= "table" then
+			return true
+		end
+
+		mapping = {}
+
+		local function collect(group)
+			for _, reaction in ipairs(group.reactionList or {}) do
+				if reaction.configId and reaction.configId > 0 then
+					for _, field in ipairs({
+						"key",
+						"key_L",
+						"key_R"
+					}) do
+						local key = reaction[field]
+
+						if key then
+							mapping[key] = mapping[key] or {}
+							mapping[key][reaction.configId] = true
+						end
+					end
+				end
+			end
+
+			for _, child in pairs(group.kindList or {}) do
+				collect(child)
+			end
+		end
+
+		for _, group in pairs(source) do
+			if type(group) == "table" then
+				collect(group)
+			end
+		end
+
+		makeupOwnershipMappings[assetId] = mapping
+	end
+
+	local ownedSuitParts = {}
+	local suit = MakeupSuitData[config.makeupSuitId]
+
+	if suit and AppearanceOwnershipUtils.isOwned(player, config.makeupSuitId) then
+		for _, id in ipairs(suit.makeupList or {}) do
+			ownedSuitParts[id] = true
+		end
+	end
+
+	for _, entries in pairs(config.makeupCustomData or {}) do
+		for _, entry in ipairs(entries) do
+			local ids = mapping[entry.id]
+
+			if ids then
+				local owned = false
+
+				for id in pairs(ids) do
+					if ownedSuitParts[id] or AppearanceOwnershipUtils.isOwned(player, id) then
+						owned = true
+
+						break
+					end
+				end
+
+				if not owned then
+					return false
+				end
+			end
+		end
+	end
+
+	return true
+end
+
 function AppearanceFacePresetService.getPresetDisplayData(player, category, slotId)
 	local custom = getCustom(player, category)
 	local preset = custom and custom[slotId]
@@ -129,6 +257,7 @@ function AppearanceFacePresetService.getPresetDisplayData(player, category, slot
 		end
 	end
 
+	local available = hasContent and isSavedMakeupAvailable(player, preset, category)
 	local name = hasContent and preset.customName or ""
 	local results = presetDisplayResults[player]
 	local result = results and results[displayResultKey(category, slotId)]
@@ -141,6 +270,7 @@ function AppearanceFacePresetService.getPresetDisplayData(player, category, slot
 		else
 			return {
 				hasContent = not result.deleted,
+				available = available,
 				name = result.deleted and "" or result.name
 			}
 		end
@@ -148,7 +278,8 @@ function AppearanceFacePresetService.getPresetDisplayData(player, category, slot
 
 	return {
 		hasContent = hasContent,
-		name = hasContent and AppearanceFacePresetService.getPresetName(name, slotId) or ""
+		available = available,
+		name = hasContent and AppearanceFacePresetService.getPresetName(name, slotId, category) or ""
 	}
 end
 
@@ -162,9 +293,196 @@ function AppearanceFacePresetService.getSaveSlots(player, saveType)
 	local custom = getCustom(player, category) or {}
 	local prefix = saveType == 1 and "face" or "makeUp"
 	local result = {
+		used = 0,
 		full = false,
 		total = 0,
+		items = {}
+	}
+
+	for slotId, config in ipairs(AppearanceCustomData) do
+		local costItemId, costNum = config[prefix .. "CostType"], config[prefix .. "CostNum"]
+
+		if costItemId ~= nil and costNum ~= nil then
+			local unlocked = custom[slotId] ~= nil or costNum == 0
+			local display = AppearanceFacePresetService.getPresetDisplayData(player, category, slotId)
+			local hasContent = unlocked and display.hasContent or false
+
+			result.items[#result.items + 1] = {
+				id = slotId,
+				slotId = slotId,
+				category = category,
+				unlocked = unlocked,
+				hasContent = hasContent,
+				name = hasContent and display.name or AppearanceFacePresetService.getPresetName(nil, slotId, category),
+				costItemId = not unlocked and costItemId or nil,
+				costNum = not unlocked and costNum or nil,
+				state = not unlocked and 2 or hasContent and 0 or 1
+			}
+
+			if not unlocked then
+				break
+			end
+
+			result.total = result.total + 1
+
+			if hasContent then
+				result.used = result.used + 1
+			end
+		end
+	end
+
+	result.full = result.total > 0 and result.used == result.total
+
+	return result
+end
+
+function AppearanceFacePresetService.unlockPresetSlot(player, saveType, slotId, costItemId, costNum, callback)
+	local function reject(err)
+		if callback then
+			callback(false, err)
+		end
+
+		return false, err
+	end
+
+	if not player or player ~= pg.me then
+		return reject("player_changed")
+	end
+
+	local category = categoryForType(saveType)
+
+	if not category then
+		return reject("invalid_save_type")
+	end
+
+	local slots = AppearanceFacePresetService.getSaveSlots(player, saveType)
+	local nextSlot = slots.items[#slots.items]
+
+	if not nextSlot or nextSlot.unlocked or nextSlot.slotId ~= slotId then
+		return reject("invalid_unlock_slot")
+	end
+
+	if nextSlot.costItemId ~= costItemId or nextSlot.costNum ~= costNum then
+		return reject("unlock_cost_changed")
+	end
+
+	local ItemUtils = require("Common.Utils.ItemUtils")
+
+	if costNum > (ItemUtils.getItemCountById(player, costItemId) or 0) then
+		return reject("insufficient_items")
+	end
+
+	local pending = slotUnlocks[player]
+
+	if pending and pending[saveType] then
+		return reject("unlock_in_progress")
+	end
+
+	pending = pending or {}
+	slotUnlocks[player] = pending
+
+	local operation = {}
+
+	pending[saveType] = operation
+
+	local finished, timeoutTimer, pollTimer = false
+
+	local function finish(success, err)
+		if finished then
+			return
+		end
+
+		finished = true
+
+		if timeoutTimer then
+			TimerManager.removeTimer(timeoutTimer)
+		end
+
+		if pollTimer then
+			TimerManager.removeTimer(pollTimer)
+		end
+
+		if pending[saveType] == operation then
+			pending[saveType] = nil
+		end
+
+		if callback then
+			callback(success, err)
+		end
+	end
+
+	local function waitForSlot()
+		if finished then
+			return
+		end
+
+		if player ~= pg.me then
+			finish(false, "player_changed")
+
+			return
+		end
+
+		local custom = getCustom(player, category)
+
+		if custom and custom[slotId] ~= nil then
+			finish(true)
+
+			return
+		end
+
+		pollTimer = TimerManager.addTimer(0.1, waitForSlot)
+	end
+
+	timeoutTimer = TimerManager.addTimer(30, function()
+		finish(false, "operation_timeout")
+	end)
+
+	local rpc = saveType == 1 and "RPC_CS_UnlockAvatarConfigCustom" or "RPC_CS_UnlockMakeUpCustom"
+	local replied = false
+	local ok, requestId = pcall(function()
+		return player:serverMsg(rpc, function(success)
+			if replied or finished then
+				return
+			end
+
+			replied = true
+
+			if player ~= pg.me then
+				finish(false, "player_changed")
+			elseif success == true then
+				waitForSlot()
+			else
+				finish(false, "unlock_failed")
+			end
+		end)
+	end)
+
+	if not ok or not requestId then
+		if finished then
+			return true
+		end
+
+		finish(false, "request_failed")
+
+		return false, "request_failed"
+	end
+
+	return true
+end
+
+function AppearanceFacePresetService.getSaveSlots(player, saveType)
+	local category = categoryForType(saveType)
+
+	if not category then
+		return nil, "invalid_save_type"
+	end
+
+	local custom = getCustom(player, category) or {}
+	local prefix = saveType == 1 and "face" or "makeUp"
+	local result = {
 		used = 0,
+		full = false,
+		total = 0,
 		items = {}
 	}
 
@@ -459,10 +777,6 @@ function AppearanceFacePresetService.resolveSaveSlot(player, context, saveType)
 
 		if not sourceCustom or not isConfiguredSlot(context.category, context.slotId) or not sourceCustom[context.slotId] then
 			return nil, "source_slot_locked"
-		end
-
-		if context.category == category then
-			return context.slotId
 		end
 	else
 		return nil, "invalid_preset_context"
@@ -791,7 +1105,7 @@ function AppearanceFacePresetService.prepareSaveForSlot(draft, slotId, name)
 		return nil, "invalid_name"
 	end
 
-	name = AppearanceFacePresetService.getPresetName(name, slotId)
+	name = AppearanceFacePresetService.getPresetName(name, slotId, category)
 
 	if #name > 256 then
 		return nil, "invalid_name"
@@ -1260,6 +1574,14 @@ function AppearanceFacePresetService.applyPreset(player, category, slotId, callb
 		end
 
 		return false, "invalid_preset"
+	end
+
+	if AppearanceFacePresetService.getPresetDisplayData(player, category, slotId).available == false then
+		if callback then
+			callback(false, "appearance_not_owned")
+		end
+
+		return false, "appearance_not_owned"
 	end
 
 	local ShareService = require("Guis.Utils.AvatarShareService")

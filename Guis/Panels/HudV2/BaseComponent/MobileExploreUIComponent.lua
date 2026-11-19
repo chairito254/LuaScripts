@@ -2,6 +2,8 @@
 
 local logger = require("Core.Log.LoggerManager").getLogger("MobileExploreUIComponent")
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local MessageName = require("Const.MessageName")
 local Utils = require("Common.Utils.Utils")
 local AbilityUIUtils = require("Utils.AbilityUIUtils")
@@ -37,6 +39,10 @@ function MobileExploreUIComponent:findObjects()
 end
 
 function MobileExploreUIComponent:initView()
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
+		group = HudDistanceConst.GROUPS[2]
+	})
+
 	self:refreshSkillList()
 end
 

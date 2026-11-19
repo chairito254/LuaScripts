@@ -288,8 +288,10 @@ function EcologyTraceComponent:trySearchEcologyPet()
 end
 
 function EcologyTraceComponent:searchEcologyPet()
-	if not pg.me.space or not Utils.isSpaceSingleWorld(pg.me.space.spaceType) then
-		pg.global.ui.tips:showTextTip(pg.getGameString("ECOLOGICAL_SEARCH_ARK_TIP"))
+	local searchCfg = self.model:getCurEcoTraceSearchCfg()
+
+	if not searchCfg or not searchCfg.sceneId or not pg.me.space or pg.me.space.sceneId ~= searchCfg.sceneId then
+		pg.global.ui.tips:showTextTip(pg.getGameString("SCHOOL_GUIDE_TRACK_FAIL"))
 
 		return
 	end

@@ -446,10 +446,8 @@ function ClientInteractionAnimationComponent:on_multiInteractAction_changed(oldV
 
 	self:refreshMultiInteractActionTopLogo(newVal)
 
-	if not self.eModel.modelView:IsAnimatorRead() then
-		if self:isDeformMultiInteractAction(oldVal) then
-			pg.game.social.interactGestureComponent:setPendingDeform(self.uid, true)
-		end
+	if not self.eModel.modelView:IsAnimatorRead() and self:isDeformMultiInteractAction(oldVal) then
+		pg.game.social.interactGestureComponent:setPendingDeform(self.uid, true)
 
 		return
 	end

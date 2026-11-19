@@ -703,12 +703,12 @@ function SpecialTrainNewModel:getBlockName(blockId)
 	return pg.getLocalizationText(blockData.blockName)
 end
 
-function SpecialTrainNewModel:redDot_GetStyleByContent(hasReward, canAssess, canPromote)
+function SpecialTrainNewModel:redDot_GetStyleByContent(hasReward, canAssess)
 	if hasReward then
 		return RedDotConst.RedDotStyle.REWARD
 	end
 
-	if canAssess or canPromote then
+	if canAssess then
 		return RedDotConst.RedDotStyle.POINT
 	end
 
@@ -725,56 +725,53 @@ end
 
 function SpecialTrainNewModel:redDot_GetChapterDetailState(chapterId)
 	local canAssess = self:redDot_GetChapterAssessState(chapterId)
-	local canPromote = self:redDot_GetChapterPromoteState(chapterId)
 	local chapterStateInfo = QuestUtils.getChapterState(chapterId)
 	local isCanGetChapterReward = self:isCanGetChapterReward(chapterId) and (not chapterStateInfo or not chapterStateInfo.isChapterRewarded)
 	local hasReward = isCanGetChapterReward or self:redDot_GetQuestPageState(QuestConst.QUEST_TRAIN_SUB_TYPE.COMPULSORY, chapterId)
 
-	return hasReward, canAssess, canPromote
+	return hasReward, canAssess
 end
 
 function SpecialTrainNewModel:redDot_GetBlockDetailState(blockId)
-	local hasReward, canAssess, canPromote = false, false, false
+	local hasReward, canAssess = false, false
 
 	for _, chapterId in ipairs(QuestUtils.getBlockChapterIdList(blockId)) do
 		if not QuestUtils.isChapterLockState(chapterId) then
-			local chapterHasReward, chapterCanAssess, chapterCanPromote = self:redDot_GetChapterDetailState(chapterId)
+			local chapterHasReward, chapterCanAssess = self:redDot_GetChapterDetailState(chapterId)
 
 			hasReward = hasReward or chapterHasReward
 			canAssess = canAssess or chapterCanAssess
-			canPromote = canPromote or chapterCanPromote
 
-			if hasReward and canAssess and canPromote then
+			if hasReward and canAssess then
 				break
 			end
 		end
 	end
 
-	return hasReward, canAssess, canPromote
+	return hasReward, canAssess
 end
 
 function SpecialTrainNewModel:redDot_GetBlockState(blockId)
-	local hasReward, canAssess, canPromote = self:redDot_GetBlockDetailState(blockId)
+	local hasReward, canAssess = self:redDot_GetBlockDetailState(blockId)
 
-	return hasReward or canAssess or canPromote
+	return hasReward or canAssess
 end
 
 function SpecialTrainNewModel:redDot_GetBlockStyle(blockId)
-	local hasReward, canAssess, canPromote = self:redDot_GetBlockDetailState(blockId)
+	local hasReward, canAssess = self:redDot_GetBlockDetailState(blockId)
 
-	return self:redDot_GetStyleByContent(hasReward, canAssess, canPromote)
+	return self:redDot_GetStyleByContent(hasReward, canAssess)
 end
 
 function SpecialTrainNewModel:redDot_GetOtherBlockStyle(curBlockId)
-	local hasReward, canAssess, canPromote = false, false, false
+	local hasReward, canAssess = false, false
 
 	for _, blockId in ipairs(QuestUtils.getOpenedBlockIds()) do
 		if blockId ~= curBlockId then
-			local blockHasReward, blockCanAssess, blockCanPromote = self:redDot_GetBlockDetailState(blockId)
+			local blockHasReward, blockCanAssess = self:redDot_GetBlockDetailState(blockId)
 
 			hasReward = hasReward or blockHasReward
 			canAssess = canAssess or blockCanAssess
-			canPromote = canPromote or blockCanPromote
 
 			if hasReward then
 				break
@@ -782,7 +779,7 @@ function SpecialTrainNewModel:redDot_GetOtherBlockStyle(curBlockId)
 		end
 	end
 
-	return self:redDot_GetStyleByContent(hasReward, canAssess, canPromote)
+	return self:redDot_GetStyleByContent(hasReward, canAssess)
 end
 
 function SpecialTrainNewModel:redDot_CheckHasQuestCanGet(data)
@@ -803,24 +800,8 @@ function SpecialTrainNewModel:redDot_GetChapterPageState(data)
 	return self:isCanGetChapterReward(data)
 end
 
-function SpecialTrainNewModel:redDot_GetChapterPromoteState(chapterId)
-	local chapterStateInfo = QuestUtils.getChapterState(chapterId)
-
-	if not chapterStateInfo or not chapterStateInfo.isInStarTitleQuest then
-		return false
-	end
-
-	local questId = QuestUtils.getChapterCourseQuestId(chapterId)
-
-	if not questId or questId <= 0 then
-		return false
-	end
-
-	return not QuestUtils.isQuestSubmittedOrFinished(questId)
-end
-
 function SpecialTrainNewModel:redDot_GetChapterUptitleState(chapterId)
-	return self:redDot_GetChapterAssessState(chapterId) or self:redDot_GetChapterPromoteState(chapterId)
+	return self:redDot_GetChapterAssessState(chapterId)
 end
 
 function SpecialTrainNewModel:redDot_GetQuestPageState(trainType, curChapterId)
@@ -882,28 +863,25 @@ function SpecialTrainNewModel:redDot_GetBadgeState(data)
 end
 
 function SpecialTrainNewModel:redDot_GetUptitleDetailState()
-	local canAssess, canPromote = false, false
+	local canAssess = false
 
 	if QuestUtils.getCurChapterId() > 0 then
 		local chapterList = self:getChapterTb()
 
 		for _, v in ipairs(chapterList) do
 			canAssess = canAssess or self:redDot_GetChapterAssessState(v.chapterId)
-			canPromote = canPromote or self:redDot_GetChapterPromoteState(v.chapterId)
 
-			if canAssess and canPromote then
+			if canAssess then
 				break
 			end
 		end
 	end
 
-	return canAssess, canPromote
+	return canAssess
 end
 
 function SpecialTrainNewModel:redDot_GetUptitleState()
-	local canAssess, canPromote = self:redDot_GetUptitleDetailState()
-
-	return canAssess or canPromote
+	return self:redDot_GetUptitleDetailState()
 end
 
 function SpecialTrainNewModel:redDot_GetPointDotState()

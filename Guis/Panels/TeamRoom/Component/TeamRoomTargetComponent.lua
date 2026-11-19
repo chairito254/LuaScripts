@@ -4,10 +4,13 @@ local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Const = require("Common.Const.Const")
+local Utils = require("Common.Utils.Utils")
 local LevelData = require("Data.level_data")
 local DungeonDifficultLevelData = require("Data.dungeon_difficult_level_data")
+local TeamPlayData = require("Data.team_play_data")
 local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
+local logger = require("Core.Log.LoggerManager").getLogger("TeamRoomTargetComponent")
 local TeamRoomTargetComponent = Class.LightClass("TeamRoomTargetComponent", UIComponent)
 
 TeamRoomTargetComponent.messages = {
@@ -105,6 +108,26 @@ function TeamRoomTargetComponent:getDungeonNameText()
 		return pg.getLocalizationText(teamPlayData.subName)
 	end
 
+	if Utils.isWorldRacingDungeonScene(self.dungeonId) and hardLv > 0 then
+		for categoryId, categoryData in pairs(TeamPlayData) do
+			for subId, config in pairs(categoryData) do
+				if config.fbId == self.dungeonId and config.difficultyID == hardLv then
+					if not config.subName or config.subName == 0 or config.subName == "" then
+						logger:error("getDungeonNameText: table=team_play_data, id=%s/%s, field=subName, required name is missing", tostring(categoryId), tostring(subId))
+
+						return nil
+					end
+
+					return pg.getLocalizationText(config.subName)
+				end
+			end
+		end
+
+		logger:error("getDungeonNameText: table=team_play_data, id=scene:%s/track:%s, field=fbId/difficultyID, matching config not found", tostring(self.dungeonId), tostring(hardLv))
+
+		return nil
+	end
+
 	if hardLv > 0 and DungeonDifficultLevelData[self.dungeonId] and DungeonDifficultLevelData[self.dungeonId][hardLv] then
 		return ClientTextUtils.concatByLanguage(title, pg.getGameString("DUNGEON_DIFFICUITY_" .. hardLv))
 	end
@@ -114,7 +137,15 @@ end
 
 function TeamRoomTargetComponent:refreshTargetNameText()
 	if self.dungeonConfig then
-		ClientTextUtils.setText(self.txtTargetName, self:getDungeonNameText())
+		local nameText = self:getDungeonNameText()
+
+		if nameText == nil then
+			ClientTextUtils.setText(self.txtTargetName, "")
+
+			return
+		end
+
+		ClientTextUtils.setText(self.txtTargetName, nameText)
 	end
 end
 

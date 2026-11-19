@@ -47,36 +47,36 @@ local PLAYER_DYNAMIC_STATE_FIELDS = {
 }
 
 ChatSystem.settingType = {
-	Mute = 99,
-	AudioPlay = 6,
 	MessageInform = 5,
 	BulletSetSize = 4,
 	BulletSetSpeed = 3,
 	Bullet = 2,
-	Word = 1
+	Word = 1,
+	Mute = 99,
+	AudioPlay = 6
 }
 ChatSystem.tabType = {
-	Mail = 6,
 	Friend = 5,
 	Notice = 4,
 	Public = 3,
 	Team = 2,
-	Chat = 1
+	Chat = 1,
+	Mail = 6
 }
 ChatSystem.subTabType = {
 	Team = 2
 }
 ChatSystem.channelType = {
-	System = "4",
-	Friend = "7",
-	Interact = "6",
 	Near = "2",
+	Friend = "7",
 	World = "1",
+	Interact = "6",
 	Player = "0",
 	Vehicle = "13",
 	Group = "12",
 	Home = "9",
-	Team = "3"
+	Team = "3",
+	System = "4"
 }
 ChatSystem.chatMessageKeepCountMap = {
 	[ChatSystem.channelType.Player] = SysConfigData.CHAT_FRIENDS_STORAGE_MAX,
@@ -97,8 +97,8 @@ ChatSystem.channelTypeInfo = {
 		settings = {}
 	},
 	[ChatSystem.channelType.World] = {
-		str = "World",
 		widgetTxt = 36,
+		str = "World",
 		cate = ChatSystem.tabType.Public,
 		groupWidgetTxtList = {
 			{
@@ -160,18 +160,16 @@ ChatSystem.channelTypeInfo = {
 	}
 }
 ChatSystem.messageType = {
-	OtherPlayer = 0,
-	Interact = 7,
-	Marquee = 6,
 	BlankItem = 5,
 	Tips = 4,
 	SystemNotice = 3,
 	TimeStamp = 2,
-	SelfPlayer = 1
+	SelfPlayer = 1,
+	OtherPlayer = 0,
+	Interact = 7,
+	Marquee = 6
 }
 ChatSystem.subMessageType = {
-	Text = 11,
-	Team = 17,
 	Gift = 25,
 	HomeSeasonCelebrationInvite = 24,
 	HomeSeasonMutationGift = 23,
@@ -183,8 +181,10 @@ ChatSystem.subMessageType = {
 	EnterWorld = 16,
 	PVPInvite = 15,
 	DungeonInvite = 14,
-	Emoji = 13,
-	Audio = 12
+	Team = 17,
+	Audio = 12,
+	Text = 11,
+	Emoji = 13
 }
 ChatSystem.jumpType = {
 	ShareHome = 1
@@ -193,22 +193,22 @@ ChatSystem.giftType = {
 	Lottery = 1
 }
 ChatSystem.handleMassageType = {
+	Copy = 2,
+	Reply = 1,
 	Translate = 5,
 	Report = 4,
-	Follow = 3,
-	Copy = 2,
-	Reply = 1
+	Follow = 3
 }
 ChatSystem.queryPlayerInfoType = {
-	ApplyTeam = 8,
-	RecvTeamInvite = 7,
-	ShowPlayerInfo = 6,
-	FriendApply = 5,
 	RequestList = 4,
 	FriendList = 3,
 	ChatRecord = 2,
 	FriendAddSearch = 1,
-	ShowVisitorInfo = 9
+	ShowVisitorInfo = 9,
+	ApplyTeam = 8,
+	RecvTeamInvite = 7,
+	ShowPlayerInfo = 6,
+	FriendApply = 5
 }
 
 function ChatSystem:onCtor()
@@ -262,8 +262,15 @@ function ChatSystem:resetData()
 		self:killTimer(self.channelHistoryPreloadTimerId)
 	end
 
+	if self.persistentTipPlayerInfoTimerId then
+		self:killTimer(self.persistentTipPlayerInfoTimerId)
+
+		self.persistentTipPlayerInfoTimerId = nil
+	end
+
 	self.hasInitChatData = false
 	self.channelHistoryPreloadTimerId = nil
+	self.persistentTipPlayerInfoQueryState = {}
 	self.pendingChannelHistoryIds = {}
 	self.preloadedChannelHistoryIds = {}
 	self.sendWorldMessageCD = 0
@@ -292,80 +299,81 @@ function ChatSystem:resetData()
 	self.friendIntimacyLimits = {}
 	self.friendIntimacyTodayLimits = {}
 	self.friendSendGiftLimitCounts = {}
+	self.lastSelectedChatChannelId = nil
 	self.friendshipPermissions = {}
 	self.worldChannelListData = {
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_WORLD_SHORT",
 			label = "CHAT_CHANNEL_WORLD",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_WORLD_SHORT",
 			type = ChatSystem.channelType.World,
 			channelId = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_WORLD.group_base
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_CLASS_FORMAT_SHORT",
 			label = "CHAT_CHANNEL_CLASS_FORMAT",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_CLASS_FORMAT_SHORT",
 			type = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_CLASS.group_base
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_COUNTRY_FORMAT_SHORT",
 			label = "CHAT_CHANNEL_COUNTRY_FORMAT",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_COUNTRY_FORMAT_SHORT",
 			type = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_LANGUAGE.group_base
 		},
 		{
+			label = "CHAT_CHANNEL_TEAM",
+			tIndex = 0,
 			state = 1,
 			groupId = "",
 			shortLabel = "CHAT_CHANNEL_TEAM_SHORT",
-			label = "CHAT_CHANNEL_TEAM",
-			tIndex = 0,
 			type = ChatSystem.channelType.Team,
 			channelId = ChatSystem.channelType.Team
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_HOME_SHORT",
 			label = "CHAT_CHANNEL_HOME",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_HOME_SHORT",
 			type = ChatSystem.channelType.Home
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_NEAR_SHORT",
 			label = "CHAT_CHANNEL_NEAR",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_NEAR_SHORT",
 			type = ChatSystem.channelType.Near,
 			channelId = ChatSystem.channelType.Near
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_FRIEND_SHORT",
 			label = "CHAT_CHANNEL_FRIEND",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_FRIEND_SHORT",
 			type = ChatSystem.channelType.Friend,
 			channelId = ChatSystem.channelType.Friend
 		}
 	}
 	self.systemChannelListData = {
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_SYSTEM_SHORT",
 			label = "CHAT_CHANNEL_SYSTEM",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_SYSTEM_SHORT",
 			type = ChatSystem.channelType.System,
 			channelId = ChatSystem.channelType.System
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_INTERACT_SHORT",
 			label = "CHAT_CHANNEL_INTERACT",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_INTERACT_SHORT",
 			type = ChatSystem.channelType.Interact,
 			channelId = ChatSystem.channelType.Interact
 		}
@@ -391,14 +399,14 @@ function ChatSystem:resetData()
 			subItems = {}
 		},
 		{
-			hidden = true,
 			label = "CHAT_FRIEND_ARK",
-			tIndex = 0
+			tIndex = 0,
+			hidden = true
 		},
 		{
-			hidden = true,
 			state = 0,
 			tIndex = 2,
+			hidden = true,
 			subItems = {}
 		}
 	}
@@ -484,7 +492,19 @@ end
 function ChatSystem:initPlayerData(force)
 	local me = pg.me
 
-	if self.hasInit and not force or me == nil or me.uid == nil or me.uid == self.curUid then
+	if me == nil or me.uid == nil then
+		return
+	end
+
+	if me.uid == self.curUid then
+		if force then
+			self:refreshMailListAfterReconnect()
+		end
+
+		return
+	end
+
+	if self.hasInit and not force then
 		return
 	end
 
@@ -543,6 +563,23 @@ function ChatSystem:initPlayerData(force)
 	if discordHooks and discordHooks.onChatSystemInitialized then
 		discordHooks.onChatSystemInitialized(self, me)
 	end
+end
+
+function ChatSystem:refreshMailListAfterReconnect()
+	local me = pg.me
+
+	if me == nil or me.uid == nil or me.uid ~= self.curUid then
+		return
+	end
+
+	if self.mailListRequestPending then
+		return
+	end
+
+	self.mailListRequestPending = true
+	self.mailListRequestVersion = self.mailLanguageVersion
+
+	me:getUserMailList(0, true)
 end
 
 function ChatSystem:tryInitChatData()
@@ -871,6 +908,32 @@ function ChatSystem:sortTimeDESC(res)
 	return res
 end
 
+function ChatSystem:setLastSelectedChatChannelId(channelId)
+	self.lastSelectedChatChannelId = channelId
+end
+
+function ChatSystem:getLastSelectedChatChannelId()
+	local channelId = self.lastSelectedChatChannelId
+
+	if channelId == nil then
+		return nil
+	end
+
+	for _, channelData in ipairs(self.channelListData) do
+		local currentChannelId = channelData.channelId or channelData.playerId
+		local isPrivateChannel = channelData.type == self.channelType.Player or channelData.type == self.channelType.Group
+		local isSameChannel = channelData.tIndex == 0 and isPrivateChannel and tostring(currentChannelId) == tostring(channelId)
+
+		if isSameChannel then
+			return channelId
+		end
+	end
+
+	self.lastSelectedChatChannelId = nil
+
+	return nil
+end
+
 function ChatSystem:getPrivateChannelListData()
 	return self.channelListData
 end
@@ -985,6 +1048,34 @@ function ChatSystem:getWorldChatChannelName(groupId, groupBase, label)
 	local worldChannelLineId = self:getWorldChannelLineId(groupId)
 
 	return pg.getFormatText(channelName, worldChannelLineId)
+end
+
+function ChatSystem:getNormalChannelName(channelType, channelId)
+	if channelType == self.channelType.World then
+		return self:getWorldChatChannelName(channelId)
+	elseif channelType == self.channelType.Player then
+		local playerInfo = pg.game.chat:getPlayerInfo(channelId)
+
+		return playerInfo and playerInfo.playerName or pg.getGameString("CHAT_CHANNEL_PRIVATE")
+	elseif channelType == self.channelType.Group then
+		local chatGroup = pg.game.chat:getFriendChatGroup(channelId)
+
+		return chatGroup and pg.game.chat:getChatGroupDisplayName(chatGroup)
+	elseif channelType == self.channelType.Team then
+		return pg.getGameString("CHAT_CHANNEL_TEAM")
+	elseif channelType == self.channelType.Near then
+		return pg.getGameString("CHAT_CHANNEL_NEAR")
+	elseif channelType == self.channelType.Home then
+		return pg.getGameString("CHAT_CHANNEL_HOME")
+	elseif channelType == self.channelType.Friend then
+		return pg.getGameString("CHAT_CHANNEL_FRIEND")
+	elseif channelType == self.channelType.Vehicle then
+		return pg.getGameString("CHAT_CHANNEL_INTERACT")
+	elseif channelType == self.channelType.System then
+		return pg.getGameString("CHAT_CHANNEL_SYSTEM")
+	end
+
+	return nil
 end
 
 function ChatSystem:getMessageFuncList()
@@ -2023,9 +2114,139 @@ function ChatSystem:getTextContentFromExtraInfo(extraInfo)
 		return pg.getFormatText("[{0}]", pg.getGameString("FRIEND_CARD"))
 	elseif extraInfo[Const.CHAT_EXTRA_TYPE.Emoji] then
 		return pg.getGameString("CHAT_BUBBLE_EMOJI")
+	elseif extraInfo[Const.CHAT_EXTRA_TYPE.Tips] then
+		return self:getPersistentTipText(extraInfo[Const.CHAT_EXTRA_TYPE.Tips])
 	end
 
 	return nil
+end
+
+function ChatSystem:getPersistentTipText(tipInfo)
+	local tipType = tipInfo.tipType
+
+	if tipType == nil then
+		return nil
+	end
+
+	local operatorUid = tipInfo.operatorUid
+
+	if string.isNilOrEmpty(operatorUid) then
+		return nil
+	end
+
+	local operatorInfo = self:getPlayerInfo(operatorUid)
+	local operatorName
+
+	if not operatorInfo or string.isNilOrEmpty(operatorInfo.playerName) then
+		self:queryPersistentTipPlayerInfo(operatorUid)
+
+		operatorName = self:getChatNoticePlayerName(operatorUid, nil, operatorUid)
+	else
+		operatorName = self:getChatNoticePlayerName(operatorUid, operatorInfo)
+	end
+
+	if tipType == Const.CHAT_TIP_TYPE.GroupNameChange then
+		return self:getGroupNameChangeTipText(tipInfo, operatorName)
+	end
+
+	return self:getGroupMemberInviteTipText(tipInfo, operatorName)
+end
+
+function ChatSystem:getGroupNameChangeTipText(tipInfo, operatorName)
+	local chatGroup = self:getFriendChatGroup(tipInfo.groupId) or {
+		groupId = tipInfo.groupId,
+		master = tipInfo.operatorUid,
+		chatGroupName = tipInfo.groupName
+	}
+	local displayGroupName = self:getChatGroupDisplayName(chatGroup, tipInfo.groupName)
+
+	return pg.getFormatText(pg.getGameString("CHANGE_GROUP_NAME_MESSAGE"), operatorName, displayGroupName)
+end
+
+function ChatSystem:getGroupMemberInviteTipText(tipInfo, operatorName)
+	local addedUids = tipInfo.addedUids
+
+	if not addedUids then
+		return nil
+	end
+
+	local addedPlayerNames = {}
+
+	for _, uid in ipairs(addedUids) do
+		if not string.isNilOrEmpty(uid) then
+			local playerInfo = self:getPlayerInfo(uid)
+
+			if not playerInfo or string.isNilOrEmpty(playerInfo.playerName) then
+				self:queryPersistentTipPlayerInfo(uid)
+
+				addedPlayerNames[#addedPlayerNames + 1] = self:getChatNoticePlayerName(uid, nil, uid)
+			else
+				addedPlayerNames[#addedPlayerNames + 1] = self:getChatNoticePlayerName(uid, playerInfo)
+			end
+		end
+	end
+
+	if #addedPlayerNames == 0 then
+		return nil
+	end
+
+	return pg.getFormatText(pg.getGameString("CHAT_GROUP_INVITE_MEMBERS"), operatorName, table.concat(addedPlayerNames, pg.getGameString("INTERVAL_SYMBOL")))
+end
+
+function ChatSystem:queryPersistentTipPlayerInfo(uid)
+	local queryState = self.persistentTipPlayerInfoQueryState
+
+	if queryState[uid] == nil then
+		queryState[uid] = false
+	end
+
+	if self.persistentTipPlayerInfoTimerId then
+		return
+	end
+
+	self.persistentTipPlayerInfoTimerId = self:startTimer(function()
+		self.persistentTipPlayerInfoTimerId = nil
+
+		self:queryPersistentTipPlayerInfoInNextFrame()
+	end, 0)
+end
+
+function ChatSystem:queryPersistentTipPlayerInfoInNextFrame()
+	local queryState = self.persistentTipPlayerInfoQueryState
+	local queryUidsInFrame = {}
+
+	for uid, state in pairs(queryState) do
+		if state == false then
+			queryState[uid] = true
+			queryUidsInFrame[#queryUidsInFrame + 1] = uid
+		end
+	end
+
+	if #queryUidsInFrame == 0 then
+		return
+	end
+
+	local querySent = pg.me:queryPersistentTipPlayerInfoList(queryUidsInFrame, function()
+		self:finishPersistentTipPlayerInfoQuery(queryUidsInFrame)
+	end)
+
+	if not querySent then
+		self:finishPersistentTipPlayerInfoQuery(queryUidsInFrame)
+	end
+end
+
+function ChatSystem:finishPersistentTipPlayerInfoQuery(queryUids)
+	local queryState = self.persistentTipPlayerInfoQueryState
+
+	for _, uid in ipairs(queryUids) do
+		queryState[uid] = nil
+	end
+
+	for _, state in pairs(queryState) do
+		return
+	end
+
+	facade:SendMessageCommand(MessageName.CHAT_TIP_PLAYER_INFO_UPDATE)
 end
 
 function ChatSystem:getAudioMessageText(messageData)
@@ -2166,7 +2387,7 @@ function ChatSystem:getVehicleChatChannelInfo()
 	return {
 		channelTabIndex = 0,
 		channelName = channelName,
-		channelType = pg.game.chat.channelType.Vehicle,
+		channelType = self.channelType.Vehicle,
 		channelId = onVehicleActorId
 	}
 end
@@ -2189,9 +2410,9 @@ end
 
 function ChatSystem:getCurSimpleChatChannelInfo()
 	local TabIndex = {
+		Near = 4,
 		Home = 3,
-		Team = 2,
-		Near = 4
+		Team = 2
 	}
 
 	if pg.me == nil or pg.me.space == nil then
@@ -2211,7 +2432,7 @@ function ChatSystem:getCurSimpleChatChannelInfo()
 			if uid ~= pg.me.uid and EntityManager.getEntityByUid(uid) then
 				return {
 					channelName = pg.getGameString("CHAT_CHANNEL_TEAM"),
-					channelType = pg.game.chat.channelType.Team,
+					channelType = self.channelType.Team,
 					channelId = pg.me:getCurTeamInfo().teamId,
 					channelTabIndex = TabIndex.Team
 				}
@@ -2222,8 +2443,8 @@ function ChatSystem:getCurSimpleChatChannelInfo()
 	if pg.space and pg.space.demoMode == true or pg.me.space.demoMode == true then
 		return {
 			channelName = pg.getGameString("CHAT_CHANNEL_NEAR"),
-			channelType = pg.game.chat.channelType.Near,
-			channelId = pg.game.chat.channelType.Near,
+			channelType = self.channelType.Near,
+			channelId = self.channelType.Near,
 			channelTabIndex = TabIndex.Near
 		}
 	end
@@ -2231,7 +2452,7 @@ function ChatSystem:getCurSimpleChatChannelInfo()
 	if pg.me.space.spaceKey and pg.me.space.isSelfHomeCamp and pg.me.space:isSelfHomeCamp(pg.me) then
 		return {
 			channelName = pg.getGameString("CHAT_CHANNEL_HOME"),
-			channelType = pg.game.chat.channelType.Home,
+			channelType = self.channelType.Home,
 			channelId = pg.game.chat:getHomeCampGroupId(),
 			channelTabIndex = TabIndex.Home
 		}
@@ -2240,8 +2461,8 @@ function ChatSystem:getCurSimpleChatChannelInfo()
 	if pg.space and SceneUtils.isSeamlessScene(pg.space.sceneId) or Utils.isSpaceTown(pg.me.space.spaceType) or self:hasNearbyPlayerGhost() then
 		return {
 			channelName = pg.getGameString("CHAT_CHANNEL_NEAR"),
-			channelType = pg.game.chat.channelType.Near,
-			channelId = pg.game.chat.channelType.Near,
+			channelType = self.channelType.Near,
+			channelId = self.channelType.Near,
 			channelTabIndex = TabIndex.Near
 		}
 	end
@@ -2298,6 +2519,8 @@ function ChatSystem:getMessageBindMap()
 end
 
 function ChatSystem:setTeamMiniChatWidget(chatWidget)
+	self.teamMiniChatWidget = chatWidget
+
 	local teamInfo = pg.me and pg.me:getCurTeamInfo() or nil
 	local teamId = teamInfo and teamInfo.teamId
 	local objectReference = chatWidget:GetComponent("ObjectReference")
@@ -2310,13 +2533,14 @@ function ChatSystem:setTeamMiniChatWidget(chatWidget)
 
 	local function openChatFunc()
 		local openParam = {
+			forceTeamChannel = true,
 			preferRewardMail = true,
 			initTab = self.tabType.Notice,
 			initChannelType = self.channelType.Team
 		}
 		local options = {
-			openAdditive = true,
-			ignoreDisableMainCamera = true
+			ignoreDisableMainCamera = true,
+			openAdditive = true
 		}
 
 		pg.global.ui:open(UIConst.UI_ID_CHAT, openParam, nil, nil, options)
@@ -2353,7 +2577,7 @@ function ChatSystem:setTeamMiniChatWidget(chatWidget)
 			ClientTextUtils.setText(txtNameUSDFText, pg.getLocalizationText(data.label))
 
 			function button.luaClick()
-				self:sendMessage(pg.getLocalizationText(data.label), pg.game.chat.subMessageType.Text, pg.game.chat.channelType.Team, pg.me:getCurTeamInfo().teamId)
+				self:sendMessage(pg.getLocalizationText(data.label), pg.game.chat.subMessageType.Text, self.channelType.Team, pg.me:getCurTeamInfo().teamId)
 			end
 		end
 
@@ -2381,7 +2605,16 @@ function ChatSystem:setTeamMiniChatWidget(chatWidget)
 	self:refreshTeamMiniChatMessage(messageData)
 end
 
+function ChatSystem:refreshTeamMiniChatWidget()
+	if not self.teamMiniChatWidget then
+		return
+	end
+
+	self:setTeamMiniChatWidget(self.teamMiniChatWidget)
+end
+
 function ChatSystem:clearTeamMiniChatWidget()
+	self.teamMiniChatWidget = nil
 	self.btnTeamChat = nil
 	self.txtMessageTeamChat = nil
 	self.btnFastUButton = nil

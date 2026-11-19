@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoCtrl.lua
 
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local bit = bit
 local UIUtils = UIUtils
@@ -74,11 +76,11 @@ PhotoCtrl.messages = {
 	}
 }
 PhotoCtrl.ModeType = {
+	NORMAL_MODE = "normal",
 	TASK_DIALOGUE = "dialogue",
 	PHOTO_IDENTIFY = "photoIdentify",
 	QUICK_MODE = "quick",
-	HOMELAND_MODE = "homeland",
-	NORMAL_MODE = "normal"
+	HOMELAND_MODE = "homeland"
 }
 
 function PhotoCtrl:open(info, cb, closeCb, sceneParams, onSceneLoadedCb, forceNoBlack)
@@ -93,6 +95,13 @@ end
 
 function PhotoCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+
+	if pg.global.ui:runPlatformByMobile() then
+		self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.view.joystickRootUWidget.transform, {
+			group = HudDistanceConst.GROUPS[1]
+		})
+	end
+
 	self:setOtherTopLogoCompsVisible(false)
 
 	if pg.game and pg.game.markShare then
@@ -113,6 +122,7 @@ function PhotoCtrl:onCreate(info)
 	self.lastTakePhotoTime = 0
 	self.takePhotoInterval = 1
 	self.photoMode = info.photoMode or self.ModeType.NORMAL_MODE
+	self.openPhotoType = info.photoType
 	self.keepPetActionOnExit = false
 	self.preset = info.preset
 	self.lastAiTipTimes = {}
@@ -124,6 +134,7 @@ function PhotoCtrl:onCreate(info)
 	self.photoFuncMenuUIComponent = PhotoFuncMenuUIComponent.new(self, self.view.cameraMenuPanelUComponent.transform)
 
 	self:refreshPhotoType()
+	self:applyOpenPhotoType()
 	self:initNormalAdjustArgs()
 
 	self.captureAITraitSuccess = false
@@ -494,6 +505,8 @@ function PhotoCtrl:startPhotoByMode(info)
 	elseif self.photoMode == self.ModeType.NORMAL_MODE or self.photoMode == self.ModeType.PHOTO_IDENTIFY then
 		self.photoComponent = NormalPhotoUIComponent.new(self, nil)
 
+		self.photoComponent:initRainbowPhoto()
+
 		if info.investigateId then
 			self.photoComponent:applyInvestigateInfo({
 				info.investigateId
@@ -567,6 +580,10 @@ function PhotoCtrl:refreshAITraitPhoto()
 end
 
 function PhotoCtrl:showAIPhotoTip(id)
+	if id == nil then
+		return
+	end
+
 	if self.lastAiTipTimes[id] and self.lastAiTipTimes[id] + self.aiTipInterval > Time.realSecondCache then
 		return
 	end
@@ -992,6 +1009,22 @@ function PhotoCtrl:closePanel()
 		petChat.root.renderOpacity = 1
 	end
 
+	local onBack = self._openInfo and self._openInfo.onBack
+
+	if onBack then
+		self._openInfo.onBack = nil
+
+		local closeCb = self._closeCb
+
+		function self._closeCb()
+			if closeCb then
+				closeCb()
+			end
+
+			onBack()
+		end
+	end
+
 	self:close()
 end
 
@@ -1040,6 +1073,13 @@ function PhotoCtrl:takePhoto(cb, autoSave)
 	local waitForPhotoSave = self.photoComponent._targetTemplateId ~= nil
 
 	self.lastTakePhotoTime = Time.realSecondCache
+
+	local rainbowPhotoSnapshot
+
+	if self.photoMode == self.ModeType.NORMAL_MODE or self.photoMode == self.ModeType.PHOTO_IDENTIFY then
+		rainbowPhotoSnapshot = self.photoComponent:cacheRainbowPhotoEntities()
+	end
+
 	self.photoComponent.photoSaved = false
 	self.photoComponent.photoAuditRejected = nil
 	self.photoComponent.photoAuditAutomatic = nil
@@ -1157,7 +1197,7 @@ function PhotoCtrl:takePhoto(cb, autoSave)
 				pg.game.event:takePetPhoto(templateIds, isSelfie, path)
 
 				if not isEcologyPhoto then
-					pg.global.showBubbleMessageRaw(ClientSettingUtils.getPhotoSaveSuccessText(task.storageMode, path))
+					pg.global.showBubbleMessageRaw(ClientSettingUtils.getPhotoSaveFailureText(task.cloudSaveFailureReason, path) or ClientSettingUtils.getPhotoSaveSuccessText(task.storageMode, path))
 				end
 			end
 
@@ -1190,11 +1230,11 @@ function PhotoCtrl:takePhoto(cb, autoSave)
 				if showingPhoto then
 					function photoInfo.onSavedPreviewClose()
 						if captureSessionVersion == self.captureSessionVersion and self:checkUIOpen() and self.captureResultSprite == sprite then
-							cb()
+							cb(path)
 						end
 					end
 				else
-					cb()
+					cb(path)
 				end
 			end
 
@@ -1260,6 +1300,16 @@ function PhotoCtrl:takePhoto(cb, autoSave)
 
 			if showPreview then
 				self.photoComponent:openAlbumToSave(captureTime, sprite, task)
+
+				local previewInfo = task.previewInfo
+
+				if waitForPhotoSave and cb and previewInfo then
+					function previewInfo.onUnsavedPreviewClose()
+						if task.state == "captured" and captureSessionVersion == self.captureSessionVersion and self:checkUIOpen() and self.captureResultSprite == sprite then
+							cb(nil)
+						end
+					end
+				end
 			end
 
 			if shouldUpload then
@@ -1279,6 +1329,10 @@ function PhotoCtrl:takePhoto(cb, autoSave)
 
 		hudQuickPhoto:onQuickPhotoTaken(traitId)
 		restorePhotoUI()
+
+		if rainbowPhotoSnapshot then
+			self.photoComponent:reportRainbowPhoto(rainbowPhotoSnapshot)
+		end
 
 		if cb and not waitForPhotoSave then
 			cb()
@@ -1842,6 +1896,20 @@ end
 function PhotoCtrl:refreshPhotoType()
 	if self.photoComponent and self.photoComponent.refreshPhotoType then
 		self.photoComponent:refreshPhotoType()
+	end
+end
+
+function PhotoCtrl:applyOpenPhotoType()
+	local photoType = self.openPhotoType
+
+	self.openPhotoType = nil
+
+	if not photoType or self.isSnapshot or self.photoMode ~= self.ModeType.NORMAL_MODE then
+		return
+	end
+
+	if self.photoComponent and self.photoComponent.applyOpenPhotoType then
+		self.photoComponent:applyOpenPhotoType(photoType)
 	end
 end
 

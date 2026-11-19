@@ -144,10 +144,14 @@ function SpecialEnergyBarCtrl:refreshFollowAnchorOffset()
 	self:m_applyFollowAnchorOffset(curPawn)
 end
 
-function SpecialEnergyBarCtrl:refreshEnergyStateOnValueChange()
+function SpecialEnergyBarCtrl:refreshEnergyStateOnValueChange(actorId)
 	local curPawn = self:getCurUIFollowPawn()
 
 	if not curPawn or curPawn.actorId ~= self.curPawnActorId then
+		return
+	end
+
+	if actorId ~= nil and actorId ~= curPawn.actorId then
 		return
 	end
 
@@ -170,11 +174,9 @@ function SpecialEnergyBarCtrl:refreshEnergyStateOnValueChange()
 end
 
 function SpecialEnergyBarCtrl:setSpEnergyBarValue(value, immediate)
-	if immediate then
-		self.view.energyUSlider.value = value
-	else
-		self.view.energyUSlider:ProgressToValue(value, nil)
-	end
+	local fadeTime = immediate and 0 or 0.2
+
+	self.view.energyUSlider:ProgressToValue(value, nil, fadeTime)
 end
 
 function SpecialEnergyBarCtrl:getSpEnergyBarVisible()
@@ -198,7 +200,7 @@ end
 function SpecialEnergyBarCtrl:refreshSpEnergyBarVisible(immediate, delayHide)
 	local curVisible = self:getSpEnergyBarVisible()
 
-	if curVisible == self.barVisible then
+	if curVisible == self.barVisible and (not immediate or not not curVisible) then
 		return
 	end
 

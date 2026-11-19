@@ -4,6 +4,9 @@ local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
 local ItemConstSourceData = require("Data.item_const_source_data")
 local Const = require("Common.Const.Const")
+local Time = require("Core.Common.Time")
+local LoggerManager = require("Core.Log.LoggerManager")
+local logger = LoggerManager.getLogger("PetRecycleRequester")
 local UNITY_EDITOR = UNITY_EDITOR
 local weakValueMeta = {
 	__mode = "v"
@@ -14,10 +17,121 @@ function PetRecycleRequester:ctor(owner)
 	self.owner = owner
 	self.pendingBatches = {}
 	self.pendingPetIds = {}
+	self.pendingDirectPetIds = {}
+end
+
+function PetRecycleRequester:isVisualHeld()
+	local context = self.visualContext
+	local player = context and context.playerRef[1]
+
+	return player ~= nil and player == pg.me and not player.destroyed
+end
+
+function PetRecycleRequester:beginVisualHold(player)
+	self.visualContext = {
+		playerRef = setmetatable({
+			player
+		}, weakValueMeta),
+		lastChangeFrame = Time.frameCount
+	}
+
+	return self.visualContext
+end
+
+function PetRecycleRequester:markVisualChanged(player, kind)
+	if player == pg.me and self:isVisualHeld() then
+		local context = self.visualContext
+
+		context.lastChangeFrame = Time.frameCount
+
+		if kind == "box" then
+			context.boxChanged = true
+		elseif kind == "sequence" then
+			context.sequenceChanged = true
+		end
+
+		return true
+	end
+
+	return false
+end
+
+function PetRecycleRequester:queueVisualRefresh(player, reason)
+	if not player or player ~= pg.me or player.destroyed then
+		return
+	end
+
+	local context = self.visualContext or self:beginVisualHold(player)
+
+	context.lastChangeFrame = Time.frameCount
+
+	if not self.activeContext and not context.directPetIds then
+		context.finished = true
+		context.reason = context.reason or reason or "success"
+	end
+end
+
+function PetRecycleRequester:releaseDirectPets(petIds)
+	for _, petId in ipairs(petIds) do
+		self.pendingDirectPetIds[petId] = nil
+	end
+
+	self.owner:unmarkRecyclingPets(petIds)
+end
+
+function PetRecycleRequester:updateVisual()
+	local context = self.visualContext
+
+	if not context then
+		return
+	end
+
+	local player = context.playerRef[1]
+
+	if not player or player ~= pg.me or player.destroyed then
+		self:clear("playerDestroyed")
+
+		return
+	end
+
+	if context.directPetIds and Time.getTickSecond() >= context.deadline then
+		context.directPetIds = nil
+		context.finished = true
+		context.reason = "timeout"
+		context.lastChangeFrame = Time.frameCount
+
+		logger:error("recycle pet visual hold timed out, uid=%s", tostring(player.uid))
+	end
+
+	if not context.finished or Time.frameCount <= context.lastChangeFrame then
+		return
+	end
+
+	self.owner:_flushWarehouseChanged(true)
+
+	if self.visualContext ~= context or player ~= pg.me or player.destroyed then
+		return
+	end
+
+	local boxChanged = context.boxChanged
+	local sequenceChanged = context.sequenceChanged
+
+	context.boxChanged = nil
+	context.sequenceChanged = nil
+
+	self.owner:_replayHeldBoxMessages(boxChanged, sequenceChanged)
+
+	if self.visualContext ~= context or player ~= pg.me or player.destroyed then
+		return
+	end
+
+	self.visualContext = nil
+
+	self.owner:_commitRecyclePetVisual(player, context.reason)
 end
 
 function PetRecycleRequester:start(petIds, batchTimeout)
-	if self.activeContext then
+	if self.activeContext or self.visualContext then
 		return false, "busy"
 	end
 
@@ -42,7 +156,7 @@ function PetRecycleRequester:start(petIds, batchTimeout)
 	local snapshot, selected = {}, {}
 
 	for _, petId in ipairs(petIds) do
-		if self.pendingPetIds[petId] then
+		if self.pendingPetIds[petId] or self.pendingDirectPetIds[petId] then
 			return false, "petPending"
 		end
 
@@ -55,9 +169,27 @@ function PetRecycleRequester:start(petIds, batchTimeout)
 	local batchCount = math.ceil(#snapshot / Const.RECYCLE_PET_BATCH_SIZE)
 
 	if batchCount <= 1 then
-		local ok = pcall(player.serverMsg, player, "RPC_CS_RecyclePet", snapshot, 0)
+		local visual = self:beginVisualHold(player)
+
+		visual.directPetIds = selected
+		visual.deadline = Time.getTickSecond() + Const.BATCH_REQUEST_TOTAL_TIMEOUT_SECONDS
+
+		for _, petId in ipairs(snapshot) do
+			self.pendingDirectPetIds[petId] = selected
+		end
+
+		self.owner:markRecyclingPets(snapshot)
+
+		local ok, err = pcall(player.serverMsg, player, "RPC_CS_RecyclePet", snapshot, 0)
 
 		if not ok then
+			if self.visualContext == visual then
+				self.visualContext = nil
+			end
+
+			self:releaseDirectPets(snapshot)
+			logger:error("recycle pet send failed, uid=%s, error=%s", tostring(player.uid), tostring(err))
+
 			return false, "sendFailed"
 		end
 
@@ -79,6 +211,8 @@ function PetRecycleRequester:start(petIds, batchTimeout)
 	}
 
 	self.activeContext = context
+
+	local visual = self:beginVisualHold(player)
 
 	self.owner:markRecyclingPets(snapshot)
 	player:refreshRecyclingStatus(true)
@@ -102,6 +236,10 @@ function PetRecycleRequester:start(petIds, batchTimeout)
 
 	if not taskId then
 		self.activeContext = nil
+
+		if self.visualContext == visual then
+			self.visualContext = nil
+		end
 
 		self.owner:unmarkRecyclingPets(snapshot)
 		player:refreshRecyclingStatus(false)
@@ -208,7 +346,56 @@ end
 
 function PetRecycleRequester:onCompleted(player, releasedPetInfos, clientBatch, completedItemDict)
 	if not clientBatch or clientBatch == 0 then
-		return false
+		if not player or player ~= pg.me or player.destroyed then
+			return true
+		end
+
+		local context = self.visualContext
+		local completedRequests = {}
+
+		if Utils.isNilOrEmptyTable(releasedPetInfos) then
+			local onlyRequest
+
+			for _, request in pairs(self.pendingDirectPetIds) do
+				if onlyRequest and onlyRequest ~= request then
+					onlyRequest = nil
+
+					break
+				end
+
+				onlyRequest = request
+			end
+
+			if onlyRequest then
+				completedRequests[onlyRequest] = true
+			end
+		else
+			for _, petInfo in ipairs(releasedPetInfos) do
+				local petId = Utils.isTable(petInfo) and (petInfo.id or petInfo.petId) or petInfo
+				local request = self.pendingDirectPetIds[petId]
+
+				if request then
+					completedRequests[request] = true
+				end
+			end
+		end
+
+		local releasedIds = {}
+
+		for request in pairs(completedRequests) do
+			if context and context.directPetIds == request then
+				context.directPetIds = nil
+			end
+
+			for petId in pairs(request) do
+				releasedIds[#releasedIds + 1] = petId
+			end
+		end
+
+		self:releaseDirectPets(releasedIds)
+		self.owner:refreshRecyclePetList(player)
+
+		return true
 	end
 
 	local pending = self.pendingBatches[clientBatch]
@@ -238,7 +425,7 @@ function PetRecycleRequester:onCompleted(player, releasedPetInfos, clientBatch, 
 	local accepted = pending.context.batchRequest:onBatchCompleted(clientBatch, releasedPetInfos, completedItemDict)
 
 	if not accepted and not wasActive then
-		self.owner:refreshRecyclePetList(player)
+		self.owner:refreshRecyclePetList(player, "lateResult")
 	end
 
 	return true
@@ -279,11 +466,27 @@ function PetRecycleRequester:onFinished(context, summary)
 	end
 
 	if isCurrentPlayer and summary.reason ~= "logout" and summary.reason ~= "cleared" and summary.reason ~= "destroyed" and summary.reason ~= "playerDestroyed" then
-		self.owner:refreshRecyclePetList(player)
+		self.owner:refreshRecyclePetList(player, summary.reason)
+	else
+		self.visualContext = nil
+
+		self.owner:clearWarehouseRefresh()
 	end
 end
 
 function PetRecycleRequester:clear(reason)
+	self.visualContext = nil
+
+	self.owner:clearWarehouseRefresh()
+
+	local directPetIds = {}
+
+	for petId in pairs(self.pendingDirectPetIds) do
+		directPetIds[#directPetIds + 1] = petId
+	end
+
+	self:releaseDirectPets(directPetIds)
+
 	if UNITY_EDITOR then
 		local BatchRequestTest = require("GameApp.BatchRequest.BatchRequestTest")
 
@@ -305,6 +508,8 @@ function PetRecycleRequester:clear(reason)
 	for clientBatch in pairs(self.pendingBatches) do
 		self:releaseBatch(clientBatch)
 	end
+
+	self.visualContext = nil
 end
 
 return PetRecycleRequester

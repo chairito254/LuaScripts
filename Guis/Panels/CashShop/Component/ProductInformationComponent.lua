@@ -120,8 +120,8 @@ function ProductInformationComponent:addListener()
 
 	if self.foarregelfaasjeList and not self.suitPowerInteractionComponent then
 		self.suitPowerInteractionComponent = SuitPowerInteractionComponent.new(self, self.foarregelfaasjeList.transform, {
-			titleTextKey = "SHOP_PLAYER_PET",
 			waitPlayerModelLoadedAfterSwitch = true,
+			titleTextKey = "SHOP_PLAYER_PET",
 			listInteraction = self.foarregelfaasjeList,
 			txtInteraction = self.titleUBaseText,
 			rootInteraction = self.topUWidget or self.foarregelfaasjeUWidget,
@@ -575,6 +575,10 @@ function ProductInformationComponent:_refreshSuitAppearanceList(commodityInfo)
 		return
 	end
 
+	for _, item in ipairs(list) do
+		item.skipConditionConvert = true
+	end
+
 	self.listUList:SetList(list)
 end
 
@@ -584,7 +588,7 @@ function ProductInformationComponent:_renderSuitAppearanceItem(button, index, da
 	local txtNumUText = objectReference:GetRefValue("txtNumUText")
 
 	if itemIconUImage then
-		itemIconUImage.url = LuaUIUtils.getIconByItemId(data.id)
+		itemIconUImage.url = LuaUIUtils.getIconByItemId(data.id, nil, data.skipConditionConvert)
 	end
 
 	if txtNumUText then

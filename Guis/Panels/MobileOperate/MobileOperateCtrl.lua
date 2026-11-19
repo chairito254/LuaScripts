@@ -4,6 +4,8 @@ local logger = require("Core.Log.LoggerManager").getLogger("MobileOperateCtrl")
 local MessageName = require("Const.MessageName")
 local MoveJoyStickUIComponent = require("Guis.Panels.MobileOperate.Component.MoveJoyStickUIComponent")
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
@@ -28,6 +30,9 @@ function MobileOperateCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self.moveJoyStick = MoveJoyStickUIComponent.new(self, self.view.transform)
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.view.joystickRootUWidget.transform, {
+		group = HudDistanceConst.GROUPS[1]
+	})
 end
 
 function MobileOperateCtrl:addListener()

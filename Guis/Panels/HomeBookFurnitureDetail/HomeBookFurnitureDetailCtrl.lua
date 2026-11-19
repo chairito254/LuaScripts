@@ -12,6 +12,8 @@ local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local ComposeFurnitureData = require("Data.compose_furniture_data")
+local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
+local RedDotConst = require("Const.RedDotConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local HOME_BOOK_LOOK_TIP_TIME_PREF_KEY = "homeBookLookTipTime"
 local HomeBookFurnitureDetailCtrl = Class.LightClass("HomeBookFurnitureDetailCtrl", UICtrl)
@@ -181,6 +183,7 @@ function HomeBookFurnitureDetailCtrl:refreshView(resetPos)
 
 	self.detailData = data
 
+	self:refreshSuitReward()
 	ClientTextUtils.setText(self.view.tMPUSDFText, data.title)
 	ClientTextUtils.setText(self.view.txtTagUSDFText, data.tag)
 	ClientTextUtils.setText(self.view.txtNameUSDFText, data.name)
@@ -219,6 +222,41 @@ function HomeBookFurnitureDetailCtrl:refreshView(resetPos)
 
 	self:refreshModel(data.modelData)
 	self:refreshConsoleBarState()
+end
+
+function HomeBookFurnitureDetailCtrl:refreshSuitReward()
+	local data = self.detailData
+	local button = self.view.btnItemUButton
+	local showReward = data.isSuit and data.rewardId ~= nil
+
+	self.view.rewardUWidget:SetActive(showReward)
+
+	if not showReward then
+		button.luaClick = nil
+
+		return
+	end
+
+	ClientTextUtils.setText(self.view.textUSDFText, pg.getGameString("HOMELAND_FULL_UNLOCK_REWARDS"))
+
+	local isReceived = pg.me:isOrnamentSetRewardReceived(data.id)
+
+	self.view.widget:TryChangePage("CollectReward", isReceived and 1 or 0)
+
+	local isClaimable = HomeBookRedDotUtils.canReceiveOrnamentSetReward(data.id)
+	local rewards = LuaUIUtils.getRewardItemByDropId(data.rewardId, isReceived, isClaimable)
+	local rewardData = rewards[1]
+
+	if isClaimable then
+		function rewardData.extraFunc()
+			if HomeBookRedDotUtils.canReceiveOrnamentSetReward(data.id) then
+				pg.me:reqReceiveOrnamentSetReward(data.id)
+			end
+		end
+	end
+
+	LuaUIUtils.renderRewardItem(button, rewardData, tostring(rewardData.num))
+	pg.global.setRedDot(HomeBookRedDotUtils.getOrnamentSetRewardPath(data.id), button, isClaimable, RedDotConst.RedDotStyle.REWARD)
 end
 
 function HomeBookFurnitureDetailCtrl:refreshModel(modelData)
@@ -334,8 +372,16 @@ function HomeBookFurnitureDetailCtrl:renderSourceItem(button, data)
 	end
 end
 
-function HomeBookFurnitureDetailCtrl:onHomeBookDataChanged()
-	if not self.view or not self.view.widget.IsVisible then
+function HomeBookFurnitureDetailCtrl:onHomeBookDataChanged(info)
+	if not self:checkUIVisible() then
+		return
+	end
+
+	if info and info.rewardSetId then
+		if self.detailData and self.detailData.id == info.rewardSetId then
+			self:refreshSuitReward()
+		end
+
 		return
 	end
 
@@ -381,6 +427,8 @@ function HomeBookFurnitureDetailCtrl:onHomeBookItemCountChanged(info)
 	self.detailData.isCollected = updatedData.isCollected
 	self.detailData.progressText = updatedData.progressText
 	self.detailData.tag = updatedData.tag
+
+	self:refreshSuitReward()
 end
 
 function HomeBookFurnitureDetailCtrl:close()

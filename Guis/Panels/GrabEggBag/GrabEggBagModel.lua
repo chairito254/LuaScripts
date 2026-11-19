@@ -381,9 +381,9 @@ function GrabEggBagModel:getNormalItemDataList(bagCapacity, list)
 
 	for i = bagCapacity + 1, fillTo do
 		ret[#ret + 1] = {
-			isMyBag = true,
 			tIndex = 3,
-			empty = true
+			empty = true,
+			isMyBag = true
 		}
 	end
 
@@ -1040,6 +1040,10 @@ function GrabEggBagModel:checkSafeBoxOverweight(dragData, targetData)
 end
 
 function GrabEggBagModel:checkDragRule(dragData, targetData, index, showTips)
+	if not dragData or not dragData.itemId then
+		return false
+	end
+
 	if not index then
 		return
 	end
@@ -1253,8 +1257,8 @@ end
 function GrabEggBagModel:getChipSlotData(equipData, slotIdx)
 	if not equipData or not equipData.packSlot then
 		return {
-			isMyBag = true,
 			empty = true,
+			isMyBag = true,
 			chipSlotIdx = slotIdx
 		}
 	end
@@ -1263,8 +1267,8 @@ function GrabEggBagModel:getChipSlotData(equipData, slotIdx)
 
 	if not packSlot:checkChipSlotValid(slotIdx) then
 		return {
-			isMyBag = true,
 			empty = true,
+			isMyBag = true,
 			chipSlotIdx = slotIdx
 		}
 	end

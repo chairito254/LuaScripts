@@ -1,6 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\PetManagementModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
+local logger = require("Core.Log.LoggerManager").getLogger("PetManagementModel")
 local UIModel = require("Guis.UIModel")
 local Lume = require("Core.Common.lume")
 local PetData = require("Data.pet_data")
@@ -179,7 +180,19 @@ function PetManagementModel:isWorldRacingSuperRecommendPet(templateId)
 
 	local prototypeId = Utils.getPetPetPrototypeId(templateId)
 
-	return self.worldRacingSuperRecommendTemplateIds[prototypeId] == true
+	if self.worldRacingSuperRecommendTemplateIds[prototypeId] == true then
+		return true
+	end
+
+	local basePrototypeId = Utils.getBasePetPrototypeId(prototypeId)
+
+	if not basePrototypeId or basePrototypeId == 0 then
+		logger:error("pet_prototype_data[%s].baseFormPet is missing or 0, templateId=%s", tostring(prototypeId), tostring(templateId))
+
+		return false
+	end
+
+	return self.worldRacingSuperRecommendTemplateIds[basePrototypeId] == true
 end
 
 function PetManagementModel:isWorldRacingRecommendTagPet(templateId)
@@ -234,7 +247,15 @@ function PetManagementModel:getWorldRacingExploreAbilityScore(templateId)
 end
 
 function PetManagementModel:isWorldRacingRecommendedPet(pet)
-	return self:isWorldRacingSuperRecommendPet(pet.templateId) or self:isWorldRacingRecommendTagPet(pet.templateId)
+	if self:isWorldRacingSuperRecommendPet(pet.templateId) then
+		return true
+	end
+
+	if self:getVisibleExploreAbilityType(pet.templateId) == PetManagementDataHelper.RACING_SPEED_BURST_ABILITY_TYPE and pet.stage ~= PetManagementDataHelper.RACING_SPEED_BURST_FINAL_STAGE then
+		return false
+	end
+
+	return self:isWorldRacingRecommendTagPet(pet.templateId)
 end
 
 function PetManagementModel:updateWorldRacingPetList(petIds, isBattle)
@@ -253,6 +274,8 @@ function PetManagementModel:updateWorldRacingPetList(petIds, isBattle)
 	self.worldRacingTeamChanged = true
 
 	facade:sendMsgToUI(MessageName.PET_MANAGEMENT_WORLD_RACING_TEAM_CHANGED, self.worldRacingTrackId)
+
+	return true
 end
 
 function PetManagementModel:checkWorldRacingPet(petId, exploreIndex)
@@ -322,7 +345,7 @@ function PetManagementModel:modifyWorldRacingPrepareFormation(oldUuid, newUuid, 
 
 	petIds[targetIndex] = newPetId
 
-	self:updateWorldRacingPetList(petIds, true)
+	return self:updateWorldRacingPetList(petIds, true) == true
 end
 
 function PetManagementModel:modifyWorldRacingExploreFormation(index, newId)
@@ -411,24 +434,24 @@ function PetManagementModel:getSupportGroupInfoById(groupId)
 
 	if not next(petIds) then
 		ret[#ret + 1] = {
-			tIndex = 1,
-			empty = true
+			empty = true,
+			tIndex = 1
 		}
 		ret[#ret + 1] = {
 			tIndex = 0,
 			title = pg.getGameString("SUPPORT_TEAM_TITLE_2")
 		}
 		ret[#ret + 1] = {
-			tIndex = 2,
-			empty = true
+			empty = true,
+			tIndex = 2
 		}
 		ret[#ret + 1] = {
-			tIndex = 2,
-			empty = true
+			empty = true,
+			tIndex = 2
 		}
 		ret[#ret + 1] = {
-			tIndex = 2,
-			empty = true
+			empty = true,
+			tIndex = 2
 		}
 
 		return ret
@@ -692,8 +715,8 @@ function PetManagementModel:getHomePetInfo()
 
 	for i = #ret + 1, self.FULL_PAGE_SLOT_COUNT do
 		ret[i] = {
-			isEmpty = true,
-			tIndex = 1
+			tIndex = 1,
+			isEmpty = true
 		}
 	end
 
@@ -877,8 +900,8 @@ function PetManagementModel:getFilteredPetsInfo()
 	if #ret < self.FULL_PAGE_SLOT_COUNT then
 		for i = #ret, self.FULL_PAGE_SLOT_COUNT - 1 do
 			ret[#ret + 1] = {
-				isEmpty = true,
-				tIndex = 1
+				tIndex = 1,
+				isEmpty = true
 			}
 		end
 	else
@@ -889,8 +912,8 @@ function PetManagementModel:getFilteredPetsInfo()
 
 			for i = 1, (a + 1) * self.FULL_ROW_SLOT_COUNT - #ret do
 				ret[#ret + 1] = {
-					isEmpty = true,
-					tIndex = 1
+					tIndex = 1,
+					isEmpty = true
 				}
 			end
 		end
@@ -931,8 +954,8 @@ function PetManagementModel:getFilteredHomePetInfo()
 
 	for i = #ret + 1, self.FULL_PAGE_SLOT_COUNT do
 		ret[i] = {
-			isEmpty = true,
-			tIndex = 1
+			tIndex = 1,
+			isEmpty = true
 		}
 	end
 
@@ -1586,42 +1609,42 @@ end
 function PetManagementModel:getFilter()
 	if self.filter == nil then
 		self.filter = {
+			isFavoriteType9 = false,
+			isFavoriteType8 = false,
+			isFavoriteType7 = false,
+			isFavoriteType6 = false,
+			isFavoriteType5 = false,
+			isFavoriteType4 = false,
+			isFavoriteType3 = false,
+			isFavoriteType2 = false,
+			isFavoriteType1 = false,
+			isFavoriteType0 = false,
+			isRating4 = false,
+			isRating3 = false,
+			isRating2 = false,
+			isRating1 = false,
+			isRareFeature = false,
+			isInHomeland = false,
+			isInExplore = false,
+			isNotInBattle = false,
+			isInBattle = false,
+			isNone = false,
+			isSwim = false,
+			isGlide = false,
+			isClimb = false,
+			isEnergy = false,
+			isBreak = false,
+			isHeal = false,
+			isSup = false,
+			isDPS = false,
 			isDark = false,
 			isRainbow = false,
 			isBoss = false,
 			isShiny = false,
 			isNormal = false,
 			keyword = "",
-			isRating4 = false,
-			isRating3 = false,
-			isRating2 = false,
-			isRating1 = false,
-			isClimb = false,
-			isFavoriteType5 = false,
-			isFavoriteType4 = false,
-			isFavoriteType3 = false,
-			isFavoriteType2 = false,
-			isFavoriteType1 = false,
-			isInExplore = false,
-			isInHomeland = false,
-			isRareFeature = false,
 			isNotRareFeature = false,
 			isFavoriteType10 = false,
-			isFavoriteType9 = false,
-			isFavoriteType8 = false,
-			isFavoriteType7 = false,
-			isFavoriteType6 = false,
-			isNotInBattle = false,
-			isInBattle = false,
-			isNone = false,
-			isSwim = false,
-			isGlide = false,
-			isFavoriteType0 = false,
-			isEnergy = false,
-			isBreak = false,
-			isHeal = false,
-			isSup = false,
-			isDPS = false,
 			elements = {}
 		}
 	end
@@ -1680,11 +1703,11 @@ function PetManagementModel:applyIntelligentFilter(filterId)
 
 	local filter = Utils.deepCopyTable(PetManagementDataHelper.filter) or {}
 	local rarityMap = {
+		shiny = "isShiny",
 		boss = "isBoss",
 		dark = "isDark",
 		rainbow = "isRainbow",
-		normal = "isNormal",
-		shiny = "isShiny"
+		normal = "isNormal"
 	}
 
 	if cfg.rarity then
@@ -1713,10 +1736,10 @@ function PetManagementModel:applyIntelligentFilter(filterId)
 
 	local funcMap = {
 		Energy = "isEnergy",
-		Break = "isBreak",
+		DPS = "isDPS",
 		Heal = "isHeal",
 		Sup = "isSup",
-		DPS = "isDPS"
+		Break = "isBreak"
 	}
 
 	if cfg.functionId then
@@ -2318,13 +2341,11 @@ end
 
 function PetManagementModel:modifyPrepareFormation(oldUuid, newUuid, slotIndex)
 	if self.worldRacingTrackId then
-		self:modifyWorldRacingPrepareFormation(oldUuid, newUuid, slotIndex)
-
-		return
+		return self:modifyWorldRacingPrepareFormation(oldUuid, newUuid, slotIndex) == true
 	end
 
 	if oldUuid == newUuid then
-		return
+		return false
 	end
 
 	local player = pg.me
@@ -2332,7 +2353,7 @@ function PetManagementModel:modifyPrepareFormation(oldUuid, newUuid, slotIndex)
 	if player:isInCombat() then
 		pg.global.showBubbleMessageRaw(pg.getGameString("IN_COMBAT_SWITCH_PET_TIP"))
 
-		return
+		return false
 	end
 
 	local selectId = self:getSelectGroupId()
@@ -2369,17 +2390,19 @@ function PetManagementModel:modifyPrepareFormation(oldUuid, newUuid, slotIndex)
 		local petInfo = player:getPetInfo(newUuid)
 
 		if not petInfo then
-			return
+			return false
 		end
 
 		if player:isPetPutInHomeland(petInfo) then
 			pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_PET_IN_HOMELAND)
 
-			return
+			return false
 		end
 	end
 
 	pg.me:serverMsg("RPC_CS_ModifyPrepareFormation", selectId, petIds, true)
+
+	return true
 end
 
 function PetManagementModel:modifyExplorePrepareFormation(index, newId)
@@ -2463,6 +2486,35 @@ function PetManagementModel:checkInCurrentFight(petId)
 end
 
 function PetManagementModel:switchPreparePet(petId1, petId2)
+	local player = pg.me
+
+	if not self.worldRacingTrackId then
+		if player:isInCombat() then
+			pg.global.showBubbleMessageRaw(pg.getGameString("IN_COMBAT_SWITCH_PET_TIP"))
+
+			return false
+		end
+
+		local checkIds = {
+			petId1,
+			petId2
+		}
+
+		for i = 1, 2 do
+			local petInfo = player:getPetInfo(checkIds[i])
+
+			if not petInfo then
+				return false
+			end
+
+			if player:isPetPutInHomeland(petInfo) then
+				pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_PET_IN_HOMELAND)
+
+				return false
+			end
+		end
+	end
+
 	local selectId = self:getSelectGroupId()
 	local petIds = self:getPetGroupPetsInModel(selectId)
 
@@ -2477,10 +2529,12 @@ function PetManagementModel:switchPreparePet(petId1, petId2)
 	end
 
 	if self.worldRacingTrackId then
-		self:updateWorldRacingPetList(petIds, true)
-	else
-		pg.me:serverMsg("RPC_CS_ModifyPrepareFormation", selectId, petIds, true)
+		return self:updateWorldRacingPetList(petIds, true) == true
 	end
+
+	pg.me:serverMsg("RPC_CS_ModifyPrepareFormation", selectId, petIds, true)
+
+	return true
 end
 
 function PetManagementModel:switchExplorePreparePet(index1, index2)
@@ -2881,15 +2935,20 @@ function PetManagementModel:redDot_RecordPetEvoNewState(petTemplateId, branchId)
 	pg.me:setRedDotRecord(Const.CLIENT_KEY.PET_EVOLVE_RED_DOT, self:redDot_JointPetEvoNewKey(petTemplateId, branchId), false)
 end
 
-function PetManagementModel:containsAllElements(petInfos, tableB)
+function PetManagementModel:containsAllElements(petInfos, tableB, countBoxLock)
 	local elementSet = {}
 
 	for _, data in pairs(petInfos) do
 		if data.id then
 			local lockStatus = self:getLockStatus(data)
 			local isValidFavorite = lockStatus.favoriteType > 0
+			local boxLockBlocksSelect = false
 
-			if not isValidFavorite and not lockStatus.inBattle and not lockStatus.inExplore and not lockStatus.isSpecial and not lockStatus.isInHomeland and not lockStatus.isActivityDipatching and not lockStatus.inRogue and not lockStatus.isSealed and not lockStatus.isBoxLocked then
+			if countBoxLock ~= false and lockStatus.isBoxLocked then
+				boxLockBlocksSelect = true
+			end
+
+			if not isValidFavorite and not lockStatus.inBattle and not lockStatus.inExplore and not lockStatus.isSpecial and not lockStatus.isInHomeland and not lockStatus.isActivityDipatching and not lockStatus.inRogue and not lockStatus.isSealed and not boxLockBlocksSelect then
 				elementSet[data.id] = true
 			end
 		end
@@ -2950,7 +3009,9 @@ function PetManagementModel:resetOnDestroy(boxIdRecord)
 end
 
 function PetManagementModel:getTopRightTabUListData(isHideOtherTab)
-	if self.m_topRightTabList and self.m_topRightTabWarehouseEnabled == CommonSwitch.PET_WAREHOUSE and self.m_topRightTabHideOther == isHideOtherTab then
+	local warehouseEnabled = CommonSwitch.PET_WAREHOUSE and self.worldRacingTrackId == nil
+
+	if self.m_topRightTabList and self.m_topRightTabWarehouseEnabled == warehouseEnabled and self.m_topRightTabHideOther == isHideOtherTab then
 		return self.m_topRightTabList
 	end
 
@@ -2979,7 +3040,7 @@ function PetManagementModel:getTopRightTabUListData(isHideOtherTab)
 			tab = EPages.WAREHOUSE,
 			tabName = ENames[EPages.WAREHOUSE],
 			condition = function(mIsHideOtherTab)
-				if CommonSwitch.PET_WAREHOUSE then
+				if warehouseEnabled then
 					return not mIsHideOtherTab
 				end
 
@@ -3019,7 +3080,7 @@ function PetManagementModel:getTopRightTabUListData(isHideOtherTab)
 	end
 
 	self.m_topRightTabList = tabList
-	self.m_topRightTabWarehouseEnabled = CommonSwitch.PET_WAREHOUSE
+	self.m_topRightTabWarehouseEnabled = warehouseEnabled
 	self.m_topRightTabHideOther = isHideOtherTab
 
 	return tabList

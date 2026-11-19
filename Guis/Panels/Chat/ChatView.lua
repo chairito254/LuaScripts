@@ -101,6 +101,8 @@ function ChatView:findObjects()
 	self.channelPanelUContainer = objectReference:GetRefValue("channelPanelUContainer")
 	self.mailUContainer = objectReference:GetRefValue("mailUContainer")
 	self.friendUContainer = objectReference:GetRefValue("friendUContainer")
+	self.noDisturbingUWidget = objectReference:GetRefValue("noDisturbingUWidget")
+	self.layoutIconUWidget = objectReference:GetRefValue("layoutIconUWidget")
 end
 
 function ChatView:registerObjects()
@@ -109,6 +111,8 @@ end
 
 function ChatView:initView()
 	ClientTextUtils.setText(self.chatInputHolderUSDFText, pg.getGameString("CHAT_TIP_INPUT"))
+	self.noDisturbingUWidget:SetActive(false)
+	self.layoutIconUWidget:SetActive(false)
 end
 
 return ChatView

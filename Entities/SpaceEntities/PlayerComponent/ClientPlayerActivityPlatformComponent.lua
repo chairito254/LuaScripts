@@ -20,6 +20,10 @@ local Utils = require("Common.Utils.Utils")
 local PetPrototypeData = require("Data.pet_prototype_data")
 local ClientConst = require("Const.ClientConst")
 local UIConst = require("Const.UIConst")
+local PetShinyFunctionStyleData = require("Data.pet_shiny_function_style_data")
+local GameEventData = require("Data.game_event_data")
+local PetShinyStyleData = require("Data.pet_shiny_style_data")
+local RedDotConst = require("Const.RedDotConst")
 local ClientPlayerActivityPlatformComponent = class.Component("ClientPlayerActivityPlatformComponent")
 
 function ClientPlayerActivityPlatformComponent:ctor()
@@ -775,6 +779,143 @@ function ClientPlayerActivityPlatformComponent:RPC_SC_ReportWeGameLog(action, de
 	end
 
 	pg.global.sdkManager:trackWeGame(action, "success", json.encode(details))
+end
+
+function ClientPlayerActivityPlatformComponent:getRainbowPhotoProgress(eventId, phase)
+	local activity = ActivityUtils.getActivityData(self, ActivityConst.EventType.RainbowPhoto)
+	local base = activity and activity.activityBase
+
+	if not base or base.activityId ~= eventId or base.activityPhase ~= phase then
+		return
+	end
+
+	local snapshot = {
+		eventId = eventId,
+		phase = phase,
+		normalRecords = {}
+	}
+	local seen = {}
+
+	for _, shinyStyle in ipairs(activity.photoPetShinys) do
+		local config = PetShinyStyleData[shinyStyle]
+
+		if shinyStyle ~= 0 and PetShinyFunctionStyleData[shinyStyle] and config and not seen[shinyStyle] then
+			seen[shinyStyle] = true
+
+			local record = {
+				shinyStyle = shinyStyle
+			}
+
+			if config.isRare == 1 then
+				snapshot.hiddenRecord = snapshot.hiddenRecord or record
+			else
+				snapshot.normalRecords[#snapshot.normalRecords + 1] = record
+			end
+		end
+	end
+
+	return snapshot
+end
+
+function ClientPlayerActivityPlatformComponent:isRainbowPhotoFinished(eventId)
+	local taskGroups = ActivityUtils.getForeverTaskGroupIds(eventId)
+
+	if not taskGroups or #taskGroups == 0 then
+		return false
+	end
+
+	for _, taskGroupId in ipairs(taskGroups) do
+		if not ActivityUtils.checkActTaskGruopCompleteed(self, eventId, taskGroupId) then
+			return false
+		end
+	end
+
+	return true
+end
+
+function ClientPlayerActivityPlatformComponent:canReportRainbowPhotoStyle(eventId, shinyStyle)
+	local config = shinyStyle and PetShinyStyleData[shinyStyle]
+
+	if not config or shinyStyle == 0 or not PetShinyFunctionStyleData[shinyStyle] then
+		return false
+	end
+
+	local activity = ActivityUtils.getActivityData(self, ActivityConst.EventType.RainbowPhoto)
+	local base = activity and activity.activityBase
+
+	if not base or base.activityId ~= eventId or base.activityPhase ~= GameEventData[eventId].phase then
+		return false
+	end
+
+	for _, recordedStyle in ipairs(activity.photoPetShinys) do
+		if recordedStyle == shinyStyle then
+			return false
+		end
+	end
+
+	local taskSubType = config.isRare == 1 and ActivityConst.ActivityTaskSubType.RainbowPhoto_BlackWhite or ActivityConst.ActivityTaskSubType.RainbowPhoto_Normal
+	local task = base:findTaskByTaskSubType(taskSubType)
+
+	return task ~= nil and task.state == ActivityConst.TaskState.UnFinished
+end
+
+function ClientPlayerActivityPlatformComponent:reportRainbowPhoto(eventId, templateId, shinyStyle)
+	local currentEventId, petId = ClientActivityUtils.getRainbowPhotoTargetConfig()
+
+	if not currentEventId or eventId ~= currentEventId or templateId ~= petId then
+		if pg.logInfo() then
+			logger:info("[RainbowPhoto] skipReport reason=targetChanged eventId=%s templateId=%s shinyStyle=%s currentEvent=%s currentPet=%s", tostring(eventId), tostring(templateId), tostring(shinyStyle), tostring(currentEventId), tostring(petId))
+		end
+
+		return false
+	end
+
+	if not self:canReportRainbowPhotoStyle(eventId, shinyStyle) then
+		if pg.logInfo() then
+			logger:info("[RainbowPhoto] skipReport reason=styleIneligible eventId=%s templateId=%s shinyStyle=%s", tostring(eventId), tostring(templateId), tostring(shinyStyle))
+		end
+
+		return false
+	end
+
+	local sent = self:serverActivityMsg(eventId, "RPC_CS_rainbowTakePhoto", templateId, shinyStyle, CallbackHandler(self, "onRainbowPhotoCallback"))
+
+	if pg.logInfo() then
+		logger:info("[RainbowPhoto] report eventId=%s templateId=%s shinyStyle=%s sent=%s", tostring(eventId), tostring(templateId), tostring(shinyStyle), tostring(sent))
+	end
+
+	return sent
+end
+
+function ClientPlayerActivityPlatformComponent:onRainbowPhotoCallback(code)
+	if pg.logInfo() then
+		logger:info("[RainbowPhoto] reportCallback code=%s", tostring(code))
+	end
+
+	if code ~= 0 then
+		pg.global.showBubbleMessageById(code)
+	end
+end
+
+function ClientPlayerActivityPlatformComponent:on_activityRainbowPhoto_changed(oldV, newV)
+	facade:sendMsgToUI(MessageName.RAINBOW_PHOTO_CHANGED)
+
+	local activity = ActivityUtils.getActivityData(self, ActivityConst.EventType.RainbowPhoto)
+	local eventId = activity and activity.activityBase.activityId
+
+	if eventId and eventId > 0 then
+		pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, eventId))
+
+		if pg.logInfo() then
+			local base = activity.activityBase
+			local normalTask = base:findTaskByTaskSubType(ActivityConst.ActivityTaskSubType.RainbowPhoto_Normal)
+			local hiddenTask = base:findTaskByTaskSubType(ActivityConst.ActivityTaskSubType.RainbowPhoto_BlackWhite)
+
+			logger:info("[RainbowPhoto] sync eventId=%s phase=%s photoCount=%s normalState=%s hiddenState=%s finished=%s redDotStyle=%s", tostring(eventId), tostring(base.activityPhase), tostring(#activity.photoPetShinys), tostring(normalTask and normalTask.state), tostring(hiddenTask and hiddenTask.state), tostring(self:isRainbowPhotoFinished(eventId)), tostring(ClientActivityUtils._getRainbowPhotoRedDotStyle(eventId)))
+		end
+	end
+
+	facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)
 end
 
 return ClientPlayerActivityPlatformComponent

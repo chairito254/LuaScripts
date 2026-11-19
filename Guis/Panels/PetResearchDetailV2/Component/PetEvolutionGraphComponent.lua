@@ -8,6 +8,7 @@ local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local PetData = require("Data.pet_data")
+local PetConfigData = require("Data.pet_config_data")
 local NoticeDef = require("Common.NoticeDef")
 local PetResearchUtilsCommon = require("Common.Utils.PetResearchUtils")
 local PetBasePrototypeToPrototypeMap = require("Data.pet_base_prototype_to_prototype_map")
@@ -142,18 +143,22 @@ function PetEvolutionGraphComponent:renderEvolveDetail(component, templateId, su
 	local objectReference = component:GetComponent("ObjectReference")
 	local textUBaseText = objectReference:GetRefValue("textUBaseText")
 	local titleUSDFText = objectReference:GetRefValue("titleUSDFText")
-	local conditionList = objectReference:GetRefValue("listUList")
 	local qualityUComponent = objectReference:GetRefValue("qualityUComponent")
 	local consumeUWidget = objectReference:GetRefValue("consumeUWidget")
 	local itemList = objectReference:GetRefValue("itemList")
 	local listCharUList = objectReference:GetRefValue("listCharUList")
-	local unlockTitleUWidget = objectReference:GetRefValue("unlockTitleUWidget")
-	local unlockListUList = objectReference:GetRefValue("unlockListUList")
 	local manualPetSkillUButton = objectReference:GetRefValue("manualPetSkillUButton")
 	local elementListUList = objectReference:GetRefValue("elementListUList")
 	local formWidget = objectReference:GetRefValue("formWidget")
 	local formName = objectReference:GetRefValue("formName")
 	local btnEvolveUButton = objectReference:GetRefValue("btnEvolveUButton")
+	local iconUImage = objectReference:GetRefValue("iconUImage")
+	local textUSDFText = objectReference:GetRefValue("textUSDFText")
+	local scrollListUScrollRect = objectReference:GetRefValue("scrollListUScrollRect")
+	local contentObjectReference = scrollListUScrollRect.content.transform:GetComponent("ObjectReference")
+	local conditionList = contentObjectReference:GetRefValue("listUList")
+	local unlockTitleUWidget = contentObjectReference:GetRefValue("unlockTitleUWidget")
+	local unlockListUList = contentObjectReference:GetRefValue("unlockListUList")
 
 	btnEvolveUButton:SetActive(false)
 
@@ -217,6 +222,12 @@ function PetEvolutionGraphComponent:renderEvolveDetail(component, templateId, su
 	end
 
 	local targetPetData = PetData[targetId] or {}
+	local petType = targetPetData.functionId
+
+	iconUImage.url = PetConfigData.petFunctionIcon[petType]
+
+	ClientTextUtils.setText(textUSDFText, pg.getLocalizationText(PetConfigData[string.format("petFunctionText%s", petType)]))
+
 	local _, elementListData = LuaUIUtils.getElementInfo(targetPetData.elementType, targetPetData.mainElementType)
 
 	for _, elementData in ipairs(elementListData) do
@@ -261,6 +272,7 @@ function PetEvolutionGraphComponent:renderEvolveDetail(component, templateId, su
 
 	PetResearchUtils.setEvolveQuality(qualityUComponent, subStageEvolveData.targetPetId)
 	ClientTextUtils.setText(textUBaseText, pg.getLocalizationText(subStageEvolveData.simpleDesc))
+	scrollListUScrollRect:GoToPos(Vector2.zero, true)
 end
 
 function PetEvolutionGraphComponent:renderEvolveConditionList(button, idx, data)

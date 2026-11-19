@@ -30,6 +30,7 @@ local SafeCallback = require("Core.Framework.SafeCallback")
 local EntityLookAtUtils = require("GameApp.Communication.EntityLookAtUtils")
 local DialogueCamera = require("GameApp.Communication.DialogueCamera")
 local DialogueUIBridge = require("GameApp.Communication.DialogueUIBridge")
+local DialogueReviewLog = require("GameApp.Communication.DialogueReviewLog")
 local Time = require("Core.Common.Time")
 local Quaternion = Quaternion
 local Vector3 = Vector3
@@ -119,7 +120,7 @@ function DialogueCtrl:onCreate(info)
 			self.cmd:pause()
 		end
 
-		pg.game.communication:openDialogReview(function()
+		DialogueReviewLog.openDialogReview(function()
 			self:show()
 
 			if self.cmd then

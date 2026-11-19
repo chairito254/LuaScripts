@@ -16,10 +16,12 @@ local logger = LoggerManager.getLogger("SceneAdapter")
 local AudioConst = require("Const.AudioConst")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local SysConfigData = require("Data.sys_config_data")
 local CoreConst = require("Core.Common.Const")
 local TeleportData = require("Data.teleport_data")
+local SceneUIPreloadConst = require("Const.SceneUIPreloadConst")
 local SceneAdapter = Class.OldLightClass("SceneAdapter", nil, true)
 
 SceneAdapter.DEFAULT_LOADING_PANEL_ID = UIConst.UI_ID_LOADING
@@ -43,6 +45,9 @@ function SceneAdapter:ctor()
 	self.sceneRevealFrameCb = nil
 	self.deferSceneReveal = false
 	self.loadingDeferredByScreen = false
+	self.sceneUIPreloadToken = nil
+	self.sceneUIPreloadConfig = nil
+	self.sceneUIPreloadSpace = nil
 end
 
 function SceneAdapter:onSpaceCreated(space)
@@ -52,6 +57,10 @@ function SceneAdapter:onSpaceCreated(space)
 end
 
 function SceneAdapter:onSpaceDestroy(space)
+	if self.sceneUIPreloadSpace == space then
+		self:releaseSceneUIResources()
+	end
+
 	pg.game:onSpaceDestroy(space)
 
 	if space and space.forceReloadOnSwitch then
@@ -85,6 +94,12 @@ function SceneAdapter:isSameScene(newSceneId)
 end
 
 function SceneAdapter:loadScene(newSceneId, portalPos)
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("[loading] SceneAdapter:loadScene", newSceneId)
+	end
+
+	self:prepareSceneUIResources(newSceneId)
+
 	local newForce = pg.space and pg.space.forceReloadOnSwitch
 	local oldForce = self.curSpace and self.curSpace.forceReloadOnSwitch
 	local pendingForce = self.pendingForceReload
@@ -112,7 +127,7 @@ function SceneAdapter:loadScene(newSceneId, portalPos)
 		self:hideLoadingPanel()
 	end
 
-	self:destroyCurrScene()
+	self:destroyCurrScene(true)
 
 	local levelName = ClientUtils.getSceneName(newSceneId)
 
@@ -126,8 +141,66 @@ function SceneAdapter:loadScene(newSceneId, portalPos)
 	pg.game.loading:enterSingleLoading(newSceneId)
 end
 
+function SceneAdapter:prepareSceneUIResources(sceneId)
+	local sceneData = assert(SceneData[sceneId], "Unknown scene for UI preload: " .. tostring(sceneId))
+	local config = SceneUIPreloadConst.BY_SCENE_ID[sceneId] or SceneUIPreloadConst.BY_SPACE_TYPE[sceneData.type]
+
+	if config and self.sceneUIPreloadConfig == config then
+		self.sceneUIPreloadSpace = pg.space
+
+		return
+	end
+
+	self:releaseSceneUIResources()
+
+	if not config then
+		return
+	end
+
+	local paths = {}
+
+	for _, uiId in ipairs(config.uiIds or EMPTY_TABLE) do
+		local uiConfig = assert(UIConst.UI_CONFIGS[uiId], "Missing UI preload configuration: " .. tostring(uiId))
+
+		paths[#paths + 1] = assert(uiConfig.resID, "Missing UI preload resource: " .. tostring(uiId))
+
+		if uiConfig.uiSceneResId then
+			paths[#paths + 1] = uiConfig.uiSceneResId
+		end
+	end
+
+	for _, path in ipairs(config.prefabs or EMPTY_TABLE) do
+		paths[#paths + 1] = path
+	end
+
+	for index, path in ipairs(paths) do
+		assert(type(path) == "string" and path ~= "", "Invalid UI preload resource for scene " .. tostring(sceneId) .. " at index " .. tostring(index))
+	end
+
+	local token = pg.global.resMgr:BeginPrefabPreloadScope(paths, config.module)
+
+	if token ~= 0 then
+		self.sceneUIPreloadToken = token
+		self.sceneUIPreloadConfig = config
+		self.sceneUIPreloadSpace = pg.space
+	end
+end
+
+function SceneAdapter:releaseSceneUIResources()
+	local token = self.sceneUIPreloadToken
+
+	self.sceneUIPreloadToken = nil
+	self.sceneUIPreloadConfig = nil
+	self.sceneUIPreloadSpace = nil
+
+	if token then
+		pg.global.resMgr:EndPrefabPreloadScope(token)
+	end
+end
+
 function SceneAdapter:loadAddedScene(newSceneId, portalPos, force, requireEnvRefresh)
-	local needShowLoading = force and newSceneId ~= ClientConst.SCENE_LOGIN_ID
+	local isWorldRace = Utils.isWorldRacingDungeonScene(newSceneId)
+	local needShowLoading = isWorldRace or force and newSceneId ~= ClientConst.SCENE_LOGIN_ID
 
 	if needShowLoading then
 		self:showLoadingPanel(newSceneId)
@@ -166,6 +239,12 @@ function SceneAdapter:loadAddedScene(newSceneId, portalPos, force, requireEnvRef
 		end
 
 		if needShowLoading and not triggeredReload then
+			local space = self.curSpace
+
+			if isWorldRace and self.isSceneReady and space and space.sceneId == newSceneId and space.tryShowBlackScreenBeforeHideLoading and ClientUtils.shouldPlayWorldRaceTrackShowcase() and space:tryShowBlackScreenBeforeHideLoading(CallbackHandler(self, "hideLoadingPanel")) then
+				return
+			end
+
 			self:hideLoadingPanel()
 		end
 	end)
@@ -329,7 +408,11 @@ function SceneAdapter:cancelVoxelReadyCallback()
 	pg.game.voxel:setRegionLoadedCallback(nil)
 end
 
-function SceneAdapter:destroyCurrScene()
+function SceneAdapter:destroyCurrScene(keepSceneUIResources)
+	if not keepSceneUIResources then
+		self:releaseSceneUIResources()
+	end
+
 	self:cancelVoxelReadyCallback()
 	self:cancelSceneReadyGuard()
 
@@ -402,7 +485,9 @@ function SceneAdapter:prepareSceneReveal()
 
 	local sceneId = self.curScene and self.curScene.sceneId
 
-	logger:info("[@airfeng][loading] Scene reveal warmup started: sceneId=%s, frameCount=%d.", tostring(sceneId), SceneAdapter.SCENE_REVEAL_FRAME_COUNT)
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("[@airfeng][loading] Scene reveal warmup started: sceneId=%s, frameCount=%d.", tostring(sceneId), SceneAdapter.SCENE_REVEAL_FRAME_COUNT)
+	end
 
 	local frameCbId
 
@@ -417,7 +502,10 @@ function SceneAdapter:prepareSceneReveal()
 			return
 		end
 
-		logger:info("[@airfeng][loading] Scene reveal warmup finished: sceneId=%s, frameCount=%d.", tostring(sceneId), SceneAdapter.SCENE_REVEAL_FRAME_COUNT)
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("[@airfeng][loading] Scene reveal warmup finished: sceneId=%s, frameCount=%d.", tostring(sceneId), SceneAdapter.SCENE_REVEAL_FRAME_COUNT)
+		end
+
 		self:tryHideLoadingPanel()
 
 		if pg.me and pg.me.tryTriggerPendingTeleportAppear then
@@ -428,12 +516,28 @@ function SceneAdapter:prepareSceneReveal()
 end
 
 function SceneAdapter:onSceneReady()
+	if self.isSceneReady then
+		return
+	end
+
+	local space = self.curSpace
+
 	self:cancelSceneReadyGuard()
 
 	self.isSceneReady = true
 
 	local deferSceneReveal = self.deferSceneReveal == true
 
+	if space and space.tryShowBlackScreenBeforeHideLoading and space:tryShowBlackScreenBeforeHideLoading(function()
+		self:_finishSceneReady(deferSceneReveal)
+	end) then
+		return
+	end
+
+	self:_finishSceneReady(deferSceneReveal)
+end
+
+function SceneAdapter:_finishSceneReady(deferSceneReveal)
 	if pg.me and pg.me.clientFirstCreateFlag == true then
 		local GmToolUtils = require("Utils.GmToolUtils")
 
@@ -471,7 +575,9 @@ function SceneAdapter:onCheckSceneValid(sceneId, source, isSuccess)
 	local sceneReady = self:isSceneValid()
 
 	if not self:isSceneReadyGuardIgnored(sceneId) then
-		logger:info("[@airfeng][loading] OnCheckSceneValid: source=%s, sceneId=%s, isSuccess=%s, ready=%s.", tostring(source), tostring(sceneId), tostring(isSuccess), tostring(sceneReady == true))
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("[@airfeng][loading] OnCheckSceneValid: source=%s, sceneId=%s, isSuccess=%s, ready=%s.", tostring(source), tostring(sceneId), tostring(isSuccess), tostring(sceneReady == true))
+		end
 
 		if not sceneReady then
 			self:startSceneReadyGuard(sceneId, source)
@@ -496,7 +602,10 @@ function SceneAdapter:startSceneReadyGuard(sceneId, source)
 		return
 	end
 
-	logger:info("[@airfeng][loading] SceneReady blocked guard begin: source=%s, sceneId=%s.", tostring(source), tostring(self.sceneReadyGuardSceneId))
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("[@airfeng][loading] SceneReady blocked guard begin: source=%s, sceneId=%s.", tostring(source), tostring(self.sceneReadyGuardSceneId))
+	end
+
 	self:dumpSceneReadyBlockers(self.sceneReadyGuardSceneId, source or "SceneReadyGuard")
 
 	self.sceneReadyGuardTimer = TimerManager.addRepeatTimer(SceneAdapter.SCENE_READY_GUARD_INTERVAL, function()
@@ -540,7 +649,10 @@ end
 
 function SceneAdapter:cancelSceneReadyGuard(reason)
 	if self.sceneReadyGuardTimer then
-		logger:info("[@airfeng][loading] SceneReady blocked guard end: sceneId=%s, reason=%s.", tostring(self.sceneReadyGuardSceneId), tostring(reason))
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("[@airfeng][loading] SceneReady blocked guard end: sceneId=%s, reason=%s.", tostring(self.sceneReadyGuardSceneId), tostring(reason))
+		end
+
 		TimerManager.removeTimer(self.sceneReadyGuardTimer)
 
 		self.sceneReadyGuardTimer = nil
@@ -550,6 +662,10 @@ function SceneAdapter:cancelSceneReadyGuard(reason)
 end
 
 function SceneAdapter:dumpSceneReadyBlockers(sceneId, source)
+	if not LoggerManager.checkLogger(LoggerConst.WARN) then
+		return
+	end
+
 	local waitEntsCount = 0
 	local waitEntsPreview = {}
 
@@ -644,6 +760,10 @@ function SceneAdapter:resumeLoadingPanelAfterScreen()
 end
 
 function SceneAdapter:showLoadingPanel(sceneId)
+	if self.curSpace and self.curSpace.cancelLoadingBlackScreen then
+		self.curSpace:cancelLoadingBlackScreen()
+	end
+
 	self:cancelSceneRevealFrameCb()
 
 	self.deferSceneReveal = false
@@ -726,6 +846,12 @@ function SceneAdapter:hideLoadingPanel()
 		pg.global.ui:hide(panelId)
 	else
 		pg.global.ui:close(panelId)
+	end
+
+	local space = self.curSpace
+
+	if space then
+		space:onHideLoadingPanel()
 	end
 end
 

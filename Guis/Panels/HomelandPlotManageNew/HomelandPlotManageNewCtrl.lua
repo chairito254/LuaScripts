@@ -591,8 +591,8 @@ function HomelandPlotManageNewCtrl:performScaleStep(direction)
 end
 
 HomelandPlotManageNewCtrl.VIRTUAL_MOUSE_YIELD_GROUPS = {
-	ListCost = true,
-	ListPlotManage = true
+	ListPlotManage = true,
+	ListCost = true
 }
 
 function HomelandPlotManageNewCtrl:_isFocusInYieldGroup()
@@ -1056,9 +1056,10 @@ function HomelandPlotManageNewCtrl:refreshSpeedUpCandidates()
 		else
 			self.isMultipleOrnamentTable[ornamentId] = nil
 
-			selectedWidget:SetActive(false)
 			cellButton:TryChangePage("Disable", 1)
 		end
+
+		selectedWidget:SetActive(self.isMultipleOrnamentTable[ornamentId] == true)
 
 		if self.isMultipleOrnamentTable[ornamentId] then
 			self.multipleCount = self.multipleCount + 1

@@ -31,6 +31,14 @@ WorldRaceItemButtonUIComponent.messages = {
 	[MessageName.ROGUE_EXTRA_TEMP_PET_STATE_CHANGE] = {
 		"refresh",
 		true
+	},
+	[MessageName.CHARACTER_STATE_CHANGED] = {
+		"refresh",
+		true
+	},
+	[MessageName.ON_CONTROL_ENT_CHANGED] = {
+		"refresh",
+		true
 	}
 }
 
@@ -76,11 +84,34 @@ function WorldRaceItemButtonUIComponent:refresh()
 		return
 	end
 
+	local itemId = pg.me and pg.me.racingItemId or WorldRaceDungeonConst.EMPTY_ITEM_ID
+
+	if self._itemId ~= itemId then
+		self._pendingItemVxId = self._itemId ~= nil and itemId ~= WorldRaceDungeonConst.EMPTY_ITEM_ID and itemId or nil
+		self._itemId = itemId
+
+		if not IsNil(self.vxUContainer) then
+			self.vxUContainer:SetActive(false)
+		end
+	end
+
 	local visible = self:_canShow()
+
+	if visible and not self._itemButtonVisible and itemId ~= WorldRaceDungeonConst.EMPTY_ITEM_ID then
+		self._pendingItemVxId = itemId
+	end
+
+	self._itemButtonVisible = visible
 
 	self.container:SetActive(visible)
 
 	if not visible then
+		self._pendingItemVxId = nil
+
+		if not IsNil(self.vxUContainer) then
+			self.vxUContainer:SetActive(false)
+		end
+
 		return
 	end
 
@@ -116,7 +147,84 @@ function WorldRaceItemButtonUIComponent:refresh()
 
 	self.button:TryChangePage("Ready", prop and 1 or 0)
 
-	self.button.interactable = not pg.me.isUsingExtraTempPet
+	self.button.interactable = not self:_isItemForbiddenByState(prop)
+
+	self:_playItemVx()
+end
+
+function WorldRaceItemButtonUIComponent:_playItemVx()
+	local itemId = self._pendingItemVxId
+
+	if not self._alive or not itemId or not self:_canShow() or pg.me.racingItemId ~= itemId then
+		return
+	end
+
+	local prop = WorldRacingPropData[itemId]
+
+	if not prop or prop.itemType ~= 1 and prop.itemType ~= 2 then
+		self._pendingItemVxId = nil
+
+		return
+	end
+
+	local vxUContainer = self.vxUContainer
+
+	if IsNil(vxUContainer) then
+		return
+	end
+
+	vxUContainer:SetActive(true)
+
+	if not vxUContainer:CheckURLLoaded() then
+		if self._vxLoading then
+			return
+		end
+
+		self._vxLoading = true
+
+		vxUContainer:LoadDefaultUrlManually(function(item)
+			self._vxLoading = false
+
+			if not self._alive or self.vxUContainer ~= vxUContainer or IsNil(item) or vxUContainer.content ~= item then
+				return
+			end
+
+			self:_playItemVx()
+		end)
+
+		return
+	end
+
+	local root = vxUContainer.content
+
+	if IsNil(root) then
+		return
+	end
+
+	self._pendingItemVxId = nil
+
+	root:TryChangePage("type", prop.itemType - 1)
+	root:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
+end
+
+function WorldRaceItemButtonUIComponent:_isItemForbiddenByState(prop)
+	if pg.me.isUsingExtraTempPet then
+		return true
+	end
+
+	local pawn = pg.pawn
+
+	if not pawn or not prop or not prop.notAddBuffSta then
+		return false
+	end
+
+	for _, state in ipairs(prop.notAddBuffSta) do
+		if pawn:checkInState(state) then
+			return true
+		end
+	end
+
+	return false
 end
 
 function WorldRaceItemButtonUIComponent:onItemLoaded(item)
@@ -137,6 +245,7 @@ function WorldRaceItemButtonUIComponent:onItemLoaded(item)
 	self.txtNameUText = objectReference:GetRefValue("txtNameUText")
 	self.keyBinding = objectReference:GetRefValue("btnNormalKeyBindingPro")
 	self.hotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
+	self.vxUContainer = objectReference:GetRefValue("vxUContainer")
 
 	local countDown = objectReference:GetRefValue("countDown")
 	local multiCountDown = objectReference:GetRefValue("countDownMultiSkillUCountDown")
@@ -165,11 +274,13 @@ function WorldRaceItemButtonUIComponent:onClick()
 		return
 	end
 
-	if pg.me.isUsingExtraTempPet then
+	local prop = WorldRacingPropData[pg.me.racingItemId or WorldRaceDungeonConst.EMPTY_ITEM_ID]
+
+	if self:_isItemForbiddenByState(prop) then
 		return
 	end
 
-	if not WorldRacingPropData[pg.me.racingItemId or WorldRaceDungeonConst.EMPTY_ITEM_ID] then
+	if not prop then
 		return
 	end
 
@@ -185,6 +296,7 @@ function WorldRaceItemButtonUIComponent:onClick()
 		return
 	end
 
+	local spaceId = pg.me.space.id
 	local useState = self._useState
 
 	useState.requesting = true
@@ -193,13 +305,17 @@ function WorldRaceItemButtonUIComponent:onClick()
 	pg.me:serverMsg("RPC_CS_WorldRaceMultiUseFunctionItem", function(errno)
 		useState.requesting = false
 
-		if not self._alive then
+		local space = pg.me and pg.me.space
+
+		if not self._alive or not space or space.id ~= spaceId then
 			return
 		end
 
 		self:refresh()
 
-		if errno ~= NoticeDef.SUCCESS and self:_canShow() then
+		if errno == NoticeDef.SUCCESS then
+			pg.game.audio:playEvent("SFX_WorldRacing_UseItem")
+		elseif self:_canShow() then
 			local notice = SysNoticeData[errno]
 
 			if notice then
@@ -211,6 +327,7 @@ end
 
 function WorldRaceItemButtonUIComponent:onDestroy()
 	self._alive = false
+	self._pendingItemVxId = nil
 
 	if not IsNil(self.button) then
 		self.button.luaClick = nil
@@ -222,6 +339,7 @@ function WorldRaceItemButtonUIComponent:onDestroy()
 	self.txtNameUText = nil
 	self.keyBinding = nil
 	self.hotKeyContent = nil
+	self.vxUContainer = nil
 end
 
 return WorldRaceItemButtonUIComponent

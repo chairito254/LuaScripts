@@ -2,6 +2,8 @@
 
 local logger = require("Core.Log.LoggerManager").getLogger("Mobile3CUIComponent")
 local Class = require("Core.Framework.Class")
+local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
+local HudDistanceConst = require("Const.HudDistanceConst")
 local Utils = require("Common.Utils.Utils")
 local AbilityUIUtils = require("Utils.AbilityUIUtils")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
@@ -95,6 +97,9 @@ function Mobile3CUIComponent:findObjects()
 end
 
 function Mobile3CUIComponent:initView()
+	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
+		group = HudDistanceConst.GROUPS[2]
+	})
 	self.btnUButton.enabledLongPress = true
 	self.btnUButton.longPressDelay = 0.1
 
@@ -356,6 +361,10 @@ function Mobile3CUIComponent:refreshDashJumpBtnState()
 		if not normalAttackRefreshed then
 			self.normalAttackUImage.url = isGliding and AddressDataConst.EXPORE_SKILL_GLIDE_EXIT or AddressDataConst.MOBILE_NORMAL_ATTACK
 		end
+
+		if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
+			self:refreshNormalAttackBtn()
+		end
 	end
 end
 
@@ -437,6 +446,14 @@ function Mobile3CUIComponent:refreshNormalAttackBtn()
 end
 
 function Mobile3CUIComponent:getNormalAttackVisible()
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
+		local isGliding = pg.pawn and CharacterStateConst.isChildOfState(pg.pawn.characterState, CharacterStateConst.GLIDING)
+
+		if not isGliding then
+			return false
+		end
+	end
+
 	if self.normalAtkBtnStateByExplore == ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE then
 		return false
 	end

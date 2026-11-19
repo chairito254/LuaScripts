@@ -22,8 +22,8 @@ local PlatformManager = require("Utils.PlatformManager")
 local SDKManager = require("SDK.SDKManager")
 local GMEManager = require("SDK.GMEManager")
 local logger = LoggerManager.getLogger("pg")
-local AIUtils = require("Utils.AIUtils")
-local AiConst = require("Const.AiConst")
+local AIUtils = require("Common.Utils.AIUtils")
+local AiConst = require("Common.Const.AiConst")
 
 pg.global = pg.global or {}
 pg.global.proxy = pg.global.proxy or {}
@@ -1100,8 +1100,8 @@ function pg.patchRiderEmmyHelper()
 
 	if not patchState then
 		patchState = {
-			retryTimerStarted = false,
-			globalHookInstalled = false
+			globalHookInstalled = false,
+			retryTimerStarted = false
 		}
 
 		rawset(ClientUtils, "__riderEmmyPatchState", patchState)
@@ -1209,8 +1209,8 @@ function pg.patchRiderEmmyHelper()
 
 	if not patchState then
 		patchState = {
-			retryTimerStarted = false,
-			globalHookInstalled = false
+			globalHookInstalled = false,
+			retryTimerStarted = false
 		}
 
 		rawset(ClientUtils, "__riderEmmyPatchState", patchState)

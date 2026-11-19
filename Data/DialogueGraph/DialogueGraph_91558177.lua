@@ -2,19 +2,10 @@
 
 return {
 	schema = 1,
-	startNodeId = 2,
+	startNodeId = 1,
 	dialogueId = 91558177,
 	nodes = {
 		[0] = {
-			kind = 6,
-			fields = {
-				retFlag = 0
-			},
-			flowIn = {
-				End = 0
-			}
-		},
-		{
 			kind = 6,
 			fields = {
 				retFlag = 0
@@ -29,7 +20,7 @@ return {
 				Start = {
 					{
 						portId = "In",
-						nodeId = 3
+						nodeId = 2
 					}
 				}
 			}
@@ -37,23 +28,25 @@ return {
 		{
 			kind = 11,
 			fields = {
-				onSkipStartConnected = true,
 				modeInfo = {
-					hideTopLogo = true,
-					blockCameraZoom = true,
 					hideMarkShare = false,
-					hideInteractionSign = true,
+					hideInteractionSign = false,
 					showHud = true,
 					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
+					disableSpaceFollow = false,
+					applyStateConflict = false,
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
+					exitCatchMode = false,
+					resetAllActions = false,
+					blockEvent = false,
+					modeType = 1,
+					blockCameraZoom = false,
+					hideTopLogo = true,
 					toplogoComList = {
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
 						photo = true,
 						petFertility = true,
 						petExchange = true,
@@ -66,10 +59,7 @@ return {
 						bubble = true,
 						alert = true,
 						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true
+						actionState = true
 					}
 				}
 			},
@@ -77,73 +67,49 @@ return {
 				In = 0
 			},
 			flowOut = {
-				OnSkipStart = {
-					{
-						portId = "End",
-						nodeId = 0
-					}
-				},
 				Out = {
 					{
 						portId = "In",
-						nodeId = 4
+						nodeId = 3
 					}
 				}
 			}
 		},
 		{
-			kind = 2,
+			kind = 27,
 			fields = {
-				portCount = 2
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				["0"] = {
-					{
-						portId = "In",
-						nodeId = 5
-					}
-				},
-				["1"] = {
-					{
-						portId = "In",
-						nodeId = 7
-					}
-				}
-			}
-		},
-		{
-			kind = 1,
-			inputs = {
-				dialogueIdVInput = 6527131,
-				dialogsetCameraMovementAxisVInput = {
+				uid = 121,
+				param = {
+					6527001,
 					0,
-					1,
+					{
+						0,
+						0,
+						0
+					},
+					{
+						0,
+						0,
+						0
+					},
+					{
+						0,
+						0,
+						0
+					},
+					true,
+					false,
 					0
 				}
 			},
-			fields = {
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
-			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
-				["0"] = {
+				CloseOut = {
 					{
 						portId = "In",
-						nodeId = 6
+						nodeId = 4
 					}
 				}
 			}
@@ -160,316 +126,9 @@ return {
 				Out = {
 					{
 						portId = "End",
-						nodeId = 1
+						nodeId = 0
 					}
 				}
-			}
-		},
-		{
-			kind = 25,
-			fields = {
-				condition = {
-					"SCENE_ID",
-					nil,
-					nil,
-					"=",
-					3000100
-				}
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				False = {
-					{
-						portId = "In",
-						nodeId = 10
-					}
-				},
-				True = {
-					{
-						portId = "In",
-						nodeId = 8
-					}
-				}
-			}
-		},
-		{
-			kind = 3,
-			inputs = {
-				blendTimeVInput = 2,
-				cameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				},
-				positionVInput = {
-					70.868,
-					120.655,
-					686.827
-				},
-				rotationVInput = {
-					352.803,
-					116.583,
-					0
-				}
-			},
-			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = true,
-				focalDistance = 200,
-				fStop = 12.66,
-				cameraId = 91578473,
-				visualizeDOF = false,
-				squeezeFactor = 1
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				Finish = {
-					{
-						portId = "In",
-						nodeId = 9
-					}
-				}
-			}
-		},
-		{
-			kind = 3,
-			inputs = {
-				blendTimeVInput = 10,
-				cameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				},
-				positionVInput = {
-					70.85,
-					120.606,
-					686.789
-				},
-				rotationVInput = {
-					359.85,
-					116.067,
-					0
-				}
-			},
-			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1
-			},
-			flowIn = {
-				In = 0
-			}
-		},
-		{
-			kind = 25,
-			fields = {
-				condition = {
-					"SCENE_ID",
-					nil,
-					nil,
-					"=",
-					3000101
-				}
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				False = {
-					{
-						portId = "In",
-						nodeId = 11
-					}
-				},
-				True = {
-					{
-						portId = "In",
-						nodeId = 17
-					}
-				}
-			}
-		},
-		{
-			kind = 25,
-			fields = {
-				condition = {
-					"SCENE_ID",
-					nil,
-					nil,
-					"=",
-					3000102
-				}
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				False = {
-					{
-						portId = "In",
-						nodeId = 13
-					}
-				},
-				True = {
-					{
-						portId = "In",
-						nodeId = 12
-					}
-				}
-			}
-		},
-		{
-			kind = 3,
-			inputs = {
-				cameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				}
-			},
-			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1
-			},
-			flowIn = {
-				In = 0
-			}
-		},
-		{
-			kind = 25,
-			fields = {
-				condition = {
-					"SCENE_ID",
-					nil,
-					nil,
-					"=",
-					3000103
-				}
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				False = {
-					{
-						portId = "In",
-						nodeId = 15
-					}
-				},
-				True = {
-					{
-						portId = "In",
-						nodeId = 14
-					}
-				}
-			}
-		},
-		{
-			kind = 3,
-			inputs = {
-				cameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				}
-			},
-			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1
-			},
-			flowIn = {
-				In = 0
-			}
-		},
-		{
-			kind = 25,
-			fields = {
-				condition = {
-					"SCENE_ID",
-					nil,
-					nil,
-					"=",
-					3003104
-				}
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				True = {
-					{
-						portId = "In",
-						nodeId = 16
-					}
-				}
-			}
-		},
-		{
-			kind = 3,
-			inputs = {
-				cameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				}
-			},
-			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1
-			},
-			flowIn = {
-				In = 0
-			}
-		},
-		{
-			kind = 3,
-			inputs = {
-				cameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				}
-			},
-			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1
-			},
-			flowIn = {
-				In = 0
 			}
 		}
 	}

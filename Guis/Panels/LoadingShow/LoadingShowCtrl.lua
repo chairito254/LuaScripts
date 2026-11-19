@@ -308,12 +308,12 @@ function LoadingShowCtrl:onBtnNextClickHandler()
 	end
 end
 
-function LoadingShowCtrl:setNextBtn(str)
-	local textId = pg.getGameString(str)
+function LoadingShowCtrl:setNextBtn(isClose)
+	local textId = isClose and "CLICK_TO_CLOSE" or "CLICK_TO_CONTINUE"
 
 	self.view:setNextBtnTxt(textId)
-	self.view.btnNextUButton:TryChangePage("Type", str == "CLICK_TO_CLOSE" and 1 or 0)
-	self.view.backGroundCloseUButton:SetHotkeyConsoleBar(str, 1, self.view.consoleBar.transform)
+	self.view.btnNextUButton:TryChangePage("Type", isClose and 1 or 0)
+	self.view.backGroundCloseUButton:SetHotkeyConsoleBar(textId, 1, self.view.consoleBar.transform)
 end
 
 function LoadingShowCtrl:refreshConsoleBarState()
@@ -343,7 +343,7 @@ end
 function LoadingShowCtrl:refreshNextBtnState()
 	self.btnCanClose = self.isLoadFinished and self.isScanFinished
 
-	self:setNextBtn(self.btnCanClose and "CLICK_TO_CLOSE" or "CLICK_TO_CONTINUE")
+	self:setNextBtn(self.btnCanClose)
 end
 
 function LoadingShowCtrl:closeScreen(immediate)
@@ -449,6 +449,10 @@ function LoadingShowCtrl:killCloseTimer()
 end
 
 function LoadingShowCtrl:checkUIShowVirtualMouseCursor()
+	return false
+end
+
+function LoadingShowCtrl:checkUILockCursor()
 	return false
 end
 

@@ -45,6 +45,11 @@ function PetWarehouseBatchComponent:bind()
 	bindClick(self.releaseButton, function()
 		self:release()
 	end)
+
+	if NotNil(self.releaseButton) and self.releaseButton.SetGamepadLongPress then
+		self.releaseButton:SetGamepadLongPress("Raw/GamepadButtonWest", nil, 0, nil)
+	end
+
 	bindClick(self.selectButton, function()
 		self:toggleFirst()
 	end)
@@ -403,6 +408,10 @@ function PetWarehouseBatchComponent:refreshUI()
 		end
 
 		self.selectButton.isSelected = allSelected
+	end
+
+	if NotNil(self.owner.btnTidyUButton) then
+		self.owner.btnTidyUButton.interactable = enabled
 	end
 
 	if self.owner.filter then

@@ -33,8 +33,8 @@ local PERIPHERAL_POINT_MAX = AppearancePointEnum.Effect
 local MERGED_FORM_ATTACH_BONE = "_BoneRoot"
 local MERGED_FORM_PERIPHERAL_CONFIGS = {
 	{
-		variableKey = "MERGED_FORM_FOOT_DUST",
 		defaultVisible = true,
+		variableKey = "MERGED_FORM_FOOT_DUST",
 		pointId = AppearancePointEnum.FootPrint
 	},
 	{
@@ -713,6 +713,7 @@ function ClientModelUtils.refreshAvatarMakeup(entity)
 
 			if mgr and mgr.InitAvatarPart then
 				mgr:InitAvatarPart()
+				ClientModelUtils.syncAvatarHairAsset(entity, mgr)
 			end
 
 			modelView.modelInfo:ProcessCustomData()
@@ -957,8 +958,8 @@ function ClientModelUtils.parseStainMatInfo(unit)
 		for k, v in pairs(stainMap) do
 			if type(v) == "table" and v.secondUVDyeInfo == nil and v.secondUVDyeParts ~= nil then
 				v.secondUVDyeInfo = {
-					dyeEnable = true,
 					enabled = true,
+					dyeEnable = true,
 					dyePartCount = table.maxn(v.secondUVDyeParts),
 					dyeParts = v.secondUVDyeParts
 				}
@@ -1025,16 +1026,56 @@ function ClientModelUtils.parseStainMatInfo(unit)
 	return res
 end
 
-function ClientModelUtils.applyClothesStainInfo(entity, curShow)
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
-		if curShow and curShow.clothesDesigns then
-			local unit = curShow.clothesDesigns[partId]
+function ClientModelUtils.getClothesDesignUnit(curShow, partId, clothesId)
+	local designs = curShow and curShow.clothesDesigns
 
-			if unit then
-				ClientModelUtils.applyClothStainInfo(entity, partId, unit, curShow.clothesDesigns)
-			end
+	if not designs then
+		return nil
+	end
+
+	if designs[partId] then
+		return designs[partId]
+	end
+
+	if not clothesId or clothesId == 0 then
+		clothesId = curShow.customShow and curShow.customShow[partId]
+	end
+
+	local clothesData = clothesId and clothesId ~= 0 and AppearanceData[clothesId]
+	local primary = clothesData and clothesData.points and clothesData.points[1]
+
+	if primary and primary ~= partId then
+		return designs[primary]
+	end
+
+	return nil
+end
+
+function ClientModelUtils.applyClothesStainInfo(entity, curShow)
+	if not entity or not entity.eModel or IsNil(entity.eModel.modelShaderView) then
+		return
+	end
+
+	if not curShow or not curShow.clothesDesigns then
+		return
+	end
+
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		local clothesId = curShow.customShow and curShow.customShow[partId]
+		local unit = ClientModelUtils.getClothesDesignUnit(curShow, partId, clothesId)
+
+		if unit then
+			ClientModelUtils.applyClothStainInfo(entity, partId, unit, curShow.clothesDesigns)
 		end
 	end
+end
+
+function ClientModelUtils.applyCopiedPlayerClothStain(entity, sourceEntity)
+	if not entity or not sourceEntity or not sourceEntity.curShow then
+		return
+	end
+
+	ClientModelUtils.applyClothesStainInfo(entity, sourceEntity.curShow)
 end
 
 function ClientModelUtils.applyClothStainInfo(entity, part, unit, sourceClothesDesigns, outfitId)
@@ -1449,8 +1490,100 @@ function ClientModelUtils.removeModelAttach(modelInfo, resId)
 	modelInfo:RemoveAttachInfo(resId)
 end
 
-function ClientModelUtils.addPetAttachInfo(modelInfo, resId, instanceId, attachHp, localPosition, localRotation, scale)
+function ClientModelUtils.addPetAttachInfo(modelInfo, resId, instanceId, attachHp, localPosition, localRotation, scale, ent)
 	modelInfo:AddAttachInfo(resId, instanceId, attachHp, localPosition, localRotation, scale, false)
+	ClientModelUtils.scheduleResetAttachBoneProxy(ent, attachHp)
+end
+
+local attachBoneProxyGeneration = setmetatable({}, {
+	__mode = "k"
+})
+local ATTACH_BONE_PROXY_RETRY = {
+	0.05,
+	0.2,
+	0.5,
+	1,
+	2,
+	4
+}
+
+function ClientModelUtils.scheduleResetAttachBoneProxy(ent, boneName)
+	if not ent or string.isNilOrEmpty(boneName) or boneName == "_BoneRoot" then
+		return
+	end
+
+	local generations = attachBoneProxyGeneration[ent]
+
+	if not generations then
+		generations = {}
+		attachBoneProxyGeneration[ent] = generations
+	end
+
+	local generation = (generations[boneName] or 0) + 1
+
+	generations[boneName] = generation
+
+	local timerOk, TimerManager = pcall(require, "Core.Timer.TimerManager")
+
+	local function stillCurrent()
+		local current = attachBoneProxyGeneration[ent]
+
+		if not current or current[boneName] ~= generation then
+			return false
+		end
+
+		return true
+	end
+
+	local function run(step)
+		if not stillCurrent() then
+			return
+		end
+
+		if ent.destroyed then
+			return
+		end
+
+		local eModel = ent.eModel
+		local skeletonView = eModel and eModel.skeletonView
+		local skeletonRoot = skeletonView and skeletonView.skeletonRoot
+
+		if not NotNil(skeletonRoot) then
+			local delay = ATTACH_BONE_PROXY_RETRY[step]
+
+			if delay and timerOk and TimerManager and TimerManager.addTimer then
+				TimerManager.addTimer(delay, function()
+					run(step + 1)
+				end)
+			end
+
+			return
+		end
+
+		local boneRoot = skeletonRoot:Find("_BoneRoot")
+
+		if not NotNil(boneRoot) then
+			return
+		end
+
+		local proxy = boneRoot:Find(boneName)
+
+		if NotNil(proxy) then
+			proxy.localScale = Vector3.one
+
+			return
+		end
+
+		local delay = ATTACH_BONE_PROXY_RETRY[step]
+
+		if delay and timerOk and TimerManager and TimerManager.addTimer then
+			TimerManager.addTimer(delay, function()
+				run(step + 1)
+			end)
+		end
+	end
+
+	run(1)
 end
 
 function ClientModelUtils.showPetAccesses(ent)
@@ -1489,7 +1622,13 @@ function ClientModelUtils.showPetTempAccesses(ent)
 	for slot, accessoryId in pairs(ent.tempJewelryInfo.customPresets) do
 		if accessoryId and accessoryId ~= 0 then
 			local slotInfo = ent.tempJewelryInfo[slot]
-			local savedInfo = ent.useTempJewelrySnapshot and slotInfo or PetJewelryOssCache.getSavedTransform(realPetId, accessoryId, slotInfo)
+			local savedInfo
+
+			if ent.useTempJewelrySnapshot then
+				savedInfo = slotInfo
+			else
+				savedInfo = PetJewelryOssCache.getSavedTransform(realPetId, accessoryId, nil)
+			end
 
 			if savedInfo then
 				ClientModelUtils.addPetModelAttach(ent, slot, savedInfo)
@@ -1501,6 +1640,14 @@ function ClientModelUtils.showPetTempAccesses(ent)
 end
 
 function ClientModelUtils.addPetModelAttach(ent, slot, info)
+	local scaleValue = tonumber(info.scale)
+
+	if not scaleValue or scaleValue <= 0 then
+		ClientModelUtils.addPetDefaultModelAttach(ent, slot, info.configId)
+
+		return
+	end
+
 	local resId = AccessoryData[info.configId].res
 	local instanceId = string.format("%d_%d", slot, info.configId)
 	local attachHp = info.attachBone
@@ -1510,6 +1657,7 @@ function ClientModelUtils.addPetModelAttach(ent, slot, info)
 	local modelView = ent.eModel.modelModelView
 
 	modelView.modelInfo:AddAttachInfo(resId, instanceId, attachHp, localPosition, localRotation, scale, false)
+	ClientModelUtils.scheduleResetAttachBoneProxy(ent, attachHp)
 	AppearanceEffectUtils.setPetAccessory(ent, slot, info.configId, instanceId)
 end
 
@@ -1537,7 +1685,7 @@ function ClientModelUtils.addPetDefaultModelAttach(ent, slot, accessoryId)
 	t = t or pgUtils.GetAccessoryConfigFromLocal(refId, accessoryId)
 
 	if t then
-		ClientModelUtils.addPetAttachInfo(modelView.modelInfo, resId, instanceId, t.attachHp, t.localPosition, t.localRotation, Vector3.New(t.scale, t.scale, t.scale))
+		ClientModelUtils.addPetAttachInfo(modelView.modelInfo, resId, instanceId, t.attachHp, t.localPosition, t.localRotation, Vector3.New(t.scale, t.scale, t.scale), ent)
 	else
 		local halfHeight = ent.adjustHeight / 2
 		local startOffset = Vector3.New(halfHeight, ent.adjustHeight, 0)

@@ -3,6 +3,7 @@
 local UIView = require("Guis.UIView")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local SceneData = require("Data.scene_data")
+local MapAirWallHelper = require("GameApp.Map.MapAirWallHelper")
 local Utils = require("Common.Utils.Utils")
 local Class = require("Core.Framework.Class")
 local MapView = Class.LightClass("MapView", UIView)
@@ -13,6 +14,7 @@ function MapView:findObjects()
 	self.closeBtn = self.objectReference:GetRefValue("closeBtn")
 	self.mapScroll = self.objectReference:GetRefValue("mapScroll")
 	self.locationInfoUContainer = self.objectReference:GetRefValue("locationInfoUContainer")
+	self.taskPerformanceUContainer = self.objectReference:GetRefValue("taskPerformanceUComponent")
 	self.mineMark = self.objectReference:GetRefValue("mineMark")
 	self.mineMarkTrans = self.objectReference:GetRefValue("mineMarkTrans")
 	self.mineMarkDefaultParent = self.mineMark.transform.parent
@@ -180,6 +182,44 @@ function MapView:changeLocationInfoPage(name, page)
 	content:TryChangePage(name, page)
 end
 
+function MapView:isTaskPerformanceActive()
+	return self:isWidgetActive(self.taskPerformanceUContainer)
+end
+
+function MapView:setTaskPerformanceActive(enable)
+	local container = self.taskPerformanceUContainer
+
+	if IsNil(container) or IsNil(container.gameObject) then
+		return
+	end
+
+	container.gameObject:SetActiveEx(enable)
+end
+
+function MapView:getTaskPerformanceContent()
+	return self:loadContainerContent(self.taskPerformanceUContainer)
+end
+
+function MapView:getTaskPerformanceObjectReference()
+	local content = self:getTaskPerformanceContent()
+
+	if IsNil(content) then
+		return nil
+	end
+
+	return content:GetComponent("ObjectReference")
+end
+
+function MapView:changeTaskPerformancePage(name, page)
+	local content = self:getTaskPerformanceContent()
+
+	if IsNil(content) then
+		return
+	end
+
+	content:TryChangePage(name, page)
+end
+
 function MapView:getPetAreaFloatObjectReference()
 	local content = self:loadContainerContent(self.petAreaFloatUContainer)
 
@@ -321,9 +361,19 @@ function MapView:insertSceneId(sceneId)
 	self.listTransLocUWidget.renderOpacity = 1
 
 	self.vXGlobalIconUWidget.gameObject:SetActiveEx(true)
+
+	self._mapAirWallNodes = MapAirWallHelper.mount(self.mapAreaTransform, sceneId, false)
+end
+
+function MapView:clearMapAirWalls()
+	MapAirWallHelper.clear(self._mapAirWallNodes)
+
+	self._mapAirWallNodes = nil
 end
 
 function MapView:unloadMapGO()
+	self:clearMapAirWalls()
+
 	if NotNil(self.mapGo) then
 		pg.global.ui.uiMgr:UnloadAsset(self.mapResId)
 

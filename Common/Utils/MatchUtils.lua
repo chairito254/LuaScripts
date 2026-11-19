@@ -9,7 +9,84 @@ local LanguageAssociateData = require("Data.language_associate_data")
 local PlatformUtils = require("Common.Utils.PlatformUtils")
 local MatchUtils = {}
 
-function MatchUtils.buildMatchHashKey(dungeonId, hardLv, playerInfo)
+function MatchUtils.getPlatformSetType(dungeonId)
+	local matchConfig = MatchUtils.getMatchConfig(dungeonId) or {}
+
+	return matchConfig.platformSetType or MatchConst.PLATFORM_SET_TYPE.NONE
+end
+
+function MatchUtils.getPlayerMatchPlatform(playerInfo)
+	local identity = PlatformUtils.resolvePlayerIdentity(playerInfo)
+	local family = PlatformUtils.normalizeFamily(identity.platformFamily)
+
+	if not family and identity.platform then
+		family = PlatformUtils.resolveRawPlatformFamily(identity.platform)
+	end
+
+	if playerInfo and PlatformUtils.normalizeAllowCrossNetwork(playerInfo) == false then
+		return family or ""
+	end
+
+	if family == PlatformUtils.Family.Android or family == PlatformUtils.Family.Ios then
+		return MatchConst.MATCH_PLATFORM.MOBILE
+	end
+
+	return MatchConst.MATCH_PLATFORM.NON_MOBILE
+end
+
+function MatchUtils.getTeamMatchPlatform(membersInfo, leaderUid)
+	local leaderInfo = membersInfo and leaderUid and membersInfo[leaderUid]
+	local leaderPlatform = MatchUtils.getPlayerMatchPlatform(leaderInfo)
+
+	if leaderInfo and PlatformUtils.normalizeAllowCrossNetwork(leaderInfo) == false and leaderPlatform and leaderPlatform ~= "" then
+		return leaderPlatform
+	end
+
+	local selectedHostUid, selectedHostPlatform
+
+	for uid, playerInfo in pairs(membersInfo or {}) do
+		local matchPlatform = MatchUtils.getPlayerMatchPlatform(playerInfo)
+
+		if playerInfo and PlatformUtils.normalizeAllowCrossNetwork(playerInfo) == false and matchPlatform and matchPlatform ~= "" then
+			local currentUid = tostring(uid)
+
+			if not selectedHostUid or currentUid < selectedHostUid then
+				selectedHostUid = currentUid
+				selectedHostPlatform = matchPlatform
+			end
+		end
+	end
+
+	if selectedHostPlatform then
+		return selectedHostPlatform
+	end
+
+	for _, playerInfo in pairs(membersInfo or {}) do
+		if MatchUtils.getPlayerMatchPlatform(playerInfo) == MatchConst.MATCH_PLATFORM.NON_MOBILE then
+			return MatchConst.MATCH_PLATFORM.NON_MOBILE
+		end
+	end
+
+	return MatchConst.MATCH_PLATFORM.MOBILE
+end
+
+function MatchUtils.getMatchPlatform(playerInfo, matchBuildContext)
+	if matchBuildContext and matchBuildContext.matchPlatform then
+		return matchBuildContext.matchPlatform
+	end
+
+	if playerInfo and playerInfo.matchPlatform then
+		return playerInfo.matchPlatform
+	end
+
+	return MatchUtils.getPlayerMatchPlatform(playerInfo)
+end
+
+function MatchUtils.isHostMatchPlatform(matchPlatform)
+	return matchPlatform and matchPlatform ~= "" and matchPlatform ~= MatchConst.MATCH_PLATFORM.MOBILE and matchPlatform ~= MatchConst.MATCH_PLATFORM.NON_MOBILE
+end
+
+function MatchUtils.buildMatchHashKey(dungeonId, hardLv, playerInfo, matchBuildContext)
 	assert(dungeonId ~= nil, "dungeonId is required")
 	assert(hardLv ~= nil, "hardLv is required")
 
@@ -17,26 +94,25 @@ function MatchUtils.buildMatchHashKey(dungeonId, hardLv, playerInfo)
 		tostring(dungeonId),
 		tostring(hardLv)
 	}
+	local matchPlatform = matchBuildContext and matchBuildContext.matchPlatform
 
-	if playerInfo and PlatformUtils.normalizeAllowCrossNetwork(playerInfo) == false then
-		parts[#parts + 1] = PlatformUtils.normalizePlatformFamily(playerInfo)
+	if MatchUtils.isHostMatchPlatform(matchPlatform) then
+		parts[#parts + 1] = matchPlatform
+	elseif playerInfo and PlatformUtils.normalizeAllowCrossNetwork(playerInfo) == false then
+		parts[#parts + 1] = MatchUtils.getPlayerMatchPlatform(playerInfo)
+	elseif MatchUtils.getPlatformSetType(dungeonId) == MatchConst.PLATFORM_SET_TYPE.FORCE_ISOLATE then
+		parts[#parts + 1] = MatchUtils.getMatchPlatform(playerInfo, matchBuildContext)
 	end
 
 	return table.concat(parts, "_")
 end
 
-function MatchUtils.buildMatchHashKeyWithDungeonPlayId(dungeonPlayId, playerInfo)
+function MatchUtils.buildMatchHashKeyWithDungeonPlayId(dungeonPlayId, playerInfo, matchBuildContext)
 	assert(dungeonPlayId ~= nil, "dungeonPlayId is required")
 
-	local parts = {
-		dungeonPlayId
-	}
+	local dungeonId, hardLv = MatchUtils.parseMatchHashKey(dungeonPlayId)
 
-	if playerInfo and PlatformUtils.normalizeAllowCrossNetwork(playerInfo) == false then
-		parts[#parts + 1] = PlatformUtils.normalizePlatformFamily(playerInfo)
-	end
-
-	return table.concat(parts, "_")
+	return MatchUtils.buildMatchHashKey(dungeonId, hardLv, playerInfo, matchBuildContext)
 end
 
 function MatchUtils.parseMatchHashKey(key)

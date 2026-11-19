@@ -123,10 +123,22 @@ function RacingDungeonThunderCloud:onLevelItemValueChange(key, oldValue, value)
 	self:_tryBeginThunderCloud()
 end
 
-function RacingDungeonThunderCloud:RPC_SC_TryBeginThunderCloudResult()
+function RacingDungeonThunderCloud:RPC_SC_TryBeginThunderCloudResult(success)
 	self.logger:info("[WorldRaceThunderCloud] requestResult", self.id)
 
 	self.requestPending = false
+
+	if not success then
+		return
+	end
+
+	local space = pg.me and pg.me.space
+
+	if not space or not space:isRacingDungeon() then
+		return
+	end
+
+	pg.game.audio:playEvent("SFX_SceneObject_WorldRacingTriggerBeThunder")
 end
 
 function RacingDungeonThunderCloud:destroy()

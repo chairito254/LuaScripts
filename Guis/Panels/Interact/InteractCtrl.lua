@@ -2,6 +2,7 @@
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local UICtrl = require("Guis.UICtrl")
 local InteractUIComponent = require("Guis.Panels.Interact.Component.InteractUIComponent")
 local InteractClassicUIComponent = require("Guis.Panels.Interact.Component.InteractClassicUIComponent")
@@ -74,12 +75,15 @@ end
 function InteractCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
-	self.interactNew = InteractUIComponent.new(self)
-	self.interactClassic = InteractClassicUIComponent.new(self)
-	self.interactHomeFacilityPet = InteractHomeFacilityPetComponent.new(self)
-
-	self:refreshInteractMode()
-
+	self.interactNew = InteractUIComponent.new(self, nil, {
+		needLoadRes = true
+	})
+	self.interactClassic = InteractClassicUIComponent.new(self, nil, {
+		needLoadRes = true
+	})
+	self.interactHomeFacilityPet = InteractHomeFacilityPetComponent.new(self, nil, {
+		needLoadRes = true
+	})
 	self.breakPuppetMap = {}
 	self.curInteractInfo = {}
 	self.curSwitchCtrlInfo = {}
@@ -87,7 +91,13 @@ function InteractCtrl:onCreate(info)
 	self.quickCaptureTimer = nil
 	self.extraControllerSwitchActive = true
 	self.controllerSwitchActive = false
+	self.quickCaptureVisible = false
+	self.panelLoading = false
+	self.captureLoading = false
+	self.panelLoadVersion = 0
+	self.captureLoadVersion = 0
 
+	self:refreshInteractMode()
 	self:onInteractChange()
 
 	if self._pendingQuickCaptureInfo then
@@ -98,23 +108,141 @@ function InteractCtrl:onCreate(info)
 end
 
 function InteractCtrl:refreshInteractMode()
+	if self.interact then
+		self.interact:releaseView()
+	end
+
 	if pg.game.interaction.isClassic then
 		self.interact = self.interactClassic
 	else
 		self.interact = self.interactNew
 	end
 
-	self.interact:initView()
-	self.interactHomeFacilityPet:initView()
+	if self.view.interactionNewUWidget then
+		self.view.equipmentWidget:SetActive(false)
+		self.interact:findObjects()
+		self.interact:initView()
+	end
+
 	self:refreshCameraZoomInput()
 end
 
 function InteractCtrl:onInteractModeChange()
 	self:refreshInteractMode()
+	self:refreshPanelContent()
 end
 
 function InteractCtrl:onVisibleChange(visible)
 	self:refreshCameraZoomInput()
+
+	if not self.interact then
+		return
+	end
+
+	if visible then
+		self:refreshPanelContent()
+		self:refreshCaptureContent()
+	elseif self:checkUIOpen() then
+		self:releasePanelContent()
+		self:releaseCaptureContent()
+	end
+end
+
+function InteractCtrl:refreshPanelContent(info)
+	if not self.interact or not self:checkUIVisible() then
+		return
+	end
+
+	local interactData = self.interact:getCurrentInteractInfo()
+	local petData = self.interactHomeFacilityPet:getCurrentPetList()
+	local hasEquipment = self.interact == self.interactClassic and self.interactClassic:getEquipmentName() ~= nil
+	local needed = not self.quickCaptureVisible and (#interactData > 0 or #petData > 0 or hasEquipment or self.controllerSwitchActive and self.extraControllerSwitchActive)
+
+	if not needed then
+		self:releasePanelContent()
+
+		return
+	end
+
+	local view = self.view
+
+	if view.interactionNewUWidget then
+		self.interact:onInteractChange(info, interactData)
+		self.interactHomeFacilityPet:refreshPetList(petData)
+
+		if self.switchData then
+			view:showSwitchCtrl(self.switchData)
+		end
+
+		view.petSwitchCtrlInteractBtn:SetActiveFastest(self.controllerSwitchActive and self.extraControllerSwitchActive, true)
+		self:refreshCurInteractInfo()
+
+		return
+	end
+
+	if self.panelLoading then
+		return
+	end
+
+	self.panelLoading = true
+	self.panelLoadVersion = self.panelLoadVersion + 1
+
+	local version = self.panelLoadVersion
+
+	view.interactionUContainer:SetActive(true)
+	view.interactionUContainer:LoadDefaultUrlManually(function(content)
+		if self.view ~= view or self.panelLoadVersion ~= version then
+			return
+		end
+
+		if not content then
+			self:releasePanelContent()
+			error("UI_Pb_Interaction failed to load $UI_Node_Interaction_Panel.prefab")
+		end
+
+		self.panelLoading = false
+
+		view:bindPanelContent(content)
+
+		view.petSwitchCtrlInteractBtn.luaPress = CallbackHandler(self, "doSpecialAbility")
+
+		self.interact:findObjects()
+		self.interact:initView()
+		self.interactHomeFacilityPet:findObjects()
+		self.interactHomeFacilityPet:initView()
+		self:refreshPanelContent()
+	end)
+end
+
+function InteractCtrl:releasePanelContent()
+	if not self.panelLoading and not self.view.interactionNewUWidget and not self.view.interactionUContainer.content then
+		return
+	end
+
+	self.panelLoadVersion = self.panelLoadVersion + 1
+	self.panelLoading = false
+
+	self.interactNew:releaseView()
+	self.interactClassic:releaseView()
+	self.interactHomeFacilityPet:releaseView()
+	self.view:releasePanelContent()
+	self:refreshCurInteractInfo()
+	self.interactNew:onEmptyInteraction()
+end
+
+function InteractCtrl:releaseCaptureContent()
+	self.captureLoadVersion = self.captureLoadVersion + 1
+	self.captureLoading = false
+
+	if self.quickCaptureTimer then
+		self:killTimer(self.quickCaptureTimer)
+
+		self.quickCaptureTimer = nil
+	end
+
+	self.quickCaptureBtn = nil
+
+	self.view:releaseCaptureContent()
 end
 
 function InteractCtrl:refreshCameraZoomInput()
@@ -122,6 +250,35 @@ function InteractCtrl:refreshCameraZoomInput()
 end
 
 function InteractCtrl:onDestroy()
+	self.panelLoadVersion = (self.panelLoadVersion or 0) + 1
+	self.captureLoadVersion = (self.captureLoadVersion or 0) + 1
+
+	if self.panelLoading then
+		self.view.interactionUContainer:DestroyContent()
+
+		self.panelLoading = false
+	end
+
+	if self.captureLoading then
+		self.view.panelCaptureUContainer:DestroyContent()
+
+		self.captureLoading = false
+	end
+
+	if self.quickCaptureTimer then
+		self:killTimer(self.quickCaptureTimer)
+
+		self.quickCaptureTimer = nil
+	end
+
+	if self.view.quickProgress then
+		self.view.quickProgress:KillProcessAnim()
+	end
+
+	self.view:unbindContent()
+
+	self.quickCaptureBtn = nil
+
 	UICtrl.onDestroy(self)
 
 	self.interact = nil
@@ -129,20 +286,6 @@ function InteractCtrl:onDestroy()
 end
 
 function InteractCtrl:addListener()
-	function self.view.petSwitchCtrlInteractBtn.luaPress()
-		self:doSpecialAbility()
-	end
-
-	self.quickCaptureBtn = self.view.catchUButton
-
-	function self.quickCaptureBtn.luaClick()
-		local quickCaptureData = pg.game.interaction.quickCaptureUnit:getInteractBtnStyle()
-
-		if quickCaptureData then
-			pg.game.interaction.quickCaptureUnit:tryInteractive()
-		end
-	end
-
 	local scrollBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.view.gameObject, "interactScroll")
 
 	scrollBinding.actionPath = "Hud/InteractScroll"
@@ -185,8 +328,6 @@ function InteractCtrl:addListener()
 
 		return true
 	end
-
-	self.quickCaptureBtn:SetActiveFastest(false)
 end
 
 function InteractCtrl:doSpecialAbility()
@@ -211,13 +352,7 @@ function InteractCtrl:getWhiteList()
 end
 
 function InteractCtrl:onCatchModeChange()
-	if NotNil(self.quickCaptureBtn) then
-		local hasQuickCaptureTarget = pg.game.interaction.quickCaptureEntId ~= nil
-		local isInCatchMode = pg.me and pg.me:isInCatchMode()
-
-		self.quickCaptureBtn:SetActiveFastest(hasQuickCaptureTarget and not isInCatchMode)
-	end
-
+	self:refreshCaptureContent()
 	self:refreshUIVisible()
 end
 
@@ -263,25 +398,17 @@ end
 
 function InteractCtrl:onInteractChange(info)
 	self:refreshUIVisible()
-
-	if self.interact then
-		self.interact:onInteractChange(info)
-		self:refreshCurInteractInfo()
-	end
+	self:refreshPanelContent(info)
 
 	local currentInteractList = pg.game.interaction.currentInteractList
 
 	if #currentInteractList == 0 then
 		pg.global.ui.interactSecond:close()
 	end
-
-	if self.interactHomeFacilityPet then
-		self.interactHomeFacilityPet:refreshPetList()
-	end
 end
 
 function InteractCtrl:triggerOnMouseScroll(delta)
-	if self.interact and self.interact:onMouseScroll(delta) then
+	if self.interact and self.interact.interactList and self.interact:onMouseScroll(delta) then
 		return true
 	end
 
@@ -289,7 +416,7 @@ function InteractCtrl:triggerOnMouseScroll(delta)
 end
 
 function InteractCtrl:triggerOnGamepadSwitchUp()
-	if self.interact and self.interact:onGamepadSwitch(-1) then
+	if self.interact and self.interact.interactList and self.interact:onGamepadSwitch(-1) then
 		return true
 	end
 
@@ -297,7 +424,7 @@ function InteractCtrl:triggerOnGamepadSwitchUp()
 end
 
 function InteractCtrl:triggerOnGamepadSwitchDown()
-	if self.interact and self.interact:onGamepadSwitch(1) then
+	if self.interact and self.interact.interactList and self.interact:onGamepadSwitch(1) then
 		return true
 	end
 
@@ -307,9 +434,7 @@ end
 function InteractCtrl:setControllerSwitchActive(active)
 	self.controllerSwitchActive = active
 
-	if self.view and self.view.petSwitchCtrlInteractBtn then
-		self.view.petSwitchCtrlInteractBtn:SetActiveFastest(active and self.extraControllerSwitchActive, true)
-	end
+	self:refreshPanelContent()
 end
 
 function InteractCtrl:onControllerSwitchUpdate(info)
@@ -323,10 +448,6 @@ function InteractCtrl:onControllerSwitchUpdate(info)
 		self.model:setSwitchCtrlInfo(info)
 
 		self.switchData = self.model:getSwitchCtrlBtnStyle()
-
-		if self.view then
-			self.view:showSwitchCtrl(self.switchData)
-		end
 
 		self:setControllerSwitchActive(true)
 	else
@@ -344,9 +465,7 @@ function InteractCtrl:refreshSwitchCtrlBtnVisible()
 		self.extraControllerSwitchActive = false
 	end
 
-	if self.view and self.view.petSwitchCtrlInteractBtn then
-		self.view.petSwitchCtrlInteractBtn:SetActiveFastest(self.controllerSwitchActive and self.extraControllerSwitchActive, true)
-	end
+	self:refreshPanelContent()
 end
 
 function InteractCtrl:onSelectItemChange()
@@ -364,11 +483,11 @@ function InteractCtrl:getCurInteractInfo()
 end
 
 function InteractCtrl:checkHasMultiInteract()
-	return self.interact.interactList.itemCount > 1
+	return self.interact and self.interact.interactList ~= nil and self.interact.interactList.itemCount > 1
 end
 
 function InteractCtrl:innerGetCurInteractInfo()
-	local interactItem = self.interact:getCurInteractItem()
+	local interactItem = self:getSelectItem()
 
 	if not Utils.tableIsEmptyOrNil(interactItem) then
 		return interactItem
@@ -378,7 +497,7 @@ function InteractCtrl:innerGetCurInteractInfo()
 end
 
 function InteractCtrl:getSelectItem()
-	return self.interact:getCurInteractItem()
+	return self.interact and self.interact:getCurInteractItem()
 end
 
 function InteractCtrl:refreshCurSwitchInfo()
@@ -401,7 +520,7 @@ end
 
 function InteractCtrl:onInputDeviceChange()
 	self:refreshUIVisible()
-	self.interact:onInputDeviceChange()
+	self:refreshPanelContent()
 end
 
 function InteractCtrl:refreshInteractionData()
@@ -436,54 +555,106 @@ function InteractCtrl:onQuickCaptureChange(info)
 		return
 	end
 
-	if info.visible then
-		self.view.widget:TryChangePage("InteractionMode", "QuickCatch")
+	self.quickCaptureVisible = info.visible == true
 
-		local quickCaptureData = pg.game.interaction.quickCaptureUnit:getInteractBtnStyle()
+	self.view.widget:TryChangePage("InteractionMode", self.quickCaptureVisible and "QuickCatch" or "Normal")
+	self:refreshPanelContent()
+	self:refreshCaptureContent()
+end
+
+function InteractCtrl:refreshCaptureContent()
+	if not self.interact or not self:checkUIVisible() then
+		return
+	end
+
+	local needed = self.quickCaptureVisible and pg.game.interaction.quickCaptureEntId ~= nil and (not pg.me or not pg.me:isInCatchMode())
+
+	if not needed then
+		if self.captureLoading or self.quickCaptureBtn or self.view.panelCaptureUContainer.content then
+			self:releaseCaptureContent()
+		end
+
+		return
+	end
+
+	if self.quickCaptureBtn then
+		local quickCaptureUnit = pg.game.interaction.quickCaptureUnit
+		local quickCaptureData = quickCaptureUnit and quickCaptureUnit:getInteractBtnStyle()
+
+		if not quickCaptureData or not quickCaptureData[1] then
+			self:releaseCaptureContent()
+
+			return
+		end
 
 		self:setupQuickCatchBtn(self.quickCaptureBtn, quickCaptureData[1])
+		self.quickCaptureBtn:SetActiveFastest(true)
 
-		local isInCatchMode = pg.me and pg.me:isInCatchMode()
-
-		self.quickCaptureBtn:SetActiveFastest(not isInCatchMode)
-
-		if self.quickCaptureTimer then
-			self:killTimer(self.quickCaptureTimer)
-
-			self.quickCaptureTimer = nil
+		if not self.quickCaptureTimer then
+			self.quickCaptureTimer = self:startTimer(CallbackHandler(self, "refreshQuickCaptureData"), 0.2, true)
 		end
 
-		self.quickCaptureTimer = self:startTimer(function()
-			local btnStyle = pg.game.interaction.quickCaptureUnit:getInteractBtnStyle()
+		return
+	end
 
-			if btnStyle and btnStyle[1] then
-				local data = btnStyle[1]
-				local colorState = ClientCaptureUtils.getColorPageByRate(data.rate or 0)
+	if self.captureLoading then
+		return
+	end
 
-				colorState = colorState == 5 and 1 or colorState
+	local view = self.view
 
-				self.quickCaptureBtn:TryChangePage("SuccessRate", colorState)
-				ClientTextUtils.setText(self.view.quickTxtName, pg.getLocalizationText(data.actionName))
-				ClientTextUtils.setText(self.view.quickEmptyTxtName, pg.getLocalizationText(data.actionName))
+	self.captureLoading = true
+	self.captureLoadVersion = self.captureLoadVersion + 1
 
-				self.view.quickItemIcon.url = pg.game.interaction.quickCaptureUnit:getIcon()
+	local version = self.captureLoadVersion
 
-				self.quickCaptureBtn:TryChangePage("BallState", data.ballState or 0)
-
-				local rate = data.rate or 0
-
-				ClientTextUtils.setText(self.view.quickTxtRate, LuaUIUtils.formatCatchRate(rate) .. "%")
-			end
-		end, 0.2, true)
-	else
-		self.quickCaptureBtn:SetActiveFastest(false)
-		self.view.widget:TryChangePage("InteractionMode", "Normal")
-
-		if self.quickCaptureTimer then
-			self:killTimer(self.quickCaptureTimer)
-
-			self.quickCaptureTimer = nil
+	view.panelCaptureUContainer:SetActive(true)
+	view.panelCaptureUContainer:LoadDefaultUrlManually(function(content)
+		if self.view ~= view or self.captureLoadVersion ~= version then
+			return
 		end
+
+		self.captureLoading = false
+
+		if not content then
+			self:releaseCaptureContent()
+			error("UI_Pb_Interaction failed to load $UI_Node_Interaction_CapturePanel.prefab")
+		end
+
+		view:bindCaptureContent(content)
+
+		self.quickCaptureBtn = view.catchUButton
+		self.quickCaptureBtn.luaClick = CallbackHandler(self, "onQuickCaptureClick")
+
+		self:refreshCaptureContent()
+	end)
+end
+
+function InteractCtrl:onQuickCaptureClick()
+	local quickCaptureData = pg.game.interaction.quickCaptureUnit:getInteractBtnStyle()
+
+	if quickCaptureData then
+		pg.game.interaction.quickCaptureUnit:tryInteractive()
+	end
+end
+
+function InteractCtrl:refreshQuickCaptureData()
+	local btnStyle = pg.game.interaction.quickCaptureUnit:getInteractBtnStyle()
+
+	if btnStyle and btnStyle[1] then
+		local data = btnStyle[1]
+		local colorState = ClientCaptureUtils.getColorPageByRate(data.rate or 0)
+
+		colorState = colorState == 5 and 1 or colorState
+
+		self.quickCaptureBtn:TryChangePage("SuccessRate", colorState)
+		ClientTextUtils.setText(self.view.quickTxtName, pg.getLocalizationText(data.actionName))
+		ClientTextUtils.setText(self.view.quickEmptyTxtName, pg.getLocalizationText(data.actionName))
+
+		self.view.quickItemIcon.url = pg.game.interaction.quickCaptureUnit:getIcon()
+
+		self.quickCaptureBtn:TryChangePage("BallState", data.ballState or 0)
+		ClientTextUtils.setText(self.view.quickTxtRate, LuaUIUtils.formatCatchRate(data.rate or 0) .. "%")
 	end
 end
 
@@ -578,6 +749,10 @@ function InteractCtrl:checkUIShowVirtualMouseCursor()
 end
 
 function InteractCtrl:onTimescaleChange(timeScale)
+	if not self.view.quickProgress then
+		return
+	end
+
 	local _, curPage = self.view.widget:TryGetCurrentPage("InteractionMode")
 
 	if curPage == 1 then
@@ -610,7 +785,7 @@ function InteractCtrl:onTimescaleChange(timeScale)
 end
 
 function InteractCtrl:onFacilityAllocateChanged()
-	self.interactHomeFacilityPet:onFacilityAllocateChanged()
+	self:refreshPanelContent()
 end
 
 return InteractCtrl

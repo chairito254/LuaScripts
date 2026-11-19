@@ -102,9 +102,7 @@ function M:playDialogVoice(voice, isMyAudio, emitter)
 		end
 
 		if not shouldSkip then
-			if emitter == nil then
-				self.curDialogVoice = voice
-			end
+			self.curDialogVoice = voice
 
 			pg.game.audio:playEvent(voice, emitter, AudioConst.AkCallbackType.AK_EndOfEvent, function(eventType, extraInfo)
 				if self.curDialogVoice == voice then
@@ -126,6 +124,10 @@ function M:stopDialogVoice(fadeTime)
 
 		self.curDialogVoice = nil
 	end
+end
+
+function M:getPlayingVoice()
+	return self.curDialogVoice
 end
 
 return M

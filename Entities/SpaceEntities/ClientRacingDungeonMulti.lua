@@ -11,7 +11,22 @@ local WorldRacingPropData = require("Data.world_racing_prop_data")
 local AttributeConst = require("Common.Const.AttributeConst")
 local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
+local UIConst = require("Const.UIConst")
 local ClientRacingDungeonMulti = Class.Class("ClientRacingDungeonMulti", ClientRacingDungeonBase)
+
+function ClientRacingDungeonMulti:init(createInfo)
+	local result = ClientRacingDungeonMulti.super.init(self, createInfo)
+
+	if result and not EnableBotTest then
+		local loadProgress = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LOADING)
+
+		if loadProgress then
+			loadProgress:refreshTeamLoadingInfo()
+		end
+	end
+
+	return result
+end
 
 function ClientRacingDungeonMulti:onBeforeSceneLoad(createInfo)
 	ClientRacingDungeonMulti.super.onBeforeSceneLoad(self, createInfo)
@@ -83,7 +98,8 @@ function ClientRacingDungeonMulti:getWorldRaceMultiRanking()
 			playerId = playerId,
 			uid = displayInfo and displayInfo.uid or "",
 			name = displayInfo and displayInfo.name or "",
-			isFinished = finishedPlayers[playerId] == true
+			isFinished = finishedPlayers[playerId] == true,
+			isExited = passerByInfo and passerByInfo:isExited() or false
 		}
 	end
 
@@ -188,6 +204,11 @@ end
 
 function ClientRacingDungeonMulti:on_finishedPlayerIds_changed(oldValue, newValue)
 	self:refreshWorldRaceFinishMark()
+
+	if pg.me and pg.me.space == self then
+		pg.me:refreshWorldRaceTransformBgm()
+	end
+
 	self:_notifyWorldRaceMultiRankChanged()
 	self:_tryShowWorldRaceLocalFinishFeedback()
 	self:_refreshWorldRaceFinishCountdownTips()
@@ -202,6 +223,10 @@ function ClientRacingDungeonMulti:on_worldRacePasserByMap_entryAdded(playerId, v
 	self:_notifyWorldRaceMultiRankChanged()
 end
 
+function ClientRacingDungeonMulti:on_worldRacePasserByExitMode_changed(oldValue, newValue, playerId)
+	self:_notifyWorldRaceMultiRankChanged()
+end
+
 function ClientRacingDungeonMulti:onDisplayInfoChange(oldValue, newValue, playerId)
 	ClientRacingDungeonMulti.super.onDisplayInfoChange(self, oldValue, newValue, playerId)
 	self:_notifyWorldRaceMultiRankChanged()
@@ -213,8 +238,10 @@ function ClientRacingDungeonMulti:_notifyWorldRaceMultiRankChanged()
 	end
 end
 
-function ClientRacingDungeonMulti:_tryShowWorldRaceLocalFinishFeedback()
-	if self._worldRaceLocalFinishFeedbackShown or pg.space ~= self or self.status ~= DungeonConst.STATUS.PLAYING or not pg.me or not self:isWorldRacePlayerFinished(pg.me.id) then
+function ClientRacingDungeonMulti:_tryShowWorldRaceLocalFinishFeedback(skipIntro)
+	local canShow = self.status == DungeonConst.STATUS.PLAYING or skipIntro and (self.status == DungeonConst.STATUS.REWARD or self.status == DungeonConst.STATUS.CLOSE)
+
+	if self._worldRaceLocalFinishFeedbackShown and not skipIntro or pg.space ~= self or not canShow or not pg.me or not self:isWorldRacePlayerFinished(pg.me.id) then
 		return
 	end
 
@@ -237,7 +264,7 @@ function ClientRacingDungeonMulti:_tryShowWorldRaceLocalFinishFeedback()
 
 	self._worldRaceLocalFinishFeedbackShown = true
 
-	tips:showWorldRaceFinishMore(rank)
+	tips:showWorldRaceFinishMore(rank, skipIntro)
 end
 
 function ClientRacingDungeonMulti:onStatusClosed(params)
@@ -513,7 +540,7 @@ function ClientRacingDungeonMulti:_refreshWorldRaceFinishCountdownTips()
 
 	local endTime = tonumber(self.fbEndTime) or 0
 
-	if pg.space ~= self or self.status ~= DungeonConst.STATUS.PLAYING or endTime <= Time.secondCache then
+	if pg.space ~= self or self.status ~= DungeonConst.STATUS.PLAYING or endTime <= Time.secondCache or tips._worldRaceFinishIntroPlaying or pg.global.ui:checkUIOpen(UIConst.UI_ID_WORLD_RACE_MULTI_SETTLEMENT) then
 		self:_hideWorldRaceFinishCountdownTips()
 
 		return

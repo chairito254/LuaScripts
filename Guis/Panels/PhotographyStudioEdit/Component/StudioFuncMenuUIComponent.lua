@@ -165,7 +165,7 @@ function StudioFuncMenuUIComponent:initView()
 		if self.ctrl:isOrnamentEditing() then
 			self.ctrl:onClickRecycleOrnament()
 
-			return true
+			return false
 		end
 
 		if self.ctrl.inLuaHoldPress or self.ctrl:isInGamepadModalGroup() then
@@ -1079,7 +1079,7 @@ function StudioFuncMenuUIComponent:isApplyingHistory()
 	return self.ctrl and self.ctrl.isApplyingStudioHistory and self.ctrl:isApplyingStudioHistory() or false
 end
 
-function StudioFuncMenuUIComponent:applyPreset(preset, preserveOrnamentPreview)
+function StudioFuncMenuUIComponent:applyPreset(preset)
 	if not preset then
 		return
 	end
@@ -1088,7 +1088,7 @@ function StudioFuncMenuUIComponent:applyPreset(preset, preserveOrnamentPreview)
 	self:applyStudioLensPreset(preset)
 
 	for funcId, comp in pairs(self.funcComps) do
-		if funcId ~= self.Funcs.CameraMode and funcId ~= self.Funcs.Lens and comp.applyPreset and (funcId ~= self.Funcs.Ornament or not preserveOrnamentPreview) then
+		if funcId ~= self.Funcs.CameraMode and funcId ~= self.Funcs.Lens and comp.applyPreset then
 			comp:applyPreset(preset)
 		end
 	end
@@ -1123,12 +1123,6 @@ function StudioFuncMenuUIComponent:deselectAllDIY()
 end
 
 function StudioFuncMenuUIComponent:onBeginPhoto(root)
-	local ornamentComp = self.funcComps and self.funcComps[self.Funcs.Ornament]
-
-	if ornamentComp then
-		ornamentComp:onBeginPhoto()
-	end
-
 	local diyComp = self.funcComps and self.funcComps[self.Funcs.DIY]
 
 	if diyComp then
@@ -1147,12 +1141,6 @@ function StudioFuncMenuUIComponent:onBeginPhoto(root)
 end
 
 function StudioFuncMenuUIComponent:onEndPhoto(root)
-	local ornamentComp = self.funcComps and self.funcComps[self.Funcs.Ornament]
-
-	if ornamentComp then
-		ornamentComp:onEndPhoto()
-	end
-
 	local diyComp = self.funcComps and self.funcComps[self.Funcs.DIY]
 
 	if diyComp then

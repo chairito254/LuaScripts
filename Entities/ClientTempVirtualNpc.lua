@@ -43,6 +43,11 @@ function ClientTempVirtualNpc:init(dict)
 	self.staticId = dict.staticId
 	self.actorId = dict.actorId
 	self.copyEntity = dict.copyEntity
+
+	if self.copyEntity and self.copyEntity.curShow then
+		self.curShow = self.copyEntity.curShow
+	end
+
 	self.syncLoad = dict.syncLoad
 	self.virtualTemplateActorType = dict.virtualTemplateActorType or Const.ACTOR_TYPE_PUPPET
 	self.finishedCallback = dict.finishedCallback
@@ -128,11 +133,15 @@ function ClientTempVirtualNpc:refreshAppearance()
 	local gender = self:getGender() or 0
 	local modelView = self.eModel.modelModelView
 	local bornScale = 1
+	local bodySize = 1
 
 	if self.copyEntity then
 		bornScale = self.copyEntity.bornScale
 
 		modelView.modelInfo:CopyFrom(self.copyEntity.eModel.modelModelViewModelInfo)
+
+		bodySize = self.copyEntity.modelScaleMap and self.copyEntity.modelScaleMap[ClientConst.MODEL_SCALE_KEY.AVATAR] or 1
+
 		AppearanceEffectUtils.copyAppearanceInfo(self, self.copyEntity)
 	else
 		local extraInfo = ClientModelUtils.getModelExtraInfo(configData, label, gender or 0, true)
@@ -148,6 +157,8 @@ function ClientTempVirtualNpc:refreshAppearance()
 				if presetKey then
 					modelView.modelInfo:ParseAvatarRuntimeData(presetKey)
 					modelView.modelInfo:ParseToModelInfo()
+
+					bodySize = modelView.modelInfo:GetBodySize()
 				end
 			end
 		else
@@ -178,7 +189,19 @@ function ClientTempVirtualNpc:refreshAppearance()
 	end
 
 	ClientModelUtils.refreshModels(self, modelView)
+
+	if self.copyEntity then
+		ClientModelUtils.applyCopiedPlayerClothStain(self, self.copyEntity)
+	end
+
 	self:setModelScale(ClientConst.MODEL_SCALE_KEY.DEFAULT, bornScale)
+	self:setModelScale(ClientConst.MODEL_SCALE_KEY.AVATAR, bodySize)
+end
+
+function ClientTempVirtualNpc:onPartModelAllLoaded()
+	if self.copyEntity then
+		ClientModelUtils.applyCopiedPlayerClothStain(self, self.copyEntity)
+	end
 end
 
 function ClientTempVirtualNpc:getLabel()

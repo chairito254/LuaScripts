@@ -930,9 +930,51 @@ function PetInfo:dump(simple)
 	}
 end
 
+function PetInfo:refreshCrownState()
+	local basePropertyList = self.basePropertyList
+
+	if not basePropertyList then
+		return
+	end
+
+	local maxLevel = Utils.getTotalIndividualLevelMax()
+	local maxCount = 0
+
+	for index = 1, Const.BASE_PROPERTY_CNT do
+		local prop = basePropertyList[index]
+		local indLv = prop and prop.indLv or 0
+
+		if maxLevel <= indLv then
+			maxCount = maxCount + 1
+		end
+	end
+
+	local crownState = 0
+
+	if maxCount >= Const.BASE_PROPERTY_CNT then
+		crownState = 2
+	else
+		local silverNeed = tonumber(PetConfigData.silverCrownNeedMaxNum) or 3
+
+		if silverNeed > 0 and silverNeed <= maxCount then
+			crownState = 1
+		end
+	end
+
+	if self.crownState == crownState then
+		return
+	end
+
+	self.crownState = crownState
+end
+
 function PetInfo:_onDescendantPropertyModifiedInRuntime(customObj, declare, name, value, opType)
 	if self._warehouseSyncing == true then
 		self._warehouseSyncingVersion = self._warehouseSyncingVersion + 1
+	end
+
+	if name == "indLv" then
+		self:refreshCrownState()
 	end
 
 	if self == customObj then

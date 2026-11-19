@@ -179,6 +179,9 @@ function ClientPlayerHomeCampComponent:on_campSpaceKeyMap_changed(ov, nv, key)
 end
 
 function ClientPlayerHomeCampComponent:on_curCampStaticId_changed(ov, nv)
+	self.playerHomeCampInfo = nil
+	self.tempPlayerHomeCampInfo = nil
+
 	self:queryWorldCampInfo()
 	facade:sendMsgToUI(MessageName.HOME_CUR_CAMP_STATIC_ID_CHANGED, ov, nv)
 end
@@ -739,6 +742,16 @@ function ClientPlayerHomeCampComponent:changeCamp(campId, lineId, callback)
 	}, opCallback)
 end
 
+function ClientPlayerHomeCampComponent:isHomeSeasonCampSubmitBlocked()
+	local unlockTs = tonumber(pg.me.homeSeasonSubmitNextReceiveTs) or 0
+
+	return unlockTs > Time.secondCache
+end
+
+function ClientPlayerHomeCampComponent:on_homeSeasonCampSwitchDayKey_changed()
+	facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_TASK_CHANGED)
+end
+
 function ClientPlayerHomeCampComponent:sendDissolvePrivateMessage(callback)
 	local function opCallback(noticeId, noticeArgs)
 		if noticeId == NoticeDef.SUCCESS then
@@ -777,6 +790,9 @@ function ClientPlayerHomeCampComponent:RPC_SC_HomeCampOp(op, params)
 	if op == OpDef.OP.SC_HC_UnlockCampSuccess then
 		pg.global.ui.homeCarName:onUnlockSucc()
 	elseif op == OpDef.OP.SC_HC_ChangeCampSuccess then
+		facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_TASK_CHANGED, {
+			campChanged = true
+		})
 		pg.global.ui.homeCampVisit:close()
 		pg.global.ui.homeCarCampSwitch:close()
 
@@ -956,13 +972,23 @@ function ClientPlayerHomeCampComponent:refreshCampLinInfoCallback(pending, resul
 end
 
 function ClientPlayerHomeCampComponent:getPlayerHomeCampInfo()
-	if self.playerHomeCampInfo then
-		return self.playerHomeCampInfo
-	else
-		local campInfo = self.worldHomeCampInfo and self.worldHomeCampInfo[self.curCampStaticId] or {}
+	local campInfo = self.playerHomeCampInfo
+	local lineInfo = campInfo and campInfo.lineInfo
+	local currentStaticId = tonumber(self.curCampStaticId) or 0
+	local currentLineUid = tonumber(self.curCampLineUid) or 0
 
+	if currentStaticId > 0 and lineInfo and tonumber(lineInfo.staticId) == currentStaticId and (currentLineUid <= 0 or tonumber(lineInfo.lineUid) == currentLineUid) then
 		return campInfo
 	end
+
+	campInfo = self.worldHomeCampInfo and self.worldHomeCampInfo[self.curCampStaticId]
+	lineInfo = campInfo and campInfo.lineInfo
+
+	if currentStaticId > 0 and lineInfo and tonumber(lineInfo.staticId) == currentStaticId and (currentLineUid <= 0 or tonumber(lineInfo.lineUid) == currentLineUid) then
+		return campInfo
+	end
+
+	return {}
 end
 
 function ClientPlayerHomeCampComponent:requirePlayerLineInfo()

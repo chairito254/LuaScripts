@@ -659,7 +659,7 @@ function QuestMainComponent:onClickSectionItem(data)
 		ClientTextUtils.setTextWithId(self.view.questLocationTxt, location.areaName)
 	end
 
-	ClientTextUtils.setTextWithId(self.view.questDescTxt, sectionConfig.startDesc)
+	ClientTextUtils.setText(self.view.questDescTxt, pg.getLocalizationText(sectionConfig.startDesc))
 
 	local isFined = QuestUtils.isQuestFinished(self.curQuestId)
 

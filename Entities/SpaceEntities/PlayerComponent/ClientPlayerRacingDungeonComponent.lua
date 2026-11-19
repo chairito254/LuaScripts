@@ -15,9 +15,14 @@ local Const = require("Common.Const.Const")
 local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 local DungeonConst = require("Common.Const.DungeonConst")
 local SysNoticeData = require("Data.sys_notice_data")
+local AudioConst = require("Const.AudioConst")
+local EventConst = require("Const.EventConst")
+local ENLARGE_PROP_ID = 1
 local ClientPlayerRacingDungeonComponent = Class.Component("ClientPlayerRacingDungeonComponent")
 
 function ClientPlayerRacingDungeonComponent:EVENT_EnterScene()
+	self:_startWorldRaceTransformBgm()
+
 	local space = self.space
 
 	if space and space.isRacingDungeon and space:isRacingDungeon() then
@@ -63,6 +68,7 @@ function ClientPlayerRacingDungeonComponent:restoreWorldRacePresentation()
 
 	space:racingDungeonRestoreTrackShowcaseFinished()
 	space:refreshWorldRaceFinishMark()
+	self:_startWorldRaceTransformBgm()
 
 	local mode = space:racingDungeonGetMode()
 	local isSettled = space.status == DungeonConst.STATUS.REWARD or space.status == DungeonConst.STATUS.CLOSE
@@ -72,7 +78,7 @@ function ClientPlayerRacingDungeonComponent:restoreWorldRacePresentation()
 		space:racingDungeonRefreshSinglePresentation()
 	elseif mode == WorldRaceDungeonConst.MODE.MULTI then
 		if isFinished then
-			space._worldRaceLocalFinishFeedbackShown = true
+			space:_tryShowWorldRaceLocalFinishFeedback(true)
 		end
 
 		if space.status == DungeonConst.STATUS.COUNT_DONW then
@@ -86,7 +92,7 @@ function ClientPlayerRacingDungeonComponent:restoreWorldRacePresentation()
 	local hud = ui:tryGetCtrlByUid(UIConst.UI_ID_HUD_V2)
 
 	if hud then
-		hud:setUIHide(UIConst.UI_HIDE_KEY.WORLD_RACE_FINISH, isFinished or isSettled)
+		hud:setUIHide(UIConst.UI_HIDE_KEY.WORLD_RACE_FINISH, mode == WorldRaceDungeonConst.MODE.SINGLE and isSettled)
 	end
 
 	facade:sendMsgToUI(MessageName.DUNGEON_STATE_CHANGE, space.status)
@@ -96,6 +102,8 @@ function ClientPlayerRacingDungeonComponent:restoreWorldRacePresentation()
 	if mode == WorldRaceDungeonConst.MODE.MULTI and isSettled then
 		self:requestWorldRaceMultiSettlement()
 	end
+
+	space:completeLoadingBlackScreenAfterReconnect()
 end
 
 function ClientPlayerRacingDungeonComponent:on_racingReadyed_changed(oldValue, newValue)
@@ -111,6 +119,8 @@ function ClientPlayerRacingDungeonComponent:on_racingReadyed_changed(oldValue, n
 end
 
 function ClientPlayerRacingDungeonComponent:onLeaveSpace()
+	self:stopWorldRaceTransformBgm()
+
 	local space = self.space
 
 	if space then
@@ -131,7 +141,9 @@ function ClientPlayerRacingDungeonComponent:onLeaveSpace()
 		pg.global.ui.tips:setWorldRaceTipsMode(false)
 	end
 
-	if pg.game and pg.game.audio then
+	if isRacing then
+		space:racingDungeonStopBgm()
+	elseif pg.game and pg.game.audio then
 		pg.game.audio:stopBgmByLevel(WorldRaceDungeonConst.BGM_REASON_KEY)
 	end
 
@@ -170,6 +182,61 @@ function ClientPlayerRacingDungeonComponent:onLeaveSpace()
 		pg.global.ui.tips:hideWorldRaceExit()
 		pg.global.ui.tips:hideWorldRankingTips()
 	end
+end
+
+function ClientPlayerRacingDungeonComponent:_startWorldRaceTransformBgm()
+	local space = pg.me and pg.me.space
+
+	if self ~= pg.me or not space or not space:isRacingDungeon() then
+		return
+	end
+
+	if not self._worldRaceTransformBuffHandler then
+		self._worldRaceTransformBuffHandler = CallbackHandler(self, "refreshWorldRaceTransformBgm")
+
+		self.eventEmitter:addEventListener(EventConst.ON_BUFF_ADD, self._worldRaceTransformBuffHandler)
+		self.eventEmitter:addEventListener(EventConst.ON_BUFF_REMOVE, self._worldRaceTransformBuffHandler)
+		self.eventEmitter:addEventListener(EventConst.ON_BUFF_CHANGE, self._worldRaceTransformBuffHandler)
+	end
+
+	self:refreshWorldRaceTransformBgm()
+end
+
+function ClientPlayerRacingDungeonComponent:refreshWorldRaceTransformBgm()
+	if self ~= pg.me or not self._worldRaceTransformBuffHandler then
+		return
+	end
+
+	local space = pg.me.space
+	local playing = space and space:isRacingDungeon() and space.status == DungeonConst.STATUS.PLAYING and (not space.isWorldRacePlayerFinished or not space:isWorldRacePlayerFinished(self.id))
+	local audio = pg.game.audio
+	local enlargeProp = WorldRacingPropData[ENLARGE_PROP_ID]
+	local enlarged = enlargeProp and self.actorBuff and self.actorBuff:findOneBuffByTemplateId(enlargeProp.buffId)
+
+	if playing and (self.isUsingExtraTempPet or enlarged) then
+		audio:playBgmByLevel("WorldRaceTransform", "BGM_Transform_Racing", AudioConst.BgmPriority.WorldRaceTransform)
+	else
+		audio:stopBgmByLevel("WorldRaceTransform")
+	end
+end
+
+function ClientPlayerRacingDungeonComponent:stopWorldRaceTransformBgm()
+	local handler = self._worldRaceTransformBuffHandler
+
+	if not handler then
+		return
+	end
+
+	self._worldRaceTransformBuffHandler = nil
+
+	self.eventEmitter:removeEventListener(EventConst.ON_BUFF_ADD, handler)
+	self.eventEmitter:removeEventListener(EventConst.ON_BUFF_REMOVE, handler)
+	self.eventEmitter:removeEventListener(EventConst.ON_BUFF_CHANGE, handler)
+	pg.game.audio:stopBgmByLevel("WorldRaceTransform")
+end
+
+function ClientPlayerRacingDungeonComponent:destroy()
+	self:stopWorldRaceTransformBgm()
 end
 
 function ClientPlayerRacingDungeonComponent:requestWorldRaceMultiSettlement()
@@ -218,8 +285,48 @@ function ClientPlayerRacingDungeonComponent:on_racingGoldCoins_changed(oldVal, n
 	facade:sendMsgToUI(MessageName.WORLD_RACE_GOLD_COINS_CHANGED, newVal)
 end
 
+function ClientPlayerRacingDungeonComponent:on_racingThunderEndTm_changed(oldVal, newVal)
+	self:_notifyWorldRaceThunderCloudChanged()
+end
+
+function ClientPlayerRacingDungeonComponent:on_racingThunderDuration_changed(oldVal, newVal)
+	self:_notifyWorldRaceThunderCloudChanged()
+end
+
+function ClientPlayerRacingDungeonComponent:_notifyWorldRaceThunderCloudChanged()
+	if self == pg.me then
+		facade:sendMsgToUI(MessageName.WORLD_RACE_THUNDER_CLOUD_SESSION_CHANGED)
+	end
+end
+
 function ClientPlayerRacingDungeonComponent:on_racingItemId_changed(oldVal, newVal)
 	facade:sendMsgToUI(MessageName.WORLD_RACE_ITEM_CHANGED, newVal)
+
+	if self ~= pg.me or oldVal ~= WorldRaceDungeonConst.EMPTY_ITEM_ID or oldVal == newVal then
+		return
+	end
+
+	local space = self.space
+
+	if not space or space ~= pg.space or not space.racingDungeonGetMode or space:racingDungeonGetMode() ~= WorldRaceDungeonConst.MODE.MULTI or space.status ~= DungeonConst.STATUS.PLAYING or space:isWorldRacePlayerFinished(self.id) then
+		return
+	end
+
+	local propData = WorldRacingPropData[newVal]
+
+	if not propData or not propData.propName then
+		return
+	end
+
+	local tips = pg.global.ui.tips
+
+	if tips then
+		local propName = pg.getLocalizationText(propData.propName)
+		local tip = pg.getGameString("OPEN_WORLD_RACING_GetGift")
+		local text = pg.getFormatText(tip, propName)
+
+		tips:showWorldRaceTextTip(text)
+	end
 end
 
 function ClientPlayerRacingDungeonComponent:requestWorldRaceSingleTryAgain()
@@ -260,16 +367,20 @@ function ClientPlayerRacingDungeonComponent:onWorldRaceSingleTryAgainResult(spac
 	end
 end
 
-function ClientPlayerRacingDungeonComponent:selectWorldRaceBuff(buffId)
-	self:serverMsg("RPC_CS_RacingSelectBuffId", buffId, CallbackHandler(self, "onWorldRaceSelectBuffResult", buffId))
+function ClientPlayerRacingDungeonComponent:selectWorldRaceBuff(trackId, buffId)
+	self:serverMsg("RPC_CS_RacingSelectBuffId", trackId, buffId, CallbackHandler(self, "onWorldRaceSelectBuffResult", trackId, buffId))
 end
 
-function ClientPlayerRacingDungeonComponent:onWorldRaceSelectBuffResult(buffId, errno)
+function ClientPlayerRacingDungeonComponent:onWorldRaceSelectBuffResult(trackId, buffId, errno)
 	if errno ~= NoticeDef.SUCCESS then
 		pg.global.showBubbleMessage(errno)
 	end
 
-	facade:sendMsgToUI(MessageName.WORLD_RACE_SELECT_BUFF_RESULT, buffId, errno)
+	facade:sendMsgToUI(MessageName.WORLD_RACE_SELECT_BUFF_RESULT, {
+		trackId = trackId,
+		buffId = buffId,
+		errno = errno
+	})
 end
 
 function ClientPlayerRacingDungeonComponent:onWorldRaceSelectedBuffChanged(oldVal, newVal)

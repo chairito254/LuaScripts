@@ -351,7 +351,7 @@ function ClientSimpleLookAtComponent:onLeaveLookAtTrigger()
 end
 
 function ClientSimpleLookAtComponent:tickTriggerLookAtPlayer()
-	if not __inDialogue(self) and pg.pawn then
+	if (self.isLookingAtTemporaryEntity or not __inDialogue(self)) and pg.pawn then
 		Vector3.enableCreateFromCache()
 
 		local curDistanceSqrWithPawn = Vector3.SqrDistance(pg.pawn:getPositionAgentPosition(), self:getPositionAgentPosition())

@@ -29,9 +29,9 @@ local ID_DETAIL_UWIDGET_SCALE = "detailUWidgetScale"
 
 PetHatchComponent.MAX_SLOT_COUNT = 7
 PetHatchComponent.RIGHT_INFO_TYPE = {
-	EGG_UNHATCH_INFO = 1,
 	EGG_HATCHED_INFO = 3,
-	EGG_HATCHING_INFO = 2
+	EGG_HATCHING_INFO = 2,
+	EGG_UNHATCH_INFO = 1
 }
 PetHatchComponent.messages = {
 	[MessageName.EVENT_REFRESH_REDDOT] = {
@@ -1580,6 +1580,41 @@ function PetHatchComponent:onParentVisibleChange(visible)
 	end
 
 	if not self.curSelectedSlotIndex then
+		return
+	end
+
+	local hatchSlotList = self.model:getHatchSlotDataList(self.ctrl.info.spawnerId)
+	local hasSucc = false
+
+	if hatchSlotList then
+		for _, idx in ipairs(PetHatchComponent.VISIBLE_HATCH_INDICES) do
+			local slot = hatchSlotList[idx]
+
+			if slot and slot.status == Const.PET_BALL.HATCH_STATUS_SUCC then
+				hasSucc = true
+
+				break
+			end
+		end
+	end
+
+	if hasSucc then
+		self:displayEggPanel(true)
+
+		self._pendingFocusEggListForGamepad = false
+		self._focusEggToken = (self._focusEggToken or 0) + 1
+		self._focusHatchingToken = (self._focusHatchingToken or 0) + 1
+
+		local myToken = self._focusHatchingToken
+
+		TimerManager.addNextFrameCb(function()
+			if myToken ~= self._focusHatchingToken then
+				return
+			end
+
+			self:tryFocusFirstHatchedEggSlot()
+		end)
+
 		return
 	end
 

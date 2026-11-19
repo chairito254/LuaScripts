@@ -32,7 +32,7 @@ local CommonSwitch = require("Common.CommonSwitch")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("MapSystem")
-local SysConfigData = require("Data.sys_config_data")
+local SceneValidMapData = require("Data.scene_valid_map_data")
 local AreaNavTransitData = require("Data.area_nav_transit_data")
 local TriggerConst = require("Common.Const.TriggerConst")
 local HomeCampCarData = require("Data.home_camp_car_data")
@@ -155,7 +155,7 @@ function MapSystem:onClear()
 	self.desiredWarningSmallArea = {}
 	self.mapNodeDisplayStatus = {}
 
-	for i, sceneId in ipairs(SysConfigData.CURRENT_VALID_SCENE) do
+	for sceneId, _ in pairs(SceneValidMapData) do
 		_validSceneMap[sceneId] = true
 	end
 
@@ -212,9 +212,35 @@ end
 
 function MapSystem:clearPendingHomeCampTrace()
 	self.pendingHomeCampTrace = nil
-	self.pendingHomeCampTraceTeleport = nil
 	self.traceCampInfo = nil
 	self.curTraceCampCarId = nil
+end
+
+function MapSystem:_isInSelfHomeCamp()
+	local player = pg.me
+	local space = pg.space
+
+	if not player or not space or not space.isHomeCamp or not space:isHomeCamp() then
+		return false
+	end
+
+	if space.isSelfHomeCamp and space:isSelfHomeCamp(player) then
+		return true
+	end
+
+	local selfCampKey = Utils.getSelfHomeCampKey(player)
+
+	if not selfCampKey or selfCampKey == "" then
+		return false
+	end
+
+	if space.spaceKey and space.spaceKey == selfCampKey then
+		return true
+	end
+
+	local playerSpace = player.space
+
+	return playerSpace ~= nil and playerSpace.spaceKey == selfCampKey
 end
 
 function MapSystem:_isHomeCampPumpkinSeasonReady()
@@ -243,23 +269,17 @@ function MapSystem:onSceneLoaded(sceneId, sceneName)
 	end
 
 	if self.pendingHomeCampTrace then
-		local spaceKey = pg.me and pg.me.space and pg.me.space.spaceKey
-		local selfCampKey = pg.me and Utils.getSelfHomeCampKey(pg.me)
-		local inSelfCamp = pg.space:isHomeCamp() and spaceKey and selfCampKey and spaceKey == selfCampKey
+		local arrivedCamp = pg.space and pg.space.isHomeCamp and pg.space:isHomeCamp()
 
-		if inSelfCamp then
+		if arrivedCamp then
 			local posType = self.traceCampInfo and self.traceCampInfo.posType
 
 			if posType == 5 and not self:_isHomeCampPumpkinSeasonReady() then
 				self:clearPendingHomeCampTrace()
-			else
+			elseif self:updateHomeCampMark(nil, true) then
 				self.pendingHomeCampTrace = nil
-				self.pendingHomeCampTraceTeleport = nil
-				self.curTraceCampCarId = nil
-
-				self:updateHomeCampMark()
 			end
-		elseif not self.pendingHomeCampTraceTeleport then
+		else
 			self:clearPendingHomeCampTrace()
 		end
 	end
@@ -542,18 +562,30 @@ function MapSystem:getCurBlockAreaIds(blockList)
 	return self:inWhichBlocks(self.mainSceneId, false, pg.me:getPosition(), blockList)
 end
 
+function MapSystem:getBlockQuerySceneId(sceneId, mainSceneId)
+	local sceneData = SceneData[sceneId]
+
+	if sceneData and sceneData.type == Const.SPACE_TYPE_HOMECAMP then
+		return mainSceneId
+	end
+
+	return sceneId
+end
+
 function MapSystem:inWhichBlock(inputSceneId, isMapPosition, positionTable, muteOffset)
 	local mainSceneId = self:convertSceneId(inputSceneId)
 	local blockList = MapHelper.GetMainSceneBlockList(mainSceneId)
+	local querySceneId = self:getBlockQuerySceneId(inputSceneId, mainSceneId)
 
-	return MapHelper.inWhichBlock(inputSceneId, isMapPosition, positionTable, blockList, muteOffset)
+	return MapHelper.inWhichBlock(querySceneId, isMapPosition, positionTable, blockList, muteOffset)
 end
 
 function MapSystem:inWhichBlocks(inputSceneId, isMapPosition, positionTable, blockList)
 	local mainSceneId = SceneUtils.getMainSceneId(inputSceneId)
 	local blocks = MapHelper.GetMainSceneBlockList(mainSceneId)
+	local querySceneId = self:getBlockQuerySceneId(inputSceneId, mainSceneId)
 
-	return MapHelper.inWhichBlocks(inputSceneId, isMapPosition, positionTable, blockList, blocks)
+	return MapHelper.inWhichBlocks(querySceneId, isMapPosition, positionTable, blockList, blocks)
 end
 
 function MapSystem:getMaxPriorityMainAreaId(blockList)
@@ -572,14 +604,13 @@ end
 
 function MapSystem:findHighestNavMeshPoint(sceneId, x, z, callback)
 	local tempPoint = Vector3(x, 0, z)
+	local started = NavMeshServiceUtils.findHighestNavMeshPoint(sceneId, tempPoint, function(state, highestPoint)
+		callback(state == AiConst.AUTO_PATH_REQ_STATE.Success and highestPoint or nil)
+	end, true)
 
-	NavMeshServiceUtils.findHighestNavMeshPoint(sceneId, tempPoint, function(aiConstReqState, highestPoint)
-		if aiConstReqState == AiConst.AUTO_PATH_REQ_STATE.Success and callback then
-			callback(highestPoint)
-		else
-			callback(tempPoint)
-		end
-	end)
+	if not started then
+		callback(nil)
+	end
 end
 
 function MapSystem:getDefaultMapPos(sceneId)
@@ -639,12 +670,12 @@ function MapSystem:addOrUpdateTempMark(sceneId, x, y, z, markId, markConfigId, e
 
 	local t = {
 		addQuestTagId = 0,
-		arriveType = 1,
-		circleRadius = 0,
-		hideToplogoMark = false,
-		mapAreaId = 0,
-		randomRange = 0,
 		yaw = 0,
+		randomRange = 0,
+		mapAreaId = 0,
+		hideToplogoMark = false,
+		circleRadius = 0,
+		arriveType = 1,
 		type = defaultMapMarkSpecificData.showType,
 		UsableState = defaultMapMarkSpecificData.UsableState,
 		ShoworNot = defaultMapMarkSpecificData.ShoworNot,
@@ -1153,7 +1184,7 @@ function MapSystem:storeTrackMarks(spawnerId, sceneId, markType, pos, replaceIco
 	local keptRecipe = self.trackMarkRecipe and self.trackMarkRecipe[spawnerId]
 
 	for id, t in pairs(self.trackMarksRecord) do
-		if t.sceneId == sceneId then
+		if id == spawnerId or t.sceneId == sceneId then
 			self:unStoreTrackMarks(id)
 		end
 	end
@@ -2026,6 +2057,29 @@ function MapSystem:getTrackSelectStart(sceneId, markId)
 	return saved.startSpawnerId, saved.startSpawnerType
 end
 
+function MapSystem:isSourceTrackUnlockedTeleport(sceneId, markId)
+	local sceneMarkPointData = SceneUtils.getSceneMarkPointData(sceneId)
+	local markInfo = sceneMarkPointData and sceneMarkPointData[markId] or self:getMarkInfo(markId)
+
+	if not markInfo or not markInfo.markType then
+		return false
+	end
+
+	local defaultData = markInfo.markConfigId and DefaultMapMarkData[markInfo.markConfigId]
+
+	if markInfo.infoPage ~= 2 and (not defaultData or defaultData.infoPage ~= 2) then
+		return false
+	end
+
+	local statusSceneId = markInfo.realSceneId or sceneId
+
+	if not statusSceneId then
+		return false
+	end
+
+	return self:getMarkStatus(markId, markInfo.markType, self:convertSceneId(statusSceneId)) > Const.MAP_MARK_STATUS_LOCKED
+end
+
 function MapSystem:openMapAndLocateMark(sceneId, markType, markId, trace, stage, cb, showPath, respectTrackRule)
 	if not self._keepingTrackCameraLock then
 		self:clearTrackCameraLock()
@@ -2048,6 +2102,12 @@ function MapSystem:openMapAndLocateMark(sceneId, markType, markId, trace, stage,
 
 			return
 		end
+	end
+
+	if respectTrackRule and self:isSourceTrackUnlockedTeleport(sceneId, markId) then
+		self:_openMarkOnBigMap(sceneId, markType, markId, false, stage, cb)
+
+		return
 	end
 
 	if isCurrentScene then
@@ -2785,8 +2845,9 @@ end
 function MapSystem:trackDiffSceneMark(sceneId, spawnerId, markInfo, cb)
 	local pos = markInfo and markInfo.markPosition or nil
 	local replaceIcon = markInfo and markInfo.replaceIcon or nil
+	local trackSceneId = self:convertSceneId(markInfo.sceneId or markInfo.realSceneId or sceneId)
 
-	self:storeTrackMarks(spawnerId, sceneId, markInfo.markType, pos, replaceIcon)
+	self:storeTrackMarks(spawnerId, trackSceneId, markInfo.markType, pos, replaceIcon)
 
 	local ret = {}
 	local aroundTeleportMarkIds = {}
@@ -3422,21 +3483,25 @@ function MapSystem:traceSelfHomeCar(posType, markIcon, data, cb)
 	end
 
 	local needTeleport = data and data.teleportDirect == 1
-	local spaceKey = pg.me.space and pg.me.space.spaceKey
-	local selfCampKey = Utils.getSelfHomeCampKey(pg.me)
-	local inSelfCamp = spaceKey and selfCampKey and spaceKey == selfCampKey
 
-	if not inSelfCamp then
+	if not self:_isInSelfHomeCamp() then
 		if not needTeleport then
 			return
 		end
 
-		self:_setupHomeCampTraceInfo(posType, markIcon, data, cb)
+		local function beginTeleport()
+			self:_setupHomeCampTraceInfo(posType, markIcon, data, cb)
 
-		self.pendingHomeCampTrace = true
-		self.pendingHomeCampTraceTeleport = true
+			self.pendingHomeCampTrace = true
 
-		self:_teleportToSelfHomeCampForTrace()
+			self:_teleportToSelfHomeCampForTrace()
+		end
+
+		if data.confirmTitle and data.confirmTxt then
+			ClientUtils.showConfirmRaw(pg.getGameString(data.confirmTitle), pg.getGameString(data.confirmTxt), beginTeleport)
+		else
+			beginTeleport()
+		end
 
 		return
 	end
@@ -3476,7 +3541,31 @@ function MapSystem:_teleportToSelfHomeCampForTrace()
 	end)
 end
 
-function MapSystem:updateHomeCampMark(cb)
+function MapSystem:_trackHomeCampGroundLine(sceneId, targetPos, traceId)
+	if not sceneId or not targetPos or not traceId or not pg.game or not pg.game.navEffect then
+		return
+	end
+
+	local dynamic = self:isMarkTrackDynamic(traceId)
+	local isDiffArea, isolatedIslandLinkPos, oriEndPos, isolatedIslandLinkPosAlter = self:calDestinationPosition(targetPos)
+
+	self:compareDistanceAtPlayerPos(isDiffArea, oriEndPos, isolatedIslandLinkPos, sceneId, function(overrideStartPosInfo)
+		if not pg.game or not pg.game.navEffect or not overrideStartPosInfo then
+			return
+		end
+
+		pg.game.navEffect:trackPath({
+			sceneId = sceneId,
+			trackId = traceId,
+			fallbackEndPos = overrideStartPosInfo.endPos,
+			trackType = dynamic and Const.MAP_MARK_TRACK_TYPE.DYNAMIC or Const.MAP_MARK_TRACK_TYPE.STATIC,
+			overrideStartPosInfo = overrideStartPosInfo,
+			isolatedIslandLinkPos = isolatedIslandLinkPos
+		})
+	end, isolatedIslandLinkPosAlter)
+end
+
+function MapSystem:updateHomeCampMark(cb, traceByQuestNav)
 	if not pg.me or not pg.me.space or not self.traceCampInfo then
 		return
 	end
@@ -3556,7 +3645,35 @@ function MapSystem:updateHomeCampMark(cb)
 
 	self.curTraceCampCarId = skipKey
 
-	self:openMapAndLocateTempMark(sceneId, dstPos[1], dstPos[2] + 0.2, dstPos[3], nil, traceId, cb, self.traceCampInfo.showTrace and self.traceCampInfo.showTrace == 1, extraParam)
+	local targetPos = {
+		dstPos[1],
+		dstPos[2] + 0.2,
+		dstPos[3]
+	}
+	local showTrace = self.traceCampInfo.showTrace and self.traceCampInfo.showTrace == 1
+
+	if traceByQuestNav then
+		self:openMapAndLocateTempMark(sceneId, targetPos[1], targetPos[2], targetPos[3], nil, traceId, nil, showTrace, {
+			dontOpenMap = true
+		})
+
+		local markInfo = self:getMarkInfo(traceId)
+
+		self:unStoreTrackMarks(traceId)
+		self:storeTrackMarks(traceId, self.mainSceneId, Const.MAP_MARK_COUSTOM_TRACE, markInfo and markInfo.markPosition or targetPos, markInfo and markInfo.replaceIcon)
+		self:_trackHomeCampGroundLine(sceneId, targetPos, traceId)
+		self:startClueSeekArriveCheck(traceId, targetPos)
+
+		if cb then
+			cb()
+		end
+
+		return true
+	end
+
+	self:openMapAndLocateTempMark(sceneId, targetPos[1], targetPos[2], targetPos[3], nil, traceId, cb, self.traceCampInfo.showTrace and self.traceCampInfo.showTrace == 1, extraParam)
+
+	return true
 end
 
 function MapSystem:dealWithHomelandSceneLoaded()

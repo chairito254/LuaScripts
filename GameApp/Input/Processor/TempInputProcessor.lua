@@ -279,6 +279,10 @@ function TempInputProcessor:handleChangeWeapon2Action(inputInfo)
 end
 
 function TempInputProcessor:handleRefreshAllScriptsAction(inputInfo)
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) and not pg.game.input:isUsingGamepad() then
+		return true
+	end
+
 	if inputInfo.phase == "Performed" then
 		if UNITY_EDITOR then
 			if pg.game.input:isUsingGamepad() then

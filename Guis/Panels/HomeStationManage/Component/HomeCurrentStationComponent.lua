@@ -13,8 +13,10 @@ local AvatarPresetData = require("Data.avatar_preset_data")
 local ClientConst = require("Const.ClientConst")
 local MessageName = require("Const.MessageName")
 local AddressDataConst = require("Const.AddressDataConst")
+local Const = require("Common.Const.Const")
 local HomeCampConst = require("Common.Const.HomeCampConst")
 local ClientUtils = require("Utils.ClientUtils")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local lume = require("Core.Common.lume")
 local HomeCurrentStationComponent = Class.LightClass("HomeCurrentStationComponent", UIComponent)
 
@@ -22,6 +24,22 @@ HomeCurrentStationComponent.PLAYER_NUM = 6
 HomeCurrentStationComponent.messages = {
 	[MessageName.HOME_CAR_CAMP_INFO_REFRESHED] = {
 		"onCampInfoRefreshed",
+		true
+	},
+	[MessageName.HOME_SEASON_CHANGE] = {
+		"onHomeSeasonStationChanged",
+		true
+	},
+	[MessageName.HOME_SEASON_STAGE_CHANGE] = {
+		"onHomeSeasonStationChanged",
+		true
+	},
+	[MessageName.HOME_SEASON_STATION_BUILD_CHANGED] = {
+		"onHomeSeasonStationChanged",
+		true
+	},
+	[MessageName.HOME_CUR_CAMP_STATIC_ID_CHANGED] = {
+		"onHomeSeasonStationChanged",
 		true
 	}
 }
@@ -114,6 +132,10 @@ function HomeCurrentStationComponent:onCampInfoRefreshed()
 	self:refreshPageInfo()
 end
 
+function HomeCurrentStationComponent:onHomeSeasonStationChanged()
+	self:refreshPageInfo()
+end
+
 function HomeCurrentStationComponent:onDestroy()
 	UIComponent.onDestroy(self)
 end
@@ -181,7 +203,7 @@ function HomeCurrentStationComponent:showJoinCampConfirm()
 		return
 	end
 
-	pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), pg.getGameString("HOMECAR_JOIN_CURRENT_STATION_TIP"), function()
+	pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), HomeSeasonUtils.getStationChangeConfirmText(pg.me) or pg.getGameString("HOMECAR_JOIN_CURRENT_STATION_TIP"), function()
 		pg.me:changeCamp(campLineInfo.staticId, campLineInfo.lineUid, function()
 			self.ctrl:close()
 		end)
@@ -203,6 +225,40 @@ function HomeCurrentStationComponent:resolveGenderPage(avatarPresetKey)
 	end
 
 	return GENDER_UNKNOWN
+end
+
+function HomeCurrentStationComponent:getHomeSeasonStationContribution(staticId, uid)
+	local player = pg.me
+
+	if not HomeSeasonUtils.isSeasonAvailable(player) then
+		return nil
+	end
+
+	local seasonId = player.homeSeasonId
+
+	if not HomeSeasonUtils.isHomeSeasonStationBuildStage(seasonId, player.homeSeasonStageId) then
+		return nil
+	end
+
+	if tostring(uid) == tostring(player.uid) then
+		return (tonumber(player.homeSeasonSubmitConstruction) or 0) + math.max(0, tonumber(player.homeSeasonCampFurnitureConstruction) or 0)
+	end
+
+	local _, memberMap = HomeSeasonUtils.getVisibleHomeSeasonConstruction(player, seasonId, staticId)
+	local space = player.space
+	local state = space and space.homeSeasonConstructionState
+
+	if space and space:isHomeCamp() and HomeSeasonUtils.isSameHomeSeasonId(space.staticId, staticId) and state and HomeSeasonUtils.isSameHomeSeasonId(state.seasonId, seasonId) then
+		memberMap = space.homeSeasonMemberConstructionMap
+	end
+
+	if not Utils.isTable(memberMap) then
+		return 0
+	end
+
+	local contribution = memberMap[uid] or memberMap[tonumber(uid)] or memberMap[tostring(uid)]
+
+	return tonumber(contribution) or 0
 end
 
 function HomeCurrentStationComponent:renderCarList(staticId, campInfo)
@@ -342,6 +398,16 @@ function HomeCurrentStationComponent:renderManageItem(index, playerData, campInf
 	local btnCardUButton = objectReference:GetRefValue("btnCardUButton")
 	local btnLeaveUButton = objectReference:GetRefValue("btnLeaveUButton")
 	local imgNumNormalUImage = objectReference:GetRefValue("imgNumNormalUImage")
+	local numTipsUWidget = objectReference:GetRefValue("numTipsUWidget")
+	local numTipsTextUSDFText = objectReference:GetRefValue("numTipsTextUSDFText")
+
+	if numTipsUWidget then
+		numTipsUWidget:SetActive(false)
+	end
+
+	if numTipsTextUSDFText then
+		ClientTextUtils.setText(numTipsTextUSDFText, "")
+	end
 
 	if not playerData or not playerData.playerUid then
 		manageItem:TryChangePage("State", 0)
@@ -401,6 +467,15 @@ function HomeCurrentStationComponent:renderManageItem(index, playerData, campInf
 	local campLineInfo = campInfo.lineInfo or {}
 	local isManager = campLineInfo.ownerUid == uid
 	local isSelf = uid == pg.me.uid
+	local seasonContribution = self:getHomeSeasonStationContribution(campLineInfo.staticId, uid)
+
+	if numTipsUWidget then
+		numTipsUWidget:SetActive(seasonContribution ~= nil)
+	end
+
+	if numTipsTextUSDFText and seasonContribution ~= nil then
+		ClientTextUtils.setText(numTipsTextUSDFText, tostring(seasonContribution))
+	end
 
 	manageItem:TryChangePage("State", 1)
 
