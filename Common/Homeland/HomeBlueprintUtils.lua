@@ -272,7 +272,7 @@ function HomeBlueprintUtils.validateText(name, desc, blueprintKind, config)
 		return false, "invalid_name"
 	end
 
-	local maxNameLength = _getKindConfigValue(blueprintKind, "maxBlueprintNameLength", "maxPlanBlueprintNameLength", config)
+	local maxNameLength = _getKindConfigValue(blueprintKind, "maxBlueprintNameLength", "maxPlanBlueprintNameLength", config) * 2
 
 	if maxNameLength < _textLen(name) then
 		return false, "name_too_long"
@@ -282,7 +282,7 @@ function HomeBlueprintUtils.validateText(name, desc, blueprintKind, config)
 		return false, "invalid_desc"
 	end
 
-	local maxDescLength = _getKindConfigValue(blueprintKind, "maxBlueprintDescLength", "maxPlanBlueprintDescLength", config)
+	local maxDescLength = _getKindConfigValue(blueprintKind, "maxBlueprintDescLength", "maxPlanBlueprintDescLength", config) * 2
 
 	if maxDescLength < _textLen(desc or "") then
 		return false, "desc_too_long"

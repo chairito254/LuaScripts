@@ -24,6 +24,7 @@ local Utils = require("Common.Utils.Utils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local UIConst = require("Const.UIConst")
 local AddressDataConst = require("Const.AddressDataConst")
+local ClientUtils = require("Utils.ClientUtils")
 
 function EvolutionComponent:findObjects()
 	self.objectReference = self.view.evolutionUComponent.transform:GetComponent("ObjectReference")
@@ -44,6 +45,7 @@ function EvolutionComponent:findObjects()
 
 	local branchInfoObjectReference = self.branchInfoUComponent:GetComponent("ObjectReference")
 
+	self.txtConsumeHint = branchInfoObjectReference:GetRefValue("txtNumberNowUSDFText")
 	self.scrollListUScrollRect = branchInfoObjectReference:GetRefValue("scrollListUScrollRect")
 
 	local contentObjectReference = self.scrollListUScrollRect.content.transform:GetComponent("ObjectReference")
@@ -164,6 +166,46 @@ function EvolutionComponent:renderEvolveConditionList(button, idx, data)
 	end
 end
 
+function EvolutionComponent:refreshConsumeHint(items)
+	local kind
+
+	for _, data in ipairs(items or {}) do
+		local shownOwn = data.ownNum or 0
+
+		for _, replaced in pairs(self.replacedInfo or {}) do
+			if replaced.oriItemId == data.id then
+				shownOwn = shownOwn + (replaced.oriNum or 0)
+
+				break
+			end
+		end
+
+		if kind ~= "locked" then
+			local nextKind = ClientUtils.getConsumeShortageKind(data.id, data.requiredNum, shownOwn)
+
+			if nextKind == "locked" or nextKind == "lack" then
+				kind = nextKind
+			end
+		end
+	end
+
+	local warnText
+
+	if kind == "locked" then
+		warnText = pg.getGameString("CONSUME_ITEM_LOCKED")
+	elseif kind == "lack" then
+		warnText = pg.getGameString("ITEM_NUM_LESS")
+	end
+
+	if NotNil(self.txtConsumeHint) and warnText then
+		ClientTextUtils.setText(self.txtConsumeHint, warnText)
+	end
+
+	if NotNil(self.branchInfoUComponent) then
+		self.branchInfoUComponent:TryChangePage("TxtState", warnText and 1 or 0)
+	end
+end
+
 function EvolutionComponent:renderEvolveItemList(button, idx, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local iconUImage = objectReference:GetRefValue("itemIconUImage")
@@ -189,16 +231,26 @@ function EvolutionComponent:renderEvolveItemList(button, idx, data)
 		button:TryChangePage("Exchange", 0)
 	end
 
-	function button.luaClick()
-		if pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_ITEM_TIP) then
-			pg.global.ui:close(UIConst.UI_ID_COMMON_ITEM_TIP)
-		else
-			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				id = data.id,
-				num = data.ownNum,
-				targetRect = button
-			})
+	local btnSwitchUContainer = LuaUIUtils.safeGetRefValue(objectReference, "btnSwitchUContainer")
+
+	if btnSwitchUContainer then
+		btnSwitchUContainer:SetActive(beReplaced)
+
+		if beReplaced and not btnSwitchUContainer:CheckURLLoaded() then
+			btnSwitchUContainer:LoadDefaultUrlManually()
 		end
+	end
+
+	local shownOwn = data.ownNum
+
+	if beReplaced then
+		shownOwn = data.ownNum + replacedNum
+	end
+
+	function button.luaClick()
+		LuaUIUtils.toggleConsumeItemTip(button, data.id, data.ownNum, function()
+			self:showEvolveCondition()
+		end)
 	end
 
 	function button.luaTooltipPopup(_, open)
@@ -210,10 +262,12 @@ function EvolutionComponent:renderEvolveItemList(button, idx, data)
 	iconUImage.url = data.icon
 
 	if beReplaced then
-		LuaUIUtils.renderConsumeText(txtNumUText, data.ownNum + replacedNum, data.requiredNum, 2)
+		LuaUIUtils.renderConsumeText(txtNumUText, shownOwn, data.requiredNum, 2)
 	else
-		LuaUIUtils.renderConsumeText(txtNumUText, data.ownNum, data.requiredNum, 1)
+		LuaUIUtils.renderConsumeText(txtNumUText, shownOwn, data.requiredNum, 1)
 	end
+
+	LuaUIUtils.refreshConsumeItemLock(button, data.id, data.requiredNum, shownOwn)
 end
 
 function EvolutionComponent:onClickScreen(go)
@@ -565,7 +619,9 @@ function EvolutionComponent:showEvolveCondition()
 		self.itemList:SetList(items)
 		LuaUIUtils.setUIViewVisible(self.itemList, true)
 		LuaUIUtils.setUIViewVisible(self.consumeUWidget, true)
+		self:refreshConsumeHint(items)
 	else
+		self:refreshConsumeHint(nil)
 		LuaUIUtils.setUIViewVisible(self.itemList, false)
 		LuaUIUtils.setUIViewVisible(self.consumeUWidget, false)
 	end

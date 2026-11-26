@@ -537,7 +537,11 @@ function HomelandCollectionCropCtrl:renderMutationBonusRow(button, data)
 end
 
 function HomelandCollectionCropCtrl:renderMutationBonusTooltip(popup, data, levelText)
-	local content = popup:GetComponent("ObjectReference"):GetRefValue("contectUWidget")
+	local objectReference = popup:GetComponent("ObjectReference")
+
+	ClientTextUtils.setText(objectReference:GetRefValue("btnTipsUSDFText"), pg.getGameString("SLIDE_SHOW"))
+
+	local content = objectReference:GetRefValue("contectUWidget")
 	local refs = content:GetComponent("ObjectReference")
 
 	ClientTextUtils.setText(refs:GetRefValue("txtTitleUSDFText"), pg.getGameString("SEASON_MUTE_RATIO_TITLE"))
@@ -557,8 +561,8 @@ function HomelandCollectionCropCtrl:renderMutationBonusTooltip(popup, data, leve
 
 	if data.isMax then
 		rows[#rows + 1] = {
-			textKey = "FULL_LEVELED",
-			tIndex = 0
+			tIndex = 0,
+			textKey = "FULL_LEVELED"
 		}
 	end
 

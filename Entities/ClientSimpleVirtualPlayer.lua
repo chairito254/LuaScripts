@@ -190,17 +190,40 @@ function ClientSimpleVirtualPlayer:getAppearanceConfigId(slotId, applyPreview, i
 		end
 	end
 
+	local previews = applyPreview and self.customShowPreview
+	local data = previews and configId and AppearanceData and AppearanceData[configId]
+
+	if previews and next(previews) and data and data.type == 2 and data.points and #data.points > 1 then
+		for _, point in ipairs(data.points) do
+			local pointId = self.curShow.customShow[point]
+
+			if self.customShow and self.customShow[point] ~= nil then
+				pointId = self.customShow[point]
+			end
+
+			if previews[point] ~= nil then
+				pointId = previews[point]
+			elseif not ignorePreviewSetToZero then
+				pointId = 0
+			end
+
+			if pointId ~= configId then
+				return 0
+			end
+		end
+	end
+
 	return configId
 end
 
 function ClientSimpleVirtualPlayer:syncToServer()
 	local actions = {}
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local oldClothesId = pg.me.curShow.customShow[partId]
 		local newClothesId = self.customShow[partId]
 
-		if newClothesId ~= nil and newClothesId ~= oldClothesId then
+		if newClothesId ~= nil and newClothesId ~= oldClothesId and (newClothesId ~= 0 or (oldClothesId or 0) > 0) then
 			if newClothesId == 0 then
 				local isExist = false
 
@@ -243,7 +266,7 @@ function ClientSimpleVirtualPlayer:syncToServer()
 		local oldConfigId = pg.me.curShow.customShow[partId]
 		local newConfigId = self.customShow[partId]
 
-		if newConfigId ~= nil and newConfigId ~= oldConfigId then
+		if newConfigId ~= nil and newConfigId ~= oldConfigId and (newConfigId ~= 0 or (oldConfigId or 0) > 0) then
 			if newConfigId == 0 then
 				table.insert(actions, {
 					oldConfigId,
@@ -295,7 +318,7 @@ function ClientSimpleVirtualPlayer:syncToServer()
 		local oldConfigId = pg.me.curShow.customShow[partId]
 		local newConfigId = self.customShow[partId]
 
-		if newConfigId and newConfigId ~= oldConfigId then
+		if newConfigId ~= nil and newConfigId ~= oldConfigId and (newConfigId ~= 0 or (oldConfigId or 0) > 0) then
 			if newConfigId == 0 then
 				table.insert(actions, {
 					oldConfigId,
@@ -312,12 +335,36 @@ function ClientSimpleVirtualPlayer:syncToServer()
 		end
 	end
 
+	local draft = self.suitHairDraft
+
+	self.suitHairDraft = nil
+
+	local matched = draft and pg.me.delayRecordHairInfo == draft and AvatarUtils.matchesSuitHairParts(draft.expectedHairParts, pg.me.curShow.customShow, self.customShow)
+
+	if draft and pg.me.delayRecordHairInfo == draft then
+		if matched and hairEquipChanged and draft.hairCustomData then
+			draft.awaitingCommit = false
+		else
+			pg.me.delayRecordHairInfo = nil
+		end
+	end
+
 	if not Utils.isEmptyTable(actions) then
-		if hairEquipChanged then
+		if hairEquipChanged and not matched then
 			AvatarUtils.captureDelayRecordHairInfo()
 		end
 
-		pg.me:serverMsg("RPC_CS_MultiSetAppearanceShow", actions)
+		if matched and pg.me.delayRecordHairInfo == draft then
+			local player = pg.me
+
+			player:serverMsg("RPC_CS_MultiSetAppearanceShow", actions, function(success)
+				if not success and player.delayRecordHairInfo == draft then
+					player.delayRecordHairInfo = nil
+				end
+			end)
+		else
+			pg.me:serverMsg("RPC_CS_MultiSetAppearanceShow", actions)
+		end
 	end
 end
 
@@ -329,6 +376,8 @@ function ClientSimpleVirtualPlayer:setCustomShow(configId, isApply, slotId)
 		self:setAppearanceWithOccupy(self.customShow, configId, isApply)
 		self:setAppearanceWithOccupy(self.customShowPreview, configId, isApply)
 	end
+
+	self:notifyAppearanceEdited()
 end
 
 function ClientSimpleVirtualPlayer:setCustomShowPreview(configId, isApply, slotId)
@@ -337,6 +386,8 @@ function ClientSimpleVirtualPlayer:setCustomShowPreview(configId, isApply, slotI
 	else
 		self:setAppearanceWithOccupyForPreview(configId, isApply)
 	end
+
+	self:notifyAppearanceEdited()
 end
 
 function ClientSimpleVirtualPlayer:setAppearanceWithOccupy(refTable, configId, isApply)
@@ -386,11 +437,7 @@ function ClientSimpleVirtualPlayer:setAppearanceWithOccupyForPreview(configId, i
 	local clearedOld = {}
 
 	for _, slotId in ipairs(data.points) do
-		local oldConfigId = refTable[slotId]
-
-		if oldConfigId == nil and self.customShow then
-			oldConfigId = self.customShow[slotId]
-		end
+		local oldConfigId = self:getAppearanceConfigId(slotId, true, true)
 
 		if oldConfigId and oldConfigId ~= 0 and not clearedOld[oldConfigId] then
 			clearedOld[oldConfigId] = true
@@ -398,7 +445,9 @@ function ClientSimpleVirtualPlayer:setAppearanceWithOccupyForPreview(configId, i
 			local oldData = getAppearanceData(oldConfigId)
 
 			for _, sId in ipairs(oldData.points) do
-				refTable[sId] = 0
+				if self:getAppearanceConfigId(sId, true, true) == oldConfigId then
+					refTable[sId] = 0
+				end
 			end
 		end
 
@@ -439,11 +488,19 @@ end
 
 function ClientSimpleVirtualPlayer:cancelCustomShowPreview(slotId, force)
 	self:cancelAppearanceBySlotWithOccupy(self.customShowPreview, slotId, force)
+	self:notifyAppearanceEdited()
 end
 
 function ClientSimpleVirtualPlayer:cancelCustomShow(slotId, force)
 	self:cancelAppearanceBySlotWithOccupy(self.customShow, slotId, force)
 	self:cancelAppearanceBySlotWithOccupy(self.customShowPreview, slotId, force)
+	self:notifyAppearanceEdited()
+end
+
+function ClientSimpleVirtualPlayer:notifyAppearanceEdited()
+	if self.onAppearanceEdited then
+		self.onAppearanceEdited()
+	end
 end
 
 return ClientSimpleVirtualPlayer

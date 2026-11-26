@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\WorkShopCostumeStainModel.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
 local WorkShopCostumeStainModel = Class.LightClass("WorkShopCostumeStainModel", UIModel)
@@ -165,7 +166,11 @@ end
 function WorkShopCostumeStainModel:initAvatarSceneData(onlyCamera)
 	self.avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
 
-	if self.slotId == AppearancePointEnum.Coat then
+	local configuredCamera = self.avatarScene:applyAppearanceCamera(self.slotId, self.clothId)
+
+	if configuredCamera then
+		-- block empty
+	elseif self.slotId == AppearancePointEnum.Coat then
 		self.avatarScene:setAvatarCameraModeCloseToChest()
 	elseif self.slotId == AppearancePointEnum.Trousers then
 		self.avatarScene:setAvatarCameraModeCloseToWaist()
@@ -197,7 +202,7 @@ end
 function WorkShopCostumeStainModel:getOperationConsume()
 	local consume = {}
 	local appearanceUnit = pg.me.appearanceInfo[self.clothId]
-	local res = Utils.calculateWsStainConsume(self.curUnit, false, appearanceUnit and appearanceUnit.designList)
+	local res = Utils.calculateWsStainConsume(self.curUnit, false, appearanceUnit and appearanceUnit.designList, self.clothId)
 
 	for id, num in pairs(res) do
 		consume[#consume + 1] = {
@@ -1225,10 +1230,26 @@ function WorkShopCostumeStainModel:getOriginTexIdx(areaIdx)
 end
 
 function WorkShopCostumeStainModel:onSubmitUnlockPreset(callback)
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, self.clothId) then
+		if callback then
+			callback(false)
+		end
+
+		return
+	end
+
 	pg.me:serverMsg("RPC_CS_UnlockClothesDesignInfo", self.clothId, callback)
 end
 
 function WorkShopCostumeStainModel:_onSubmitChangedImpl(index, name, imageKey, callback)
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, self.clothId) then
+		if callback then
+			callback(false)
+		end
+
+		return
+	end
+
 	local submitData = {
 		name = name
 	}
@@ -1241,6 +1262,14 @@ function WorkShopCostumeStainModel:_onSubmitChangedImpl(index, name, imageKey, c
 end
 
 function WorkShopCostumeStainModel:applyPreset(index, callback)
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, self.clothId) then
+		if callback then
+			callback(false)
+		end
+
+		return
+	end
+
 	local clothId = self.clothId
 	local appearanceData = AppearanceData[clothId] or {}
 	local point = appearanceData.points and appearanceData.points[1]

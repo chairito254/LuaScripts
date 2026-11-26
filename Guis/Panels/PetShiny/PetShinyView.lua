@@ -18,11 +18,18 @@ function PetShinyView:findObjects()
 	self.tab03UButton = objectReference:GetRefValue("tab03UButton")
 	self.tab01NameUSDFText = objectReference:GetRefValue("tab01NameUSDFText")
 	self.tab03NameUSDFText = objectReference:GetRefValue("tab03NameUSDFText")
-	self.reRollTitleUSDFText = objectReference:GetRefValue("reRollTitleUSDFText")
 	self.txtStateUSDFText = objectReference:GetRefValue("txtStateUSDFText")
 	self.txtStateNewUSDFText = objectReference:GetRefValue("txtStateNewUSDFText")
 	self.txtNullUSDFText = objectReference:GetRefValue("txtNullUSDFText")
+	self.txtNumberNowUSDFText = objectReference:GetRefValue("txtNumberNowUSDFText")
 	self.iconUImage = objectReference:GetRefValue("iconUImage")
+
+	local currentStyleText = self.iconUImage.transform:Find("Text")
+
+	if NotNil(currentStyleText) then
+		self.currentStyleUSDFText = currentStyleText:GetComponent("USDFText")
+	end
+
 	self.btnBack2UButton = objectReference:GetRefValue("btnBack2UButton")
 	self.replaceTitleUSDFText = objectReference:GetRefValue("replaceTitleUSDFText")
 	self.txtReplaceUSDFText = objectReference:GetRefValue("txtReplaceUSDFText")
@@ -58,6 +65,12 @@ function PetShinyView:findObjects()
 	self.dragButtonUButton = objectReference:GetRefValue("dragButtonUButton")
 	self.btnCurrentNameUSDFText = objectReference:GetRefValue("btnCurrentNameUSDFText")
 	self.oneTabUSDFText = objectReference:GetRefValue("oneTabUSDFText")
+	self.btnStateUButton = objectReference:GetRefValue("btnStateUButton")
+	self.btnStateNewUButton = objectReference:GetRefValue("btnStateNewUButton")
+	self.reRollTitleUSDFText = objectReference:GetRefValue("reRollTitleUSDFText")
+	self.txtCommonUScrollRect = objectReference:GetRefValue("txtCommonUScrollRect")
+	self.txtLeftUSDFText = objectReference:GetRefValue("txtLeftUSDFText")
+	self.txtRightUSDFText = objectReference:GetRefValue("txtRightUSDFText")
 	self.consumeItemUList = self.consumeObjectReference:GetRefValue("listUList")
 	self.consumeTitleUSDFText = self.consumeObjectReference:GetRefValue("txtTitleUSDFText")
 

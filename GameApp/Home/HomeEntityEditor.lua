@@ -26,6 +26,7 @@ local CommonSwitch = require("Common.CommonSwitch")
 local HomeBlueprintUtils = require("Common.Homeland.HomeBlueprintUtils")
 local WallHoleDataUtils = require("Common.Homeland.OrnamentBuild.WallHoleDataUtils")
 local WallHoleUtils = require("Common.Homeland.OrnamentBuild.WallHoleUtils")
+local BuildConst = require("Common.Homeland.OrnamentBuild.BuildConst")
 local HomeEntityEditor = Class.LiteClass("HomeEntityEditor", EntityEditorBase)
 local HomeEditorUtils = CS.FunPlus.WorldX.Home.HomeEditorUtils
 
@@ -90,6 +91,26 @@ function HomeEntityEditor:getEditAreaRangeRange(homeTemplateId)
 		-boundSize[2] * 0.5,
 		boundSize[2] * 0.5
 	}
+end
+
+function HomeEntityEditor:clampNewObjectPosition(position, homeTemplateId)
+	local resultPosition = self:clampPosition(position, self:getEditAreaRangeRange(homeTemplateId), homeTemplateId)
+	local homeObjData = HomeObjectData[homeTemplateId]
+
+	if homeObjData.canEditYAxis then
+		local localPosition = self:getLocalPosition(position)
+		local resultLocalPosition = self:getLocalPosition(resultPosition)
+		local height = (homeObjData.modelHeight or 1) * (homeObjData.prefabScale or 1)
+		local yAxisUnit = homeObjData.yAxisUnit or 0.25
+		local minStep = math.ceil(self.yAxisRange[1] / yAxisUnit)
+		local maxStep = math.floor((self.yAxisRange[2] - height) / yAxisUnit)
+
+		resultLocalPosition.y = math.clamp(math.round(localPosition.y / yAxisUnit), minStep, maxStep) * yAxisUnit
+		resultLocalPosition.y = math.round(resultLocalPosition.y * 100) / 100
+		resultPosition = self:getWorldPosition(resultLocalPosition)
+	end
+
+	return resultPosition
 end
 
 function HomeEntityEditor:clear()
@@ -259,12 +280,12 @@ function HomeEntityEditor:createTemplateObjectNew(templateId, entityData, initIn
 
 		if not startPosition then
 			local screenCenter = Vector2(Screen.width * 0.5, Screen.height * 0.5)
-			local valid, targetPosition = self:getScreenCastPosition(screenCenter)
+			local _, targetPosition = self:getFurnitureScreenCastPosition(screenCenter)
 
 			startPosition = targetPosition
 		end
 
-		startPosition = self:clampPosition(startPosition, self:getEditAreaRangeRange(homeTemplateId), homeTemplateId)
+		startPosition = self:clampNewObjectPosition(startPosition, homeTemplateId)
 		startRotation = startRotation or self:getDefaultRotation()
 
 		local templateEntity
@@ -385,6 +406,18 @@ function HomeEntityEditor:getEntityCurPlaceNum(templateId, ignorePlaceId)
 	return pg.me:getOrnamentAreaCurPlaceNum(templateId, self.areaId or 0)
 end
 
+function HomeEntityEditor:getFurnitureScreenCastPosition(screenPos, yBase)
+	if self.placeConfig.freeYAxis then
+		local valid, targetPosition = self:getRaycastSurfacePosition(screenPos, BuildConst.BuildType.Floor)
+
+		if valid then
+			return true, targetPosition
+		end
+	end
+
+	return self:getScreenCastPosition(screenPos, yBase)
+end
+
 function HomeEntityEditor:createPreviewObject(homeTemplateId, entityData, screenPos)
 	if self.templateEntity ~= nil then
 		return
@@ -396,15 +429,19 @@ function HomeEntityEditor:createPreviewObject(homeTemplateId, entityData, screen
 
 	local homeObjData = HomeObjectData[homeTemplateId] or {}
 
+	self.placeConfig = {
+		freeYAxis = homeObjData.canEditYAxis,
+		yAxisUnit = homeObjData.yAxisUnit or 0.25
+	}
 	self.entityType = homeObjData.entityType or Const.HomelandEntType.Ornament
 
 	local rotation = self:getDefaultRotation()
 
 	screenPos = screenPos or Vector2(Screen.width * 0.5, Screen.height * 0.5)
 
-	local valid, targetPosition = self:getScreenCastPosition(screenPos)
+	local valid, targetPosition = self:getFurnitureScreenCastPosition(screenPos)
 
-	targetPosition = self:clampPosition(targetPosition, self:getEditAreaRangeRange(homeTemplateId), homeTemplateId)
+	targetPosition = self:clampNewObjectPosition(targetPosition, homeTemplateId)
 	self.previewEntity = self:createTemplateObject(self.entityType, homeTemplateId, targetPosition, rotation, homeObjData, {
 		isPreview = true
 	})
@@ -533,6 +570,10 @@ function HomeEntityEditor:destroyPreviewObject()
 	self:destroyTemplateObject(self.previewEntity)
 
 	self.previewEntity = nil
+
+	if not self.templateEntity then
+		self.placeConfig = {}
+	end
 end
 
 function HomeEntityEditor:updatePreviewObjectPosition(screenPos)
@@ -540,11 +581,13 @@ function HomeEntityEditor:updatePreviewObjectPosition(screenPos)
 		return
 	end
 
-	local valid, targetPosition = self:getScreenCastPosition(screenPos, self.previewEntity:getPosition().y)
+	local valid, targetPosition
 
 	if self.previewEntity.homeTemplateId then
-		targetPosition = self:clampPosition(targetPosition, self:getEditAreaRangeRange(self.previewEntity.homeTemplateId), self.previewEntity.homeTemplateId)
+		valid, targetPosition = self:getFurnitureScreenCastPosition(screenPos, self.previewEntity:getPosition().y)
+		targetPosition = self:clampNewObjectPosition(targetPosition, self.previewEntity.homeTemplateId)
 	else
+		valid, targetPosition = self:getScreenCastPosition(screenPos, self.previewEntity:getPosition().y)
 		targetPosition = self:clampBlueprintGroupPosition(self.previewEntity, targetPosition)
 	end
 

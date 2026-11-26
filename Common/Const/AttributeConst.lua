@@ -1,30 +1,143 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\AttributeConst.lua
 
 local AttributeConst = {
-	use_quick_pet_switch = 283,
-	pet_switch_cd_reduce_ratio = 282,
-	counter_attack_time_add_v = 281,
-	pet_exp_add_ratio = 280,
-	catch_report_money_add_ratio = 279,
-	breeding_double_eggs_ratio = 278,
-	max_skill_catch_level = 277,
-	max_skill_master_level = 276,
-	camera_open = 275,
-	explore_range = 274,
-	pet_ball_action_speed_rate = 273,
-	pet_ball_slot_extra_count = 272,
-	pet_init_mood_add = 271,
-	hatch_slot_extra_count = 270,
-	pet_warehouse_extra_count = 269,
-	pet_box_extra_count = 268,
-	open_go_multi_mode = 267,
-	nourish_max_v = 266,
-	double_boss_reward = 265,
-	rainbow_energy_ratio_fix = 264,
-	close_pet_by_prototype = 263,
-	close_pet = 262,
-	quality_ratio_fix = 261,
-	open_call_friend = 260,
+	ep_regen_v = 20,
+	ep_cur = 19,
+	ep_max_conv = 18,
+	ep_max_fix = 17,
+	ep_max_p = 16,
+	ep_max_v = 15,
+	ep_max_cur = 14,
+	hp_scale = 13,
+	hp_temp_max = 12,
+	hp_temp_cur = 11,
+	hp_force_set = 10,
+	hp_inc_rate_v = 9,
+	hp_regen_p = 8,
+	hp_regen_v = 7,
+	hp_cur = 6,
+	hp_max_conv = 5,
+	hp_max_fix = 4,
+	hp_max_p = 3,
+	hp_max_v = 2,
+	hp_max_cur = 1,
+	hatch_slot_extra_count = 271,
+	pet_init_mood_add = 272,
+	pet_ball_slot_extra_count = 273,
+	pet_ball_action_speed_rate = 274,
+	explore_range = 275,
+	camera_open = 276,
+	max_skill_master_level = 277,
+	max_skill_catch_level = 278,
+	breeding_double_eggs_ratio = 279,
+	catch_report_money_add_ratio = 280,
+	pet_exp_add_ratio = 281,
+	counter_attack_time_add_v = 282,
+	pet_switch_cd_reduce_ratio = 283,
+	use_quick_pet_switch = 284,
+	can_fallen_self_help = 285,
+	bp_add_ratio = 286,
+	skill_bp_add_ratio = 287,
+	ultimate_bp_add_ratio = 288,
+	play_bp_add_ratio = 289,
+	dmg_break_add_ratio = 290,
+	dmg_break_dec_ratio = 291,
+	break_base_dmg_ratio = 292,
+	normal_attack_dmg_break_add_ratio = 293,
+	normal_attack_dmg_break_dec_ratio = 294,
+	skill_dmg_break_add_ratio = 295,
+	skill_dmg_break_dec_ratio = 296,
+	ultimate_dmg_break_add_ratio = 297,
+	ultimate_dmg_break_dec_ratio = 298,
+	behav_cd_dodge = 299,
+	born_scale_rate_v = 300,
+	reflect_dmg_by_max_hp_ratio = 301,
+	def_to_fix_dec_dmg_ratio = 302,
+	mag_def_to_fix_dec_dmg_ratio = 303,
+	play_taken_dmg_inc_rate_v = 304,
+	play_taken_dmg_dec_rate_v = 305,
+	all_special_taken_dmg_inc_rate_v = 306,
+	all_special_taken_dmg_dec_rate_v = 307,
+	one_special_taken_dmg_inc_rate_v = 308,
+	bp_add_lv80_ratio = 386,
+	bp_reduce_lv10_rate_v = 387,
+	bp_reduce_lv20_rate_v = 388,
+	bp_reduce_lv30_rate_v = 389,
+	bp_reduce_lv40_rate_v = 390,
+	bp_reduce_lv50_rate_v = 391,
+	bp_reduce_lv60_rate_v = 392,
+	bp_reduce_lv65_rate_v = 393,
+	bp_reduce_lv70_rate_v = 394,
+	bp_reduce_lv75_rate_v = 395,
+	bp_reduce_lv80_rate_v = 396,
+	pet_individual_point_hp = 397,
+	pet_individual_point_atk = 398,
+	pet_individual_point_def = 399,
+	pet_individual_point_ep_regen_force = 400,
+	pet_individual_point_def_mag = 401,
+	pet_individual_point_bp_atk = 402,
+	shield_taken_dmg_inc_rate_v = 403,
+	shield_dmg_inc_rate_v = 404,
+	speed_ratio_fly_v = 405,
+	speed_ratio_fly_sprint_v = 406,
+	speed_ratio_speedburst_start_v = 407,
+	speed_ratio_speedburst_loop_v = 408,
+	speed_ratio_climb_v = 409,
+	speed_ratio_climb_sprint_v = 410,
+	speed_ratio_climb_dash_v = 411,
+	normal_attack_speed_add_ratio = 412,
+	fetter = 413,
+	add_cur_hp_fix = 414,
+	add_cur_hp_max_p = 415,
+	add_cur_hp_loss_p = 416,
+	add_cur_ep_rate = 417,
+	add_cur_ep_fix = 418,
+	add_cur_ep_max_p = 419,
+	add_cur_ep_loss_p = 420,
+	add_cur_bp_fix = 421,
+	add_cur_bp_max_p = 422,
+	add_cur_stamina_v = 423,
+	add_cur_stamina_max_p = 424,
+	add_cur_tp_rate = 425,
+	add_cur_tp_fix = 426,
+	add_cur_tp_max_p = 427,
+	add_cur_sp_fix = 428,
+	reduce_cur_tp_rate = 429,
+	instant_dmg_v = 430,
+	instant_dmg_rate_v = 431,
+	instant_dmg_hp_max_p = 432,
+	instant_dmg_hp_by_cur_hp_rate = 433,
+	instant_dmg_fix = 434,
+	instant_addition_dmg = 435,
+	instant_dmg_ep_rate_v = 436,
+	instant_def_to_fix_dmg_ratio = 437,
+	instant_mag_def_to_fix_dmg_ratio = 438,
+	GROUP_BASE_PVC_END = 125,
+	GROUP_BASE_PVC_BEGIN = 66,
+	GROUP_BASE_XP_BIND_PLAYER_END = 52,
+	GROUP_BASE_XP_BIND_PLAYER_BEGIN = 14,
+	GROUP_BASE_XP_END = 65,
+	GROUP_BASE_XP_BEGIN = 1,
+	GROUP_BASE_END = 450,
+	GROUP_BASE_BEGIN = 1,
+	GROUP_END = 450,
+	GROUP_BEGIN = 1,
+	add_cur_sp_v = 450,
+	add_cur_hp_by_receive_dmg = 449,
+	add_cur_hp_by_dmg = 448,
+	instant_bp_add_ratio = 447,
+	instant_def_dec_p = 446,
+	pet_warehouse_extra_count = 270,
+	pet_box_extra_count = 269,
+	open_go_multi_mode = 268,
+	nourish_max_v = 267,
+	double_boss_reward = 266,
+	rainbow_energy_ratio_fix = 265,
+	close_pet_by_prototype = 264,
+	close_pet = 263,
+	quality_ratio_fix = 262,
+	open_call_friend = 261,
+	mystery_shop_extra_count = 260,
 	shop_purchase_level = 259,
 	dark_ratio_fix = 258,
 	shiny_ratio_fix = 257,
@@ -122,84 +235,6 @@ local AttributeConst = {
 	tp_reduce_normal_rate_v = 165,
 	tp_reduce_null_rate_v = 164,
 	dmg_holy_dec_ratio = 163,
-	speed_ratio_fly_sprint_v = 404,
-	speed_ratio_speedburst_start_v = 405,
-	speed_ratio_speedburst_loop_v = 406,
-	speed_ratio_climb_v = 407,
-	speed_ratio_climb_sprint_v = 408,
-	speed_ratio_climb_dash_v = 409,
-	normal_attack_speed_add_ratio = 410,
-	fetter = 411,
-	add_cur_hp_fix = 412,
-	add_cur_hp_max_p = 413,
-	add_cur_hp_loss_p = 414,
-	add_cur_ep_rate = 415,
-	add_cur_ep_fix = 416,
-	add_cur_ep_max_p = 417,
-	add_cur_ep_loss_p = 418,
-	add_cur_bp_fix = 419,
-	add_cur_bp_max_p = 420,
-	add_cur_stamina_v = 421,
-	add_cur_stamina_max_p = 422,
-	add_cur_tp_rate = 423,
-	add_cur_tp_fix = 424,
-	add_cur_tp_max_p = 425,
-	add_cur_sp_fix = 426,
-	reduce_cur_tp_rate = 427,
-	instant_dmg_v = 428,
-	instant_dmg_rate_v = 429,
-	instant_dmg_hp_max_p = 430,
-	instant_dmg_hp_by_cur_hp_rate = 431,
-	instant_dmg_fix = 432,
-	instant_addition_dmg = 433,
-	instant_dmg_ep_rate_v = 434,
-	instant_def_to_fix_dmg_ratio = 435,
-	instant_mag_def_to_fix_dmg_ratio = 436,
-	reduce_shield_ratio = 437,
-	kill_threshold_ratio = 438,
-	instant_dmg_hp_by_shield_ratio = 439,
-	instant_crit_rate_v = 440,
-	instant_crit_dmg_v = 441,
-	instant_over_crit_rate_to_crit_dmg = 442,
-	instant_def_dec_v = 443,
-	instant_def_dec_p = 444,
-	instant_bp_add_ratio = 445,
-	add_cur_hp_by_dmg = 446,
-	add_cur_hp_by_receive_dmg = 447,
-	add_cur_sp_v = 448,
-	GROUP_BEGIN = 1,
-	GROUP_END = 448,
-	GROUP_BASE_BEGIN = 1,
-	GROUP_BASE_END = 448,
-	GROUP_BASE_XP_BEGIN = 1,
-	GROUP_BASE_XP_END = 65,
-	GROUP_BASE_XP_BIND_PLAYER_BEGIN = 14,
-	GROUP_BASE_XP_BIND_PLAYER_END = 52,
-	GROUP_BASE_PVC_BEGIN = 66,
-	GROUP_BASE_PVC_END = 125,
-	GROUP_BASE_PVC_SPEED_BEGIN = 106,
-	GROUP_BASE_PVC_SPEED_END = 125,
-	GROUP_BASE_MAX_PVC_CUR_BEGIN = 126,
-	GROUP_BASE_MAX_PVC_CUR_END = 131,
-	GROUP_BASE_CUR_MAX_BEGIN = 132,
-	GROUP_BASE_CUR_MAX_END = 135,
-	GROUP_BASE_SINGLE_BEGIN = 136,
-	GROUP_BASE_SINGLE_END = 448,
-	GROUP_BASE_SINGLE_BIND_PLAYER_BEGIN = 342,
-	GROUP_BASE_SINGLE_BIND_PLAYER_END = 354,
-	GROUP_BASE_SINGLE_LV_MODIFY_BEGIN = 355,
-	GROUP_BASE_SINGLE_LV_MODIFY_END = 394,
-	GROUP_BASE_SINGLE_LV_MODIFY_INC_BEGIN = 355,
-	GROUP_BASE_SINGLE_LV_MODIFY_INC_END = 364,
-	GROUP_BASE_SINGLE_LV_MODIFY_DEC_BEGIN = 365,
-	GROUP_BASE_SINGLE_LV_MODIFY_DEC_END = 374,
-	GROUP_BASE_SINGLE_LV_MODIFY_BP_ADD_BEGIN = 375,
-	GROUP_BASE_SINGLE_LV_MODIFY_BP_ADD_END = 384,
-	GROUP_BASE_SINGLE_LV_MODIFY_BP_REDUCE_BEGIN = 385,
-	GROUP_BASE_SINGLE_LV_MODIFY_BP_REDUCE_END = 394,
-	GROUP_BASE_SINGLE_PROCESS_BEGIN = 412,
-	GROUP_BASE_SINGLE_PROCESS_END = 448,
-	GROUP_BASE_SINGLE_PROCESS_POST_BEGIN = 446,
 	dmg_dark_dec_ratio = 162,
 	dmg_psychic_dec_ratio = 161,
 	dmg_poison_dec_ratio = 160,
@@ -332,6 +367,114 @@ local AttributeConst = {
 	sp_regen_v = 33,
 	sp_cur = 32,
 	sp_max_conv = 31,
+	instant_def_dec_v = 445,
+	instant_over_crit_rate_to_crit_dmg = 444,
+	instant_crit_dmg_v = 443,
+	instant_crit_rate_v = 442,
+	instant_dmg_hp_by_shield_ratio = 441,
+	kill_threshold_ratio = 440,
+	reduce_shield_ratio = 439,
+	GROUP_BASE_PVC_SPEED_BEGIN = 106,
+	GROUP_BASE_PVC_SPEED_END = 125,
+	GROUP_BASE_MAX_PVC_CUR_BEGIN = 126,
+	GROUP_BASE_MAX_PVC_CUR_END = 131,
+	GROUP_BASE_CUR_MAX_BEGIN = 132,
+	GROUP_BASE_CUR_MAX_END = 135,
+	GROUP_BASE_SINGLE_BEGIN = 136,
+	GROUP_BASE_SINGLE_END = 450,
+	GROUP_BASE_SINGLE_BIND_PLAYER_BEGIN = 344,
+	GROUP_BASE_SINGLE_BIND_PLAYER_END = 356,
+	GROUP_BASE_SINGLE_LV_MODIFY_BEGIN = 357,
+	GROUP_BASE_SINGLE_LV_MODIFY_END = 396,
+	bp_add_lv75_ratio = 385,
+	bp_add_lv70_ratio = 384,
+	bp_add_lv65_ratio = 383,
+	bp_add_lv60_ratio = 382,
+	bp_add_lv50_ratio = 381,
+	bp_add_lv40_ratio = 380,
+	bp_add_lv30_ratio = 379,
+	bp_add_lv20_ratio = 378,
+	bp_add_lv10_ratio = 377,
+	taken_dmg_lv80_dec_rate_v = 376,
+	taken_dmg_lv75_dec_rate_v = 375,
+	taken_dmg_lv70_dec_rate_v = 374,
+	taken_dmg_lv65_dec_rate_v = 373,
+	taken_dmg_lv60_dec_rate_v = 372,
+	taken_dmg_lv50_dec_rate_v = 371,
+	taken_dmg_lv40_dec_rate_v = 370,
+	taken_dmg_lv30_dec_rate_v = 369,
+	taken_dmg_lv20_dec_rate_v = 368,
+	taken_dmg_lv10_dec_rate_v = 367,
+	taken_dmg_lv80_inc_rate_v = 366,
+	taken_dmg_lv75_inc_rate_v = 365,
+	taken_dmg_lv70_inc_rate_v = 364,
+	taken_dmg_lv65_inc_rate_v = 363,
+	taken_dmg_lv60_inc_rate_v = 362,
+	taken_dmg_lv50_inc_rate_v = 361,
+	taken_dmg_lv40_inc_rate_v = 360,
+	taken_dmg_lv30_inc_rate_v = 359,
+	taken_dmg_lv20_inc_rate_v = 358,
+	taken_dmg_lv10_inc_rate_v = 357,
+	egg_mode_taken_dmg_dec_rate_v = 356,
+	fall_dmg_add_ratio = 355,
+	speed_ratio_egg_mode_v = 354,
+	speed_ratio_load_adjustment_v = 353,
+	rogue_coin_cost_reduce_p = 352,
+	rogue_coin_cost_reduce_v = 351,
+	rogue_coin_add_p = 350,
+	rogue_coin_add_v = 349,
+	stamina_cost_ratio_glide_v = 348,
+	stamina_cost_ratio_climb_v = 347,
+	stamina_cost_ratio_sprint_v = 346,
+	stamina_cost_ratio_dash_v = 345,
+	stamina_cost_ratio_v = 344,
+	personal_drop_luck = 343,
+	rob_egg_danger_add_v = 342,
+	bp_level_up = 341,
+	reduce_hatch_time = 340,
+	energy_max_v = 339,
+	rob_talent_taken_dmg_dec_rate_v = 338,
+	rob_talent_taken_dmg_inc_rate_v = 337,
+	def_durability_dec_ratio = 336,
+	atk_durability_dec_ratio = 335,
+	rob_egg_def = 334,
+	rob_egg_atk = 333,
+	rob_egg_bring_rate = 332,
+	can_not_break = 331,
+	primary_convert_vit = 330,
+	primary_convert_str = 329,
+	primary_convert_sta = 328,
+	primary_convert_spi = 327,
+	primary_convert_imp = 326,
+	primary_convert_hst = 325,
+	break_recover_time = 324,
+	break_time = 323,
+	level = 322,
+	rogue_ep_cost_ratio = 321,
+	weight = 320,
+	base_catch_ratio = 319,
+	shining_ep_dmg_inc_ratio = 318,
+	shining_ep_cost_inc_ratio = 317,
+	ep_cost_reduce_fix = 316,
+	ep_cost_reduce_ratio = 315,
+	taken_dmg_sleep_add_by_max_hp_ratio = 314,
+	add_cur_hp_by_dmg_ratio_v = 313,
+	recoverable_hp_max_ratio = 312,
+	final_taken_dmg_dec_rate_v = 311,
+	final_taken_dmg_inc_rate_v = 310,
+	one_special_taken_dmg_dec_rate_v = 309,
+	GROUP_BASE_SINGLE_PROCESS_POST_END = 450,
+	GROUP_BASE_SINGLE_PROCESS_POST_BEGIN = 448,
+	GROUP_BASE_SINGLE_PROCESS_END = 450,
+	GROUP_BASE_SINGLE_PROCESS_BEGIN = 414,
+	GROUP_BASE_SINGLE_LV_MODIFY_BP_REDUCE_END = 396,
+	GROUP_BASE_SINGLE_LV_MODIFY_BP_REDUCE_BEGIN = 387,
+	GROUP_BASE_SINGLE_LV_MODIFY_BP_ADD_END = 386,
+	GROUP_BASE_SINGLE_LV_MODIFY_BP_ADD_BEGIN = 377,
+	GROUP_BASE_SINGLE_LV_MODIFY_DEC_END = 376,
+	GROUP_BASE_SINGLE_LV_MODIFY_DEC_BEGIN = 367,
+	GROUP_BASE_SINGLE_LV_MODIFY_INC_END = 366,
+	GROUP_BASE_SINGLE_LV_MODIFY_INC_BEGIN = 357,
 	sp_max_fix = 30,
 	sp_max_p = 29,
 	sp_max_v = 28,
@@ -341,148 +484,7 @@ local AttributeConst = {
 	ep_temp_cur = 24,
 	ep_force_set = 23,
 	ep_inc_rate_v = 22,
-	ep_regen_p = 21,
-	ep_regen_v = 20,
-	ep_cur = 19,
-	ep_max_conv = 18,
-	ep_max_fix = 17,
-	ep_max_p = 16,
-	ep_max_v = 15,
-	ep_max_cur = 14,
-	hp_scale = 13,
-	hp_temp_max = 12,
-	hp_temp_cur = 11,
-	hp_force_set = 10,
-	hp_inc_rate_v = 9,
-	hp_regen_p = 8,
-	hp_regen_v = 7,
-	hp_cur = 6,
-	hp_max_conv = 5,
-	hp_max_fix = 4,
-	hp_max_p = 3,
-	hp_max_v = 2,
-	hp_max_cur = 1,
-	GROUP_BASE_SINGLE_PROCESS_POST_END = 448,
-	speed_ratio_fly_v = 403,
-	shield_dmg_inc_rate_v = 402,
-	shield_taken_dmg_inc_rate_v = 401,
-	pet_individual_point_bp_atk = 400,
-	pet_individual_point_def_mag = 399,
-	pet_individual_point_ep_regen_force = 398,
-	pet_individual_point_def = 397,
-	pet_individual_point_atk = 396,
-	pet_individual_point_hp = 395,
-	bp_reduce_lv80_rate_v = 394,
-	bp_reduce_lv75_rate_v = 393,
-	bp_reduce_lv70_rate_v = 392,
-	bp_reduce_lv65_rate_v = 391,
-	bp_reduce_lv60_rate_v = 390,
-	bp_reduce_lv50_rate_v = 389,
-	bp_reduce_lv40_rate_v = 388,
-	bp_reduce_lv30_rate_v = 387,
-	bp_reduce_lv20_rate_v = 386,
-	bp_reduce_lv10_rate_v = 385,
-	bp_add_lv80_ratio = 384,
-	bp_add_lv75_ratio = 383,
-	bp_add_lv70_ratio = 382,
-	bp_add_lv65_ratio = 381,
-	bp_add_lv60_ratio = 380,
-	bp_add_lv50_ratio = 379,
-	bp_add_lv40_ratio = 378,
-	bp_add_lv30_ratio = 377,
-	bp_add_lv20_ratio = 376,
-	bp_add_lv10_ratio = 375,
-	taken_dmg_lv80_dec_rate_v = 374,
-	taken_dmg_lv75_dec_rate_v = 373,
-	taken_dmg_lv70_dec_rate_v = 372,
-	taken_dmg_lv65_dec_rate_v = 371,
-	taken_dmg_lv60_dec_rate_v = 370,
-	taken_dmg_lv50_dec_rate_v = 369,
-	taken_dmg_lv40_dec_rate_v = 368,
-	taken_dmg_lv30_dec_rate_v = 367,
-	taken_dmg_lv20_dec_rate_v = 366,
-	taken_dmg_lv10_dec_rate_v = 365,
-	taken_dmg_lv80_inc_rate_v = 364,
-	taken_dmg_lv75_inc_rate_v = 363,
-	taken_dmg_lv70_inc_rate_v = 362,
-	taken_dmg_lv65_inc_rate_v = 361,
-	taken_dmg_lv60_inc_rate_v = 360,
-	taken_dmg_lv50_inc_rate_v = 359,
-	taken_dmg_lv40_inc_rate_v = 358,
-	taken_dmg_lv30_inc_rate_v = 357,
-	taken_dmg_lv20_inc_rate_v = 356,
-	taken_dmg_lv10_inc_rate_v = 355,
-	egg_mode_taken_dmg_dec_rate_v = 354,
-	fall_dmg_add_ratio = 353,
-	speed_ratio_egg_mode_v = 352,
-	speed_ratio_load_adjustment_v = 351,
-	rogue_coin_cost_reduce_p = 350,
-	rogue_coin_cost_reduce_v = 349,
-	rogue_coin_add_p = 348,
-	rogue_coin_add_v = 347,
-	stamina_cost_ratio_glide_v = 346,
-	stamina_cost_ratio_climb_v = 345,
-	stamina_cost_ratio_sprint_v = 344,
-	stamina_cost_ratio_dash_v = 343,
-	stamina_cost_ratio_v = 342,
-	rob_egg_danger_add_v = 341,
-	bp_level_up = 340,
-	reduce_hatch_time = 339,
-	energy_max_v = 338,
-	rob_talent_taken_dmg_dec_rate_v = 337,
-	rob_talent_taken_dmg_inc_rate_v = 336,
-	def_durability_dec_ratio = 335,
-	atk_durability_dec_ratio = 334,
-	rob_egg_def = 333,
-	rob_egg_atk = 332,
-	rob_egg_bring_rate = 331,
-	can_not_break = 330,
-	primary_convert_vit = 329,
-	primary_convert_str = 328,
-	primary_convert_sta = 327,
-	primary_convert_spi = 326,
-	primary_convert_imp = 325,
-	primary_convert_hst = 324,
-	break_recover_time = 323,
-	break_time = 322,
-	level = 321,
-	rogue_ep_cost_ratio = 320,
-	weight = 319,
-	base_catch_ratio = 318,
-	shining_ep_dmg_inc_ratio = 317,
-	shining_ep_cost_inc_ratio = 316,
-	ep_cost_reduce_fix = 315,
-	ep_cost_reduce_ratio = 314,
-	taken_dmg_sleep_add_by_max_hp_ratio = 313,
-	add_cur_hp_by_dmg_ratio_v = 312,
-	recoverable_hp_max_ratio = 311,
-	final_taken_dmg_dec_rate_v = 310,
-	final_taken_dmg_inc_rate_v = 309,
-	one_special_taken_dmg_dec_rate_v = 308,
-	one_special_taken_dmg_inc_rate_v = 307,
-	all_special_taken_dmg_dec_rate_v = 306,
-	all_special_taken_dmg_inc_rate_v = 305,
-	play_taken_dmg_dec_rate_v = 304,
-	play_taken_dmg_inc_rate_v = 303,
-	mag_def_to_fix_dec_dmg_ratio = 302,
-	def_to_fix_dec_dmg_ratio = 301,
-	reflect_dmg_by_max_hp_ratio = 300,
-	born_scale_rate_v = 299,
-	behav_cd_dodge = 298,
-	ultimate_dmg_break_dec_ratio = 297,
-	ultimate_dmg_break_add_ratio = 296,
-	skill_dmg_break_dec_ratio = 295,
-	skill_dmg_break_add_ratio = 294,
-	normal_attack_dmg_break_dec_ratio = 293,
-	normal_attack_dmg_break_add_ratio = 292,
-	break_base_dmg_ratio = 291,
-	dmg_break_dec_ratio = 290,
-	dmg_break_add_ratio = 289,
-	play_bp_add_ratio = 288,
-	ultimate_bp_add_ratio = 287,
-	skill_bp_add_ratio = 286,
-	bp_add_ratio = 285,
-	can_fallen_self_help = 284
+	ep_regen_p = 21
 }
 local ID_INFO = {
 	{
@@ -491,52 +493,52 @@ local ID_INFO = {
 		desc = "血量"
 	},
 	{
-		offset = 1,
-		beginId = 1
+		beginId = 1,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 1
+		beginId = 1,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 1
+		beginId = 1,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 1
+		beginId = 1,
+		offset = 4
 	},
 	{
-		offset = 5,
-		beginId = 1
+		beginId = 1,
+		offset = 5
 	},
 	{
-		offset = 6,
-		beginId = 1
+		beginId = 1,
+		offset = 6
 	},
 	{
-		offset = 7,
-		beginId = 1
+		beginId = 1,
+		offset = 7
 	},
 	{
-		offset = 8,
-		beginId = 1
+		beginId = 1,
+		offset = 8
 	},
 	{
-		offset = 9,
-		beginId = 1
+		beginId = 1,
+		offset = 9
 	},
 	{
-		offset = 10,
-		beginId = 1
+		beginId = 1,
+		offset = 10
 	},
 	{
-		offset = 11,
-		beginId = 1
+		beginId = 1,
+		offset = 11
 	},
 	{
-		offset = 12,
-		beginId = 1
+		beginId = 1,
+		offset = 12
 	},
 	{
 		beginId = 14,
@@ -544,52 +546,52 @@ local ID_INFO = {
 		desc = "能量"
 	},
 	{
-		offset = 1,
-		beginId = 14
+		beginId = 14,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 14
+		beginId = 14,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 14
+		beginId = 14,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 14
+		beginId = 14,
+		offset = 4
 	},
 	{
-		offset = 5,
-		beginId = 14
+		beginId = 14,
+		offset = 5
 	},
 	{
-		offset = 6,
-		beginId = 14
+		beginId = 14,
+		offset = 6
 	},
 	{
-		offset = 7,
-		beginId = 14
+		beginId = 14,
+		offset = 7
 	},
 	{
-		offset = 8,
-		beginId = 14
+		beginId = 14,
+		offset = 8
 	},
 	{
-		offset = 9,
-		beginId = 14
+		beginId = 14,
+		offset = 9
 	},
 	{
-		offset = 10,
-		beginId = 14
+		beginId = 14,
+		offset = 10
 	},
 	{
-		offset = 11,
-		beginId = 14
+		beginId = 14,
+		offset = 11
 	},
 	{
-		offset = 12,
-		beginId = 14
+		beginId = 14,
+		offset = 12
 	},
 	{
 		beginId = 27,
@@ -597,52 +599,52 @@ local ID_INFO = {
 		desc = "必杀值"
 	},
 	{
-		offset = 1,
-		beginId = 27
+		beginId = 27,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 27
+		beginId = 27,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 27
+		beginId = 27,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 27
+		beginId = 27,
+		offset = 4
 	},
 	{
-		offset = 5,
-		beginId = 27
+		beginId = 27,
+		offset = 5
 	},
 	{
-		offset = 6,
-		beginId = 27
+		beginId = 27,
+		offset = 6
 	},
 	{
-		offset = 7,
-		beginId = 27
+		beginId = 27,
+		offset = 7
 	},
 	{
-		offset = 8,
-		beginId = 27
+		beginId = 27,
+		offset = 8
 	},
 	{
-		offset = 9,
-		beginId = 27
+		beginId = 27,
+		offset = 9
 	},
 	{
-		offset = 10,
-		beginId = 27
+		beginId = 27,
+		offset = 10
 	},
 	{
-		offset = 11,
-		beginId = 27
+		beginId = 27,
+		offset = 11
 	},
 	{
-		offset = 12,
-		beginId = 27
+		beginId = 27,
+		offset = 12
 	},
 	{
 		beginId = 40,
@@ -650,52 +652,52 @@ local ID_INFO = {
 		desc = "耐力值"
 	},
 	{
-		offset = 1,
-		beginId = 40
+		beginId = 40,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 40
+		beginId = 40,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 40
+		beginId = 40,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 40
+		beginId = 40,
+		offset = 4
 	},
 	{
-		offset = 5,
-		beginId = 40
+		beginId = 40,
+		offset = 5
 	},
 	{
-		offset = 6,
-		beginId = 40
+		beginId = 40,
+		offset = 6
 	},
 	{
-		offset = 7,
-		beginId = 40
+		beginId = 40,
+		offset = 7
 	},
 	{
-		offset = 8,
-		beginId = 40
+		beginId = 40,
+		offset = 8
 	},
 	{
-		offset = 9,
-		beginId = 40
+		beginId = 40,
+		offset = 9
 	},
 	{
-		offset = 10,
-		beginId = 40
+		beginId = 40,
+		offset = 10
 	},
 	{
-		offset = 11,
-		beginId = 40
+		beginId = 40,
+		offset = 11
 	},
 	{
-		offset = 12,
-		beginId = 40
+		beginId = 40,
+		offset = 12
 	},
 	{
 		beginId = 53,
@@ -703,52 +705,52 @@ local ID_INFO = {
 		desc = "韧性"
 	},
 	{
-		offset = 1,
-		beginId = 53
+		beginId = 53,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 53
+		beginId = 53,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 53
+		beginId = 53,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 53
+		beginId = 53,
+		offset = 4
 	},
 	{
-		offset = 5,
-		beginId = 53
+		beginId = 53,
+		offset = 5
 	},
 	{
-		offset = 6,
-		beginId = 53
+		beginId = 53,
+		offset = 6
 	},
 	{
-		offset = 7,
-		beginId = 53
+		beginId = 53,
+		offset = 7
 	},
 	{
-		offset = 8,
-		beginId = 53
+		beginId = 53,
+		offset = 8
 	},
 	{
-		offset = 9,
-		beginId = 53
+		beginId = 53,
+		offset = 9
 	},
 	{
-		offset = 10,
-		beginId = 53
+		beginId = 53,
+		offset = 10
 	},
 	{
-		offset = 11,
-		beginId = 53
+		beginId = 53,
+		offset = 11
 	},
 	{
-		offset = 12,
-		beginId = 53
+		beginId = 53,
+		offset = 12
 	},
 	{
 		beginId = 66,
@@ -756,20 +758,20 @@ local ID_INFO = {
 		desc = "攻击力"
 	},
 	{
-		offset = 1,
-		beginId = 66
+		beginId = 66,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 66
+		beginId = 66,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 66
+		beginId = 66,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 66
+		beginId = 66,
+		offset = 4
 	},
 	{
 		beginId = 71,
@@ -777,20 +779,20 @@ local ID_INFO = {
 		desc = "防御力"
 	},
 	{
-		offset = 1,
-		beginId = 71
+		beginId = 71,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 71
+		beginId = 71,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 71
+		beginId = 71,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 71
+		beginId = 71,
+		offset = 4
 	},
 	{
 		beginId = 76,
@@ -798,20 +800,20 @@ local ID_INFO = {
 		desc = "魔攻"
 	},
 	{
-		offset = 1,
-		beginId = 76
+		beginId = 76,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 76
+		beginId = 76,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 76
+		beginId = 76,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 76
+		beginId = 76,
+		offset = 4
 	},
 	{
 		beginId = 81,
@@ -819,20 +821,20 @@ local ID_INFO = {
 		desc = "魔防"
 	},
 	{
-		offset = 1,
-		beginId = 81
+		beginId = 81,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 81
+		beginId = 81,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 81
+		beginId = 81,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 81
+		beginId = 81,
+		offset = 4
 	},
 	{
 		beginId = 86,
@@ -840,20 +842,20 @@ local ID_INFO = {
 		desc = "入战ep恢复"
 	},
 	{
-		offset = 1,
-		beginId = 86
+		beginId = 86,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 86
+		beginId = 86,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 86
+		beginId = 86,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 86
+		beginId = 86,
+		offset = 4
 	},
 	{
 		beginId = 91,
@@ -861,20 +863,20 @@ local ID_INFO = {
 		desc = "ep恢复力"
 	},
 	{
-		offset = 1,
-		beginId = 91
+		beginId = 91,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 91
+		beginId = 91,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 91
+		beginId = 91,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 91
+		beginId = 91,
+		offset = 4
 	},
 	{
 		beginId = 96,
@@ -882,20 +884,20 @@ local ID_INFO = {
 		desc = "穿透力(break加成)"
 	},
 	{
-		offset = 1,
-		beginId = 96
+		beginId = 96,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 96
+		beginId = 96,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 96
+		beginId = 96,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 96
+		beginId = 96,
+		offset = 4
 	},
 	{
 		beginId = 101,
@@ -903,20 +905,20 @@ local ID_INFO = {
 		desc = "穿透防御力"
 	},
 	{
-		offset = 1,
-		beginId = 101
+		beginId = 101,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 101
+		beginId = 101,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 101
+		beginId = 101,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 101
+		beginId = 101,
+		offset = 4
 	},
 	{
 		beginId = 106,
@@ -924,20 +926,20 @@ local ID_INFO = {
 		desc = "跑步速度"
 	},
 	{
-		offset = 1,
-		beginId = 106
+		beginId = 106,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 106
+		beginId = 106,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 106
+		beginId = 106,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 106
+		beginId = 106,
+		offset = 4
 	},
 	{
 		beginId = 111,
@@ -945,20 +947,20 @@ local ID_INFO = {
 		desc = "行走速度"
 	},
 	{
-		offset = 1,
-		beginId = 111
+		beginId = 111,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 111
+		beginId = 111,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 111
+		beginId = 111,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 111
+		beginId = 111,
+		offset = 4
 	},
 	{
 		beginId = 116,
@@ -966,20 +968,20 @@ local ID_INFO = {
 		desc = "侧身走速度"
 	},
 	{
-		offset = 1,
-		beginId = 116
+		beginId = 116,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 116
+		beginId = 116,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 116
+		beginId = 116,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 116
+		beginId = 116,
+		offset = 4
 	},
 	{
 		beginId = 121,
@@ -987,20 +989,20 @@ local ID_INFO = {
 		desc = "后退速度"
 	},
 	{
-		offset = 1,
-		beginId = 121
+		beginId = 121,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 121
+		beginId = 121,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 121
+		beginId = 121,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 121
+		beginId = 121,
+		offset = 4
 	},
 	{
 		beginId = 126,
@@ -1008,24 +1010,24 @@ local ID_INFO = {
 		desc = "break"
 	},
 	{
-		offset = 1,
-		beginId = 126
+		beginId = 126,
+		offset = 1
 	},
 	{
-		offset = 2,
-		beginId = 126
+		beginId = 126,
+		offset = 2
 	},
 	{
-		offset = 3,
-		beginId = 126
+		beginId = 126,
+		offset = 3
 	},
 	{
-		offset = 4,
-		beginId = 126
+		beginId = 126,
+		offset = 4
 	},
 	{
-		offset = 5,
-		beginId = 126
+		beginId = 126,
+		offset = 5
 	},
 	{
 		beginId = 132,
@@ -1033,8 +1035,8 @@ local ID_INFO = {
 		desc = "通用特殊能量槽"
 	},
 	{
-		offset = 1,
-		beginId = 132
+		beginId = 132,
+		offset = 1
 	},
 	{
 		beginId = 134,
@@ -1042,8 +1044,8 @@ local ID_INFO = {
 		desc = "储水槽耗水"
 	},
 	{
-		offset = 1,
-		beginId = 134
+		beginId = 134,
+		offset = 1
 	},
 	{
 		beginId = 136,
@@ -1668,945 +1670,955 @@ local ID_INFO = {
 	{
 		beginId = 260,
 		offset = -1,
-		desc = "呼朋引伴功能开启状态"
+		desc = "神秘商店额外随机格数量"
 	},
 	{
 		beginId = 261,
 		offset = -1,
-		desc = "地脉树滋养资质加成"
+		desc = "呼朋引伴功能开启状态"
 	},
 	{
 		beginId = 262,
 		offset = -1,
-		desc = "亲和宠物"
+		desc = "地脉树滋养资质加成"
 	},
 	{
 		beginId = 263,
 		offset = -1,
-		desc = "按宠物原型亲和宠物"
+		desc = "亲和宠物"
 	},
 	{
 		beginId = 264,
 		offset = -1,
-		desc = "虹能的增长修正"
+		desc = "按宠物原型亲和宠物"
 	},
 	{
 		beginId = 265,
 		offset = -1,
-		desc = "是否boss双倍"
+		desc = "虹能的增长修正"
 	},
 	{
 		beginId = 266,
 		offset = -1,
-		desc = "地脉花每日滋养次数上限增加值"
+		desc = "是否boss双倍"
 	},
 	{
 		beginId = 267,
 		offset = -1,
-		desc = "开启宠物多模式"
+		desc = "地脉花每日滋养次数上限增加值"
 	},
 	{
 		beginId = 268,
 		offset = -1,
-		desc = "宠物盒子额外数量"
+		desc = "开启宠物多模式"
 	},
 	{
 		beginId = 269,
 		offset = -1,
-		desc = "宠物仓库额外数量"
+		desc = "宠物盒子额外数量"
 	},
 	{
 		beginId = 270,
 		offset = -1,
-		desc = "孵化槽位额外数量"
+		desc = "宠物仓库额外数量"
 	},
 	{
 		beginId = 271,
 		offset = -1,
-		desc = "宠物捕捉初始心情提升"
+		desc = "孵化槽位额外数量"
 	},
 	{
 		beginId = 272,
 		offset = -1,
-		desc = "宠乐球槽位额外数量"
+		desc = "宠物捕捉初始心情提升"
 	},
 	{
 		beginId = 273,
 		offset = -1,
-		desc = "宠乐球互动加速比例"
+		desc = "宠乐球槽位额外数量"
 	},
 	{
 		beginId = 274,
 		offset = -1,
-		desc = "探查距离"
+		desc = "宠乐球互动加速比例"
 	},
 	{
 		beginId = 275,
 		offset = -1,
-		desc = "相机开启"
+		desc = "探查距离"
 	},
 	{
 		beginId = 276,
 		offset = -1,
-		desc = "技能最大附身等级"
+		desc = "相机开启"
 	},
 	{
 		beginId = 277,
 		offset = -1,
-		desc = "技能最大捕捉等级"
+		desc = "技能最大附身等级"
 	},
 	{
 		beginId = 278,
 		offset = -1,
-		desc = "繁育产生双黄蛋概率"
+		desc = "技能最大捕捉等级"
 	},
 	{
 		beginId = 279,
 		offset = -1,
-		desc = "通过捕捉汇报获得的金币增加"
+		desc = "繁育产生双黄蛋概率"
 	},
 	{
 		beginId = 280,
 		offset = -1,
-		desc = "击杀、捕捉、获得道具获得宠物经验增加"
+		desc = "通过捕捉汇报获得的金币增加"
 	},
 	{
 		beginId = 281,
 		offset = -1,
-		desc = "受击精准窗口时间增加值"
+		desc = "击杀、捕捉、获得道具获得宠物经验增加"
 	},
 	{
 		beginId = 282,
 		offset = -1,
-		desc = "宠物切换cd减少倍率"
+		desc = "受击精准窗口时间增加值"
 	},
 	{
 		beginId = 283,
 		offset = -1,
-		desc = "是否使用快速切换"
+		desc = "宠物切换cd减少倍率"
 	},
 	{
 		beginId = 284,
 		offset = -1,
-		desc = "是否能够倒地自救"
+		desc = "是否使用快速切换"
 	},
 	{
 		beginId = 285,
 		offset = -1,
-		desc = "break加速率（对攻击者生效）"
+		desc = "是否能够倒地自救"
 	},
 	{
 		beginId = 286,
 		offset = -1,
-		desc = "技能造成break加速率"
+		desc = "break加速率（对攻击者生效）"
 	},
 	{
 		beginId = 287,
 		offset = -1,
-		desc = "必杀造成break加速率"
+		desc = "技能造成break加速率"
 	},
 	{
 		beginId = 288,
 		offset = -1,
-		desc = "切磋玩法最终击破伤害减免修正"
+		desc = "必杀造成break加速率"
 	},
 	{
 		beginId = 289,
 		offset = -1,
-		desc = "break状态伤害加深"
+		desc = "切磋玩法最终击破伤害减免修正"
 	},
 	{
 		beginId = 290,
 		offset = -1,
-		desc = "break状态伤害减少(受击者生效)"
+		desc = "break状态伤害加深"
 	},
 	{
 		beginId = 291,
 		offset = -1,
-		desc = "break时受到的伤害倍率加成(受击者生效)"
+		desc = "break状态伤害减少(受击者生效)"
 	},
 	{
 		beginId = 292,
 		offset = -1,
-		desc = "普攻break时受到的伤害倍率加成(攻击者生效)"
+		desc = "break时受到的伤害倍率加成(受击者生效)"
 	},
 	{
 		beginId = 293,
 		offset = -1,
-		desc = "普攻break时受到的伤害倍率减少(受击者生效)"
+		desc = "普攻break时受到的伤害倍率加成(攻击者生效)"
 	},
 	{
 		beginId = 294,
 		offset = -1,
-		desc = "技能break状态技能伤害加深(攻击者生效)"
+		desc = "普攻break时受到的伤害倍率减少(受击者生效)"
 	},
 	{
 		beginId = 295,
 		offset = -1,
-		desc = "技能break状态技能伤害减少(受击者生效)"
+		desc = "技能break状态技能伤害加深(攻击者生效)"
 	},
 	{
 		beginId = 296,
 		offset = -1,
-		desc = "大招break时受到的伤害倍率加成(攻击者生效)"
+		desc = "技能break状态技能伤害减少(受击者生效)"
 	},
 	{
 		beginId = 297,
 		offset = -1,
-		desc = "大招break时受到的伤害倍率减少(受击者生效)"
+		desc = "大招break时受到的伤害倍率加成(攻击者生效)"
 	},
 	{
 		beginId = 298,
 		offset = -1,
-		desc = "AI闪避cd"
+		desc = "大招break时受到的伤害倍率减少(受击者生效)"
 	},
 	{
 		beginId = 299,
 		offset = -1,
-		desc = "体型缩放修正率"
+		desc = "AI闪避cd"
 	},
 	{
 		beginId = 300,
 		offset = -1,
-		desc = "根据最大血量反弹伤害的倍率"
+		desc = "体型缩放修正率"
 	},
 	{
 		beginId = 301,
 		offset = -1,
-		desc = "防御力转换成固定减伤的倍率"
+		desc = "根据最大血量反弹伤害的倍率"
 	},
 	{
 		beginId = 302,
 		offset = -1,
-		desc = "魔法防御力转换成固定减伤的倍率"
+		desc = "防御力转换成固定减伤的倍率"
 	},
 	{
 		beginId = 303,
 		offset = -1,
-		desc = "玩法伤害修正系数(攻击者生效)"
+		desc = "魔法防御力转换成固定减伤的倍率"
 	},
 	{
 		beginId = 304,
 		offset = -1,
-		desc = "玩法伤害修正减免系数(受击者生效)"
+		desc = "玩法伤害修正系数(攻击者生效)"
 	},
 	{
 		beginId = 305,
 		offset = -1,
-		desc = "数值专用_伤害修正系数(攻击者生效)"
+		desc = "玩法伤害修正减免系数(受击者生效)"
 	},
 	{
 		beginId = 306,
 		offset = -1,
-		desc = "数值专用_修正减免系数(受击者生效)"
+		desc = "数值专用_伤害修正系数(攻击者生效)"
 	},
 	{
 		beginId = 307,
 		offset = -1,
-		desc = "数值专用_伤害修正系数(攻击者生效)"
+		desc = "数值专用_修正减免系数(受击者生效)"
 	},
 	{
 		beginId = 308,
 		offset = -1,
-		desc = "数值专用_修正减免系数(受击者生效)"
+		desc = "数值专用_伤害修正系数(攻击者生效)"
 	},
 	{
 		beginId = 309,
 		offset = -1,
-		desc = "最终伤害系数"
+		desc = "数值专用_修正减免系数(受击者生效)"
 	},
 	{
 		beginId = 310,
 		offset = -1,
-		desc = "最终承伤系数"
+		desc = "最终伤害系数"
 	},
 	{
 		beginId = 311,
 		offset = -1,
-		desc = "可恢复的最大血量倍率"
+		desc = "最终承伤系数"
 	},
 	{
 		beginId = 312,
 		offset = -1,
-		desc = "根据最终造成伤害回血的加成倍率"
+		desc = "可恢复的最大血量倍率"
 	},
 	{
 		beginId = 313,
 		offset = -1,
-		desc = "睡眠状态受到伤害根据最大血量倍率增加（对受击者生效）"
+		desc = "根据最终造成伤害回血的加成倍率"
 	},
 	{
 		beginId = 314,
 		offset = -1,
-		desc = "ep消耗减少百分比"
+		desc = "睡眠状态受到伤害根据最大血量倍率增加（对受击者生效）"
 	},
 	{
 		beginId = 315,
 		offset = -1,
-		desc = "ep消耗减少固定值"
+		desc = "ep消耗减少百分比"
 	},
 	{
 		beginId = 316,
 		offset = -1,
-		desc = "闪耀ep消耗倍率"
+		desc = "ep消耗减少固定值"
 	},
 	{
 		beginId = 317,
 		offset = -1,
-		desc = "闪耀回能伤害倍率"
+		desc = "闪耀ep消耗倍率"
 	},
 	{
 		beginId = 318,
 		offset = -1,
-		desc = "基础捕捉概率加成"
+		desc = "闪耀回能伤害倍率"
 	},
 	{
 		beginId = 319,
 		offset = -1,
-		desc = "负重"
+		desc = "基础捕捉概率加成"
 	},
 	{
 		beginId = 320,
 		offset = -1,
-		desc = "爬塔ep消耗倍率"
+		desc = "负重"
 	},
 	{
 		beginId = 321,
 		offset = -1,
-		desc = "等级"
+		desc = "爬塔ep消耗倍率"
 	},
 	{
 		beginId = 322,
 		offset = -1,
-		desc = "break时长"
+		desc = "等级"
 	},
 	{
 		beginId = 323,
 		offset = -1,
-		desc = "break恢复时长"
+		desc = "break时长"
 	},
 	{
 		beginId = 324,
 		offset = -1,
-		desc = "一级属性急速"
+		desc = "break恢复时长"
 	},
 	{
 		beginId = 325,
 		offset = -1,
-		desc = "一级属性击破"
+		desc = "一级属性急速"
 	},
 	{
 		beginId = 326,
 		offset = -1,
-		desc = "一级属性精神"
+		desc = "一级属性击破"
 	},
 	{
 		beginId = 327,
 		offset = -1,
-		desc = "一级属性耐力"
+		desc = "一级属性精神"
 	},
 	{
 		beginId = 328,
 		offset = -1,
-		desc = "一级属性强攻"
+		desc = "一级属性耐力"
 	},
 	{
 		beginId = 329,
 		offset = -1,
-		desc = "一级属性体质"
+		desc = "一级属性强攻"
 	},
 	{
 		beginId = 330,
 		offset = -1,
-		desc = "无法被break"
+		desc = "一级属性体质"
 	},
 	{
 		beginId = 331,
 		offset = -1,
-		desc = "撤离失败保留物资百分比"
+		desc = "无法被break"
 	},
 	{
 		beginId = 332,
 		offset = -1,
-		desc = "抢蛋精灵武器穿甲能力"
+		desc = "撤离失败保留物资百分比"
 	},
 	{
 		beginId = 333,
 		offset = -1,
-		desc = "抢蛋精灵护甲护甲能力"
+		desc = "抢蛋精灵武器穿甲能力"
 	},
 	{
 		beginId = 334,
 		offset = -1,
-		desc = "抢蛋精灵武器耐久消耗系数"
+		desc = "抢蛋精灵护甲护甲能力"
 	},
 	{
 		beginId = 335,
 		offset = -1,
-		desc = "抢蛋精灵护甲耐久消耗系数"
+		desc = "抢蛋精灵武器耐久消耗系数"
 	},
 	{
 		beginId = 336,
 		offset = -1,
-		desc = "抢蛋天赋对怪物造成伤害倍率增加(对攻击者生效)"
+		desc = "抢蛋精灵护甲耐久消耗系数"
 	},
 	{
 		beginId = 337,
 		offset = -1,
-		desc = "抢蛋天赋受到怪物伤害倍率减少（对受击者生效）"
+		desc = "抢蛋天赋对怪物造成伤害倍率增加(对攻击者生效)"
 	},
 	{
 		beginId = 338,
 		offset = -1,
-		desc = "源能上限提升百分比"
+		desc = "抢蛋天赋受到怪物伤害倍率减少（对受击者生效）"
 	},
 	{
 		beginId = 339,
 		offset = -1,
-		desc = "孵化时间缩短X分钟"
+		desc = "源能上限提升百分比"
 	},
 	{
 		beginId = 340,
 		offset = -1,
-		desc = "BP等级提升X级"
+		desc = "孵化时间缩短X分钟"
 	},
 	{
 		beginId = 341,
 		offset = -1,
-		desc = "抢蛋怪物危险度增加值"
+		desc = "BP等级提升X级"
 	},
 	{
 		beginId = 342,
 		offset = -1,
-		desc = "总耐力消耗修正率(和子状态修正率加法运算)"
+		desc = "抢蛋怪物危险度增加值"
 	},
 	{
 		beginId = 343,
 		offset = -1,
-		desc = "突进消耗修正率"
+		desc = "个人掉落幸运值"
 	},
 	{
 		beginId = 344,
 		offset = -1,
-		desc = "急奔消耗修正率"
+		desc = "总耐力消耗修正率(和子状态修正率加法运算)"
 	},
 	{
 		beginId = 345,
 		offset = -1,
-		desc = "攀爬消耗修正率"
+		desc = "突进消耗修正率"
 	},
 	{
 		beginId = 346,
 		offset = -1,
-		desc = "滑翔消耗修正率"
+		desc = "急奔消耗修正率"
 	},
 	{
 		beginId = 347,
 		offset = -1,
-		desc = "爬塔金币获取加成"
+		desc = "攀爬消耗修正率"
 	},
 	{
 		beginId = 348,
 		offset = -1,
-		desc = "爬塔金币获取加成百分比"
+		desc = "滑翔消耗修正率"
 	},
 	{
 		beginId = 349,
 		offset = -1,
-		desc = "爬塔商店降价"
+		desc = "爬塔金币获取加成"
 	},
 	{
 		beginId = 350,
 		offset = -1,
-		desc = "爬塔商店降价百分比"
+		desc = "爬塔金币获取加成百分比"
 	},
 	{
 		beginId = 351,
 		offset = -1,
-		desc = "移动速度负重修正率"
+		desc = "爬塔商店降价"
 	},
 	{
 		beginId = 352,
 		offset = -1,
-		desc = "变蛋移动速度修正率"
+		desc = "爬塔商店降价百分比"
 	},
 	{
 		beginId = 353,
 		offset = -1,
-		desc = "摔落伤害增加倍率"
+		desc = "移动速度负重修正率"
 	},
 	{
 		beginId = 354,
 		offset = -1,
-		desc = "变蛋受伤减免率"
+		desc = "变蛋移动速度修正率"
 	},
 	{
 		beginId = 355,
 		offset = -1,
-		desc = "对小于等于10等级的单位增伤(根据目标等级)"
+		desc = "摔落伤害增加倍率"
 	},
 	{
 		beginId = 356,
 		offset = -1,
-		desc = "对小于等于20等级的单位增伤(根据目标等级)"
+		desc = "变蛋受伤减免率"
 	},
 	{
 		beginId = 357,
 		offset = -1,
-		desc = "对小于等于30等级的单位增伤(根据目标等级)"
+		desc = "对小于等于10等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 358,
 		offset = -1,
-		desc = "对小于等于40等级的单位增伤(根据目标等级)"
+		desc = "对小于等于20等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 359,
 		offset = -1,
-		desc = "对小于等于50等级的单位增伤(根据目标等级)"
+		desc = "对小于等于30等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 360,
 		offset = -1,
-		desc = "对小于等于60等级的单位增伤(根据目标等级)"
+		desc = "对小于等于40等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 361,
 		offset = -1,
-		desc = "对小于等于65等级的单位增伤(根据目标等级)"
+		desc = "对小于等于50等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 362,
 		offset = -1,
-		desc = "对小于等于70等级的单位增伤(根据目标等级)"
+		desc = "对小于等于60等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 363,
 		offset = -1,
-		desc = "对小于等于75等级的单位增伤(根据目标等级)"
+		desc = "对小于等于65等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 364,
 		offset = -1,
-		desc = "对小于等于80等级的单位增伤(根据目标等级)"
+		desc = "对小于等于70等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 365,
 		offset = -1,
-		desc = "受到小于等于10等级的单位伤害减少(根据攻击者等级)"
+		desc = "对小于等于75等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 366,
 		offset = -1,
-		desc = "受到小于等于20等级的单位伤害减少(根据攻击者等级)"
+		desc = "对小于等于80等级的单位增伤(根据目标等级)"
 	},
 	{
 		beginId = 367,
 		offset = -1,
-		desc = "受到小于等于30等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于10等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 368,
 		offset = -1,
-		desc = "受到小于等于40等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于20等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 369,
 		offset = -1,
-		desc = "受到小于等于50等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于30等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 370,
 		offset = -1,
-		desc = "受到小于等于60等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于40等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 371,
 		offset = -1,
-		desc = "受到小于等于65等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于50等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 372,
 		offset = -1,
-		desc = "受到小于等于70等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于60等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 373,
 		offset = -1,
-		desc = "受到小于等于75等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于65等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 374,
 		offset = -1,
-		desc = "受到小于等于80等级的单位伤害减少(根据攻击者等级)"
+		desc = "受到小于等于70等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 375,
 		offset = -1,
-		desc = "对小于等于10等级的单位增击破(根据目标等级)"
+		desc = "受到小于等于75等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 376,
 		offset = -1,
-		desc = "对小于等于20等级的单位增击破(根据目标等级)"
+		desc = "受到小于等于80等级的单位伤害减少(根据攻击者等级)"
 	},
 	{
 		beginId = 377,
 		offset = -1,
-		desc = "对小于等于30等级的单位增击破(根据目标等级)"
+		desc = "对小于等于10等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 378,
 		offset = -1,
-		desc = "对小于等于40等级的单位增击破(根据目标等级)"
+		desc = "对小于等于20等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 379,
 		offset = -1,
-		desc = "对小于等于50等级的单位增击破(根据目标等级)"
+		desc = "对小于等于30等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 380,
 		offset = -1,
-		desc = "对小于等于60等级的单位增击破(根据目标等级)"
+		desc = "对小于等于40等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 381,
 		offset = -1,
-		desc = "对小于等于65等级的单位增击破(根据目标等级)"
+		desc = "对小于等于50等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 382,
 		offset = -1,
-		desc = "对小于等于70等级的单位增击破(根据目标等级)"
+		desc = "对小于等于60等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 383,
 		offset = -1,
-		desc = "对小于等于75等级的单位增击破(根据目标等级)"
+		desc = "对小于等于65等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 384,
 		offset = -1,
-		desc = "对小于等于80等级的单位增击破(根据目标等级)"
+		desc = "对小于等于70等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 385,
 		offset = -1,
-		desc = "对小于等于10等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于75等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 386,
 		offset = -1,
-		desc = "对小于等于20等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于80等级的单位增击破(根据目标等级)"
 	},
 	{
 		beginId = 387,
 		offset = -1,
-		desc = "对小于等于30等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于10等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 388,
 		offset = -1,
-		desc = "对小于等于40等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于20等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 389,
 		offset = -1,
-		desc = "对小于等于50等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于30等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 390,
 		offset = -1,
-		desc = "对小于等于60等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于40等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 391,
 		offset = -1,
-		desc = "对小于等于65等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于50等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 392,
 		offset = -1,
-		desc = "对小于等于70等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于60等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 393,
 		offset = -1,
-		desc = "对小于等于75等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于65等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 394,
 		offset = -1,
-		desc = "对小于等于80等级的单位击破减伤(根据攻击者等级)"
+		desc = "对小于等于70等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 395,
 		offset = -1,
-		desc = "宠物生命个体值"
+		desc = "对小于等于75等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 396,
 		offset = -1,
-		desc = "宠物攻击个体值"
+		desc = "对小于等于80等级的单位击破减伤(根据攻击者等级)"
 	},
 	{
 		beginId = 397,
 		offset = -1,
-		desc = "宠物物防个体值"
+		desc = "宠物生命个体值"
 	},
 	{
 		beginId = 398,
 		offset = -1,
-		desc = "宠物回能个体值"
+		desc = "宠物攻击个体值"
 	},
 	{
 		beginId = 399,
 		offset = -1,
-		desc = "宠物魔防个体值"
+		desc = "宠物物防个体值"
 	},
 	{
 		beginId = 400,
 		offset = -1,
-		desc = "宠物击破个体值"
+		desc = "宠物回能个体值"
 	},
 	{
 		beginId = 401,
 		offset = -1,
-		desc = "自身护盾受到的伤害加成(受击者生效)"
+		desc = "宠物魔防个体值"
 	},
 	{
 		beginId = 402,
 		offset = -1,
-		desc = "对护盾造成的伤害加成(攻击者生效)"
+		desc = "宠物击破个体值"
 	},
 	{
 		beginId = 403,
 		offset = -1,
-		desc = "普通飞行速度修正率"
+		desc = "自身护盾受到的伤害加成(受击者生效)"
 	},
 	{
 		beginId = 404,
 		offset = -1,
-		desc = "飞行冲刺和疾飞速度修正率"
+		desc = "对护盾造成的伤害加成(攻击者生效)"
 	},
 	{
 		beginId = 405,
 		offset = -1,
-		desc = "疾行起步速度修正率"
+		desc = "普通飞行速度修正率"
 	},
 	{
 		beginId = 406,
 		offset = -1,
-		desc = "疾行持续和结束速度修正率"
+		desc = "飞行冲刺和疾飞速度修正率"
 	},
 	{
 		beginId = 407,
 		offset = -1,
-		desc = "普通攀爬速度修正率"
+		desc = "疾行起步速度修正率"
 	},
 	{
 		beginId = 408,
 		offset = -1,
-		desc = "攀爬加速速度修正率"
+		desc = "疾行持续和结束速度修正率"
 	},
 	{
 		beginId = 409,
 		offset = -1,
-		desc = "攀爬冲刺速度修正率"
+		desc = "普通攀爬速度修正率"
 	},
 	{
 		beginId = 410,
 		offset = -1,
-		desc = "普攻速度增加倍率"
+		desc = "攀爬加速速度修正率"
 	},
 	{
 		beginId = 411,
 		offset = -1,
-		desc = "宠物羁绊值"
+		desc = "攀爬冲刺速度修正率"
 	},
 	{
 		beginId = 412,
 		offset = -1,
-		desc = "按照固定值回血"
+		desc = "普攻速度增加倍率"
 	},
 	{
 		beginId = 413,
 		offset = -1,
-		desc = "根据最大血量按比率回血"
+		desc = "宠物羁绊值"
 	},
 	{
 		beginId = 414,
 		offset = -1,
-		desc = "根据损失血量按比率回血"
+		desc = "按照固定值回血"
 	},
 	{
 		beginId = 415,
 		offset = -1,
-		desc = "按照rate*power回ep"
+		desc = "根据最大血量按比率回血"
 	},
 	{
 		beginId = 416,
 		offset = -1,
-		desc = "按照固定值恢复ep"
+		desc = "根据损失血量按比率回血"
 	},
 	{
 		beginId = 417,
 		offset = -1,
-		desc = "根据倍率回ep"
+		desc = "按照rate*power回ep"
 	},
 	{
 		beginId = 418,
 		offset = -1,
-		desc = "根据损失的ep倍率回ep"
+		desc = "按照固定值恢复ep"
 	},
 	{
 		beginId = 419,
 		offset = -1,
-		desc = "增加固定bp值"
+		desc = "根据倍率回ep"
 	},
 	{
 		beginId = 420,
 		offset = -1,
-		desc = "按倍率增加bp值"
+		desc = "根据损失的ep倍率回ep"
 	},
 	{
 		beginId = 421,
 		offset = -1,
-		desc = "恢复耐力"
+		desc = "增加固定bp值"
 	},
 	{
 		beginId = 422,
 		offset = -1,
-		desc = "按当前耐力最大值的倍率恢复耐力"
+		desc = "按倍率增加bp值"
 	},
 	{
 		beginId = 423,
 		offset = -1,
-		desc = "根据rate*power*其它加成恢复韧性"
+		desc = "恢复耐力"
 	},
 	{
 		beginId = 424,
 		offset = -1,
-		desc = "恢复固定韧性"
+		desc = "按当前耐力最大值的倍率恢复耐力"
 	},
 	{
 		beginId = 425,
 		offset = -1,
-		desc = "根据倍率恢复韧性"
+		desc = "根据rate*power*其它加成恢复韧性"
 	},
 	{
 		beginId = 426,
 		offset = -1,
-		desc = "按照固定值恢复sp"
+		desc = "恢复固定韧性"
 	},
 	{
 		beginId = 427,
 		offset = -1,
-		desc = "根据rate*power*其它加成削韧性"
+		desc = "根据倍率恢复韧性"
 	},
 	{
 		beginId = 428,
 		offset = -1,
-		desc = "结算-伤害增加"
+		desc = "按照固定值恢复sp"
 	},
 	{
 		beginId = 429,
 		offset = -1,
-		desc = "结算-伤害增加倍率"
+		desc = "根据rate*power*其它加成削韧性"
 	},
 	{
 		beginId = 430,
 		offset = -1,
-		desc = "结算-倍率扣血"
+		desc = "结算-伤害增加"
 	},
 	{
 		beginId = 431,
 		offset = -1,
-		desc = "结算-根据当前血量倍率扣血"
+		desc = "结算-伤害增加倍率"
 	},
 	{
 		beginId = 432,
 		offset = -1,
-		desc = "固定伤害"
+		desc = "结算-倍率扣血"
 	},
 	{
 		beginId = 433,
 		offset = -1,
-		desc = "结算-真实伤害，受倍率加成"
+		desc = "结算-根据当前血量倍率扣血"
 	},
 	{
 		beginId = 434,
 		offset = -1,
-		desc = "结算-消耗ep伤害增加倍率"
+		desc = "固定伤害"
 	},
 	{
 		beginId = 435,
 		offset = -1,
-		desc = "结算-物防转化为固伤的倍率"
+		desc = "结算-真实伤害，受倍率加成"
 	},
 	{
 		beginId = 436,
 		offset = -1,
-		desc = "结算-魔防转化为固伤的倍率"
+		desc = "结算-消耗ep伤害增加倍率"
 	},
 	{
 		beginId = 437,
 		offset = -1,
-		desc = "结算-削盾伤害倍率"
+		desc = "结算-物防转化为固伤的倍率"
 	},
 	{
 		beginId = 438,
 		offset = -1,
-		desc = "结算-斩杀线，血量低于这个值直接斩杀"
+		desc = "结算-魔防转化为固伤的倍率"
 	},
 	{
 		beginId = 439,
 		offset = -1,
-		desc = "结算-根据护盾量倍率扣血"
+		desc = "结算-削盾伤害倍率"
 	},
 	{
 		beginId = 440,
 		offset = -1,
-		desc = "结算-附加暴击率"
+		desc = "结算-斩杀线，血量低于这个值直接斩杀"
 	},
 	{
 		beginId = 441,
 		offset = -1,
-		desc = "结算-附加暴击伤害倍率"
+		desc = "结算-根据护盾量倍率扣血"
 	},
 	{
 		beginId = 442,
 		offset = -1,
-		desc = "结算-暴击率溢出转为暴击增伤倍率"
+		desc = "结算-附加暴击率"
 	},
 	{
 		beginId = 443,
 		offset = -1,
-		desc = "结算-对目标防御力削减"
+		desc = "结算-附加暴击伤害倍率"
 	},
 	{
 		beginId = 444,
 		offset = -1,
-		desc = "结算-对目标防御力削减倍率"
+		desc = "结算-暴击率溢出转为暴击增伤倍率"
 	},
 	{
 		beginId = 445,
 		offset = -1,
-		desc = "结算-bp增加倍率"
+		desc = "结算-对目标防御力削减"
 	},
 	{
 		beginId = 446,
 		offset = -1,
-		desc = "结算-根据最终造成伤害回血"
+		desc = "结算-对目标防御力削减倍率"
 	},
 	{
 		beginId = 447,
 		offset = -1,
-		desc = "结算-根据最终受到的伤害回血"
+		desc = "结算-bp增加倍率"
 	},
 	{
 		beginId = 448,
+		offset = -1,
+		desc = "结算-根据最终造成伤害回血"
+	},
+	{
+		beginId = 449,
+		offset = -1,
+		desc = "结算-根据最终受到的伤害回血"
+	},
+	{
+		beginId = 450,
 		offset = -1,
 		desc = "增加sp"
 	}
@@ -2871,6 +2883,7 @@ local ID2NAME = {
 	"shiny_ratio_fix",
 	"dark_ratio_fix",
 	"shop_purchase_level",
+	"mystery_shop_extra_count",
 	"open_call_friend",
 	"quality_ratio_fix",
 	"close_pet",
@@ -2953,6 +2966,7 @@ local ID2NAME = {
 	"reduce_hatch_time",
 	"bp_level_up",
 	"rob_egg_danger_add_v",
+	"personal_drop_luck",
 	"stamina_cost_ratio_v",
 	"stamina_cost_ratio_dash_v",
 	"stamina_cost_ratio_sprint_v",
@@ -3064,6 +3078,6 @@ local ID2NAME = {
 
 AttributeConst.ID_INFO = ID_INFO
 AttributeConst.ID2NAME = ID2NAME
-AttributeConst.HASH = "117bbb83845d816ee6226edd4b0df4b8"
+AttributeConst.HASH = "9437f62b5bbbab5b8a5014da43d5d77c"
 
 return AttributeConst

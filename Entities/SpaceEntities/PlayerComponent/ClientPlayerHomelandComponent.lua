@@ -457,8 +457,8 @@ function ClientPlayerHomelandComponent:_homelandQueryPlayerInfoCallback(result, 
 	end
 end
 
-function ClientPlayerHomelandComponent:homelandSellMaterial(version, storeId, materialId, num, saleFeedback)
-	self:serverMsg("RPC_CS_HomelandSellMaterials", version, storeId, materialId, num, CallbackHandler(self, "onHomelandSellMaterialCallback", saleFeedback))
+function ClientPlayerHomelandComponent:homelandSellMaterial(version, storeId, itemId, num, saleFeedback)
+	self:serverMsg("RPC_CS_HomelandSellMaterials", version, storeId, itemId, num, CallbackHandler(self, "onHomelandSellMaterialCallback", saleFeedback))
 end
 
 function ClientPlayerHomelandComponent:onHomelandSellMaterialCallback(saleFeedback, code, storeId)

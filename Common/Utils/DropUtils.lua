@@ -12,6 +12,26 @@ local ItemUtils = require("Common.Utils.ItemUtils")
 local DropData = require("Data.drop_data")
 local DropGroupData = require("Data.drop_group_data")
 local DropPackageData = require("Data.drop_package_data")
+local GlobalDropModifierUtils
+
+local function getGlobalDropModifierUtils()
+	if GlobalDropModifierUtils == nil then
+		GlobalDropModifierUtils = require("GameServer.GlobalDropModifierUtils")
+	end
+
+	return GlobalDropModifierUtils
+end
+
+local PersonalDropModifierUtils
+
+local function getPersonalDropModifierUtils()
+	if PersonalDropModifierUtils == nil then
+		PersonalDropModifierUtils = require("GameServer.PersonalDropModifierUtils")
+	end
+
+	return PersonalDropModifierUtils
+end
+
 local DropUtils = {}
 local ipairs = ipairs
 local pairs = pairs
@@ -558,6 +578,10 @@ function DropUtils._genSingleGroupDrop(player, groupId, needSplitResult, pathInf
 		end
 	else
 		local proportionList = Utils.getProportionList(extractMode, groupData, function(v)
+			if extractMode == Const.EXTRACT_MODE_PROPORTION then
+				return getGlobalDropModifierUtils().getItemWeight(pathInfo.dropId, groupId, v.itemId, v.dropRatio)
+			end
+
 			return v.dropRatio
 		end)
 		local selectedIndex = lume.weightedchoice(proportionList)
@@ -773,6 +797,12 @@ function DropUtils._genSinglePackageDrop(player, dropBagId, needSplitResult, pat
 		local proportionList = Utils.getProportionList(extractMode, groupRatioList, function(v)
 			pathInfo.groupId = v[1]
 
+			if extractMode == Const.EXTRACT_MODE_PROPORTION then
+				local weight = getGlobalDropModifierUtils().getGroupWeight(pathInfo.dropId, v[1], v[2])
+
+				return getPersonalDropModifierUtils():getGroupWeight(pathInfo.personalDropContext, v[1], weight)
+			end
+
 			return v[2]
 		end)
 		local selectedIndex = lume.weightedchoice(proportionList)
@@ -803,12 +833,14 @@ function DropUtils._genPackageDrop(player, dropId, needSplitResult, equipmentBin
 	end
 
 	local dropBagIds = ddd.dropParam
+	local personalDropContext = getPersonalDropModifierUtils():createContext(player, dropId)
 
 	for _, dropBagId in ipairs(dropBagIds) do
 		local singlePackageRet, singlePackageRetPet = DropUtils._genSinglePackageDrop(player, dropBagId, needSplitResult, {
 			dropId = dropId,
 			packageId = dropBagId,
-			equipmentBindPetIdMap = equipmentBindPetIdMap
+			equipmentBindPetIdMap = equipmentBindPetIdMap,
+			personalDropContext = personalDropContext
 		})
 
 		if needSplitResult then

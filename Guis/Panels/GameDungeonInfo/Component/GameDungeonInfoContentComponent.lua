@@ -14,7 +14,7 @@ local TargetConfigData = require("Data.gameplay_target_data")
 local GameSceneRevert = require("Data.gameplaytarget_scene_revert_data")
 local ElementAgainstData = require("Data.element_against_data")
 local GameDungeonInfoContentComponent = Class.LightClass("GameDungeonInfoContentComponent", UIComponent)
-local MIN_REWARD_SLOT_COUNT = 7
+local FULL_REWARD_SLOT_COUNT = 6
 
 function GameDungeonInfoContentComponent:onCtor(info)
 	self.dungeonId = info and info.dungeonId
@@ -287,7 +287,7 @@ function GameDungeonInfoContentComponent:setRewardList(rewardList, rewardItems)
 	end
 
 	if rewardCount > 0 then
-		for index = rewardCount + 1, MIN_REWARD_SLOT_COUNT do
+		for index = rewardCount + 1, FULL_REWARD_SLOT_COUNT do
 			displayItems[index] = {
 				tIndex = 1
 			}
@@ -298,7 +298,7 @@ function GameDungeonInfoContentComponent:setRewardList(rewardList, rewardItems)
 		LuaUIUtils.renderRewards(button, index, data)
 	end
 
-	local enableDrag = rewardCount >= MIN_REWARD_SLOT_COUNT
+	local enableDrag = rewardCount > FULL_REWARD_SLOT_COUNT
 
 	rewardList.EnableDrag = enableDrag
 

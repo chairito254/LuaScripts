@@ -217,7 +217,14 @@ function InteractClassicUIComponent:getSelectIndex(interactData)
 		return
 	end
 
-	return InteractFocusUtils.getSelectIndex(interactData, self.interactData, self.selectData)
+	local previousDataList = self.interactData
+	local interactUnit = self.selectData and self.selectData.interactUnit
+
+	if interactUnit and Utils.isClientHomeFacility(interactUnit:getEntity()) then
+		previousDataList = nil
+	end
+
+	return InteractFocusUtils.getSelectIndex(interactData, previousDataList, self.selectData)
 end
 
 function InteractClassicUIComponent:setSelectData(data)

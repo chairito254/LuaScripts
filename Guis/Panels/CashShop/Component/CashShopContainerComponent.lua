@@ -1,6 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopContainerComponent.lua
 
 local Class = require("Core.Framework.Class")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ProductInformationComponent = require("Guis.Panels.CashShop.Component.ProductInformationComponent")
@@ -10,7 +11,6 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local AppearanceData = require("Data.appearance_data")
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local AppearanceJewelryPetData = require("Data.appearance_jewelry_pet_data")
-local AvatarPresetData = require("Data.avatar_preset_data")
 local ItemConditionConvertData = require("Data.item_condition_convert_data")
 local UIConst = require("Const.UIConst")
 local ShopConstantData = require("Data.shopmall_constant_data")
@@ -240,7 +240,8 @@ function CashShopContainerComponent:checkPageReady()
 	return true
 end
 
-function CashShopContainerComponent:_setupGroupTabs()
+function CashShopContainerComponent:_setupGroupTabs(keepCurrentGroup)
+	self._groupContentVersion = (self._groupContentVersion or 0) + 1
 	self._showingModel = false
 
 	if not self.listGroupTab then
@@ -272,9 +273,17 @@ function CashShopContainerComponent:_setupGroupTabs()
 
 	if not self._groupList or #self._groupList == 0 then
 		self.listGroupTab.gameObject:SetActiveEx(false)
+		self.listGroupTab:SetList({})
+
+		if self.ctrl.model:hasConfiguredGroups(self.categoryType) then
+			self:setGroupContentEmpty(true)
+
+			return
+		end
 
 		self._currentGroupId = nil
 		self._currentGroupData = nil
+		self.categoryId = self.categoryType
 
 		self.ctrl:refreshGroupCurrency(nil, self)
 		self:_syncBackground()
@@ -289,8 +298,26 @@ function CashShopContainerComponent:_setupGroupTabs()
 		return
 	end
 
+	self:setGroupContentEmpty(false)
+
 	local initialGroup = self._groupList[1]
+
+	if keepCurrentGroup then
+		for _, groupData in ipairs(self._groupList) do
+			if groupData.id == self._currentGroupId then
+				initialGroup = groupData
+
+				break
+			end
+		end
+	end
+
 	local pendingNav = self.ctrl._pendingNav
+
+	if pendingNav and pendingNav.groupId and not ClientCashShopUtils.isShopTabGroupEnabled(pendingNav.groupId) then
+		self.ctrl._pendingNav = nil
+		pendingNav = nil
+	end
 
 	if pendingNav and pendingNav.groupId then
 		for _, groupData in ipairs(self._groupList) do
@@ -305,6 +332,10 @@ function CashShopContainerComponent:_setupGroupTabs()
 				break
 			end
 		end
+	end
+
+	if keepCurrentGroup and self._currentGroupId and self._currentGroupId ~= initialGroup.id then
+		self:onBeforeExitPage()
 	end
 
 	self.listGroupTab.gameObject:SetActiveEx(true)
@@ -343,11 +374,81 @@ function CashShopContainerComponent:_setupGroupTabs()
 	self._pageApplied = true
 end
 
+function CashShopContainerComponent:refreshGroupTabs()
+	if not self._contentLoaded then
+		return
+	end
+
+	if not self.listGroupTab then
+		self:refreshPage()
+
+		return
+	end
+
+	local groups = self.ctrl.model:getGroupListByTabId(self.categoryType)
+	local oldGroups = self._groupList or EMPTY_TABLE
+	local changed = self._groupSwitchEmpty or #groups ~= #oldGroups
+
+	if not changed then
+		for index, group in ipairs(groups) do
+			if oldGroups[index].id ~= group.id then
+				changed = true
+
+				break
+			end
+		end
+	end
+
+	if changed then
+		self:_setupGroupTabs(true)
+	else
+		self:refreshPage()
+	end
+end
+
+function CashShopContainerComponent:setGroupContentEmpty(empty)
+	local changed = self._groupSwitchEmpty ~= empty
+
+	self._groupSwitchEmpty = empty
+
+	if empty then
+		if changed then
+			self:onBeforeExitPage()
+			self.ctrl:switchCashShopExScene(nil)
+		end
+
+		self._currentGroupId = nil
+		self._currentGroupData = nil
+		self.categoryId = nil
+		self._appliedGroupId = nil
+		self.ctrl._pendingNav = nil
+
+		if self.listUList then
+			self.listUList:SetList({})
+		end
+
+		self.ctrl:refreshGroupCurrency(nil, self)
+		self:_syncBackground()
+
+		self._pageApplied = true
+
+		self.ctrl:_setBPRotateConsoleBar(false)
+		self.ctrl:refreshConsoleBarState()
+	end
+
+	self.refUContainer:SetActive(not empty)
+end
+
 function CashShopContainerComponent:_onGroupSelected(data)
+	if not data or not ClientCashShopUtils.isShopTabGroupEnabled(data.id) then
+		return
+	end
+
 	if self._currentGroupId == data.id and self._appliedGroupId == data.id then
 		return
 	end
 
+	self._groupContentVersion = (self._groupContentVersion or 0) + 1
 	self._showingModel = false
 	self._currentGroupData = data
 	self._currentGroupId = data.id
@@ -493,6 +594,12 @@ function CashShopContainerComponent:renderGroupTabItem(button, data, currentGrou
 end
 
 function CashShopContainerComponent:_switchSubContainer(showType, callback)
+	if self._groupSwitchEmpty or self.ctrl.curComponent ~= self then
+		return
+	end
+
+	local groupContentVersion = self._groupContentVersion
+
 	if not self._subContainers then
 		if callback then
 			callback()
@@ -523,27 +630,32 @@ function CashShopContainerComponent:_switchSubContainer(showType, callback)
 		if callback then
 			callback()
 		end
+	elseif info.ref:CheckURLLoaded() then
+		self:_onSubContainerLoaded(info, groupContentVersion, callback)
 	else
-		local function onLoaded()
-			info.loaded = true
-			info.objectReference = info.ref.transform:GetChild(0):GetComponent("ObjectReference")
-			info.listUList = info.objectReference:GetRefValue("listUList")
-			self.listUList = info.listUList
+		info.ref:LoadDefaultUrlManually(function()
+			self:_onSubContainerLoaded(info, groupContentVersion, callback)
+		end)
+	end
+end
 
-			function self.listUList.luaRenderItem(button, index, data)
-				self:renderItem(button, index, data)
-			end
+function CashShopContainerComponent:_onSubContainerLoaded(info, groupContentVersion, callback)
+	if self._groupSwitchEmpty or self.ctrl.curComponent ~= self or self._groupContentVersion ~= groupContentVersion then
+		return
+	end
 
-			if callback then
-				callback()
-			end
-		end
+	info.loaded = true
+	info.objectReference = info.ref.transform:GetChild(0):GetComponent("ObjectReference")
+	info.listUList = info.objectReference:GetRefValue("listUList")
 
-		if info.ref:CheckURLLoaded() then
-			onLoaded()
-		else
-			info.ref:LoadDefaultUrlManually(onLoaded)
-		end
+	function info.listUList.luaRenderItem(button, index, data)
+		self:renderItem(button, index, data)
+	end
+
+	self.listUList = info.listUList
+
+	if callback then
+		callback()
 	end
 end
 
@@ -615,6 +727,10 @@ function CashShopContainerComponent:_refreshSelectionElements(oldIndex, newIndex
 end
 
 function CashShopContainerComponent:refreshPage()
+	if self._groupSwitchEmpty then
+		return
+	end
+
 	if not self.listUList then
 		return
 	end
@@ -643,6 +759,12 @@ function CashShopContainerComponent:refreshPage()
 end
 
 function CashShopContainerComponent:refreshCommodChangeInfo()
+	if self.ctrl and self.ctrl.isAvatarAdjustActive and self.ctrl:isAvatarAdjustActive() then
+		self._adjustDeferredRefresh = true
+
+		return
+	end
+
 	if self._currentData then
 		self:refreshCommodInfo(self._currentData)
 	elseif self.categoryType == CashShopConst.CategoryType.MONTHLYCARD then
@@ -675,6 +797,10 @@ function CashShopContainerComponent:_consumePendingCommodity(list)
 end
 
 function CashShopContainerComponent:selectGroup(groupId)
+	if self._groupSwitchEmpty or not ClientCashShopUtils.isShopTabGroupEnabled(groupId) then
+		return
+	end
+
 	if not self._groupList or not groupId then
 		local pendingNav = self.ctrl._pendingNav
 
@@ -721,6 +847,10 @@ function CashShopContainerComponent:selectGroup(groupId)
 end
 
 function CashShopContainerComponent:selectCommodity(commodityId)
+	if self._groupSwitchEmpty then
+		return
+	end
+
 	if not commodityId then
 		return
 	end
@@ -744,7 +874,7 @@ function CashShopContainerComponent:_onSelectCommodityNotFound(commodityId)
 end
 
 function CashShopContainerComponent:_shouldUseFacePreviewUndyedLook()
-	return self.categoryType == CashShopConst.CategoryType.AVATAR
+	return self.categoryType == CashShopConst.CategoryType.AVATAR or self.categoryType == CashShopConst.CategoryType.RECOMMEND
 end
 
 function CashShopContainerComponent:_syncFacePreviewUndyedMode(data)
@@ -941,13 +1071,13 @@ function CashShopContainerComponent:_getShopTemplatePresetKey(gender)
 	local cfg = ShopConstantData[cfgKey]
 	local presetKey = cfg and tonumber(cfg.number)
 
-	if presetKey and AvatarPresetData[presetKey] then
+	if presetKey and pg.game.avatar:getAvatarPresetData(presetKey) then
 		return presetKey
 	end
 
 	local fallbackKey = gender * 10000 + 1
 
-	if AvatarPresetData[fallbackKey] then
+	if pg.game.avatar:getAvatarPresetData(fallbackKey) then
 		return fallbackKey
 	end
 
@@ -1082,7 +1212,17 @@ function CashShopContainerComponent:_resolveModelUIBack(data, commodityInfo, pla
 	return uiBack
 end
 
+function CashShopContainerComponent:_refreshProductInformation(data, commodityInfo)
+	if self.productInformation then
+		self.productInformation:setInfo(data, self:_shouldShowProductTabWidget(data, commodityInfo))
+	end
+end
+
 function CashShopContainerComponent:refreshCommodInfo(data, previewLoadedCallback)
+	if self._groupSwitchEmpty then
+		return
+	end
+
 	if not data then
 		return
 	end
@@ -1102,9 +1242,7 @@ function CashShopContainerComponent:refreshCommodInfo(data, previewLoadedCallbac
 		self.ctrl.avatarComponent:setAvatarStainCommodity(data.commodityId, commodityInfo or data, self:_getOrInitCurrentGender())
 	end
 
-	if self.productInformation then
-		self.productInformation:setInfo(data, self:_shouldShowProductTabWidget(data, commodityInfo))
-	end
+	self:_refreshProductInformation(data, commodityInfo)
 
 	local isGiftAppearance = self.productInformation and self.productInformation:isGiftAppearanceCommodity()
 	local isAccessoryPackage = self.productInformation and self.productInformation:isAccessoryPackageCommodity()
@@ -1371,7 +1509,14 @@ function CashShopContainerComponent:_switchToPet()
 	self._showingPet = true
 
 	self:_clearPreviewBeforeDisplaySwitch()
+
+	local groupContentVersion = self._groupContentVersion
+
 	avatarComponent:showPet(nil, function()
+		if self._groupSwitchEmpty or self.ctrl.curComponent ~= self or self._groupContentVersion ~= groupContentVersion then
+			return
+		end
+
 		if itemId then
 			self:_showPetPreview(itemId)
 		end
@@ -1645,6 +1790,12 @@ function CashShopContainerComponent:_hideUI()
 end
 
 function CashShopContainerComponent:onBeforeExitPage()
+	if self.ctrl and self.ctrl.hideAvatarAdjust then
+		self.ctrl:hideAvatarAdjust(true)
+	end
+
+	self._groupContentVersion = (self._groupContentVersion or 0) + 1
+
 	local avatarComponent = self.ctrl and self.ctrl.avatarComponent
 
 	if avatarComponent then

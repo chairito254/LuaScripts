@@ -42,6 +42,7 @@ local BattlePassData = require("Data.event_battlepass_data")
 local UIConst = require("Const.UIConst")
 local MapAreaConfigData = require("Data.map_area_config_data")
 local SysConfigData = require("Data.sys_config_data")
+local BenefitBuffUIBase = require("Utils.BenefitBuffUIBase")
 local LoggerManager = require("Core.Log.LoggerManager")
 local TagMask = CS.FunPlus.WorldX.Animations.TagMask
 local LuaUIUtils = {}
@@ -1310,7 +1311,23 @@ function LuaUIUtils.getLimitTitleString(limitType)
 		str = pg.getGameString("SHOP_ITEM_LIMIT_FOREVER")
 	end
 
-	return str .. ": "
+	return str
+end
+
+function LuaUIUtils.formatShopLimitText(limitTitle, countText)
+	if not limitTitle or limitTitle == "" then
+		return countText
+	end
+
+	if limitTitle:find("{0}", 1, true) then
+		local formatted = pg.getFormatText(limitTitle, countText)
+
+		if formatted ~= limitTitle then
+			return formatted
+		end
+	end
+
+	return limitTitle:gsub("%s+$", "") .. " : " .. countText
 end
 
 function LuaUIUtils.getNewAvatarCount()
@@ -1475,58 +1492,35 @@ function LuaUIUtils.renderPlayerAvatarButton(button, data)
 	end
 end
 
-local NEWBIE_MARK_TOOLTIP_URL = "$UI_Node_Chat_Intimacy_Tips.prefab"
-
 function LuaUIUtils.refreshPlayerNewbieButton(objectReference, playerInfo, showNewbie)
-	local newbieUButton = objectReference:GetRefValue("newbieUButton")
+	LuaUIUtils.refreshPlayerBenefitButton(objectReference, playerInfo, showNewbie)
+end
 
-	if not newbieUButton and objectReference.transform.parent then
+local function findPlayerBenefitButton(objectReference)
+	local markButton = objectReference:GetRefValue("newbieUButton")
+
+	if not markButton and objectReference.transform.parent then
 		local parentTransform = objectReference.transform.parent
 		local parentObjectReference = parentTransform:GetComponent("ObjectReference")
 
 		if parentObjectReference then
-			newbieUButton = parentObjectReference:GetRefValue("newbieUButton")
+			markButton = parentObjectReference:GetRefValue("newbieUButton")
 		end
 	end
 
-	if newbieUButton then
-		local isVisible = showNewbie == true and playerInfo ~= nil
+	return markButton
+end
 
-		if isVisible then
-			if pg.me and playerInfo.uid == pg.me.uid then
-				isVisible = Utils.isNewbieBuffSelfEnabled(pg.me)
-			else
-				isVisible = Utils.isNewbieBuffSelfEnabled(playerInfo)
-			end
-		end
+function LuaUIUtils.refreshPlayerBenefitButton(objectReference, playerInfo, showBenefit)
+	local markButton = findPlayerBenefitButton(objectReference)
 
-		newbieUButton:SetActive(isVisible)
-
-		if not isVisible then
-			return
-		end
-
-		newbieUButton:SetHorizontalAlignment(CS.XGUI.EHorizontalAlignment.Center)
-
-		newbieUButton.tooltipTemplateUrl = NEWBIE_MARK_TOOLTIP_URL
-
-		function newbieUButton.luaRenderTooltip(_, tooltip)
-			local tooltipObjectReference = tooltip.transform:GetComponent("ObjectReference")
-			local textTtileUSDFText = tooltipObjectReference:GetRefValue("textTtileUSDFText")
-			local textUSDFText = tooltipObjectReference:GetRefValue("textUSDFText")
-
-			tooltip:TryChangePage("Type", 5)
-			tooltip:TryChangePage("Ttile", 2)
-			ClientTextUtils.setText(textTtileUSDFText, pg.getGameString("CHAT_NEWBIE_MARK_TITLE"))
-
-			local newbieBuffAdd = SysConfigData.newbie_buff_add
-			local buffDesc = pg.getFormatText(pg.getGameString("NEWBIE_BUFF_DESC"), string.format("%s%%", math.floor(newbieBuffAdd[1] * 100)), string.format("%s%%", math.floor(newbieBuffAdd[2] * 100)), string.format("%s%%", math.floor(newbieBuffAdd[3] * 100)))
-
-			ClientTextUtils.setText(textUSDFText, buffDesc)
-		end
-
-		newbieUButton.enabledTooltip = true
+	if not markButton then
+		return
 	end
+
+	local markInfo = showBenefit == true and BenefitBuffUIBase.getPlayerMarkInfo(playerInfo) or nil
+
+	BenefitBuffUIBase.refreshMarkButton(markButton, markInfo)
 end
 
 function LuaUIUtils.sendCustomLog(logName, logParam, eventType)

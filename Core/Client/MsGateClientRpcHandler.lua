@@ -193,7 +193,7 @@ function MsGateClientRpcHandler:globalGate2ClientMessage(sessionId, methodName, 
 		applySoulKcpPolicy()
 		ClientRepo.netHandler:bindSoulFromMs(soulInfo, reason)
 	elseif methodName == "unbindSoul" then
-		ClientRepo.netHandler:_unbindSoul()
+		ClientRepo.netHandler:handleSoulUnbind("ms_gate")
 	elseif methodName == "notifyErrMsg" then
 		local ClientUtils = require("Utils.ClientUtils")
 		local msg = parames[1]

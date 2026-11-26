@@ -93,6 +93,14 @@ function MultiChooseChestCtrl:Init(info)
 	self.view.numSelector.maxValue = self.chestItemOwned
 	self.view.numSelector.stepSize = 1
 
+	if self.maxCount == 1 then
+		self.view.listUList.groupType = CS.XGUI.EGroupType.Radio
+		self.view.listUList.cancelSupport = true
+	else
+		self.view.listUList.groupType = CS.XGUI.EGroupType.Check
+		self.view.listUList.cancelSupport = false
+	end
+
 	self.view.listUList:SetList(self.model:getAllRewards(self.chestItemId))
 end
 
@@ -136,21 +144,15 @@ function MultiChooseChestCtrl:refreshSelectedData()
 		end
 	end
 
-	btns = self.view.listUList:GetAllButtons()
+	local lockUnselected = self.maxCount > 1 and Lume.count(self.selectedItems) >= self.maxCount
 
 	for i = 0, btns.Length - 1 do
 		local data = btns[i].dataFromUList
 
-		if Lume.count(self.selectedItems) >= self.maxCount then
-			if self.selectedItems[data.id] then
-				btns[i].interactable = true
+		if lockUnselected and not self.selectedItems[data.id] then
+			btns[i].interactable = false
 
-				btns[i]:TryChangePage("State", 0)
-			else
-				btns[i].interactable = false
-
-				btns[i]:TryChangePage("State", 1)
-			end
+			btns[i]:TryChangePage("State", 1)
 		else
 			btns[i].interactable = true
 

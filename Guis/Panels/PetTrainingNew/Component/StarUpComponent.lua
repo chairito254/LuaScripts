@@ -78,6 +78,7 @@ function StarUpComponent:findObjects()
 	self.petInfoCardComponent = PetCardInfoComponent.new(self.petInfoUComponent)
 	self.notAchievedUWidget = LuaUIUtils.safeGetRefValue(objectReference, "notAchievedUWidget")
 	self.textRequireUSDFText = LuaUIUtils.safeGetRefValue(objectReference, "textRequireUSDFText")
+	self.txtConsumeHint = LuaUIUtils.safeGetRefValue(objectReference, "txtNumberNowUSDFText")
 	objectReference = self.normalUWidget.transform:GetComponent("ObjectReference")
 	self.n_starBeforeUContainer = LuaUIUtils.safeGetRefValue(objectReference, "starBeforeUContainer")
 	self.n_imgBeforeUImage = LuaUIUtils.safeGetRefValue(objectReference, "imgBeforeUImage")
@@ -406,6 +407,7 @@ function StarUpComponent:refresStarUpUI(msg)
 
 		if self.m_resonanceState == EState.MAXED then
 			self.notAchievedUWidget:SetActive(false)
+			self:m_refreshConsumeHint(nil)
 		else
 			local costItemInfo = self.model:getPetNextResonanceSLvCosts(self.petId) or {}
 			local costAllItems = costItemInfo.allItems or {}
@@ -417,12 +419,20 @@ function StarUpComponent:refresStarUpUI(msg)
 			if self.m_resonanceState == EState.NORMAL then
 				self.costList1:SetList(displayItems or {})
 				self.notAchievedUWidget:SetActive(false)
+				self:m_refreshConsumeHint(displayItems)
 			elseif self.m_resonanceState == EState.WAIT_MIN_UP or self.m_resonanceState == EState.WAIT_MAX_UP then
 				self.costList1:SetList(displayItems or {})
 
 				local conditionDescKey = costItemInfo.conditionDescKey or ""
 				local canUseUniversalCostForCheck = self:m_isUniversalCostCheckAvailable(checkRet)
 				local checkLessLv = checkRet and checkRet.code == Const.UPGRADE_CHECK_FAIL_CODE.NOT_ENOUGH_LEVEL
+				local itemLack = checkRet and checkRet.code == Const.UPGRADE_CHECK_FAIL_CODE.NOT_ENOUGH_ITEM
+
+				if itemLack then
+					self:m_refreshConsumeHint(displayItems)
+				else
+					self:m_refreshConsumeHint(nil)
+				end
 
 				if checkLessLv then
 					if conditionDescKey and conditionDescKey ~= "" then
@@ -440,7 +450,7 @@ function StarUpComponent:refresStarUpUI(msg)
 					self.delayTimer = nil
 				end
 
-				if isCanUp or canUseUniversalCostForCheck then
+				if isCanUp or canUseUniversalCostForCheck or itemLack then
 					self.notAchievedUWidget:SetActive(false)
 
 					self.delayTimer = TimerManager.addTimer(0.1, function()
@@ -647,7 +657,8 @@ function StarUpComponent:m_refreshUniversalCostResult(costAllItems)
 	local success, _, altIdNumDict, replacedInfo = self:m_getStarUpCostAlternativeResult(costAllItems)
 
 	self.m_starUpReplacedInfo = replacedInfo or {}
-	self.m_canUseUniversalCost = success and next(self.m_starUpReplacedInfo) ~= nil
+
+	local backupCovers = true
 
 	for backupId, backupNeedNum in pairs(altIdNumDict or EMPTY_TABLE) do
 		local backupHasNum = ItemUtils.getItemCountById(pg.me, backupId)
@@ -660,8 +671,12 @@ function StarUpComponent:m_refreshUniversalCostResult(costAllItems)
 					self.m_starUpAvailableReplacedNumMap[oriItemId] = (self.m_starUpAvailableReplacedNumMap[oriItemId] or 0) + (itemInfo.oriNum or 0)
 				end
 			end
+		else
+			backupCovers = false
 		end
 	end
+
+	self.m_canUseUniversalCost = success and backupCovers and next(self.m_starUpReplacedInfo) ~= nil
 end
 
 function StarUpComponent:m_isUniversalCostCheckAvailable(checkRet)
@@ -904,6 +919,41 @@ function StarUpComponent:m_onRefreshAttributeItem(button, index, data)
 	rootUComp:TryChangePage("State", 0)
 end
 
+function StarUpComponent:m_refreshConsumeHint(displayItems)
+	local kind
+
+	for _, itemInfo in ipairs(displayItems or EMPTY_TABLE) do
+		if itemInfo and not itemInfo.isReplace then
+			local itemId = itemInfo[1]
+			local replacedNum = self.m_starUpAvailableReplacedNumMap and self.m_starUpAvailableReplacedNumMap[itemId] or 0
+
+			if kind ~= "locked" then
+				local nextKind = ClientUtils.getConsumeShortageKind(itemId, itemInfo[2], (itemInfo[3] or 0) + replacedNum)
+
+				if nextKind == "locked" or nextKind == "lack" then
+					kind = nextKind
+				end
+			end
+		end
+	end
+
+	local warnText
+
+	if kind == "locked" then
+		warnText = pg.getGameString("CONSUME_ITEM_LOCKED")
+	elseif kind == "lack" then
+		warnText = pg.getGameString("ITEM_NUM_LESS")
+	end
+
+	if NotNil(self.txtConsumeHint) and warnText then
+		ClientTextUtils.setText(self.txtConsumeHint, warnText)
+	end
+
+	if NotNil(self.rightPanelUComponent) then
+		self.rightPanelUComponent:TryChangePage("TxtNumber", warnText and 1 or 0)
+	end
+end
+
 function StarUpComponent:m_onRefreshCostListItem(button, index, data)
 	if not data then
 		return
@@ -921,9 +971,11 @@ function StarUpComponent:m_onRefreshCostListItem(button, index, data)
 	if itemId > 0 and itemCostNum > 0 then
 		local isReplaced = data.isReplace or replacedNum > 0
 		local itemRenderData = {
+			consumeLock = true,
 			id = itemId,
 			num = itemCostNum,
-			isReplace = isReplaced
+			isReplace = isReplaced,
+			consumeOwnNum = itemHasNum + replacedNum
 		}
 		local itemState = isReplaced and UIConst.ITEM_STATE.EXCHANGE or UIConst.ITEM_STATE.FULL
 

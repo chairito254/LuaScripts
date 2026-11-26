@@ -27,6 +27,14 @@ PetEvolveBranchSelectCtrl.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
 		"onInputDeviceChanged",
 		true
+	},
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"onConsumeItemLockChanged",
+		true
+	},
+	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"onConsumeItemLockChanged",
+		true
 	}
 }
 
@@ -130,26 +138,43 @@ function PetEvolveBranchSelectCtrl:renderEvolveConditionList(button, idx, data)
 end
 
 function PetEvolveBranchSelectCtrl:renderEvolveItemList(button, idx, data)
-	local function itemNumFunc(textNode)
-		local realItem = data.realItem
-		local ownNum
-		local preferredState = UIConst.ITEM_STATE.FULL
+	local realItem = data.realItem
+	local ownNum
+	local preferredState = UIConst.ITEM_STATE.FULL
 
-		if realItem.checked then
-			if not realItem.altItem then
-				ownNum = realItem.ownCount
-			else
-				ownNum = data.num
-				preferredState = UIConst.ITEM_STATE.EXCHANGE
-			end
+	if realItem.checked then
+		if not realItem.altItem then
+			ownNum = realItem.ownCount
 		else
-			ownNum = realItem.itemCount
+			ownNum = data.num
+			preferredState = UIConst.ITEM_STATE.EXCHANGE
 		end
+	else
+		ownNum = realItem.itemCount
+	end
 
+	data.consumeOwnNum = ownNum
+	data.consumeLock = true
+
+	local function itemNumFunc(textNode)
 		LuaUIUtils.renderConsumeText(textNode, ownNum, data.num, preferredState)
 	end
 
 	LuaUIUtils.renderItemWithCountCheck(button, data, itemNumFunc)
+end
+
+function PetEvolveBranchSelectCtrl:onConsumeItemLockChanged()
+	if not self.templateId or not self.branchId then
+		return
+	end
+
+	local evolveData = PetEvolveData[self.templateId]
+
+	if not evolveData or not evolveData[self.branchId] then
+		return
+	end
+
+	self:showEvolveCondition()
 end
 
 function PetEvolveBranchSelectCtrl:onClickScreen(go)

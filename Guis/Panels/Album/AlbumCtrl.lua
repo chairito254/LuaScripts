@@ -957,6 +957,7 @@ end
 function AlbumCtrl:renderPhoto(button, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local photoUImage = objectReference:GetRefValue("photoUImage")
+	local adaptationBoxUXAdaptionRect = objectReference:GetRefValue("adaptationBoxUXAdaptionRect")
 	local btnCheckUButton = objectReference:GetRefValue("btnCheckUButton")
 
 	button.luaClick = nil
@@ -979,6 +980,23 @@ function AlbumCtrl:renderPhoto(button, data)
 	photoUImage.url = nil
 	photoUImage.sprite = nil
 
+	local function onPhotoLoaded()
+		if not self:checkUIOpen() or self.view.listUList:GetData(button) ~= data then
+			return
+		end
+
+		local photoSize = photoUImage:GetSpriteSize()
+
+		if photoSize.x <= 0 or photoSize.y <= 0 then
+			return
+		end
+
+		adaptationBoxUXAdaptionRect.useCustomResolution = true
+
+		adaptationBoxUXAdaptionRect:SetCustomResolutionEx(photoSize.x, photoSize.y)
+		adaptationBoxUXAdaptionRect:UpdateAdaptation()
+	end
+
 	if data.isOSS then
 		button:TryChangePage("PhotoIcon", 2)
 
@@ -987,6 +1005,8 @@ function AlbumCtrl:renderPhoto(button, data)
 		if cachedSprite then
 			photoUImage.sprite = cachedSprite
 			data.sprite = cachedSprite
+
+			onPhotoLoaded()
 		else
 			self:requestCloudPhoto(button, data, function(sprite)
 				if not sprite then
@@ -1009,6 +1029,8 @@ function AlbumCtrl:renderPhoto(button, data)
 
 				if self.view and self.view.listUList:GetData(button) == data then
 					photoUImage.sprite = sprite
+
+					onPhotoLoaded()
 				end
 			end)
 		end
@@ -1017,6 +1039,8 @@ function AlbumCtrl:renderPhoto(button, data)
 
 		if data.sprite then
 			photoUImage.sprite = data.sprite
+
+			onPhotoLoaded()
 		else
 			self:requestCloudPhoto(button, data, function(pic)
 				if not pic then
@@ -1038,16 +1062,17 @@ function AlbumCtrl:renderPhoto(button, data)
 
 				if self.view.listUList:GetData(button) == data then
 					photoUImage.sprite = pic
+
+					onPhotoLoaded()
 				end
 			end)
 		end
 	elseif data.isInRes then
 		button:TryChangePage("PhotoIcon", 0)
-
-		photoUImage.url = data.resId
+		photoUImage:SetUrlWithCallback(data.resId, onPhotoLoaded)
 	else
 		button:TryChangePage("PhotoIcon", 0)
-		pg.global.mobileCameraMgr:SetTextureToUImage(data.path, photoUImage)
+		pg.global.mobileCameraMgr:SetTextureToUImage(data.path, photoUImage, onPhotoLoaded)
 	end
 
 	if self:isDeleteMode() then

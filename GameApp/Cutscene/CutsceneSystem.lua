@@ -365,10 +365,18 @@ function CutsceneSystem:innerPlayCutscene(cutscene, playCallback)
 
 	if cutscene.isAsync then
 		cutscene:preloadAsync(function()
+			if cutscene:isDestroyed() then
+				return
+			end
+
 			self:onAfterPreloadUpdateCutsceneSetting(cutscene)
 
 			if cutscene.createCallback then
 				cutscene.createCallback(cutscene)
+			end
+
+			if cutscene:isDestroyed() then
+				return
 			end
 
 			cutscene:play()
@@ -524,7 +532,7 @@ function CutsceneSystem:updateCutsceneSetting(cutscene, isAdd)
 		end
 	end
 
-	if config.hideAllUI then
+	if config.hideAllUI and not cutscene.extraData.uiVisibilityHandledByCaller then
 		markRefresh(self:cutsceneSettingSetChange(TimelineConfigType.HideUI, cutscene.id, isAdd))
 	end
 

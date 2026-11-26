@@ -188,6 +188,10 @@ function Utils.isPositiveInteger(value)
 	return type(value) == "number" and value > 0 and value < math.huge and value == math_floor(value)
 end
 
+function Utils.isNonNegativeInteger(value)
+	return type(value) == "number" and (value == 0 or Utils.isPositiveInteger(value))
+end
+
 function Utils.getParamString(params, key, defaultValue)
 	local value = params[key]
 
@@ -2661,8 +2665,8 @@ function Utils.getPropertyInitDict(objType, pdd, propIndex, forceIndividualLevel
 	local individualLevelMax = Utils.getBaseIndividualLevelMax(propIndex, pdd, propdd)
 
 	return {
-		iLvLn = 0,
 		strengthPoint = 0,
+		iLvLn = 0,
 		speciesPoint = speciesPoint,
 		indLv = lume.clamp(indLv or 0, 0, individualLevelMax)
 	}
@@ -4562,10 +4566,10 @@ function Utils.genPreviewPetInfo(templateId, level, label, botTemplateId)
 	local height = ServerUtils.getHeight(petData, bornScale)
 	local shinyStyle = Utils.isLabelShiny(label) and Utils.getRandomShinyStyle() or 0
 	local previewPetInfo = PetInfo({
-		propertyEnhancedCount = 0,
-		propertyCountByEvent = 0,
 		customName = "",
+		propertyEnhancedCount = 0,
 		countId = 0,
+		propertyCountByEvent = 0,
 		id = IDManager.genB64ID(),
 		templateId = templateId,
 		time = Time.getMillisecondUTC(),
@@ -5669,9 +5673,9 @@ function Utils.getPlayerDocInherit(playerEntOrDoc, copyType)
 end
 
 local QUEST_DOC_FIELD_MIGRATION = {
+	pendingQuests = "pendingQuestMap",
 	acceptedQuests = "acceptedQuestMap",
-	initialQuests = "initialQuestMap",
-	pendingQuests = "pendingQuestMap"
+	initialQuests = "initialQuestMap"
 }
 
 function Utils.migrateQuestDocFields(doc)
@@ -6700,8 +6704,8 @@ function Utils.getInfoByItem(item)
 		end)
 
 		ret = {
-			isHatching = false,
 			isNormalEgg = false,
+			isHatching = false,
 			genId = item:getGenID(),
 			id = item.id,
 			count = item:getCount(),
@@ -6940,7 +6944,64 @@ function Utils.getFuncTypeByMarkId(markId, spaceId)
 	return dmmdd and dmmdd.funcType or 0
 end
 
-function Utils.calculateWsStainConsume(unit, needDecompress, designList)
+function Utils.getClothesStainPartConsume(point)
+	local cData = WorkShopConsumeData[1]
+	local partConsumes = cData and cData.partConsumes
+	local num = partConsumes and partConsumes[point]
+
+	if num == nil then
+		return 0
+	end
+
+	return num
+end
+
+function Utils.getClothesStainConsumeNum(configId)
+	local data = configId and require("Data.appearance_data")[configId]
+
+	if not data then
+		return nil
+	end
+
+	local points = data.points
+
+	if type(points) ~= "table" or #points == 0 then
+		if data.partId then
+			points = {
+				data.partId
+			}
+		else
+			return nil
+		end
+	end
+
+	local total = 0
+	local seen = {}
+	local hit = false
+
+	for _, point in ipairs(points) do
+		point = tonumber(point)
+
+		if point and not seen[point] then
+			seen[point] = true
+
+			local num = Utils.getClothesStainPartConsume(point)
+
+			if num > 0 then
+				total = total + num
+				hit = true
+			end
+		end
+	end
+
+	if not hit then
+		return nil
+	end
+
+	return total
+end
+
+function Utils.calculateWsStainConsume(unit, needDecompress, designList, configId)
 	if AppearanceDesignPresetUtils.findClothesPreset(unit, designList, needDecompress) then
 		return {}, 0
 	end
@@ -6971,20 +7032,29 @@ function Utils.calculateWsStainConsume(unit, needDecompress, designList)
 
 	local consumes = {}
 	local fashion = 0
+	local dyePartNum = Utils.getClothesStainConsumeNum(configId)
 
 	for i, v in pairs(consumeMap) do
 		local cData = WorkShopConsumeData[i]
 
-		fashion = fashion + cData.fashion
+		if v then
+			fashion = fashion + cData.fashion
+		end
 
 		if v and cData and cData.consumes then
 			for _, consume in ipairs(cData.consumes) do
+				local addNum = consume[2]
+
+				if i == 1 and dyePartNum then
+					addNum = dyePartNum
+				end
+
 				local num = consumes[consume[1]]
 
 				if num == nil then
-					consumes[consume[1]] = consume[2]
+					consumes[consume[1]] = addNum
 				else
-					consumes[consume[1]] = num + consume[2]
+					consumes[consume[1]] = num + addNum
 				end
 			end
 		end
@@ -7762,8 +7832,8 @@ function Utils.getTitleAssessInfo(title, player, isIgnoreTime, isIgnoreLevel)
 	return info
 end
 
-function Utils.checkCanUpGradeStar(player, isIgnoreTime)
-	local info = Utils.getTitleAssessInfo(player.starTitle + 1, player, isIgnoreTime)
+function Utils.checkCanUpGradeStar(player, isIgnoreTime, isIgnoreLevel)
+	local info = Utils.getTitleAssessInfo(player.starTitle + 1, player, isIgnoreTime, isIgnoreLevel)
 
 	return info.can
 end
@@ -7891,6 +7961,10 @@ function Utils.getExchangePetConfig(petInfoDict)
 	end
 
 	return nil, 0
+end
+
+function Utils.isExchangePetShinyStar(petInfoDict)
+	return Utils.getBaseIndividualInitStageNew(petInfoDict.basePropertyList, petInfoDict.templateId, 0) >= 4
 end
 
 function Utils.getExchangePetCost(petInfoDict, friendshipLevel, pedd, hasShinyStar)
@@ -10807,6 +10881,12 @@ function Utils.setSpaceFollowAvailable(key, available)
 	return pg.game.chat:setSpaceFollowAvailable(key, available)
 end
 
+function Utils.isMainScene(sceneId)
+	local mainSceneId = SceneUtils.getMainSceneId(sceneId)
+
+	return mainSceneId == 3000 or mainSceneId == 3003
+end
+
 function Utils.canSpaceFollow(sceneId)
 	local mainSceneId = SceneUtils.getMainSceneId(sceneId)
 
@@ -12207,30 +12287,65 @@ function Utils.isNewbieBuffSpaceFollowed(player)
 	return false
 end
 
-function Utils.isNewbieBuffEnabled(player)
-	if not CommonSwitch.NEWBIE_BUFF or not player then
+local function getBenefitBuffTeamInfo(player)
+	local teamInfo = player and player.teamInfo
+
+	if not player or not player.teamId or player.teamId == "" or type(teamInfo) ~= "table" or teamInfo.teamId ~= player.teamId then
+		return nil
+	end
+
+	return teamInfo
+end
+
+function Utils.isReturnBuffActivityEnabled(activityId)
+	local cfg = GameEventData[activityId]
+
+	if not cfg or cfg.eventType ~= ActivityConst.EventType.Return then
 		return false
 	end
 
-	if not getNewbieBuffLevelRange() then
+	local ActivityUtils = require("Common.Utils.ActivityUtils")
+
+	if not ActivityUtils.checkActSwitch(ActivityConst.EventType.Return) then
 		return false
 	end
 
-	if Utils.isNewbieBuffSelfEnabled(player) then
-		return true
+	local forceOpen = ActivityUtils.getForceOprActivityOpen(activityId)
+
+	if forceOpen ~= nil then
+		return forceOpen
 	end
 
-	local teamInfo = player.teamInfo
-	local teamId = player.teamId
-	local hasValidTeam = teamId and teamId ~= "" and teamInfo and teamInfo.teamId == teamId
-
-	if not hasValidTeam then
+	if cfg.switch ~= 1 or not ActivityUtils.curArenaIsActivateOpen(ActivityConst.EventType.Return) then
 		return false
 	end
 
-	local now = Time.secondCache or 0
+	local stages = ActivityUtils.getActivityStageInfo()
+	local stage = stages and stages[activityId]
 
-	return now < (teamInfo.newbieBuffMaxEndTime or 0)
+	return stage ~= nil and stage >= Const.ACTIVITY_STAGE_TYPE.TAB and ActivityUtils.checkActivityTimeSpan(activityId, cfg) or false
+end
+
+function Utils.isReturnBuffSelfEnabled(player)
+	local activity = player and player.activityReturn
+	local base = activity and activity.activityBase
+
+	if not base or not base:isGoing() then
+		return false
+	end
+
+	local ActivityUtils = require("Common.Utils.ActivityUtils")
+	local forceOpen = ActivityUtils.getForceOprActivityOpen(base.activityId, player)
+
+	if forceOpen == false then
+		return false
+	end
+
+	if forceOpen == nil and ActivityUtils.isActivityClosedByCond(base.activityId, player) then
+		return false
+	end
+
+	return Utils.isReturnBuffActivityEnabled(base.activityId)
 end
 
 function Utils.isNewbieBuffSelfEnabled(player)
@@ -12258,8 +12373,50 @@ function Utils.isNewbieBuffSelfEnabled(player)
 	return levelInRange and now < triggerTime + buffTime
 end
 
-function Utils.getNewbieBuffBonus(player, benefitType)
-	if not Utils.isNewbieBuffEnabled(player) then
+function Utils.getEffectiveBenefitBuffType(player)
+	if not player then
+		return nil
+	end
+
+	if Utils.isReturnBuffSelfEnabled(player) then
+		return "return"
+	end
+
+	if Utils.isNewbieBuffSelfEnabled(player) then
+		return "newbie"
+	end
+
+	local teamInfo = getBenefitBuffTeamInfo(player)
+
+	if not teamInfo then
+		return nil
+	end
+
+	for activityId in pairs(teamInfo.returnBuffActivityIds or {}) do
+		if Utils.isReturnBuffActivityEnabled(activityId) then
+			return "return"
+		end
+	end
+
+	if CommonSwitch.NEWBIE_BUFF and getNewbieBuffLevelRange() and (teamInfo.newbieBuffMaxEndTime or 0) > Time.secondCache then
+		return "newbie"
+	end
+
+	return nil
+end
+
+function Utils.isNewbieBuffEnabled(player)
+	return Utils.getEffectiveBenefitBuffType(player) == "newbie"
+end
+
+function Utils.isReturnBuffEnabled(player)
+	return Utils.getEffectiveBenefitBuffType(player) == "return"
+end
+
+function Utils.getBenefitBuffBonus(player, benefitType)
+	local buffType = Utils.getEffectiveBenefitBuffType(player)
+
+	if not buffType then
 		return 0
 	end
 
@@ -12267,9 +12424,31 @@ function Utils.getNewbieBuffBonus(player, benefitType)
 		return 0
 	end
 
-	local bonusConfig = SysConfigData.newbie_buff_add
+	local config
 
-	return bonusConfig and (tonumber(bonusConfig[benefitType]) or 0) or 0
+	if buffType == "newbie" then
+		config = SysConfigData.newbie_buff_add
+	else
+		config = SysConfigData.return_buff_add
+	end
+
+	return config and (tonumber(config[benefitType]) or 0) or 0
+end
+
+function Utils.getNewbieBuffBonus(player, benefitType)
+	if not Utils.isNewbieBuffEnabled(player) then
+		return 0
+	end
+
+	return Utils.getBenefitBuffBonus(player, benefitType)
+end
+
+function Utils.getReturnBuffBonus(player, benefitType)
+	if not Utils.isReturnBuffEnabled(player) then
+		return 0
+	end
+
+	return Utils.getBenefitBuffBonus(player, benefitType)
 end
 
 function Utils.isPetCatchReporting(player, petId)

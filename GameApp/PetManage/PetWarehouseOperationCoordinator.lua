@@ -346,6 +346,10 @@ function PetWarehouseOperationCoordinator:_validate(action, petIds, options)
 			return nil, PetWarehouseConst.REASON.DOMAIN_CONFLICT
 		end
 
+		if action == PetWarehouseConst.ACTION.MOVE_IN and player:isPetActivityDispatching(player.pets[petId]) then
+			return nil, PetWarehouseConst.REASON.IN_DISPATCH
+		end
+
 		if action == PetWarehouseConst.ACTION.MOVE_IN and (lume.find(player.petPrepareList, petId) ~= nil or lume.find(player.petExploreList, petId) ~= nil) then
 			skip = true
 		end
@@ -434,8 +438,8 @@ function PetWarehouseOperationCoordinator:_sendTransferBatch(operation)
 	end
 
 	local batch = {
-		resultReceived = false,
 		sending = true,
+		resultReceived = false,
 		ids = {}
 	}
 
@@ -536,8 +540,8 @@ function PetWarehouseOperationCoordinator:start(action, petIds, options, deferSt
 
 	local batchLimit = Const.BATCH_OPERATE_WARE_PET_LIMIT
 	local operation = {
-		isTransfer = true,
 		batchIndex = 1,
+		isTransfer = true,
 		operationId = self.operationSequence,
 		action = action,
 		petIds = normalized,

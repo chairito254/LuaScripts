@@ -6,8 +6,8 @@ local UIConst = require("Const.UIConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local LotteryUtils = require("Utils.LotteryUtils")
 local Utils = require("Common.Utils.Utils")
-local Time = require("Core.Common.Time")
 local ItemData = require("Data.item_data")
 local ItemShowTypeData = require("Data.item_type_show_data")
 local LotteryRewardShowComponent = Class.LightClass("LotteryRewardShowComponent", UIComponent)
@@ -24,6 +24,8 @@ function LotteryRewardShowComponent:findObjects()
 	self.btnMakeupUButton = objectReference:GetRefValue("btnMakeupUButton")
 	self.txtTitle = objectReference:GetRefValue("txtTitle")
 	self.txtBtnGotoGacha = objectReference:GetRefValue("txtBtnGotoGacha")
+	self.txtFrom = objectReference:GetRefValue("txtFrom")
+	self.listUList = objectReference:GetRefValue("listUList")
 end
 
 function LotteryRewardShowComponent:registerObjects()
@@ -39,12 +41,16 @@ function LotteryRewardShowComponent:registerObjects()
 		LuaUIUtils.renderRewardItem(button, data)
 	end
 
+	function self.listUList.luaRenderItem(button, index, data)
+		self:renderSourceItem(button, index, data)
+	end
+
 	function self.btnReward.luaClick()
 		self:openOtherReward()
 	end
 
 	function self.btnGotoGacha.luaClick()
-		self.ctrl:gotoGacha()
+		self:gotoSelectedItemSource()
 	end
 
 	function self.btnMakeupUButton.luaClick()
@@ -55,9 +61,11 @@ end
 function LotteryRewardShowComponent:initView()
 	ClientTextUtils.setText(self.txtBtnReward, pg.getGameString("LOTTERY_OTHER_REWARD"))
 	ClientTextUtils.setText(self.txtTitle, pg.getGameString("LOTTERY_HAS_REWARD"))
-	ClientTextUtils.setText(self.txtBtnGotoGacha, pg.getGameString("LOTTERY_GO_GACHA"))
+	self.rootUComponent:TryChangePage("State", 1)
+	ClientTextUtils.setText(self.txtFrom, pg.getFormatText(pg.getGameString("LOTTERY_FROM"), ""))
 	self.listLeftUList:SetList({})
 	self.listRightUList:SetList({})
+	self.listUList:SetList({})
 	self.btnMakeupUButton:SetSelected(false)
 	self.btnMakeupUButton:TryChangePage("showType", 0)
 end
@@ -92,26 +100,59 @@ function LotteryRewardShowComponent:setInfo(info)
 	self:refreshAppearancePreview()
 end
 
+function LotteryRewardShowComponent:refreshSchedule(drawId)
+	if not Utils.isTable(self._info) or tonumber(drawId) ~= self._drawId then
+		return
+	end
+
+	local _, closeTime = LotteryUtils.getScheduleTimes(drawId)
+
+	self._info.closeTime = closeTime
+
+	self.listLeftUList:RefreshList()
+end
+
 function LotteryRewardShowComponent:refreshItemMap()
 	self._itemByKey = {}
+	self._wearPartsByKey = {}
 
 	for _, itemData in ipairs(self._itemList) do
 		if itemData.rewardShowKey then
 			self._itemByKey[itemData.rewardShowKey] = itemData
+			self._wearPartsByKey[itemData.rewardShowKey] = self.model:getRewardShowWearParts(itemData)
 		end
 	end
 end
 
-function LotteryRewardShowComponent:clearSelectedFurniture(keepRewardShowKey)
+function LotteryRewardShowComponent:updateItemSelection(rewardShowKey)
+	local selecting = not self._selectedItemKeys[rewardShowKey]
+	local newParts = selecting and self._wearPartsByKey[rewardShowKey]
+
 	for index = #self._selectedItemOrder, 1, -1 do
 		local selectedKey = self._selectedItemOrder[index]
-		local selectedItem = self._itemByKey and self._itemByKey[selectedKey] or nil
+		local selectedItem = self._itemByKey[selectedKey]
+		local remove = selectedKey == rewardShowKey or tonumber(selectedItem.showType) == 4
 
-		if selectedKey ~= keepRewardShowKey and Utils.isTable(selectedItem) and tonumber(selectedItem.showType) == 4 then
+		if newParts then
+			for part in pairs(self._wearPartsByKey[selectedKey]) do
+				if newParts[part] then
+					remove = true
+
+					break
+				end
+			end
+		end
+
+		if remove then
 			self._selectedItemKeys[selectedKey] = nil
 
 			table.remove(self._selectedItemOrder, index)
 		end
+	end
+
+	if selecting then
+		self._selectedItemKeys[rewardShowKey] = true
+		self._selectedItemOrder[#self._selectedItemOrder + 1] = rewardShowKey
 	end
 end
 
@@ -132,9 +173,6 @@ function LotteryRewardShowComponent:renderLeftItem(button, index, data)
 	local txtDiscount = objectReference:GetRefValue("txtDiscount")
 	local newUWidget = objectReference:GetRefValue("newUWidget")
 	local pullUWidget = objectReference:GetRefValue("pullUWidget")
-	local discountCountdownUWidget = objectReference:GetRefValue("discountCountdownUWidget")
-	local txtDiscountCountDown = objectReference:GetRefValue("txtDiscountCountDown")
-	local countDownDiscount = objectReference:GetRefValue("countDownDiscount")
 	local itemConfig = ItemData[data.itemId]
 	local isCommodity = data.rewardShowType == "commodity"
 	local showDiscount = isCommodity and tonumber(data.onlyExchange) == 1
@@ -187,44 +225,6 @@ function LotteryRewardShowComponent:renderLeftItem(button, index, data)
 		pullUWidget:SetActive(false)
 	end
 
-	if discountCountdownUWidget then
-		discountCountdownUWidget:SetActive(false)
-	end
-
-	if txtDiscountCountDown then
-		ClientTextUtils.setText(txtDiscountCountDown, isCommodity and pg.getGameString("LOTTERY_DISCOUNT_TIME") or "")
-	end
-
-	if countDownDiscount then
-		countDownDiscount.luaFinished = nil
-
-		countDownDiscount:Stop()
-		countDownDiscount:SetActive(false)
-	end
-
-	local closeTime = Utils.isTable(self._info) and tonumber(self._info.closeTime) or nil
-	local showCountDown = isCommodity and closeTime ~= nil and closeTime > Time.getSecond()
-
-	if discountCountdownUWidget then
-		discountCountdownUWidget:SetActive(showCountDown)
-	end
-
-	if countDownDiscount then
-		countDownDiscount:SetActive(showCountDown)
-
-		if showCountDown then
-			function countDownDiscount.luaFinished()
-				if discountCountdownUWidget then
-					discountCountdownUWidget:SetActive(false)
-				end
-
-				countDownDiscount:SetActive(false)
-			end
-
-			LuaUIUtils.setCountDownTime(countDownDiscount, closeTime, UIConst.TimeType.Short)
-		end
-	end
-
 	button:TryChangePage("State", data.owned and 1 or 0)
 	button:TryChangePage("Quality", itemConfig and itemConfig.quality or 0)
 	button:SetSelected(self._selectedItemKeys[data.rewardShowKey] == true)
@@ -235,29 +235,9 @@ function LotteryRewardShowComponent:selectItem(data)
 		return
 	end
 
-	local rewardShowKey = data.rewardShowKey
-
 	self._focusedItem = data
 
-	local showType = tonumber(data.showType) or 1
-
-	self:clearSelectedFurniture(showType == 4 and rewardShowKey or nil)
-
-	if self._selectedItemKeys[rewardShowKey] then
-		self._selectedItemKeys[rewardShowKey] = nil
-
-		for index, selectedKey in ipairs(self._selectedItemOrder) do
-			if selectedKey == rewardShowKey then
-				table.remove(self._selectedItemOrder, index)
-
-				break
-			end
-		end
-	else
-		self._selectedItemKeys[rewardShowKey] = true
-		self._selectedItemOrder[#self._selectedItemOrder + 1] = rewardShowKey
-	end
-
+	self:updateItemSelection(data.rewardShowKey)
 	self.listLeftUList:RefreshList()
 	self:refreshContentList()
 	self:refreshAppearancePreview()
@@ -271,6 +251,55 @@ function LotteryRewardShowComponent:refreshContentList()
 	local contentList = self.model:getRewardShowContentList(self._focusedItem)
 
 	self.listRightUList:SetList(contentList)
+	self:refreshSourceInfo()
+end
+
+function LotteryRewardShowComponent:refreshSourceInfo()
+	local sourceInfo = Utils.isTable(self._focusedItem) and self._focusedItem.sourceInfo or nil
+	local onlyShop = Utils.isTable(sourceInfo) and sourceInfo.onlyShop == true
+
+	ClientTextUtils.setText(self.txtBtnGotoGacha, pg.getGameString(onlyShop and "LOTTERY_GO_SHOP" or "LOTTERY_GO_GACHA"))
+
+	local sourceItems = {}
+
+	if Utils.isTable(sourceInfo) then
+		if sourceInfo.fromShop then
+			sourceItems[#sourceItems + 1] = {
+				name = pg.getGameString("LOTTERY_FROM_SHOP")
+			}
+		end
+
+		if sourceInfo.fromGacha then
+			sourceItems[#sourceItems + 1] = {
+				name = pg.getGameString("LOTTERY_FROM_GACHA")
+			}
+		end
+
+		if sourceInfo.fromTimes then
+			sourceItems[#sourceItems + 1] = {
+				name = pg.getGameString("LOTTERY_FROM_EXCHANGE")
+			}
+		end
+	end
+
+	self.listUList:SetList(sourceItems)
+end
+
+function LotteryRewardShowComponent:renderSourceItem(button, index, data)
+	local objectReference = button:GetComponent("ObjectReference")
+	local txtName = objectReference:GetRefValue("txtName")
+
+	ClientTextUtils.setText(txtName, data.name)
+end
+
+function LotteryRewardShowComponent:gotoSelectedItemSource()
+	local sourceInfo = Utils.isTable(self._focusedItem) and self._focusedItem.sourceInfo or nil
+
+	if Utils.isTable(sourceInfo) and sourceInfo.onlyShop then
+		self.ctrl:openLotteryShop(sourceInfo.shopCommodityId)
+	else
+		self.ctrl:gotoGacha()
+	end
 end
 
 function LotteryRewardShowComponent:getSelectedItemList()
@@ -337,12 +366,14 @@ function LotteryRewardShowComponent:onDestroy()
 	self.listLeftUList.luaRenderItem = nil
 	self.listLeftUList.luaClick = nil
 	self.listRightUList.luaRenderItem = nil
+	self.listUList.luaRenderItem = nil
 	self.btnReward.luaClick = nil
 	self.btnGotoGacha.luaClick = nil
 	self.btnMakeupUButton.luaClick = nil
 	self._info = nil
 	self._itemList = nil
 	self._itemByKey = nil
+	self._wearPartsByKey = nil
 	self._selectedItemKeys = nil
 	self._selectedItemOrder = nil
 	self._focusedItem = nil

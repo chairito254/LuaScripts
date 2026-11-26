@@ -12,13 +12,13 @@ local AppearanceActionData = require("Data.appearance_action_data")
 local PhotographyAssetRedDotUtils = {}
 
 PhotographyAssetRedDotUtils.AssetType = {
-	Ornament = "ornament",
-	Lighting = "lighting",
-	Background = "background",
 	StudioPrefab = "studioPrefab",
-	PlayerPose = "playerPose",
+	Ornament = "ornament",
 	DIY = "diy",
-	Filter = "filter"
+	Background = "background",
+	Filter = "filter",
+	PlayerPose = "playerPose",
+	Lighting = "lighting"
 }
 PhotographyAssetRedDotUtils.SubType = {
 	StudioOfficial = "studioOfficial",
@@ -131,7 +131,7 @@ local function isTargetItemVisible(assetType, targetItemId)
 		return releaseState.isReleased and not releaseState.isOffShelf
 	end
 
-	if assetType == AssetType.Background then
+	if assetType == AssetType.Background or assetType == AssetType.PlayerPose or assetType == AssetType.Filter or assetType == AssetType.Lighting or assetType == AssetType.DIY then
 		local AppearanceV2Model = require("Guis.Panels.AppearanceV2.AppearanceV2Model")
 
 		return AppearanceV2Model:isAppearanceVisible(targetItemId)
@@ -162,6 +162,22 @@ function PhotographyAssetRedDotUtils.isAssetVisible(assetType, assetId)
 	end
 
 	return true
+end
+
+function PhotographyAssetRedDotUtils.getVisibleAssets(list, assetType, idField)
+	idField = idField or "id"
+
+	local visibleList = {}
+
+	for _, data in ipairs(list) do
+		local id = data[idField]
+
+		if id == nil or id == -1 or PhotographyAssetRedDotUtils.isAssetVisible(assetType, id) then
+			visibleList[#visibleList + 1] = data
+		end
+	end
+
+	return visibleList
 end
 
 function PhotographyAssetRedDotUtils.sortUnlockedFirst(list, assetType, idField)

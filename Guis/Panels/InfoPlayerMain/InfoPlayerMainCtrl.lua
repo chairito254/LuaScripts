@@ -73,6 +73,8 @@ function InfoPlayerMainCtrl:onCreate(info)
 	self.view.widget.visibility = CS.XGUI.EVisibility.Visible
 	self.isDestroyed = false
 	self.isClosing = false
+	self.isHideMainUI = false
+	self.shareCaptureRequest = nil
 	self.info = info
 	self.defaultEditTabIndex = info.defaultEditTabIndex or nil
 	self.defaultTitleType = info.defaultTitleType
@@ -96,6 +98,8 @@ function InfoPlayerMainCtrl:onCreate(info)
 		self.playerInfo.caughtNum = math.max(caughtNum, 0)
 		self.playerInfo.shinyCaughtNum = pg.me.petHandbookMap:getFormCountByIdAndStateMask(0, Const.PET_HBMSK_SHINY_CATCHED)
 		self.playerInfo.rainbowCaughtNum = pg.me.petHandbookMap:getFormCountByIdAndStateMask(0, Const.PET_HBMSK_RAINBOW_CATCHED)
+		self.playerInfo.silverCrownPetNum = pg.me.silverCrownPetNum
+		self.playerInfo.goldCrownPetNum = pg.me.goldCrownPetNum
 		self.playerInfo.profilePhotographyStudioUid = pg.me.profilePhotographyStudioUid
 
 		self.view.rootUComponent:TryChangePage("Type", 1)
@@ -223,7 +227,7 @@ end
 function InfoPlayerMainCtrl:refreshProfileShowTitles()
 	local entity = self.entity
 
-	if not self:shouldShowProfileShowTitles() or not self.avatarScene or self.avatarScene.expire or not entity or entity.destroyed or not entity.eModel then
+	if self.isHideMainUI or not self:shouldShowProfileShowTitles() or not self.avatarScene or self.avatarScene.expire or not entity or entity.destroyed or not entity.eModel then
 		self:clearProfileShowTitles()
 
 		return
@@ -315,10 +319,16 @@ function InfoPlayerMainCtrl:showProfilePhotographyStudioScene()
 		end
 	end
 
-	self.previewStudioUid = self:getEffectiveProfilePhotographyStudioUid()
+	local studioUid = self:getEffectiveProfilePhotographyStudioUid()
+	local circumstances = self.editComponent and self.editComponent.circumstancesComponent
+
+	if circumstances and self:isProfileEditing() and self.editComponent.selectedTabIndex == EditComponent.tabIndex.Circumstances and pg.me:getStudioInfo(circumstances.selectedStudioUid) then
+		studioUid = circumstances.selectedStudioUid
+	end
+
 	self.isProfileDefaultAvatarEntity = nil
 
-	self:applyPhotographyStudioPreview(self.previewStudioUid)
+	self:applyPhotographyStudioPreview(studioUid)
 end
 
 function InfoPlayerMainCtrl:refreshProfileAvatarScene()
@@ -409,9 +419,13 @@ function InfoPlayerMainCtrl:buildProfilePhotographyStudioContent(content)
 end
 
 function InfoPlayerMainCtrl:applyPhotographyStudioPreview(studioUid)
-	if not self:shouldShowProfilePhotographyStudio() then
+	if self.isDestroyed or self.isClosing or not self:shouldShowProfilePhotographyStudio() then
 		return
 	end
+
+	self.profilePhotographyStudioRequestSerial = (self.profilePhotographyStudioRequestSerial or 0) + 1
+
+	local requestSerial = self.profilePhotographyStudioRequestSerial
 
 	if studioUid == nil then
 		studioUid = self:getEffectiveProfilePhotographyStudioUid()
@@ -431,25 +445,57 @@ function InfoPlayerMainCtrl:applyPhotographyStudioPreview(studioUid)
 		return
 	end
 
-	self.previewStudioUid = studioUid
-	self.profilePhotographyStudioRequestSerial = (self.profilePhotographyStudioRequestSerial or 0) + 1
+	if self:isSelfProfileEditMode() and not pg.me:getStudioInfo(studioUid) then
+		studioUid = PhotographyStudioUtils.getDefaultPhotographyStudioUid()
 
-	local requestSerial = self.profilePhotographyStudioRequestSerial
+		if not studioUid then
+			self:applyDefaultProfilePhotographyStudioPreview()
+
+			return
+		end
+
+		studioUid = tostring(studioUid)
+	end
+
+	local entity = self.entity
+	local keepCurrentPreview = self.previewStudioUid == studioUid and self.profilePhotographyStudioInfo == pg.me:getStudioInfo(studioUid) and self.entityManagedByAvatarScene and entity and not entity.destroyed and tostring(entity.studioPlayerUid) == tostring(self.playerInfo.uid) and self.avatarScene and not self.avatarScene.expire and self.avatarScene:getCurEntity() == entity and tostring(self.avatarScene.currentPhotographyStudioUid) == studioUid
+
+	self.previewStudioUid = studioUid
+
+	if not keepCurrentPreview then
+		local cached = pg.me:getCachedPhotographyStudioContent(studioUid)
+
+		self:applyPhotographyStudioPreviewContent(studioUid, type(cached) == "table" and cached or {}, true)
+	end
 
 	pg.me:fetchStudioContent(studioUid, function(fetched, ok)
 		if self.isDestroyed or self.isClosing or self.previewStudioUid ~= studioUid or self.profilePhotographyStudioRequestSerial ~= requestSerial then
 			return
 		end
 
-		if ok and type(fetched) == "table" then
-			self:applyPhotographyStudioPreviewContent(studioUid, fetched)
+		if ok then
+			self:applyPhotographyStudioPreviewContent(studioUid, fetched or {})
 		end
 	end)
 end
 
-function InfoPlayerMainCtrl:applyPhotographyStudioPreviewContent(studioUid, content)
+function InfoPlayerMainCtrl:applyPhotographyStudioPreviewContent(studioUid, content, cachedPreview)
 	if self.isDestroyed or self.isClosing or self.previewStudioUid ~= studioUid or not self.avatarScene or not self:shouldShowProfilePhotographyStudio() then
 		return
+	end
+
+	self.profilePhotographyStudioInfo = pg.me:getStudioInfo(studioUid)
+
+	local isMember = self.profilePhotographyStudioInfo ~= nil
+
+	if cachedPreview and not isMember then
+		local common = type(content) == "table" and content.common
+
+		content = {
+			common = {
+				backgroundId = type(common) == "table" and common.backgroundId or nil
+			}
+		}
 	end
 
 	content = self:buildProfilePhotographyStudioContent(content)
@@ -458,7 +504,7 @@ function InfoPlayerMainCtrl:applyPhotographyStudioPreviewContent(studioUid, cont
 		ignoreUnlock = true,
 		useMainPlayerAsCurrent = true,
 		mainPlayerUid = self.playerInfo.uid,
-		showAllPlayers = pg.me:getStudioInfo(studioUid) == nil
+		showAllPlayers = not isMember
 	})
 
 	if mainEntity then
@@ -484,7 +530,13 @@ end
 
 function InfoPlayerMainCtrl:onProfilePhotographyStudioMembersChanged()
 	if self.previewStudioUid and self:shouldShowProfilePhotographyStudio() then
-		self:applyPhotographyStudioPreview()
+		local studioUid = self.previewStudioUid
+
+		if self:isSelfProfileEditMode() and not pg.me:getStudioInfo(studioUid) then
+			studioUid = self:getEffectiveProfilePhotographyStudioUid()
+		end
+
+		self:applyPhotographyStudioPreview(studioUid)
 	end
 end
 
@@ -570,6 +622,14 @@ function InfoPlayerMainCtrl:addListener()
 		self:onChatButtonClick()
 	end
 
+	function self.view.btnShare.luaClick()
+		self:onShareButtonClick()
+	end
+
+	function self.view.btnConceal.luaClick()
+		self:onBlockedButtonClick()
+	end
+
 	function self.view.panelInfoCollectList.luaRenderItem(button, index, data)
 		local objectReference = button:GetComponent("ObjectReference")
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
@@ -580,6 +640,18 @@ function InfoPlayerMainCtrl:addListener()
 		ClientTextUtils.setText(txtNumUSDFText, data.value)
 
 		iconUImage.url = data.res
+		button.enabledTooltip = true
+		button.tooltipMode = 1
+		button.tooltipTemplateUrl = AddressDataConst.UI_TOOLTIP_SKILL_INFO_WITH_TITLE
+
+		function button.luaRenderTooltip(_, popup)
+			local objectReference = popup:GetComponent("ObjectReference")
+			local txtTitle = objectReference:GetRefValue("txtTitle")
+			local txtDesc = objectReference:GetRefValue("txtDesc")
+
+			ClientTextUtils.setText(txtTitle, pg.getLocalizationText(data.name))
+			ClientTextUtils.setText(txtDesc, pg.getLocalizationText(data.desc))
+		end
 	end
 
 	function self.view.panelInfoBadgeUList.luaRenderItem(button, index, data)
@@ -702,6 +774,7 @@ function InfoPlayerMainCtrl:getCollectionData()
 	for _, collectData in ipairs(PlayerCollectData) do
 		collectionData[#collectionData + 1] = {
 			name = collectData.name,
+			desc = collectData.desc,
 			value = self.playerInfo[collectData.variable] or 0,
 			res = collectData.res,
 			isRare = collectData.isRare or 0
@@ -737,7 +810,7 @@ end
 function InfoPlayerMainCtrl:setPlayerClassInfo()
 	self.view.rootUComponent:TryChangePage("ClassInfo", 0)
 	ClientTextUtils.setText(self.view.panelInfoClassNumText, self.playerInfo.uid)
-	ClientTextUtils.setText(self.view.panelInfoClassInfoText, pg.getFormatText(pg.getGameString("PLAYER_SESSION_CLASS_INFO"), Utils.getClass(pg.me.uid)))
+	ClientTextUtils.setText(self.view.panelInfoClassInfoText, pg.getFormatText(pg.getGameString("PLAYER_SESSION_CLASS_INFO"), Utils.getClass(self.playerInfo.uid)))
 end
 
 function InfoPlayerMainCtrl:refreshShowSignature()
@@ -766,10 +839,10 @@ end
 
 function InfoPlayerMainCtrl:refreshPlayHead()
 	local data = {
-		showAvatar = true,
-		showAvatarFrame = true,
 		isEquip = false,
+		showAvatarFrame = true,
 		isLock = false,
+		showAvatar = true,
 		avatarIconId = self.playerInfo.headIcon,
 		avatarFrameIconId = self.playerInfo.headFrame
 	}
@@ -779,12 +852,12 @@ end
 
 function InfoPlayerMainCtrl:refreshBottomButtons()
 	local objectReference = self.view.btnEdit:GetComponent("ObjectReference")
-	local txtNameUBaseText = objectReference:GetRefValue("txtNameUBaseText")
+	local txtNameUBaseText = objectReference:GetRefValue("txtNameUText")
 
 	ClientTextUtils.setText(txtNameUBaseText, pg.getGameString("EDIT"))
 
 	local addObjRef = self.view.btnAdd:GetComponent("ObjectReference")
-	local txtAddUBaseText = addObjRef:GetRefValue("txtNameUBaseText")
+	local txtAddUBaseText = addObjRef:GetRefValue("txtNameUText")
 
 	ClientTextUtils.setText(txtAddUBaseText, pg.getGameString("ADD_FRIEND"))
 
@@ -793,6 +866,9 @@ function InfoPlayerMainCtrl:refreshBottomButtons()
 	else
 		self.view.btnChat:SetActive(false)
 	end
+
+	self.view.btnShare:SetActive(true)
+	self.view.btnConceal:SetActive(true)
 end
 
 function InfoPlayerMainCtrl:onAddButtonClick()
@@ -806,6 +882,65 @@ function InfoPlayerMainCtrl:onChatButtonClick()
 	pg.global.ui.chat:createNewChat(nil, self.playerInfo.uid)
 end
 
+function InfoPlayerMainCtrl:onShareButtonClick()
+	if self.shareCaptureRequest then
+		return
+	end
+
+	local request = {}
+
+	self.shareCaptureRequest = request
+
+	local function restoreCapture()
+		if request.restored then
+			return
+		end
+
+		request.restored = true
+
+		pg.global.ui:restoreAllUIByCustomKey(UIConst.UI_HIDE_KEY.TAKE_PHOTO)
+	end
+
+	request.restore = restoreCapture
+
+	pg.global.ui:hideAllUIByCustomKey(UIConst.UI_HIDE_KEY.TAKE_PHOTO, {}, 5)
+
+	local function onCaptureFinished(sprite)
+		if self.shareCaptureRequest ~= request then
+			if NotNil(sprite) then
+				pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			end
+
+			return
+		end
+
+		restoreCapture()
+
+		self.shareCaptureRequest = nil
+
+		if self.isDestroyed or not self:checkUIOpen() or not NotNil(sprite) then
+			if NotNil(sprite) then
+				pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			end
+
+			return
+		end
+
+		pg.global.ui:open(UIConst.UI_ID_INFO_PLAYER_SHARE_DETAIL, {
+			sprite = sprite
+		})
+	end
+
+	pg.global.mobileCameraMgr:CaptureScreenDelaySave(onCaptureFinished)
+end
+
+function InfoPlayerMainCtrl:onBlockedButtonClick()
+	self.isHideMainUI = not self.isHideMainUI
+
+	self.view.rootUComponent:TryChangePage("Conceal", self.isHideMainUI and 1 or 0)
+	self:refreshProfileShowTitles()
+end
+
 function InfoPlayerMainCtrl:onEditButtonClick(defaultEditTabIndex)
 	self.view.rootUComponent:TryChangePage("State", 1)
 
@@ -817,6 +952,12 @@ function InfoPlayerMainCtrl:onEditButtonClick(defaultEditTabIndex)
 			friendTitleInfo = self.friendTitleInfo
 		})
 	else
+		local circumstances = self.editComponent.circumstancesComponent
+
+		if circumstances then
+			circumstances.selectedStudioUid = nil
+		end
+
 		self.editComponent:setTabList()
 		self.editComponent:setDefaultTabIndex(defaultEditTabIndex, self.defaultTitleType)
 	end
@@ -945,6 +1086,12 @@ end
 
 function InfoPlayerMainCtrl:onDestroy()
 	self.isDestroyed = true
+
+	if self.shareCaptureRequest then
+		self.shareCaptureRequest.restore()
+
+		self.shareCaptureRequest = nil
+	end
 
 	if self.profileShowTitlesUI then
 		self.profileShowTitlesUI:destroy()

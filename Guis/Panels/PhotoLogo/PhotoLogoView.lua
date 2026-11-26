@@ -17,6 +17,8 @@ function PhotoLogoView:initView()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
 	self.zhUWidget = self.objectReference:GetRefValue("zhUWidget")
 	self.enUWidget = self.objectReference:GetRefValue("enUWidget")
+	self.zhLogoUImage = self.objectReference:GetRefValue("zhLogoUImage")
+	self.enLogoUImage = self.objectReference:GetRefValue("enLogoUImage")
 end
 
 return PhotoLogoView

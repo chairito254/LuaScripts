@@ -43,7 +43,7 @@ function RouteController:onReachEnd()
 		self.vehicle:onVehicleMoveStateChanged(false)
 
 		if self.controllerData.reachEndExit then
-			self.vehicle:serverMsg("RPC_CS_RequestDestroy")
+			self.vehicle:serverMsg("RPC_CS_RequestDestroy", 0)
 		end
 
 		return

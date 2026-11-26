@@ -6,6 +6,8 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ItemPropUIUtils = require("Utils.ItemPropUIUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local LotteryUtils = require("Utils.LotteryUtils")
+local GachaBaseData = require("Data.gacha_base_data")
 local Utils = require("Common.Utils.Utils")
 local UIConst = require("Const.UIConst")
 local RedDotConst = require("Const.RedDotConst")
@@ -29,6 +31,8 @@ function LotteryMainComponent:findObjects()
 	self.imgStuff = objectReference:GetRefValue("imgStuff")
 	self.btnGacha1 = objectReference:GetRefValue("btnGacha1")
 	self.txtBtnGacha1 = objectReference:GetRefValue("txtBtnGacha1")
+	self.btnFree = objectReference:GetRefValue("btnFree")
+	self.txtBtnFree = objectReference:GetRefValue("txtBtnFree")
 	self.btnGacha1Currency = objectReference:GetRefValue("btnGacha1Currency")
 	self.btnGacha10 = objectReference:GetRefValue("btnGacha10")
 	self.txtBtnGacha10 = objectReference:GetRefValue("txtBtnGacha10")
@@ -61,11 +65,58 @@ function LotteryMainComponent:findObjects()
 	self.rewardUButton = objectReference:GetRefValue("rewardUButton")
 	self.btnShowUI = objectReference:GetRefValue("btnShowUI")
 	self.discount10UWidget = objectReference:GetRefValue("discount10UWidget")
+	self.switchBtnUButton = objectReference:GetRefValue("switchBtnUButton")
+	self.txtFree = objectReference:GetRefValue("txtFree")
+	self.txtSpecialTitle = objectReference:GetRefValue("txtSpecialTitle")
+	self.listSpecial = objectReference:GetRefValue("listSpecial")
+	self.tipsUWidget = objectReference:GetRefValue("tipsUWidget")
+
+	if NotNil(self.tipsUWidget) then
+		self.btnNextItem = objectReference:GetRefValue("btnNextItem")
+		self.imgNextItem = objectReference:GetRefValue("imgNextItem")
+		self.textUBaseText = objectReference:GetRefValue("textUBaseText")
+
+		self.tipsUWidget:SetActive(false)
+	end
 end
 
 function LotteryMainComponent:registerObjects()
+	if NotNil(self.btnNextItem) then
+		function self.btnNextItem.luaClick()
+			local reward = self._info and self._info.pityPreview
+
+			if reward then
+				pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+					id = reward.itemId,
+					num = reward.num,
+					targetRect = self.btnNextItem
+				})
+			end
+		end
+	end
+
+	if NotNil(self.switchBtnUButton) then
+		function self.switchBtnUButton.luaClick()
+			self.ctrl:toggleDisplayScene()
+		end
+	end
+
+	if NotNil(self.listSpecial) then
+		function self.listSpecial.luaClick(button, data)
+			if data and data.tIndex == 0 then
+				self.ctrl:playAvatarVideo()
+			end
+		end
+	end
+
 	function self.btnGacha1.luaClick()
 		self.ctrl:requestDraw(1)
+	end
+
+	if NotNil(self.btnFree) then
+		function self.btnFree.luaClick()
+			self.ctrl:requestFreeDraw()
+		end
 	end
 
 	function self.btnGacha10.luaClick()
@@ -137,10 +188,7 @@ function LotteryMainComponent:initView()
 
 	function self.listTopReward.luaRenderItem(button, index, data)
 		self:renderTopRewardItem(button, index, data)
-
-		if data.tIndex == 0 then
-			button:TryChangePage("Size", index == 0 and 0 or 1)
-		end
+		button:TryChangePage("Size", index == self.listTopReward.itemCount - 1 and 0 or 1)
 	end
 
 	function self.listBanner.luaRenderItem(button, index, data)
@@ -188,10 +236,16 @@ function LotteryMainComponent:initView()
 	self:setButtonTitle(self.btnSkipAnim, "LOTTERY_SKIP_ANIM")
 
 	local gachaText = ClientTextUtils.getGameString("LOTTERY_GACHA")
+	local singleGachaText = ClientTextUtils.getFormatText(gachaText, 1)
 
-	ClientTextUtils.setText(self.txtBtnGacha1, ClientTextUtils.getFormatText(gachaText, 1))
+	ClientTextUtils.setText(self.txtBtnGacha1, singleGachaText)
+
+	if NotNil(self.txtBtnFree) then
+		ClientTextUtils.setText(self.txtBtnFree, singleGachaText)
+	end
+
 	ClientTextUtils.setText(self.txtBtnGacha10, ClientTextUtils.getFormatText(gachaText, 10))
-	ClientTextUtils.setText(self.txtGachaTitle, pg.getGameString("LOTTERY_CUMUL"))
+	ClientTextUtils.setText(self.txtGachaTitle, pg.getGameString(GachaBaseData.freeType4))
 	self.btnUseStuff:SetActive(false)
 	self.btnMakeup:SetActive(false)
 	self:setMakeupSelected(false)
@@ -301,6 +355,22 @@ function LotteryMainComponent:closeRewardContainer()
 end
 
 function LotteryMainComponent:onDestroy()
+	if NotNil(self.btnNextItem) then
+		self.btnNextItem.luaClick = nil
+	end
+
+	if NotNil(self.btnFree) then
+		self.btnFree.luaClick = nil
+	end
+
+	if NotNil(self.switchBtnUButton) then
+		self.switchBtnUButton.luaClick = nil
+	end
+
+	if NotNil(self.listSpecial) then
+		self.listSpecial.luaClick = nil
+	end
+
 	self:setConsoleBarState(false, false)
 
 	self._rewardLoading = false
@@ -338,10 +408,22 @@ function LotteryMainComponent:setInfo(info)
 	end
 
 	self._info = info
+
+	self:refreshPityPreview(info.pityPreview)
+	self:refreshSceneSwitchButton()
+
 	self._bannerList = info.bannerList or {}
 	self._bannerIndex = math.max(1, math.min(self._bannerIndex or 1, math.max(1, #self._bannerList)))
 
 	ClientTextUtils.setText(self.txtGachaNum, info.drawCount or 0)
+
+	local loopType = Utils.isTable(info.entryConfig) and tonumber(info.entryConfig.loopType) or 4
+	local titleKey = GachaBaseData["freeType" .. tostring(loopType)] or GachaBaseData.freeType4
+
+	ClientTextUtils.setText(self.txtGachaTitle, pg.getGameString(titleKey))
+	ClientTextUtils.setText(self.txtFree, pg.getGameString("LOTTERY_FREE"))
+	ClientTextUtils.setText(self.txtSpecialTitle, pg.getGameString("LOTTERY_SPECIAL_TITLE"))
+	self:refreshSpecialList(info.entryConfig)
 	self:refreshCost(info.entryConfig, info.drawCostInfo, info.drawId)
 	self:refreshSuitInfo(info.suitDisplayInfo, info.entryConfig)
 	self:refreshTimesRewards(info.timesRewardList)
@@ -359,6 +441,37 @@ function LotteryMainComponent:setInfo(info)
 	self.btnGift:SetActive(canShare)
 	pg.global.setRedDot(RedDotConst.RedDotPath.LOTTERY_REWARD_SHARE_COUNT, self.btnGift, canShare and curCanShareCount > 1, RedDotConst.RedDotStyle.NUM, curCanShareCount)
 	self:setSkipEntranceTimeline(info.skipEntranceTimeline == true)
+end
+
+function LotteryMainComponent:refreshPityPreview(reward)
+	if IsNil(self.tipsUWidget) then
+		return
+	end
+
+	self.tipsUWidget:SetActive(reward ~= nil)
+
+	if reward then
+		self.imgNextItem.url = LuaUIUtils.getIconByItemId(reward.itemId)
+
+		ClientTextUtils.setText(self.textUBaseText, ClientTextUtils.getFormatText(pg.getGameString("LOTTERY_TIPS"), reward.remaining))
+	end
+end
+
+function LotteryMainComponent:refreshSceneSwitchButton()
+	if IsNil(self.switchBtnUButton) then
+		return
+	end
+
+	local entry = self._info and self._info.entryConfig
+	local visible = entry ~= nil and not string.isNilOrEmpty(entry.changeScene)
+
+	self.switchBtnUButton:SetActive(visible)
+
+	if visible then
+		local scene = self.ctrl.uiScene
+
+		self.switchBtnUButton:TryChangePage("State", scene and scene.resId == entry.changeScene and 1 or 0)
+	end
 end
 
 function LotteryMainComponent:refreshCost(entryConfig, drawCostInfo, drawId)
@@ -400,7 +513,19 @@ function LotteryMainComponent:refreshCost(entryConfig, drawCostInfo, drawId)
 		ClientTextUtils.setText(self.txtGacha10First, pg.getGameString(tenCostInfo.discountTitleKey))
 	end
 
-	local closeTime = Utils.getConfigTimeOfArea(entryConfig, "closeTime")
+	self:refreshSchedule(drawId)
+end
+
+function LotteryMainComponent:refreshSchedule(drawId)
+	local hasFreeDraw = LotteryUtils.hasFreeDraw(drawId)
+
+	self.uWidget:TryChangePage("StateFree", hasFreeDraw and 1 or 0)
+
+	if NotNil(self.btnFree) then
+		pg.global.setRedDot(string.format(RedDotConst.RedDotPath.LOTTERY_FREE_DRAW, tonumber(drawId) or 0), self.btnFree, hasFreeDraw, RedDotConst.RedDotStyle.POINT)
+	end
+
+	local _, closeTime = LotteryUtils.getScheduleTimes(drawId)
 
 	if closeTime and closeTime > 0 then
 		LuaUIUtils.setCountDownTime(self.timeCountDown, closeTime, UIConst.TimeType.Short)
@@ -419,6 +544,22 @@ end
 function LotteryMainComponent:setMakeupSelected(selected)
 	self.btnMakeup:SetSelected(selected == true)
 	self.btnMakeup:TryChangePage("showType", selected == true and 1 or 0)
+end
+
+function LotteryMainComponent:refreshSpecialList(entryConfig)
+	if IsNil(self.listSpecial) then
+		return
+	end
+
+	local items = {}
+
+	if self.model:getAvatarVideoUrl(entryConfig) then
+		items[1] = {
+			tIndex = 0
+		}
+	end
+
+	self.listSpecial:SetList(items)
 end
 
 function LotteryMainComponent:refreshTimesRewards(timesRewardList)

@@ -60,15 +60,6 @@ function TeamMatchTipComponent:initViewManual()
 		self:setCountDownPlaying(false)
 		self:closeTeamMatchTip()
 	end
-
-	self.ctrl:bindHotKeyPerform("Hud/TeamMatchConfirmGamepad", function()
-		self.btnOKUButton.luaClick()
-	end, self.btnOKUButton.gameObject)
-	self.ctrl:bindHotKeyPerform("Hud/TeamMatchCancelGamepad", function()
-		self.btnNoUButton.luaClick()
-	end, self.btnNoUButton.gameObject)
-	self.btnOKHotKeyContent:SetHotKeyPaths("Hud/TeamMatchConfirmGamepad")
-	self.btnNoHotKeyContent:SetHotKeyPaths("Hud/TeamMatchCancelGamepad")
 end
 
 function TeamMatchTipComponent:renderPlayerState(button, idx, data)

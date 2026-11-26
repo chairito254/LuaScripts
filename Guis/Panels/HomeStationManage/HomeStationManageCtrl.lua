@@ -8,6 +8,7 @@ local HomeChangeStationComponent = require("Guis.Panels.HomeStationManage.Compon
 local HomeCurrentStationComponent = require("Guis.Panels.HomeStationManage.Component.HomeCurrentStationComponent")
 local HomeStationSearchComponent = require("Guis.Panels.HomeStationManage.Component.HomeStationSearchComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local HotkeyConst = require("Const.HotkeyConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local HomeStationManageCtrl = Class.LightClass("HomeStationManageCtrl", UICtrl)
@@ -47,8 +48,8 @@ end
 function HomeStationManageCtrl:getTabList()
 	local tabList = {
 		{
-			clickFunc = "clickCurrentStation",
 			tIndex = 0,
+			clickFunc = "clickCurrentStation",
 			name = self:isInSelfHomeCamp() and pg.getGameString("HOMECAR_MY_STATION") or pg.getGameString("HOMECAR_CURRENT_STATION"),
 			pageIndex = PAGE_INDEX_CURRENT_STATION
 		}
@@ -56,16 +57,16 @@ function HomeStationManageCtrl:getTabList()
 
 	if self:isInSelfHomeCamp() then
 		table.insert(tabList, {
-			clickFunc = "clickChangeStation",
 			tIndex = 1,
+			clickFunc = "clickChangeStation",
 			name = pg.getGameString("HOMECAR_CHANGE_STATION"),
 			pageIndex = PAGE_INDEX_CHANGE_STATION
 		})
 	end
 
 	table.insert(tabList, {
-		clickFunc = "clickStationSearch",
 		tIndex = 2,
+		clickFunc = "clickStationSearch",
 		name = pg.getGameString("HOMECAR_STATION_SEARCH"),
 		pageIndex = PAGE_INDEX_STATION_SEARCH
 	})
@@ -97,6 +98,16 @@ function HomeStationManageCtrl:addListener()
 			end
 		end
 	end
+
+	self.kickMemberBind = self:bindVirtualHotKey(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadStart, "stationKickMember", function()
+		local info = self:getCurrentFocusedSlot()
+
+		if self:canKickFocusedMember(info) then
+			self.homeCurrentStationComponent:showKickMemberConfirm(info.uid, info.playerName)
+		end
+	end)
+
+	self:refreshConsoleBarState()
 
 	if pg.global.navMgr then
 		pg.global.navMgr:AddLuaFocusCursorMovedListener(CONSOLE_BAR_LISTENER_NAME, function()
@@ -245,6 +256,10 @@ function HomeStationManageCtrl:getCurrentFocusedSlot()
 	return navItem and navItem.dataFromUList or nil
 end
 
+function HomeStationManageCtrl:canKickFocusedMember(info)
+	return self.choosePage == PAGE_INDEX_CURRENT_STATION and info ~= nil and not info.isEmpty and info.uid ~= nil and info.uid ~= pg.me.uid and self:isCurrentUserManager() == true
+end
+
 function HomeStationManageCtrl:refreshConsoleBarState()
 	local consoleBar = CS.XGUI.Navigation.ConsoleBar
 
@@ -258,12 +273,15 @@ function HomeStationManageCtrl:refreshConsoleBarState()
 	local isEmpty = hasFocus and focusInfo.isEmpty == true
 	local focusUid = focusInfo and focusInfo.uid or nil
 	local isPlayer = hasFocus and focusUid ~= nil
-	local isOtherPlayer = isPlayer and focusUid ~= pg.me.uid
-	local isManager = self:isCurrentUserManager() == true
+	local canKick = self:canKickFocusedMember(focusInfo)
+
+	if self.kickMemberBind then
+		self.kickMemberBind.enabled = canKick
+	end
 
 	consoleBar.SetStateForAll("canChangePosition", not not isCurrentTab and not not hasFocus and not not isEmpty and not not self:isInSelfHomeCamp())
 	consoleBar.SetStateForAll("canViewPlayer", not not isCurrentTab and not not isPlayer)
-	consoleBar.SetStateForAll("canKickMember", not not isCurrentTab and not not isOtherPlayer and not not isManager)
+	consoleBar.SetStateForAll("canKickMember", canKick)
 	consoleBar.SetStateForAll("canCopyStationId", not not isCurrentTab)
 end
 
@@ -289,6 +307,8 @@ function HomeStationManageCtrl:bindVirtualHotKey(actionPath, bindName, func)
 			func()
 		end
 	end
+
+	return bind
 end
 
 function HomeStationManageCtrl:onShow()

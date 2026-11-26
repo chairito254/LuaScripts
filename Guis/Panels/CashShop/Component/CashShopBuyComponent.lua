@@ -51,10 +51,11 @@ function CashShopBuyComponent:onShowBuyShopItemDetail(data)
 	local selectedCommodityId = commodityId
 
 	LuaUIUtils.renderShopItemInfo(self.itemInfoContainer, {
-		skipFoldHotkey = true,
 		fromParamCount = true,
+		skipFoldHotkey = true,
 		itemId = itemId,
 		itemCount = ownNum,
+		shopItemNum = commodityInfo.num,
 		uiStyle = UIConst.ITEM_INFO_STATE.SHOP
 	}, function()
 		if self._curCommodityId ~= selectedCommodityId then
@@ -112,8 +113,7 @@ function CashShopBuyComponent:_getPurchaseModuleData()
 		end
 	end
 
-	local hasLimit = commodityInfo.avatarType == nil and commodityInfo.limitNum and commodityInfo.limitNum > 0
-	local limitLeft = hasLimit and ClientCashShopUtils.getCommodityLeftLimit(commodityId) or 0
+	local hasLimit, limitTitle, limitLeft, limitTotal = ClientCashShopUtils.getCommodityLimitInfo(commodityId, commodityInfo)
 
 	return {
 		validate = function()
@@ -126,9 +126,9 @@ function CashShopBuyComponent:_getPurchaseModuleData()
 		coinCost = coinCost,
 		itemCost = itemCost,
 		hasLimit = hasLimit,
-		limitTitle = hasLimit and LuaUIUtils.getLimitTitleString(commodityInfo.limitType) or nil,
+		limitTitle = limitTitle,
 		limitLeft = limitLeft,
-		limitTotal = commodityInfo.limitNum,
+		limitTotal = limitTotal,
 		getCostItemOwnCount = function(itemId)
 			return ClientUtils.getItemCountById(itemId) or 0
 		end,

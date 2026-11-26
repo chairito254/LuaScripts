@@ -90,7 +90,9 @@ function M:__playLookAtAndTurnPreset(dialogueGraphId, npcEntity, param, callback
 		self:__faceToTargetNpc(npcEntity, callback, dialogueGraphId, param.cameraPreset, 0)
 	end)
 
-	if not DialogueUtils.isPetsSameEthnic(pg.pawn, npcEntity) then
+	if DialogueUtils.isHuman(pg.pawn) and DialogueUtils.isHuman(npcEntity) then
+		-- block empty
+	elseif not DialogueUtils.isPetsSameEthnic(pg.pawn, npcEntity) then
 		self.needResetRotation = true
 	end
 end

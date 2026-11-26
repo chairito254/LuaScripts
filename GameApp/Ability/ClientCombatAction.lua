@@ -56,6 +56,7 @@ local SysConfigData = require("Data.sys_config_data")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local ClientPresetActionHelper = require("GameApp.Ability.ClientPresetActionHelper")
 local CccGlobalConst = require("Data.ccc_global_const_data")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local pg = pg
 local ToBool = ToBool
 local Vector3 = Vector3
@@ -8410,6 +8411,75 @@ function ClientCombatAction:isMainPlayer(actionData, combatContext)
 	local targetEnt = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER))
 
 	return targetEnt and (targetEnt.isMainPlayer or targetEnt.isMainPet)
+end
+
+function ClientCombatAction:switchAnotherAppearanceSuit(actionData, combatContext)
+	local targetActorId = CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER)
+	local targetEntity = pg.getEntityByActorId(targetActorId)
+
+	if not targetEntity or targetActorId ~= pg.me.actorId then
+		return false
+	end
+
+	local actionIds = actionData.afterModelRefreshedActionIds
+
+	if actionIds and #actionIds > 0 then
+		local abilityObject = CombatActionTool.getCombatContextAbilityObject(combatContext)
+		local emitter = targetEntity.eventEmitter
+
+		if not abilityObject or not emitter then
+			return false
+		end
+
+		local onModelRefreshed
+
+		local function stopListening()
+			if onModelRefreshed then
+				emitter:removeEventListener(EventConst.ENTITY_MODEL_REFRESHED, onModelRefreshed)
+
+				onModelRefreshed = nil
+			end
+		end
+
+		function onModelRefreshed()
+			if not onModelRefreshed then
+				return
+			end
+
+			stopListening()
+			self:doActionIds(actionIds, combatContext)
+		end
+
+		emitter:addEventListener(EventConst.ENTITY_MODEL_REFRESHED, onModelRefreshed)
+		abilityObject:addExitCallback(stopListening)
+	end
+
+	return LuaUIUtils.switchSkillAppearanceSuit(targetEntity, actionData.suitId1, actionData.suitId2)
+end
+
+function ClientCombatAction:isAppearanceSuit(actionData, combatContext)
+	local targetActorId = CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER)
+	local targetEntity = pg.getEntityByActorId(targetActorId)
+
+	if not targetEntity or targetActorId ~= pg.me.actorId then
+		return false
+	end
+
+	return actionData.suitId ~= nil and LuaUIUtils.getSkillAppearanceSuitId(targetEntity) == actionData.suitId
+end
+
+function ClientCombatAction:setShaderSimple(actionData, combatContext)
+	local targetEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER))
+
+	if not targetEntity or not targetEntity.playShaderEffect then
+		return
+	end
+
+	if actionData.enable then
+		targetEntity:playShaderEffect(actionData.effectKey)
+	else
+		targetEntity:stopShaderEffect(actionData.effectKey)
+	end
 end
 
 return ClientCombatAction

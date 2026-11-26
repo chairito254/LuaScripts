@@ -73,6 +73,10 @@ function LoginSelectServerCtrl:onOpen(info)
 
 		self.playerRoles = roles
 		self.playerRolesReady = true
+
+		if self.serverList then
+			self:refreshRecommendInfo()
+		end
 	end)
 	self._hasManualSelection = nil
 
@@ -174,6 +178,8 @@ function LoginSelectServerCtrl:onRenderServerItem(button, index, data)
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local recommendUWidget = objectReference:GetRefValue("recommendUWidget")
 	local textRecommendUSDFText = objectReference:GetRefValue("textRecommendUSDFText")
+	local levelUWidget = objectReference:GetRefValue("levelUWidget")
+	local txtLevelUSDFText = objectReference:GetRefValue("txtLevelUSDFText")
 
 	if data.ClusterId == Const.LOGIN_DUMMY_CLUSTERID then
 		button:SetActiveQuickly(false)
@@ -183,8 +189,14 @@ function LoginSelectServerCtrl:onRenderServerItem(button, index, data)
 	ClientTextUtils.setText(txtNameUSDFText, pg.getGameString(data.ClusterName))
 
 	local defaultServer = GlobalData.DefaultServerManager
+	local playerRole = self:getPlayerRole(data)
 
 	recommendUWidget:SetActiveFastest(data.ClusterId == defaultServer.defaultClusterId and data.ClusterName == defaultServer.defaultClusterName)
+	levelUWidget:SetActive(playerRole ~= nil)
+
+	if playerRole then
+		ClientTextUtils.setText(txtLevelUSDFText, ClientTextUtils.formatShortLevel(playerRole.level))
+	end
 
 	if self.selectServerIndex == data.index then
 		self.selectBtn = button
@@ -192,6 +204,12 @@ function LoginSelectServerCtrl:onRenderServerItem(button, index, data)
 	else
 		button.isSelected = false
 	end
+end
+
+function LoginSelectServerCtrl:getPlayerRole(server)
+	return lume.match(self.playerRoles or {}, function(role)
+		return tostring(role.clusterName or "") == tostring(server.ClusterName or "")
+	end)
 end
 
 function LoginSelectServerCtrl:isRecommendedServer(server)

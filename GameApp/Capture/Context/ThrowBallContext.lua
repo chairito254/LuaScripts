@@ -27,6 +27,7 @@ local TriggerUtils = require("Common.Utils.TriggerUtils")
 local TriggerConst = require("Common.Const.TriggerConst")
 local Time = require("Core.Common.Time")
 local Const = require("Common.Const.Const")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local ThrowBallContext = Class.LightClass("ThrowBallContext", NoBallContext)
 
 ThrowBallContext.CAPTURE_STEERING_TIME = 0.1
@@ -244,6 +245,8 @@ function ThrowBallContext:doSwitch()
 		return
 	end
 
+	self:sendRazerEventOnSwitchBall(self.itemId, itemId)
+
 	local player = self.player
 	local isCrouch = player:CROUCH_ST()
 	local moveAxis = pg.game.controller.moveAxis
@@ -263,6 +266,17 @@ function ThrowBallContext:doSwitch()
 		if newAnimKey ~= oldAnimKey then
 			player:playAnimation(newAnimKey)
 		end
+	end
+end
+
+function ThrowBallContext:sendRazerEventOnSwitchBall(oldItemId, newItemId)
+	local isPaidBall = ClientCaptureUtils.isPaidBall(newItemId)
+	local wasPaidBall = ClientCaptureUtils.isPaidBall(oldItemId)
+
+	if isPaidBall and not wasPaidBall then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Switch_PaidBall)
+	elseif not isPaidBall and wasPaidBall then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Switch_NormalBall)
 	end
 end
 

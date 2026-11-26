@@ -11,6 +11,7 @@ local Const = require("Common.Const.Const")
 local PetData = require("Data.pet_data")
 local PetEvolveItemSubData = require("Data.pet_evolve_item_sub_data")
 local ItemUtils = require("Common.Utils.ItemUtils")
+local ClientUtils = require("Utils.ClientUtils")
 local UIModel = require("Guis.UIModel")
 local PetChangeFormModel = Class.LightClass("PetChangeFormModel", UIModel)
 
@@ -26,11 +27,12 @@ function PetChangeFormModel:getNeedItemByTemplateId(templateId)
 	local itemInfo = LuaUIUtils.getItemInfoById(itemId)
 
 	itemInfo.needNum = needNum
+	itemInfo.ownNum = ClientUtils.getItemCountById(itemInfo.id)
 
 	local altData = PetEvolveItemSubData[itemId]
 
 	if altData and altData.alternativeItem then
-		itemInfo.altOwnNum = math.ceil(ItemUtils.getItemCountById(pg.me, altData.alternativeItem, true) * altData.alternativeItemNum / altData.num)
+		itemInfo.altOwnNum = math.ceil(ClientUtils.getItemCountById(altData.alternativeItem) * altData.alternativeItemNum / altData.num)
 	else
 		itemInfo.altOwnNum = 0
 	end

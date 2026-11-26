@@ -7,6 +7,7 @@ local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")
 local CashShopConst = require("Const.CashShopConst")
 local CashShopModel = require("Guis.Panels.CashShop.CashShopModel")
+local LotteryModel = require("Guis.Panels.Lottery.LotteryModel")
 local CashShopView = require("Guis.Panels.CashShop.CashShopView")
 local RecommendationComponent = require("Guis.Panels.CashShop.Component.RecommendationComponent")
 local ExchangeShopsComponent = require("Guis.Panels.CashShop.Component.ExchangeShopsComponent")
@@ -21,6 +22,8 @@ local NoticeDef = require("Common.NoticeDef")
 local Time = require("Core.Common.Time")
 local FriendNewComponent = require("Guis.Panels.Chat.Component.FriendNewComponent")
 local AvatarPreviewComponent = require("Guis.Panels.CashShop.Component.AvatarPreviewComponent")
+local AvatarEditComponent = require("Guis.Panels.CashShop.Component.AvatarEditComponent")
+local PetAccessoryEditComponent = require("Guis.Panels.CashShop.Component.PetAccessoryEditComponent")
 local CashShopGiftPackComponent = require("Guis.Panels.CashShop.Component.CashShopGiftPackComponent")
 local TradeMarketComponent = require("Guis.Panels.CashShop.Component.TradeMarket.TradeMarketComponent")
 local UIConst = require("Const.UIConst")
@@ -32,6 +35,7 @@ local CommonSwitch = require("Common.CommonSwitch")
 local HotkeyConst = require("Const.HotkeyConst")
 local AudioConst = require("Const.AudioConst")
 local TimerManager = require("Core.Timer.TimerManager")
+local ItemConst = require("Common.Const.ItemConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
 local pgUtils = CS.FunPlus.WorldX.Utils.Utils
@@ -40,6 +44,8 @@ local ItemUtils = require("Common.Utils.ItemUtils")
 local EventConst = require("Common.Const.EventConst")
 local MonthCardUtils = require("GameApp.MonthCard.MonthCardUtils")
 local CASH_SHOP_EX_SCENE_CLASS = "CashShopExScene"
+local ClientConst = require("Const.ClientConst")
+local SysConfigData = require("Data.sys_config_data")
 local CashShopCtrl = Class.LightClass("CashShopCtrl", UICtrl)
 
 CashShopCtrl.modelClz = CashShopModel
@@ -119,6 +125,10 @@ CashShopCtrl.messages = {
 		"onCommonSwitchStateChanged",
 		true
 	},
+	[MessageName.GACHA_SCHEDULE_CHANGED] = {
+		"onGachaScheduleChanged",
+		true
+	},
 	[MessageName.BATTLEPASS_CHANGE] = {
 		"onBattlePassChange",
 		true
@@ -140,6 +150,10 @@ function CashShopCtrl:checkOpenExtra(info)
 		return false
 	end
 
+	if info and info.groupId and not ClientCashShopUtils.isShopTabGroupEnabled(info.groupId) then
+		return false
+	end
+
 	return true
 end
 
@@ -147,6 +161,7 @@ function CashShopCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self._friendCloseHandlersWrapped = nil
+	self._gachaScheduleRefreshPending = nil
 	self._suspendUISceneForLottery = false
 	self._primeStartTime = nil
 	self._tabStartTime = nil
@@ -192,10 +207,10 @@ function CashShopCtrl:onCreate(info)
 	local _, initialTabId = self:_getVisibleTabs(info and info.tabId or self.model:getDefaultTabId())
 
 	if initialTabId == CashShopConst.CategoryType.RECOMMEND and self.recommendationUContainer then
-		local sceneRes = self.recommendationUContainer:getInitialSpecialSceneRes()
+		local sceneRes, loadingUI = self.recommendationUContainer:getInitialSpecialSceneRes()
 
 		if self:_normalizeCashShopExSceneRes(sceneRes) then
-			self:_setCashShopExSceneBlackScreenVisible(true)
+			self:_setCashShopExSceneBlackScreenVisible(true, loadingUI, sceneRes)
 		end
 	end
 
@@ -214,6 +229,8 @@ end
 
 function CashShopCtrl:onShow()
 	self._isShowing = true
+
+	self:_tryShowMonthCardExpiryPopup()
 
 	if self._avatarStainSuspended then
 		self._avatarStainSuspended = nil
@@ -265,6 +282,32 @@ function CashShopCtrl:onShow()
 	function ClientCashShopUtils.onExchangeConfirmOpen()
 		self:_sendPrimeStayLog(2)
 	end
+
+	self:_refreshGachaSchedulePage()
+end
+
+function CashShopCtrl:_tryShowMonthCardExpiryPopup()
+	if not pg.me or not MonthCardUtils.isActivated() then
+		return
+	end
+
+	local popupTiming = tonumber(SysConfigData.MONTHLY_CARD_POPUP_TIMING) or 0
+	local expireTime = MonthCardUtils.getExpireTime()
+	local remainSeconds = expireTime - Time.secondCache
+
+	if popupTiming <= 0 or remainSeconds <= 0 or popupTiming < remainSeconds then
+		return
+	end
+
+	local recordKey = pg.me.uid .. ClientConst.PrefKey.CashShopMonthCardExpiryPopup
+	local shownExpireTime = tonumber(pg.global.prefsCacheUtils:getString(recordKey, "")) or 0
+
+	if shownExpireTime == expireTime then
+		return
+	end
+
+	pg.global.showBubbleMessageRaw(pg.getGameString("MONTH_CARD_DURATION_WARNING"))
+	pg.global.prefsCacheUtils:setString(recordKey, string.format("%.0f", expireTime))
 end
 
 function CashShopCtrl:getAvatarStainPlans()
@@ -288,6 +331,14 @@ function CashShopCtrl:getAvatarStainPlanIndex()
 end
 
 function CashShopCtrl:onHide()
+	if self:checkUIClosing() then
+		self:hideAvatarAdjust(true)
+	end
+
+	self._friendOpenRequest = nil
+
+	self:stopRecommendationVideo()
+
 	self._avatarStainSuspended = self.avatarComponent and #self.avatarComponent:getAvatarStainPlans() > 0
 
 	if self._avatarStainSuspended then
@@ -418,9 +469,10 @@ function CashShopCtrl:_refreshFirstTabList(preferredTabId)
 end
 
 function CashShopCtrl:navigateTo(tabId, groupId, commodityId)
-	if tabId then
+	if tabId or groupId then
 		local canOpen, tipText = self:checkOpenExtra({
-			tabId = tabId
+			tabId = tabId,
+			groupId = groupId
 		})
 
 		if not canOpen then
@@ -461,6 +513,14 @@ function CashShopCtrl:navigateTo(tabId, groupId, commodityId)
 end
 
 function CashShopCtrl:_closeSecondaryPopups()
+	self:hideAvatarAdjust(true)
+
+	self._friendOpenRequest = nil
+
+	if self.view and NotNil(self.view.friendPopUContainer) then
+		self.view.friendPopUContainer:SetActive(false)
+	end
+
 	if pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_USE_CONFIRM) then
 		pg.global.ui:close(UIConst.UI_ID_COMMON_USE_CONFIRM)
 	end
@@ -476,6 +536,15 @@ function CashShopCtrl:_closeSecondaryPopups()
 end
 
 function CashShopCtrl:onDestroy()
+	self._adjustOpenRequest = nil
+	self._adjustLoadingContainer = nil
+	self.avatarEditComponent = nil
+	self.petAccessoryEditComponent = nil
+	self._friendOpenRequest = nil
+	self._friendLoadingContainer = nil
+	self.friendComponent = nil
+
+	self:stopRecommendationVideo()
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("giftPackInfo", false)
 
 	self._cashCartRequestToken = (self._cashCartRequestToken or 0) + 1
@@ -531,6 +600,7 @@ function CashShopCtrl:onVisibleChange(visible)
 		self._cashShopExSceneKeepBlackForLotteryReturn = false
 
 		self:_refreshBPRotateConsoleBar()
+		self:_refreshGachaSchedulePage()
 	else
 		self:_setBPRotateConsoleBar(false)
 	end
@@ -578,10 +648,17 @@ function CashShopCtrl:_normalizeCashShopExSceneRes(exScene)
 	return exScene
 end
 
-function CashShopCtrl:_setCashShopExSceneBlackScreenVisible(visible)
+function CashShopCtrl:_setCashShopExSceneBlackScreenVisible(visible, loadingUI, sceneRes)
 	visible = visible == true
 
-	if self._cashShopExSceneBlackScreenVisible == visible then
+	local nextLoadingUI = loadingUI or self._cashShopExSceneLoadingUI or "blackUContainer"
+	local nextSceneRes = sceneRes or self._cashShopExSceneRes or self._cashShopExSceneLoadingRes
+	local loadingChanged = self._cashShopExSceneLoadingUI ~= nextLoadingUI or self._cashShopExSceneLoadingRes ~= nextSceneRes
+
+	self._cashShopExSceneLoadingUI = nextLoadingUI
+	self._cashShopExSceneLoadingRes = nextSceneRes
+
+	if self._cashShopExSceneBlackScreenVisible == visible and (not visible or not loadingChanged) then
 		if visible then
 			self:_setLotteryRecommendationMaskBlackScreenVisible(true)
 		end
@@ -594,7 +671,7 @@ function CashShopCtrl:_setCashShopExSceneBlackScreenVisible(visible)
 	if self.view and self.view.setSpecialSceneBlackScreenVisible then
 		if visible then
 			self:_setLotteryRecommendationMaskBlackScreenVisible(true)
-			self.view:setSpecialSceneBlackScreenVisible(true)
+			self.view:setSpecialSceneBlackScreenVisible(true, nil, nextLoadingUI, nextSceneRes)
 		else
 			self.view:setSpecialSceneBlackScreenVisible(false, function()
 				if self._cashShopExSceneBlackScreenVisible then
@@ -1034,7 +1111,7 @@ function CashShopCtrl:switchCashShopExScene(exScene, sceneTimeLine)
 		return
 	end
 
-	self:_setCashShopExSceneBlackScreenVisible(true)
+	self:_setCashShopExSceneBlackScreenVisible(true, nil, exSceneRes)
 
 	self._cashShopExSceneRes = exSceneRes
 	self._cashShopExSceneTimelineRes = timelineRes
@@ -1083,10 +1160,9 @@ function CashShopCtrl:addComponents()
 	self.avatarComponent = AvatarPreviewComponent.new(self, self.view.transform, {
 		presetKey = pg.game.avatar:getPresetKey(pg.me)
 	})
-
-	if self.view.friendNewUComponent then
-		self.friendComponent = FriendNewComponent.new(self, self.view.friendNewUComponent)
-	end
+	self.friendComponent = nil
+	self._friendOpenRequest = nil
+	self._friendLoadingContainer = nil
 
 	for categoryType, info in pairs(CashShopCtrl.CategoryTypeInfo) do
 		local container = self.view[info.container]
@@ -1121,6 +1197,12 @@ end
 
 function CashShopCtrl:addListener()
 	function self.view.btnBack.luaClick()
+		if self._adjustOpenRequest then
+			self:hideAvatarAdjust()
+
+			return
+		end
+
 		self:dismiss()
 	end
 
@@ -1324,6 +1406,18 @@ function CashShopCtrl:_unbindHideModeCancel()
 end
 
 function CashShopCtrl:checkCommonQuit()
+	if self._adjustOpenRequest then
+		self:hideAvatarAdjust()
+
+		return false
+	end
+
+	if self._recommendationVideo then
+		self:stopRecommendationVideo()
+
+		return false
+	end
+
 	if self._uiHidden then
 		return false
 	end
@@ -1352,6 +1446,121 @@ function CashShopCtrl:checkCommonQuit()
 	end
 
 	return UICtrl.checkCommonQuit(self)
+end
+
+function CashShopCtrl:playRecommendationVideo(configuredUrl)
+	local container = self.view and self.view.videoUContainer
+
+	if IsNil(container) or not self._isShowing or string.isNilOrEmpty(configuredUrl) then
+		return
+	end
+
+	self:stopRecommendationVideo()
+
+	local request = {}
+
+	self._recommendationVideo = request
+
+	local url = LotteryModel:getSuitVideoUrl(configuredUrl)
+
+	local function stop()
+		if self._recommendationVideo == request then
+			self:stopRecommendationVideo()
+		end
+	end
+
+	container.gameObject:SetActiveEx(true)
+
+	request.timer = self:startTimer(function()
+		request.timer = nil
+
+		stop()
+	end, 10)
+
+	container:LoadDefaultUrlManually(function(content)
+		if self._recommendationVideo ~= request then
+			return
+		end
+
+		local player, close = self.view:getVideoControls(content)
+
+		if IsNil(player) or IsNil(close) then
+			stop()
+
+			return
+		end
+
+		request.player, request.close = player, close
+		close.luaClick = stop
+
+		self.view:setVideoFrameVisible(player, false)
+		player.gameObject:SetActiveEx(true)
+
+		player.autoPlay = false
+		player.videoLoop = false
+
+		function player.luaVideoPrepared()
+			if self._recommendationVideo == request then
+				player:PlayVideo()
+			end
+		end
+
+		function player.luaVideoFirstFrameReady()
+			if self._recommendationVideo ~= request then
+				return
+			end
+
+			if request.timer then
+				self:killTimer(request.timer)
+
+				request.timer = nil
+			end
+
+			self.view:setVideoFrameVisible(player, true)
+		end
+
+		player.luaLoopEnd = stop
+
+		if player.url == url then
+			player.url = ""
+		end
+
+		player:SetVideoUrlWithCallback(url, nil, stop)
+	end)
+end
+
+function CashShopCtrl:stopRecommendationVideo()
+	local request = self._recommendationVideo
+
+	if not request then
+		return
+	end
+
+	self._recommendationVideo = nil
+
+	if request.timer then
+		self:killTimer(request.timer)
+	end
+
+	if NotNil(request.close) then
+		request.close.luaClick = nil
+	end
+
+	local player = request.player
+
+	if NotNil(player) then
+		player.luaVideoPrepared = nil
+		player.luaVideoFirstFrameReady = nil
+		player.luaLoopEnd = nil
+
+		self.view:setVideoFrameVisible(player, false)
+		player:StopVideo()
+		player:CloseVideo()
+	end
+
+	if self.view and NotNil(self.view.videoUContainer) then
+		self.view.videoUContainer.gameObject:SetActiveEx(false)
+	end
 end
 
 function CashShopCtrl:_restoreNavFocusAfterShow()
@@ -1448,29 +1657,360 @@ function CashShopCtrl:refreshConsoleBarState()
 end
 
 function CashShopCtrl:openAvatarAdjust()
-	pg.global.ui:open(UIConst.UI_ID_CASH_ACCESSORY_ADJUST, {
-		cashShopCtrl = self,
-		context = self._adjustContext
+	local container = self.view and self.view.adjustNewUContainer
+
+	if IsNil(container) or self._adjustOpenRequest then
+		return
+	end
+
+	local page = self.curComponent
+
+	self._adjustOpenRequest = {
+		commodityId = page and (page._selectedCommodityId or page._currentData and page._currentData.commodityId) or nil
+	}
+
+	if container:CheckURLLoaded() then
+		self:_showLoadedAvatarAdjust(container)
+
+		return
+	end
+
+	if self._adjustLoadingContainer == container then
+		return
+	end
+
+	self._adjustLoadingContainer = container
+
+	container:LoadDefaultUrlManually(function(content)
+		if self._adjustLoadingContainer ~= container then
+			return
+		end
+
+		self._adjustLoadingContainer = nil
+
+		if not self.view or self.view.adjustNewUContainer ~= container then
+			return
+		end
+
+		if IsNil(content) then
+			self:hideAvatarAdjust()
+			logger:error("CashShop adjust container load failed")
+
+			return
+		end
+
+		if self._adjustOpenRequest then
+			self:_showLoadedAvatarAdjust(container)
+		end
+	end)
+end
+
+function CashShopCtrl:_showLoadedAvatarAdjust(container)
+	local request = self._adjustOpenRequest
+
+	if not request or request.active or IsNil(container.content) then
+		return
+	end
+
+	if not self.avatarEditComponent then
+		local controls = self.view:getAvatarAdjustControls(container.content)
+
+		self.avatarEditComponent = AvatarEditComponent.new(self, container.content.transform)
+		self.petAccessoryEditComponent = PetAccessoryEditComponent.new(self, container.content.transform)
+
+		function controls.btnBuySave.luaClick()
+			self:_onAvatarAdjustBuySaveClick()
+		end
+	end
+
+	request.active = true
+
+	local context = self._adjustContext or {}
+	local isPet = self.curComponent and self.curComponent._showingPet == true
+
+	if self.avatarComponent and self.avatarComponent._isCurrentPetEntity then
+		isPet = isPet or self.avatarComponent:_isCurrentPetEntity() and not context.selectedAccessoryId
+	end
+
+	request.usePetEditor = isPet or not context.selectedAccessoryId and context.selectedPetAccessoryId ~= nil
+	self.avatarEditComponent.avatarComponent = self.avatarComponent
+	self.petAccessoryEditComponent.avatarComponent = self.avatarComponent
+
+	self.avatarEditComponent:setSelectedAccessory(context.selectedAccessoryId, context.selectedSlotId)
+	self.petAccessoryEditComponent:setSelectedPetAccessory(context.selectedPetAccessoryId, context.selectedPetGenId, context.selectedPetSlotIdx)
+	container:SetActive(true)
+
+	if request.usePetEditor then
+		self.petAccessoryEditComponent:showAdjustPanel()
+	else
+		self.avatarEditComponent:showAdjustPanel()
+	end
+
+	self:_refreshAvatarAdjustBottomBar()
+end
+
+function CashShopCtrl:isAvatarAdjustActive()
+	return self._adjustOpenRequest ~= nil and self._adjustOpenRequest.active == true
+end
+
+function CashShopCtrl:hideAvatarAdjust(skipRefresh)
+	local request = self._adjustOpenRequest
+
+	if not request then
+		return
+	end
+
+	self._adjustOpenRequest = nil
+
+	if request.active then
+		if self.avatarEditComponent then
+			self.avatarEditComponent:deactivateBindings()
+			self.avatarEditComponent:resetEditContext()
+		end
+
+		if self.petAccessoryEditComponent then
+			self.petAccessoryEditComponent:deactivateBindings()
+			self.petAccessoryEditComponent:resetEditContext()
+		end
+	end
+
+	if self.view then
+		if NotNil(self.view.adjustNewUContainer) then
+			self.view.adjustNewUContainer:SetActive(false)
+		end
+
+		if self.view.rootUComponent then
+			self.view.rootUComponent:TryChangePage("showAdjust", 0)
+		end
+	end
+
+	local page = self.curComponent
+
+	if page and page._adjustDeferredRefresh then
+		page._adjustDeferredRefresh = nil
+
+		if not skipRefresh then
+			page:refreshPage()
+		end
+	end
+end
+
+function CashShopCtrl:saveAvatarAdjust(callBack, genId)
+	local request = self._adjustOpenRequest
+
+	if not self:isAvatarAdjustActive() then
+		if callBack then
+			callBack(false)
+		end
+
+		return
+	end
+
+	local editor = request.usePetEditor and self.petAccessoryEditComponent or self.avatarEditComponent
+
+	if not editor or not editor.editing then
+		if callBack then
+			callBack(false)
+		end
+
+		return
+	end
+
+	editor:saveEdit(function(success)
+		if self._adjustOpenRequest ~= request then
+			return
+		end
+
+		if success and request.usePetEditor and self.avatarComponent and self.avatarComponent.syncPetAccessoryFromServer then
+			self.avatarComponent:syncPetAccessoryFromServer()
+		end
+
+		if callBack then
+			callBack(success)
+		end
+	end, genId)
+end
+
+function CashShopCtrl:_getAvatarAdjustCommodityData()
+	local request = self._adjustOpenRequest
+	local commodityId = request and request.commodityId
+
+	if not commodityId then
+		return nil
+	end
+
+	local raw = ClientCashShopUtils.getCommodityData(commodityId)
+
+	if not raw then
+		return nil
+	end
+
+	return setmetatable({
+		commodityId = commodityId
+	}, {
+		__index = raw
 	})
 end
 
-function CashShopCtrl:hideAvatarAdjust()
-	if pg.global.ui:checkUIOpen(UIConst.UI_ID_CASH_ACCESSORY_ADJUST) then
-		pg.global.ui:close(UIConst.UI_ID_CASH_ACCESSORY_ADJUST)
+function CashShopCtrl:_refreshAvatarAdjustBottomBar()
+	if not self:isAvatarAdjustActive() then
+		return
+	end
+
+	local data = self:_getAvatarAdjustCommodityData()
+	local owned = not data or ClientCashShopUtils.getCommodityState(data) == ClientCashShopUtils.COMMODITY_STATE.POSSESS
+	local commodityId = self._adjustOpenRequest.commodityId
+	local cost = commodityId and ClientCashShopUtils.getCommodityPrimaryCost(commodityId, 1)
+
+	self.view:setAvatarAdjustBottomBar(owned, cost)
+end
+
+function CashShopCtrl:_onAvatarAdjustBuySaveClick()
+	local request = self._adjustOpenRequest
+
+	if not self:isAvatarAdjustActive() or request.saving then
+		return
+	end
+
+	local data = self:_getAvatarAdjustCommodityData()
+	local owned = not data or ClientCashShopUtils.getCommodityState(data) == ClientCashShopUtils.COMMODITY_STATE.POSSESS
+
+	if owned then
+		request.saving = true
+
+		self:saveAvatarAdjust(function(success)
+			request.saving = false
+
+			if not success then
+				pg.global.ui.tips:showTextTip(pg.getGameString("PET_ACCESSORY_SAVE_FAIL"))
+			end
+
+			self:_refreshAvatarAdjustBottomBar()
+		end)
+
+		return
+	end
+
+	local cost, errorCode = ClientCashShopUtils.getCommodityPrimaryCost(request.commodityId, 1)
+
+	if errorCode then
+		ClientCashShopUtils.showCommodityPriceCalcError(errorCode)
+
+		return
+	end
+
+	request.pendingPurchase = request.commodityId
+
+	ClientCashShopUtils.openBuyConfirm(request.commodityId, cost, 1)
+end
+
+function CashShopCtrl:_saveAvatarAdjustAndClose(genId)
+	if not self:isAvatarAdjustActive() then
+		return
+	end
+
+	local request = self._adjustOpenRequest
+
+	request.saving = true
+
+	self:saveAvatarAdjust(function(success)
+		request.saving = false
+
+		if success then
+			self:hideAvatarAdjust(true)
+			self.model:clearItemCache()
+
+			if self.curComponent then
+				self.curComponent:refreshPage()
+			end
+		else
+			pg.global.ui.tips:showTextTip(pg.getGameString("PET_ACCESSORY_SAVE_FAIL"))
+			self:_refreshAvatarAdjustBottomBar()
+		end
+	end, genId)
+end
+
+function CashShopCtrl:_findAvatarAdjustPetGenId(accessoryId)
+	local bag = ItemUtils.getTypedBag(pg.me, ItemConst.INV_TYPE_PET_JEWELRY)
+	local items = bag and bag:getAll()
+
+	for genId, item in pairs(items or {}) do
+		if item.id == accessoryId then
+			return genId
+		end
 	end
 end
 
-function CashShopCtrl:saveAvatarAdjust(callBack)
-	local panel = pg.global.ui.cashShopAccessoryAdjust
+function CashShopCtrl:_onAvatarAdjustBuyItemResult(data)
+	local request = self._adjustOpenRequest
 
-	if panel and panel.saveAvatarAdjust then
-		panel:saveAvatarAdjust(callBack)
-	elseif callBack then
-		callBack(false)
+	if not self:isAvatarAdjustActive() or not request.pendingPurchase or not data or data.give or data.commodityId ~= request.pendingPurchase then
+		return false
 	end
+
+	request.pendingPurchase = nil
+
+	if not data.success then
+		return false
+	end
+
+	self.model:clearItemCache()
+
+	if not request.usePetEditor then
+		self:_saveAvatarAdjustAndClose()
+
+		return true
+	end
+
+	local editor = self.petAccessoryEditComponent
+	local genId = data.genId
+
+	if not genId or genId == 0 then
+		genId = self:_findAvatarAdjustPetGenId(editor.selectedPetAccessoryId)
+	end
+
+	local petId = self.avatarComponent and self.avatarComponent.curPetId
+
+	if not genId or genId == 0 or not petId then
+		pg.global.ui.tips:showTextTip(pg.getGameString("PET_ACCESSORY_SAVE_FAIL"))
+		self:_refreshAvatarAdjustBottomBar()
+
+		return true
+	end
+
+	request.saving = true
+
+	pg.me:serverMsg("RPC_CS_MultiSetPetJewelry", petId, {
+		{
+			editor.selectedSlotIdx or 1,
+			genId,
+			true
+		}
+	}, function(success)
+		if self._adjustOpenRequest ~= request then
+			return
+		end
+
+		if not success then
+			request.saving = false
+
+			pg.global.ui.tips:showTextTip(pg.getGameString("PET_ACCESSORY_SAVE_FAIL"))
+			self:_refreshAvatarAdjustBottomBar()
+
+			return
+		end
+
+		editor.selectedGenId = genId
+
+		self:_saveAvatarAdjustAndClose(genId)
+	end)
+
+	return true
 end
 
 function CashShopCtrl:updateAdjustContext(selectedAccessoryId, selectedSlotId, selectedPetAccessoryId, selectedPetGenId, selectedPetSlotIdx)
+	local previous = self._adjustContext
+
 	self._adjustContext = {
 		selectedAccessoryId = selectedAccessoryId,
 		selectedSlotId = selectedSlotId,
@@ -1479,10 +2019,19 @@ function CashShopCtrl:updateAdjustContext(selectedAccessoryId, selectedSlotId, s
 		selectedPetSlotIdx = selectedPetSlotIdx or 1
 	}
 
-	local panel = pg.global.ui.cashShopAccessoryAdjust
+	if self._adjustOpenRequest then
+		local page = self.curComponent
+		local commodityId = page and (page._selectedCommodityId or page._currentData and page._currentData.commodityId) or nil
 
-	if panel and panel.updateAdjustContext then
-		panel:updateAdjustContext(self._adjustContext)
+		if commodityId ~= self._adjustOpenRequest.commodityId then
+			self:hideAvatarAdjust(true)
+
+			return
+		end
+
+		if previous and (previous.selectedAccessoryId ~= selectedAccessoryId or previous.selectedSlotId ~= selectedSlotId or previous.selectedPetAccessoryId ~= selectedPetAccessoryId or previous.selectedPetSlotIdx ~= (selectedPetSlotIdx or 1)) then
+			self:hideAvatarAdjust(true)
+		end
 	end
 end
 
@@ -1694,6 +2243,8 @@ function CashShopCtrl:onBuyBtnClick(itemId, count)
 end
 
 function CashShopCtrl:onBuyItemResult(result)
+	local adjustHandled = self:_onAvatarAdjustBuyItemResult(result)
+
 	if not result.success then
 		logger:warning("onBuyItemResult: 购买失败, errCode=%s", tostring(result.errCode))
 		pg.global.ui.tips:showTextTip(pg.getGameString("CASH_SHOP_BUY_FAIL"))
@@ -1703,13 +2254,24 @@ function CashShopCtrl:onBuyItemResult(result)
 
 	pg.game.audio:playEvent(AudioConst.SFX_UI_SHOP_BUY)
 
+	if adjustHandled then
+		return
+	end
+
 	if self.curComponent then
 		self.curComponent:onBuyItemResult(result)
 	end
 end
 
 function CashShopCtrl:onCashShopRewardChanged()
-	if self.curComponent and self.curComponent.refreshPage then
+	if self:isAvatarAdjustActive() then
+		self.model:clearItemCache()
+		self:_refreshAvatarAdjustBottomBar()
+
+		if self.curComponent then
+			self.curComponent._adjustDeferredRefresh = true
+		end
+	elseif self.curComponent and self.curComponent.refreshPage then
 		self.curComponent:refreshPage()
 	end
 
@@ -1728,11 +2290,59 @@ function CashShopCtrl:onActivityDayUpdated()
 	CashShopRedDotUtils.refreshRedDot(CashShopConst.CategoryType.GIFTPACK)
 end
 
+function CashShopCtrl:onGachaScheduleChanged()
+	CashShopRedDotUtils.refreshLotteryRedDots()
+
+	self._gachaScheduleRefreshPending = true
+
+	self:_refreshGachaSchedulePage()
+end
+
+function CashShopCtrl:_refreshGachaSchedulePage()
+	if not self._gachaScheduleRefreshPending or not self.model then
+		return
+	end
+
+	local tabId = self.model:getCurrentTabId()
+
+	if tabId ~= CashShopConst.CategoryType.RECOMMEND and tabId ~= CashShopConst.CategoryType.AVATAR then
+		self._gachaScheduleRefreshPending = nil
+
+		return
+	end
+
+	if not self._isShowing or not self._isVisible or self:checkUIClosing() or not self.curComponent or not self.curComponent.refreshPage then
+		return
+	end
+
+	self._gachaScheduleRefreshPending = nil
+
+	local component = self.curComponent
+	local checkReturnPreview = tabId == CashShopConst.CategoryType.RECOMMEND and self._lotteryReturnPreviewComponent == component
+	local returnEntryKey = checkReturnPreview and component:_getRecommendEntryKey(component._currentData) or nil
+
+	component:refreshPage()
+
+	if checkReturnPreview and self._lotteryReturnPreviewComponent == component then
+		local selectedEntryKey = component._isBannerSelected and component._selectedBannerKey or component._selectedRecommendationKey
+
+		if not returnEntryKey or returnEntryKey ~= selectedEntryKey then
+			self._lotteryReturnPreviewComponent = nil
+		end
+	end
+end
+
 function CashShopCtrl:onCommonSwitchStateChanged()
 	if CommonSwitch.ShopMall_All ~= true then
 		self:dismiss()
 
 		return
+	end
+
+	local currentGroupId = self.model:getCurrentGroupId()
+
+	if currentGroupId and not ClientCashShopUtils.isShopTabGroupEnabled(currentGroupId) then
+		self:_closeSecondaryPopups()
 	end
 
 	self:_refreshMoneyList()
@@ -1766,7 +2376,9 @@ function CashShopCtrl:onCommonSwitchStateChanged()
 			self.view.btnSearch.gameObject:SetActiveEx(showSearch)
 		end
 
-		if self.curComponent and self.curComponent.refreshPage then
+		if self.curComponent and self.curComponent.refreshGroupTabs then
+			self.curComponent:refreshGroupTabs()
+		elseif self.curComponent and self.curComponent.refreshPage then
 			self.curComponent:refreshPage()
 		end
 	end
@@ -1776,9 +2388,71 @@ function CashShopCtrl:onCommonSwitchStateChanged()
 end
 
 function CashShopCtrl:showFriendList(commodityId, productInfo)
+	local container = self.view and self.view.friendPopUContainer
+
+	if not NotNil(container) then
+		return
+	end
+
+	local request = {
+		commodityId = commodityId,
+		productInfo = productInfo
+	}
+
+	self._friendOpenRequest = request
+
+	container:SetActive(true)
+
+	if self.friendComponent then
+		self:_showLoadedFriendList(request)
+
+		return
+	end
+
+	if self._friendLoadingContainer == container then
+		return
+	end
+
+	self._friendLoadingContainer = container
+
+	container:LoadDefaultUrlManually(function(content)
+		if self._friendLoadingContainer ~= container then
+			return
+		end
+
+		self._friendLoadingContainer = nil
+
+		if not self.view or self.view.friendPopUContainer ~= container or not NotNil(container) then
+			return
+		end
+
+		if not NotNil(content) then
+			container:SetActive(false)
+
+			self._friendOpenRequest = nil
+
+			logger:error("好友弹窗容器加载失败")
+
+			return
+		end
+
+		self.friendComponent = FriendNewComponent.new(self, content)
+		self._friendCloseHandlersWrapped = nil
+
+		if self._friendOpenRequest then
+			self:_showLoadedFriendList(self._friendOpenRequest)
+		else
+			container:SetActive(false)
+		end
+	end)
+end
+
+function CashShopCtrl:_showLoadedFriendList(request)
 	if not self.friendComponent then
 		return
 	end
+
+	local commodityId, productInfo = request.commodityId, request.productInfo
 
 	self._giftCommodityId = commodityId
 
@@ -1799,7 +2473,7 @@ function CashShopCtrl:showFriendList(commodityId, productInfo)
 	end
 
 	self.model:requestFriendShopStatus(friendIds, commodityId, function(hasGiftMap)
-		if not self.friendComponent or self._giftCommodityId ~= commodityId then
+		if not self.friendComponent or self._friendOpenRequest ~= request then
 			return
 		end
 
@@ -1844,6 +2518,12 @@ function CashShopCtrl:_wrapFriendCloseButton(button)
 	function button.luaClick()
 		if original then
 			original()
+		end
+
+		self._friendOpenRequest = nil
+
+		if self.view and NotNil(self.view.friendPopUContainer) then
+			self.view.friendPopUContainer:SetActive(false)
 		end
 
 		self:_setListCurrencyVisible(true)

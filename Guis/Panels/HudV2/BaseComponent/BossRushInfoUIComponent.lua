@@ -148,14 +148,17 @@ function BossRushInfoUIComponent:onBossRushStartBattle()
 end
 
 function BossRushInfoUIComponent:trySetBossRushCountDown(countDownUCountDown)
-	if pg.space.battleStartTime and pg.space.battleStartTime > 0 or BossRushUtils.needResetBattleTime then
+	local battleStartTime = pg.space.battleStartTime
+	local hasStartTime = battleStartTime and battleStartTime > 0
+
+	if hasStartTime or BossRushUtils.needResetBattleTime then
 		local duration = BossRushUtils.getCombatDuration()
 		local curTime = duration
 
 		BossRushUtils.needResetBattleTime = false
 
-		if pg.space.battleStartTime and pg.space.battleStartTime > 0 then
-			curTime = pg.space.battleStartTime + duration - Time.secondCache
+		if hasStartTime then
+			curTime = battleStartTime + duration - Time.secondCache
 		end
 
 		local warnTime1 = 30
@@ -192,6 +195,10 @@ function BossRushInfoUIComponent:trySetBossRushCountDown(countDownUCountDown)
 
 		self.bossRushBattleRoot:TryChangePage("ProgressState", state)
 		countDownUCountDown:Play(curTime, duration)
+
+		if not hasStartTime then
+			countDownUCountDown:Stop()
+		end
 	end
 end
 

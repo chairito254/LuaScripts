@@ -1,8 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\ConfigVersion.lua
 
 local ConfigVersion = {
-	server = "3f9bd5e6b4e0ef4b5bdd637f9416532d",
-	client = "fca408acd51f49d7a88f60ec8c6a80ae"
+	server = "95530b2ebaeee4a4b74a9ec9bee1e06e",
+	client = "0fddadeeedd85cde9ff3d87b5e39a1ec"
 }
 
 return ConfigVersion

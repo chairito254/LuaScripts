@@ -27,7 +27,9 @@ GrowthGiftSelectCtrl.messages = {}
 
 function GrowthGiftSelectCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+	self.model:setReplaceInfo(info)
 
+	self.replacePetPos = info and info.replacePetPos
 	self.eventId = info and info.eventId
 	self.collectionMode = info and info.collectionMode == true
 	self.allPetList = self.collectionMode and self.model:getCollectionList(self.eventId) or self.model:getRewardList(self.eventId)
@@ -48,7 +50,7 @@ function GrowthGiftSelectCtrl:onCreate(info)
 		self.view.videoUWidget.gameObject:SetActiveEx(false)
 	end
 
-	self:initStaticTexts()
+	self:initStaticTexts(info)
 	self:refreshFilterState()
 	self:refreshCollectionModeUI()
 	self:refreshPage()
@@ -59,7 +61,7 @@ function GrowthGiftSelectCtrl:getDefaultPet()
 		return self.petList[1]
 	end
 
-	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.GrowthGift)
+	local actData = self.model:getActivityData()
 	local selectedDropId = actData and actData.selectedPetId or 0
 
 	return self.model:findRewardByDropId(self.petList, selectedDropId) or self.petList[1]
@@ -70,7 +72,7 @@ function GrowthGiftSelectCtrl:refreshCollectionStates()
 		return
 	end
 
-	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.GrowthGift)
+	local actData = self.model:getActivityData()
 	local unlockPetIds = actData and actData.collectUnlockPetIds
 
 	for _, pet in ipairs(self.allPetList) do
@@ -109,16 +111,16 @@ function GrowthGiftSelectCtrl:getDefaultBaseForm(pet)
 	return GrowthGiftSelectModel.FormType.Normal
 end
 
-function GrowthGiftSelectCtrl:initStaticTexts()
+function GrowthGiftSelectCtrl:initStaticTexts(info)
 	if self.collectionMode then
 		ClientTextUtils.setText(self.view.txtBack, pg.getGameString("PRISMANA_GIFTS_COLLECTION_TITLE"))
 		ClientTextUtils.setText(self.view.txtListTitle, pg.getGameString("PRISMANA_GIFTS_COLLECTION_TITLE"))
 	else
 		ClientTextUtils.setText(self.view.txtBack, pg.getGameString("PRISMANA_GIFTS_ANIIMO_SELF_SELECT"))
-		ClientTextUtils.setText(self.view.txtListTitle, pg.getGameString("PRISMANA_GIFTS_CLAIM_RAINBOW_ANIIMO"))
+		ClientTextUtils.setText(self.view.txtListTitle, pg.getGameString(info and info.replaceListTitleKey or "PRISMANA_GIFTS_CLAIM_RAINBOW_ANIIMO"))
 	end
 
-	ClientTextUtils.setText(self.view.txtChoose, pg.getGameString("PRISMANA_GIFTS_SELECTE"))
+	ClientTextUtils.setText(self.view.txtChoose, pg.getGameString(info and info.replaceChooseTextKey or "PRISMANA_GIFTS_SELECTE"))
 	ClientTextUtils.setText(self.view.txtGot, pg.getGameString("PRISMANA_GIFTS_SELECTED"))
 	ClientTextUtils.setText(self.view.txtPrismana, pg.getGameString("PRISMANA_GIFTS_PRISMANA"))
 	ClientTextUtils.setText(self.view.txtShine, pg.getGameString("PRISMANA_GIFTS_SHINE"))
@@ -750,7 +752,7 @@ function GrowthGiftSelectCtrl:refreshScene()
 		return
 	end
 
-	scene:setSceneDisplayTemplate(templateId, self:getCurDisplayLabel(), 0)
+	scene:setSceneDisplayTemplate(templateId, self:getCurDisplayLabel(), 0, self.replacePetPos)
 end
 
 function GrowthGiftSelectCtrl:getScene()
@@ -864,7 +866,7 @@ function GrowthGiftSelectCtrl:onClickChoose()
 		return
 	end
 
-	pg.me:reqGrowthGiftChooseEgg(self.eventId, self.curPet.dropId, function(code)
+	self.model:requestChooseEgg(self.eventId, self.curPet.dropId, function(code)
 		if code == 0 or code == true then
 			self:dismiss()
 		end

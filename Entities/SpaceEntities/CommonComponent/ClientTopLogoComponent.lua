@@ -91,6 +91,7 @@ function ClientTopLogoComponent:ctor()
 	self._pvp2RevealTimer = nil
 	self._cachedNameState = nil
 	self._forceShowBubble = false
+	self._fakeTopLogoEnt = false
 end
 
 function ClientTopLogoComponent:_cacheConfig()
@@ -115,7 +116,6 @@ function ClientTopLogoComponent:init()
 
 	self._isPlayer = Utils.isPlayer(self) or Utils.isPlayerGhost(self)
 	self._isPet = Utils.isPet(self)
-	self._isRobSpaceEgg = self.isRobSpaceEgg or false
 	self._isPuppet = Utils.IsPuppetAll(self)
 	self._isStaticNpc = Utils.isStaticNpc(self)
 	self._isEnvObj = Utils.isEnvObj(self)
@@ -123,6 +123,7 @@ function ClientTopLogoComponent:init()
 	self._isMainPlayer = Utils.isMainPlayer(self)
 	self._isTeamPlayer = Utils.isPlayer(self) and pg.me:isUidTeamMember(self.uid)
 	self._isMasterPlayer = Utils.getMasterPlayer(self)
+	self._isMainPlayerMaster = Utils.isMainPlayer(Utils.getMasterPlayer(self))
 	self._isMainPlayerPet = self._isPet and Utils.isMainPlayer(Utils.getMasterPlayer(self))
 	self._isStaticNpcWithNpcTopLogo = Utils.isStaticNpcWithNpcTopLogo(self)
 	self._isBotPlayer = Utils.isBotPlayer(self) or false
@@ -866,7 +867,7 @@ function ClientTopLogoComponent:EVENT_PerceptibilitySearchEntityChanged()
 end
 
 function ClientTopLogoComponent:isPvp2EnemyRevealTarget()
-	return self._isPvp2Scene and self._isPvp2EnemyTargetBase
+	return self._isPlayer and self._isPvp2Scene and self._isPvp2EnemyTargetBase
 end
 
 function ClientTopLogoComponent:isPvp2RevealActive()
@@ -1055,11 +1056,18 @@ function ClientTopLogoComponent:ensureTopLogoShell()
 end
 
 function ClientTopLogoComponent:getTopLogoCombatEntity()
-	if self._isPet and self.isExplorePet and Utils.isSpaceSpecialBattleMode(self.space) then
+	if self._isPet and Utils.isSpaceSpecialBattleMode(self.space) and (self.isExplorePet or Utils.isSupportPet(self)) then
 		local master = self:getMasterEntity()
 		local mainPetId = master and master.petPrepareList[1]
+		local mainPet = mainPetId and pg.getEntity(mainPetId)
 
-		return mainPetId and pg.getEntity(mainPetId)
+		if mainPet then
+			return mainPet
+		else
+			self._fakeTopLogoEnt = true
+
+			return self
+		end
 	end
 
 	return self
@@ -1458,22 +1466,12 @@ end
 
 function ClientTopLogoComponent:getPvp2RevealExpireTime()
 	local map = pg.me and pg.me.pvp2RevealByTarget
-	local expire = map and map[self.actorId] or 0
 
-	if self._isPet or self._isRobSpaceEgg then
-		local master = self:getMasterEntity()
-		local masterMap = pg.me and pg.me.pvp2RevealByPetMaster
-
-		if master and masterMap then
-			expire = math.max(expire, masterMap[master.actorId] or 0)
-		end
-	end
-
-	return expire
+	return map and map[self.actorId] or 0
 end
 
 function ClientTopLogoComponent:_updatePvp2RevealState()
-	if not self._isPvp2Scene then
+	if not self._isPlayer or not self._isPvp2Scene then
 		return
 	end
 
@@ -1985,8 +1983,6 @@ function ClientTopLogoComponent:_calculateNameState()
 
 	if self.forbidCombat then
 		return UIConst.NAME_STATE.DIALOGUE
-	elseif self._isPvp2Scene and self._isPvp2EnemyTargetBase and not self:isPvp2RevealActive() then
-		return UIConst.NAME_STATE.DIALOGUE
 	elseif self._isStaticNpcWithNpcTopLogo then
 		return UIConst.NAME_STATE.DIALOGUE
 	elseif self._isPvp2Scene and self._isPvp2FriendlyOwnedEntity and self._isPvp2PetEnt then
@@ -2116,27 +2112,15 @@ function ClientTopLogoComponent:checkTopLogoVisible(distance)
 		return false
 	end
 
-	local isPvp2FriendlyPass = false
-	local isPvp2RevealActive = false
-	local isPvp2RevealPass = false
-	local pvp2PassDistance = false
-
-	if self._isPvp2Scene then
-		isPvp2FriendlyPass = self._isPvp2FriendlyOwnedEntity and distance < SysConfigData.PUPPET_HEALTH_DISTANCE
-		isPvp2RevealActive = self:isPvp2RevealActive()
-		isPvp2RevealPass = self._isPvp2EnemyTargetBase and isPvp2RevealActive
-		pvp2PassDistance = isPvp2FriendlyPass or isPvp2RevealPass
-	end
-
 	if self.allowFarTopLogo == true or self._forceShowBubble then
 		return true
 	end
 
-	if not pvp2PassDistance and self.topLogoEnterDistance and distance > self.topLogoEnterDistance then
+	if self._isPvp2Scene and distance > SysConfigData.PUPPET_HEALTH_DISTANCE then
 		return false
 	end
 
-	if self._isPvp2Scene and self._isPvp2EnemyTargetBase and not isPvp2RevealActive then
+	if not self._isPvp2Scene and self.topLogoEnterDistance and distance > self.topLogoEnterDistance then
 		return false
 	end
 

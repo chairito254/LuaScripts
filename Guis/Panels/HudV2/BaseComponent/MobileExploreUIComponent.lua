@@ -20,6 +20,10 @@ local SceneData = require("Data.scene_data")
 local MobileExploreUIComponent = Class.LightClass("MobileExploreUIComponent", HudBaseComponent)
 
 MobileExploreUIComponent.messages = {
+	[MessageName.SCENE_LOADED] = {
+		"refreshSkillList",
+		true
+	},
 	[MessageName.PLAYER_COMBAT_STATUS_UPDATE] = {
 		"onCombatStatusChange",
 		true
@@ -49,7 +53,7 @@ end
 function MobileExploreUIComponent:refreshSkillList()
 	local btnDatas = {}
 
-	if pg.game:checkModuleEnable(ClientConst.ModuleKey.Skill) and CharacterStateConst.isChildOfState(pg.pawn.characterState, CharacterStateConst.FLYING) then
+	if pg.game:checkModuleEnable(ClientConst.ModuleKey.Skill) and pg.me and pg.pawn and CharacterStateConst.isChildOfState(pg.pawn.characterState, CharacterStateConst.FLYING) then
 		local playerSpace = pg.me and pg.me.space
 		local curSceneCfg = playerSpace and SceneData[playerSpace.sceneId] or Const.CACHED_EMPTY_TABLE
 		local inCombat = pg.me:isInCombat()

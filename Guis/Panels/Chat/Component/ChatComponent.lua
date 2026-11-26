@@ -15,7 +15,6 @@ local ChatEmojiTabData = require("Data.chat_emoji_tab_data")
 local ChatEmojiData = require("Data.chat_emoji_data")
 local Const = require("Common.Const.Const")
 local ChatSettingData = require("Data.chat_setting_data")
-local json = require("json")
 local SettingSelectorTextData = require("Data.setting_selector_text_data")
 local EventConst = require("Const.EventConst")
 local SysConfigData = require("Data.sys_config_data")
@@ -581,7 +580,8 @@ function ChatComponent:refreshVisibleDungeonInviteCards()
 				hasNewInvalidCard = true
 			end
 
-			local shouldQueryPlayerInfo = data.playerId ~= pg.me.uid and not playerIdSet[data.playerId] and teamId ~= "0" and invalidReason ~= "expired" and invalidReason ~= "missingInviteInfo"
+			local hasFreshSnapshot = pg.game.chat:isDungeonInvitePlayerStateSnapshotFresh(data.playerId)
+			local shouldQueryPlayerInfo = data.playerId ~= pg.me.uid and not playerIdSet[data.playerId] and teamId ~= "0" and invalidReason ~= "expired" and invalidReason ~= "missingInviteInfo" and not hasFreshSnapshot
 
 			if shouldQueryPlayerInfo then
 				playerIdSet[data.playerId] = true
@@ -822,8 +822,8 @@ function ChatComponent:startDungeonInviteClick(listButton, inviteButton, data, m
 	end
 
 	local context = {
-		stage = "player",
 		expireTipKey = "INVITATION_EXPIRED",
+		stage = "player",
 		listButton = listButton,
 		data = data,
 		expireAt = Time.realSecondCache + DUNGEON_INVITE_REFRESH_INTERVAL,
@@ -832,6 +832,18 @@ function ChatComponent:startDungeonInviteClick(listButton, inviteButton, data, m
 
 	self.pendingDungeonInviteClick = context
 	inviteButton.interactable = false
+
+	if pg.game.chat:isDungeonInvitePlayerStateSnapshotFresh(data.playerId) then
+		self:joinDungeonInviteTeam(data)
+
+		context.stage = "joined"
+		context.expireTipKey = nil
+		context.expireAt = Time.realSecondCache + DUNGEON_INVITE_REFRESH_INTERVAL
+
+		self:refreshDungeonInviteMessageList()
+
+		return
+	end
 
 	local function onPlayerInfo(playerInfo, succeeded)
 		self:onDungeonInvitePlayerInfoResult(context, playerInfo, succeeded)
@@ -911,6 +923,7 @@ function ChatComponent:finishDungeonInviteClickWithMemberCount(context, memberCo
 	self:joinDungeonInviteTeam(context.data)
 
 	context.stage = "joined"
+	context.expireTipKey = nil
 	context.expireAt = Time.realSecondCache + DUNGEON_INVITE_REFRESH_INTERVAL
 
 	self:refreshDungeonInviteMessageList()
@@ -1673,20 +1686,26 @@ function ChatComponent:enqueueAudioMessage(button, index, data)
 		return
 	end
 
-	local voiceInfo = type(data.extraInfo[Const.CHAT_EXTRA_TYPE.Voice]) == "table" and data.extraInfo[Const.CHAT_EXTRA_TYPE.Voice] or json.decode(data.extraInfo[Const.CHAT_EXTRA_TYPE.Voice])
+	local voiceInfo = self:getAudioMessageInfo(data)
 
 	if not voiceInfo then
 		return
 	end
 
+	local fileID = voiceInfo.fileID
+
+	if string.isNilOrEmpty(fileID) then
+		return
+	end
+
 	local isAutoPlay = self:checkChannelSettingState(pg.game.chat.settingType.AudioPlay)
-	local alreadyPlayed = pg.global.prefsCacheUtils:getBool(ClientConst.PrefKey.ChatAudioAlreadyPlayed .. pg.me.uid .. voiceInfo.fileID, false)
+	local alreadyPlayed = pg.global.prefsCacheUtils:getBool(ClientConst.PrefKey.ChatAudioAlreadyPlayed .. pg.me.uid .. fileID, false)
 
 	if not isAutoPlay or alreadyPlayed then
 		return
 	end
 
-	pg.global.gmeManager:PlayRecordedFileSequence(voiceInfo.fileID, self.curSelectedChannelId, function(code, filePath)
+	pg.global.gmeManager:PlayRecordedFileSequence(fileID, self.curSelectedChannelId, function(code, filePath)
 		pg.game.speech:onPlayFileComplete(filePath)
 	end)
 end
@@ -2272,6 +2291,10 @@ function ChatComponent:refreshChatMessageList(isNewMessage)
 	end
 
 	function self.view.messageListUList.luaFinishRender()
+		if not self.view or self.ctrl.inClosing then
+			return
+		end
+
 		self:refreshMessageListGamepadDefaultFocus()
 	end
 
@@ -2519,10 +2542,10 @@ function ChatComponent:initBottomExpandPanel()
 			label = "PICTURE"
 		},
 		{
-			checkShowFunc = "checkFriendCardShow",
-			func = "showFriendCardPanel",
-			label = "FRIEND_CARD",
 			icon = "$UI_Img_ChatPanel_Pet_Crad.png",
+			label = "FRIEND_CARD",
+			func = "showFriendCardPanel",
+			checkShowFunc = "checkFriendCardShow",
 			channelTypes = {
 				pg.game.chat.channelType.Friend,
 				pg.game.chat.channelType.Team,

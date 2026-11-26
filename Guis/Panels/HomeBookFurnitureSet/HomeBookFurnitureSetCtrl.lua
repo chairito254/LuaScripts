@@ -6,6 +6,7 @@ local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local HomeBookDataUtils = require("Utils.HomeBookDataUtils")
 local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local RedDotConst = require("Const.RedDotConst")
 local UIConst = require("Const.UIConst")
@@ -230,7 +231,9 @@ function HomeBookFurnitureSetCtrl:renderSecondTab(button, data)
 
 	button.isSelected = data.id == self.selectedSecondType
 
-	setNewRedDot(button, data.newRedDotPath, data.isNew)
+	pg.global.setPreViewRedDot(data.newRedDotPath, button, function()
+		return HomeBookRedDotUtils.getTabStyle(HomeBookDataUtils.getEntriesBySecondType(data.id))
+	end)
 end
 
 function HomeBookFurnitureSetCtrl:markCurrentSecondRead()

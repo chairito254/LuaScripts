@@ -121,6 +121,7 @@ function MobileBaseRDComponent:onExploreModeChanged(inExplore, exploreSkillOnly)
 		local isRacing = pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType)
 
 		self.mobileSkill:setExploreSkillOnly(exploreSkillOnly)
+		self.mobileSkill:refreshSkillUIVisible()
 		LuaUIUtils.setUIViewVisible(self.mobileSkill.transform.gameObject, not inExplore or isRacing or exploreSkillOnly)
 	end
 

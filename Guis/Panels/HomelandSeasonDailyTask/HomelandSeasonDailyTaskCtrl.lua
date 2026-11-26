@@ -11,13 +11,53 @@ local ActivityConst = require("Common.Const.ActivityConst")
 local EventConst = require("Common.Const.EventConst")
 local RedDotConst = require("Const.RedDotConst")
 local ItemSourceData = require("Data.item_source_data")
+local UIConst = require("Const.UIConst")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandSeasonDailyTaskCtrl")
+local OPEN_UI_EVENT = "openUI"
+
+local function isHomeOrderSource(sourceData)
+	local param = sourceData and sourceData.param
+	local paramType = type(param)
+
+	if paramType ~= "table" and paramType ~= "userdata" then
+		return false
+	end
+
+	if param[1] ~= OPEN_UI_EVENT then
+		return false
+	end
+
+	local uiArgs = param[2]
+	local uiArgsType = type(uiArgs)
+
+	if uiArgsType ~= "table" and uiArgsType ~= "userdata" then
+		return false
+	end
+
+	return uiArgs[1] == UIConst.UI_ID_HOME_ORDER
+end
+
+local function isInOtherHomeland()
+	local player = pg.me
+	local space = player and player.space
+
+	if not space or not space.isHomeland or not space:isHomeland() then
+		return false
+	end
+
+	if not space.isSelfHomeland then
+		return false
+	end
+
+	return not space:isSelfHomeland(player)
+end
+
 local HomelandSeasonDailyTaskCtrl = Class.LightClass("HomelandSeasonDailyTaskCtrl", UICtrl)
 
 HomelandSeasonDailyTaskCtrl.ITEM_STATE = {
-	NORMAL = 0,
 	CAN_RECEIVE = 2,
-	RECEIVED = 1
+	RECEIVED = 1,
+	NORMAL = 0
 }
 HomelandSeasonDailyTaskCtrl.messages = {
 	[MessageName.HOME_SEASON_CHANGE] = {
@@ -227,6 +267,12 @@ function HomelandSeasonDailyTaskCtrl:renderTaskItem(button, index, data)
 			local sourceData = ItemSourceData[sourceId]
 
 			if not sourceData then
+				return
+			end
+
+			if isHomeOrderSource(sourceData) and isInOtherHomeland() then
+				pg.global.showBubbleMessage(NoticeDef.HOME_SEASON_ORDER_BACK_SELF_HOME)
+
 				return
 			end
 

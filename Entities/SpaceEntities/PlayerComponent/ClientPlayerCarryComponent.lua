@@ -84,6 +84,7 @@ function ClientPlayerCarryComponent:RPC_SC_CarryOp(op, params)
 			self:carryEntImp(ent)
 		end
 	elseif op == OpDef.OP.SC_PC_OnDropCarry then
+		self:postComponentMethod("EVENT_OnDropCarry", params.carryObjId, params.carryType)
 		self:dropEntImp()
 	elseif op == OpDef.OP.CS_PC_StrokePet then
 		self:playCarryStrokePet(params)
@@ -235,9 +236,9 @@ function ClientPlayerCarryComponent:attachCarryItemToShowOffBone()
 	end
 
 	ent:attachByTable({
+		ignoreEntityCollide = 1,
 		selfHP = "",
 		targetHP = "Bip001 Prop2",
-		ignoreEntityCollide = 1,
 		entId = self.id,
 		offset = {
 			0,

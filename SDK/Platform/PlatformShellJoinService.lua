@@ -22,14 +22,29 @@ local PlatformShellJoinService = {}
 
 PlatformShellJoinService.SHELL_JOIN_MULTIPLAYER_PRIVILEGE_TIMEOUT_SENTINEL = -1
 PlatformShellJoinService.SHELL_JOIN_MULTIPLAYER_PRIVILEGE_TIMEOUT_SECONDS = 30
+PlatformShellJoinService.PS5_TEAM_INVITATION_RESULT = "PS5_TEAM_INVITATION_RESULT"
+PlatformShellJoinService.PS5_TEAM_INVITATION_FAILURE_NOTICES = {
+	[NoticeDef.TEAM_INVITE_EXPIRED] = true,
+	[NoticeDef.TEAM_INVITE_MEMBER_OFFLINE] = true,
+	[NoticeDef.TEAM_INVITEE_FUNCTION_UNLOCK] = true,
+	[NoticeDef.TEAM_MSG_TEAM_NOT_EXIST] = true,
+	[NoticeDef.TEAM_MSG_MAX_PLAYER] = true,
+	[NoticeDef.TEAM_MSG_INVITE_IN_MEMBER] = true,
+	[NoticeDef.TEAM_MSG_STATUS_NOT_NORMAL] = true,
+	[NoticeDef.TEAM_REJECT_INVITE] = true,
+	[NoticeDef.ERROR_REPEAT_JOIN_TEAM] = true,
+	[NoticeDef.ERROR_INVITER_STATUS_NOT_JOINABLE] = true,
+	[NoticeDef.PLATFORM_SHELL_INVITE_NOT_TEAM_LEADER] = true,
+	[NoticeDef.CROSS_PLATFORM_MISMATCH] = true
+}
 PlatformShellJoinService.TEAM_FUNCTION_NAME = Const.FUNCTION_NAME.TEAM
 PlatformShellJoinService.CONNECTION_STRING_LOG_SAFE_FIELDS = {
-	tokenType = true,
 	inviteWorldType = true,
 	contextType = true,
 	clusterName = true,
 	clusterId = true,
-	serverId = true
+	serverId = true,
+	tokenType = true
 }
 
 local function clearActivityForDroppedEnterWorldToken(sourceReason, tokenType)
@@ -41,12 +56,12 @@ local function clearActivityForDroppedEnterWorldToken(sourceReason, tokenType)
 end
 
 PlatformShellJoinService.state = {
+	multiplayerPrivilegeRequestId = 0,
+	selectedPreLoginConnectionString = "",
 	ownerUserId = "",
 	multiplayerPrivilegeUiPending = false,
 	initialized = false,
 	delayPremiumFeatureSessionUntilPlayerEnterScene = false,
-	multiplayerPrivilegeRequestId = 0,
-	selectedPreLoginConnectionString = "",
 	pendingTokens = {},
 	pendingMultiplayerPrivilegeEvents = {}
 }
@@ -156,6 +171,8 @@ function PlatformShellJoinService.resetPendingMultiplayerPrivilegeEvents()
 end
 
 function PlatformShellJoinService.resetPendingTokens(clearOwner)
+	PlatformShellJoinService.finishPlayStationTeamInvitation(false)
+
 	PlatformShellJoinService.state.pendingTokens = {}
 	PlatformShellJoinService.state.selectedPreLoginConnectionString = ""
 
@@ -372,7 +389,7 @@ function PlatformShellJoinService.selectLatestShellJoinEvent(events, requiredCon
 	return selectedEvent, #eventsList, uniqueValidCount
 end
 
-function PlatformShellJoinService.removePendingToken(connectionString)
+function PlatformShellJoinService.removePendingToken(connectionString, awaitingTeamResult)
 	local tokenInfo = PlatformShellJoinService.state.pendingTokens[connectionString]
 
 	if tokenInfo ~= nil and tokenInfo.playerInfoQueryUid ~= nil and tokenInfo.playerInfoQueryPurpose ~= nil and tokenInfo.playerInfoQueryRequestKey ~= nil then
@@ -380,6 +397,14 @@ function PlatformShellJoinService.removePendingToken(connectionString)
 	end
 
 	PlatformShellJoinService.state.pendingTokens[connectionString] = nil
+
+	if tokenInfo ~= nil and not awaitingTeamResult and PlatformIdentityUtils.getCurrentPlatformFamily() == PlatformIdentityUtils.Family.PlayStation then
+		local fields = PlatformShellTokenUtils.parseConnectionString(connectionString)
+
+		if fields.tokenType == PlatformShellTokenUtils.TokenType.InviteJoinTeam and not string.isNilOrEmpty(fields.inviteId) then
+			PlatformShellJoinService.reportPlayStationTeamInvitationResult(fields.inviteId, false)
+		end
+	end
 end
 
 function PlatformShellJoinService.logServerNotConnectedDeferred(connectionString, connectionStringLog)
@@ -979,11 +1004,64 @@ function PlatformShellJoinService.dropForConfiguredChecks(connectionString, toke
 	return false
 end
 
+function PlatformShellJoinService.reportPlayStationTeamInvitationResult(inviteId, accepted)
+	facade:sendLuaEvent(PlatformShellJoinService.PS5_TEAM_INVITATION_RESULT, {
+		inviteId = inviteId,
+		accepted = accepted
+	})
+end
+
+function PlatformShellJoinService.finishPlayStationTeamInvitation(accepted)
+	local invitation = PlatformShellJoinService.state.pendingPlayStationTeamInvitation
+
+	if invitation == nil then
+		return
+	end
+
+	PlatformShellJoinService.state.pendingPlayStationTeamInvitation = nil
+
+	PlatformShellJoinService.reportPlayStationTeamInvitationResult(invitation.inviteId, accepted)
+end
+
+function PlatformShellJoinService.onTeamInvitationNotice(noticeId)
+	if PlatformShellJoinService.PS5_TEAM_INVITATION_FAILURE_NOTICES[noticeId] then
+		PlatformShellJoinService.finishPlayStationTeamInvitation(false)
+	end
+end
+
+function PlatformShellJoinService.onPlayStationTeamInfoSynced(teamInfo)
+	local invitation = PlatformShellJoinService.state.pendingPlayStationTeamInvitation
+
+	if invitation == nil or teamInfo == nil or teamInfo.membersInfo == nil then
+		return
+	end
+
+	if invitation.ownerUserId ~= PlatformShellJoinService.getSignedInUserId() or invitation.playerUid ~= tostring(pg.me.uid) then
+		PlatformShellJoinService.finishPlayStationTeamInvitation(false)
+
+		return
+	end
+
+	if tostring(teamInfo.leaderUid) == invitation.inviterUid and teamInfo.membersInfo[invitation.playerUid] ~= nil then
+		PlatformShellJoinService.finishPlayStationTeamInvitation(true)
+	end
+end
+
 function PlatformShellJoinService.acceptPendingToken(connectionString, parsedFields, tokenType, config)
 	local payload = config.buildPayload(parsedFields, tokenType)
+	local awaitingTeamResult = tokenType == PlatformShellTokenUtils.TokenType.InviteJoinTeam and PlatformIdentityUtils.getCurrentPlatformFamily() == PlatformIdentityUtils.Family.PlayStation and not string.isNilOrEmpty(payload.inviteId)
+
+	if awaitingTeamResult then
+		PlatformShellJoinService.state.pendingPlayStationTeamInvitation = {
+			inviteId = payload.inviteId,
+			inviterUid = tostring(payload.inviterGameUid),
+			ownerUserId = PlatformShellJoinService.getSignedInUserId(),
+			playerUid = tostring(pg.me.uid)
+		}
+	end
 
 	PlatformShellJoinService.sendShellInviteAccept(payload)
-	PlatformShellJoinService.removePendingToken(connectionString)
+	PlatformShellJoinService.removePendingToken(connectionString, awaitingTeamResult)
 
 	return "handled"
 end

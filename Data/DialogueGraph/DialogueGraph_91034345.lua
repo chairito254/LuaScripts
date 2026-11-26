@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -29,37 +29,37 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = false,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
-					applyStateConflict = false,
-					pauseNearbyMonsterAI = false,
-					enhanceAmbientIntensity = false,
-					exitCatchMode = false,
-					resetAllActions = false,
-					blockEvent = false,
-					modeType = 1,
-					blockCameraZoom = false,
-					hideTopLogo = true,
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
 					toplogoComList = {
-						vlog = true,
-						teamSpeech = true,
 						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true,
-						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
+						petChat = true,
 						bubble = true,
 						alert = true,
+						npc = true,
+						petExchange = true,
+						petFertility = true,
+						photo = true,
+						callFriends = true,
 						battleRoom = true,
-						actionState = true
+						actionState = true,
+						vlog = true,
+						teamSpeech = true
 					}
 				}
 			},
@@ -69,8 +69,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -86,8 +86,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -112,26 +112,26 @@ return {
 				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							value = 0,
-							weightedMode = 0,
 							time = 0,
+							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0
+							inTangent = 0,
+							value = 0
 						},
 						{
-							value = 1,
-							weightedMode = 0,
 							time = 1,
+							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1
+							inTangent = 1,
+							value = 1
 						}
 					}
 				}
@@ -142,8 +142,8 @@ return {
 			flowOut = {
 				FinishOut = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -151,16 +151,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				staticIdVInput = 2,
 				playableStateVInput = "Story_Fetch_Start",
-				playStartLoopEndVInput = true,
-				staticIdVInput = 2
+				playStartLoopEndVInput = true
 			},
 			fields = {
-				processingTime = 0,
-				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
 				templateId = 303,
+				processingTime = 0,
+				playAniType = 1,
 				aniStateList = {
 					"Story_Fetch_Start",
 					"Story_Fetch_Loop",
@@ -173,8 +173,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -187,8 +187,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}

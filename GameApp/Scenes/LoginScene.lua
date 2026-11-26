@@ -10,6 +10,7 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local logger = LoggerManager.getLogger("LoginScene")
 local EventConst = require("Const.EventConst")
+local FeedRevisit = require("GameApp.Feed.FeedRevisit")
 local LoginScene = Class.LightClass("LoginScene", BaseScene)
 
 function LoginScene:onStart()
@@ -39,10 +40,12 @@ function LoginScene:openLoginUI()
 			[UIConst.UI_ID_TIPS] = true,
 			[UIConst.UI_ID_TOPLOGO] = true
 		})
-		pg.global.ui:openWithHide(UIConst.UI_ID_CREATE_ROLE_TIMELINE)
 		pg.global.ui:open(UIConst.UI_ID_TIPS)
 		pg.global.ui:open(UIConst.UI_ID_LOGIN, nil, function()
-			if pg.global.sdkManager:isDouyinCloudChannel() and not pg.global.sdkManager:getIsFeedScene() then
+			local sdkManager = pg.global.sdkManager
+			local isRevisit = FeedRevisit.hasPending() or FeedRevisit.isRevisit(sdkManager:getSidebarFocusData())
+
+			if not isRevisit and sdkManager:isDouyinCloudChannel() and not sdkManager:getIsFeedScene() then
 				pg.global.sdkManager:reportScene(7001)
 			end
 

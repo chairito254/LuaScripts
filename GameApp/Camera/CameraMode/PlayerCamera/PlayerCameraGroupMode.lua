@@ -252,6 +252,10 @@ function PlayerCameraGroupMode:onTransitionFromMode(fromCameraMode)
 
 			return true
 		end
+
+		if fromCameraMode.cameraName == CameraConst.CAMERA_NAME_TEAM_ROOM then
+			return true
+		end
 	end
 
 	return false

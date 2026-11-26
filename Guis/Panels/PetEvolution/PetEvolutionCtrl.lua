@@ -47,6 +47,14 @@ PetEvolutionCtrl.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
 		"onInputDeviceChanged",
 		true
+	},
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"onConsumeItemLockChanged",
+		true
+	},
+	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"onConsumeItemLockChanged",
+		true
 	}
 }
 
@@ -346,6 +354,22 @@ function PetEvolutionCtrl:onPetLevelChanged(info)
 	self:refreshSelectPet()
 	self.evolutionComponent:onPetSelectChange(self.petId)
 	self.evolutionComponent:refreshConsoleSelectList()
+end
+
+function PetEvolutionCtrl:onConsumeItemLockChanged()
+	local comp = self.evolutionComponent
+
+	if not comp or not comp.templateId or not comp.branchId then
+		return
+	end
+
+	local evolveData = PetEvolveData[comp.templateId]
+
+	if not evolveData or not evolveData[comp.branchId] then
+		return
+	end
+
+	comp:showEvolveCondition()
 end
 
 function PetEvolutionCtrl:onPetEvolveFinished(info)

@@ -23,6 +23,7 @@ local EModelUtils = require("Entities.Utils.EModelUtils")
 local PlayableConst = require("Common.Const.PlayableConst")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
+local AppearanceCameraUtils = require("Utils.AppearanceCameraUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local UIScenePreviewController = require("GameApp.Scenes.UIScenes.UIScenePreviewController")
@@ -53,38 +54,39 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local STUDIO_PLAYER_LIGHT = "Alight01"
 local STUDIO_CAMERA_VOLUME_PRIORITY = 6
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
+local APPEARANCE_CAMERA_TWEEN = "appearanceCameraTween"
 
 AvatarScene.AREA = {
-	MID = 0,
 	TOP = -20,
-	BOTTOM = 20
+	BOTTOM = 20,
+	MID = 0
 }
 AvatarScene.GAMEPAD_PRESS = {
-	SWIPE_MODEL = 0,
-	CAMERA_ZOOM = 1
+	CAMERA_ZOOM = 1,
+	SWIPE_MODEL = 0
 }
 AvatarScene.SCROLL_DURATION = 0.1
 AvatarScene.CAMERA = {
-	PET = "pet",
 	SIMPLE = "simple",
+	PET = "pet",
 	FIXED = "fixed"
 }
 AvatarScene.CONFIG = {
 	[11] = {
+		maxZoomOffsetY = 0.8,
 		maxZoom = 7,
 		minZoom = 1.3,
-		maxZoomOffsetY = 0.8,
 		minZoomVerticalMoveScale = 0.25,
 		minZoomOffsetY = {
 			0.1,
 			1.3
 		},
 		minZoomOffsetYSplit = {
+			Chest = 1.1,
+			Hair = 1.3,
 			Foot = 0.1,
 			Thigh = 0.4,
-			Waist = 0.8,
-			Chest = 1.1,
-			Hair = 1.3
+			Waist = 0.8
 		},
 		maxZoomOffsetYRange = {
 			0.7,
@@ -92,20 +94,20 @@ AvatarScene.CONFIG = {
 		}
 	},
 	[21] = {
+		maxZoomOffsetY = 0.8,
 		maxZoom = 7,
 		minZoom = 1.3,
-		maxZoomOffsetY = 0.8,
 		minZoomVerticalMoveScale = 0.25,
 		minZoomOffsetY = {
 			0.1,
 			1.4
 		},
 		minZoomOffsetYSplit = {
+			Chest = 1.1,
+			Hair = 1.4,
 			Foot = 0.1,
 			Thigh = 0.4,
-			Waist = 0.7,
-			Chest = 1.1,
-			Hair = 1.4
+			Waist = 0.7
 		},
 		maxZoomOffsetYRange = {
 			0.7,
@@ -114,12 +116,12 @@ AvatarScene.CONFIG = {
 	}
 }
 AvatarScene.PET_CONFIG = {
+	defaultZoom = 10,
+	maxZoom = 10,
 	maxZoomOffsetY = 0.9,
 	minZoom = 2.5,
 	scale = 1,
 	defaultY = 0.5,
-	defaultZoom = 10,
-	maxZoom = 10,
 	minZoomOffsetY = {
 		0.2,
 		1.2
@@ -267,6 +269,14 @@ function AvatarScene:onStart()
 end
 
 function AvatarScene:onDestroy()
+	self:cancelAppearanceCameraTransition()
+
+	if self.createRoleShowtime then
+		self.createRoleShowtime:dispose()
+
+		self.createRoleShowtime = nil
+	end
+
 	local avatarMgr = self:getAvatarManager()
 
 	self:disableStudioFreeCamera()
@@ -454,18 +464,22 @@ function AvatarScene:getPreviewCameraConfig(modeName)
 	local cameraConfig = {}
 	local presetData = pg.game.avatar:getAvatarPresetData(self.curEntityId) or {}
 	local body = presetData.body or 11
+	local configured = AppearanceVariableData.AVATAR_CAMERA_CONFIG
+	local baseConfig = AppearanceCameraUtils.getCameraConfig(self.CONFIG[body] or self.CONFIG[11], Utils.isTable(configured) and configured[body] or nil)
 
 	if modeName == self.CAMERA.SIMPLE then
-		cameraConfig = Utils.deepCopyTable(self.CONFIG[body])
+		cameraConfig = baseConfig
 	elseif modeName == self.CAMERA.FIXED then
-		cameraConfig = Utils.deepCopyTable(self.CONFIG[body])
-		cameraConfig.minZoom = self.CONFIG[body].maxZoom
-		cameraConfig.minZoomOffsetY = Vector2.New(self.CONFIG[body].maxZoomOffsetY, self.CONFIG[body].maxZoomOffsetY)
-		cameraConfig.maxZoomOffsetY = self.CONFIG[body].maxZoomOffsetY
-		cameraConfig.defaultZoom = self.CONFIG[body].maxZoom
-		cameraConfig.defaultY = self.CONFIG[body].maxZoomOffsetY
+		cameraConfig = baseConfig
+		cameraConfig.minZoom = baseConfig.maxZoom
+		cameraConfig.minZoomOffsetY = {
+			baseConfig.maxZoomOffsetY,
+			baseConfig.maxZoomOffsetY
+		}
+		cameraConfig.defaultZoom = baseConfig.maxZoom
+		cameraConfig.defaultY = baseConfig.maxZoomOffsetY
 	elseif modeName == self.CAMERA.PET then
-		cameraConfig = self.PET_CONFIG
+		cameraConfig = AppearanceCameraUtils.getCameraConfig(self.PET_CONFIG, AppearanceVariableData.PET_CAMERA_CONFIG)
 	else
 		cameraConfig = nil
 	end
@@ -490,11 +504,15 @@ function AvatarScene:getPreviewDefaultModeName()
 end
 
 function AvatarScene:getPreviewInitSpringArmLen()
-	return 7
+	local config = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
+
+	return config.defaultZoom or config.maxZoom
 end
 
 function AvatarScene:getPreviewInitVerticalOffset()
-	return 0.8
+	local config = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
+
+	return config.defaultY or config.maxZoomOffsetY
 end
 
 function AvatarScene:adjustCameraConfigByBodySize()
@@ -509,11 +527,8 @@ function AvatarScene:adjustCameraConfigByBodySize()
 	end
 
 	local bodySize = entity:getModelScale()
-	local cameraConfig = {}
-	local presetData = pg.game.avatar:getAvatarPresetData(self.curEntityId) or {}
-	local body = presetData.body or 11
+	local cameraConfig = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
 
-	cameraConfig = Utils.deepCopyTable(self.CONFIG[body])
 	cameraConfig.minZoomOffsetY = {
 		cameraConfig.minZoomOffsetY[1],
 		cameraConfig.minZoomOffsetY[2] * bodySize
@@ -526,7 +541,233 @@ function AvatarScene:adjustCameraConfigByBodySize()
 		Foot = cameraConfig.minZoomOffsetYSplit.Foot
 	}
 
+	self:cancelAppearanceCameraTransition()
 	self.curCameraMode:resetAvatarCamera(self.entityRootTransform, cameraConfig)
+end
+
+function AvatarScene:cancelAppearanceCameraTransition(clearSelection)
+	self.appearanceCameraTransitionId = (self.appearanceCameraTransitionId or 0) + 1
+	self.appearanceCameraTransition = nil
+
+	if clearSelection ~= false then
+		self.appearanceCameraSelection = nil
+	end
+
+	if self.camera and not IsNil(self.camera) then
+		DoTweenAnimMgr.Kill(self.camera.gameObject, LuaUIUtils.TweenId(APPEARANCE_CAMERA_TWEEN))
+	end
+end
+
+function AvatarScene:transitionAppearanceCamera(state, selectionKey)
+	local mode = self.curCameraMode
+
+	if not mode or not mode.cameraMode or self.studioFreeCameraMode or not self.camera or IsNil(self.camera) then
+		return false
+	end
+
+	if selectionKey and self.appearanceCameraSelection == selectionKey then
+		return true
+	end
+
+	self:cancelAppearanceCameraTransition()
+
+	for _, id in ipairs({
+		"armLenTween",
+		"avatarVerticalTween",
+		"cameraMove",
+		"cameraAreaTween"
+	}) do
+		DoTweenAnimMgr.Kill(self.camera.gameObject, LuaUIUtils.TweenId(id))
+	end
+
+	self.appearanceCameraSelection = selectionKey
+
+	local transitionId = self.appearanceCameraTransitionId
+	local from = mode:getCameraState()
+	local entity = self:getCurEntity()
+	local model = entity and entity.eModel
+	local fromModelYaw = self:getAppearanceCameraModelYaw()
+	local targetModelYaw = from.dirY - state.dirY
+	local modelYawDelta = (targetModelYaw - fromModelYaw + 180) % 360 - 180
+
+	if entity and entity.actorId then
+		DoTweenAnimMgr.Kill(entity.actorId, LuaUIUtils.TweenId("entityRotationTween"))
+	end
+
+	self.appearanceCameraTransition = {
+		from = from,
+		target = state,
+		mode = mode,
+		entity = entity,
+		fromModelYaw = fromModelYaw,
+		targetModelYaw = targetModelYaw
+	}
+
+	local function isCurrent()
+		return self.appearanceCameraTransitionId == transitionId and self.curCameraMode == mode and mode.cameraMode ~= nil and self:getCurEntity() == entity
+	end
+
+	local function apply(t)
+		if not isCurrent() then
+			return
+		end
+
+		local pose = {}
+
+		for _, key in ipairs({
+			"springArmLen",
+			"pivotX",
+			"pivotY"
+		}) do
+			pose[key] = math.lerp(from[key], state[key], t)
+		end
+
+		for _, key in ipairs({
+			"dirX",
+			"dirZ"
+		}) do
+			local delta = (state[key] - from[key] + 180) % 360 - 180
+
+			pose[key] = from[key] + delta * t
+		end
+
+		pose.dirY = from.dirY
+
+		mode:applyCameraState(pose, true)
+
+		if model then
+			model:SetTransformRotationByEulerAngle(0, fromModelYaw + modelYawDelta * t, 0)
+		end
+	end
+
+	self.appearanceCameraTransition.apply = apply
+
+	if (state.duration or 0) <= 0 then
+		apply(1)
+
+		self.appearanceCameraTransition = nil
+	else
+		DoTweenAnimMgr.DoFloat(self.camera.gameObject, 0, 1, LuaUIUtils.TweenId(APPEARANCE_CAMERA_TWEEN), state.duration, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
+			return
+		end, apply, function()
+			apply(1)
+
+			if isCurrent() then
+				self.appearanceCameraTransition = nil
+			end
+		end, false)
+	end
+
+	return true
+end
+
+function AvatarScene:completeAppearanceCameraTransition()
+	local transition = self.appearanceCameraTransition
+
+	if not transition or not transition.apply then
+		return false
+	end
+
+	transition.apply(1)
+
+	if self.appearanceCameraTransition == transition then
+		self:cancelAppearanceCameraTransition(false)
+	end
+
+	return true
+end
+
+function AvatarScene:getAppearanceCameraModelYaw()
+	local entity = self:getCurEntity()
+
+	if entity and entity.eModel then
+		local _, yaw = entity.eModel:GetTransformRotationEulerAngles()
+
+		return yaw or 0
+	end
+
+	return 0
+end
+
+function AvatarScene:applyAppearanceCamera(pointId, appearanceId, presetCameraId)
+	local presetData = pg.game.avatar:getAvatarPresetData(self.curEntityId) or {}
+	local body = presetData.body or 11
+	local state, cameraId
+
+	if presetCameraId ~= nil then
+		state, cameraId = AppearanceCameraUtils.getPreset(presetCameraId, body)
+	else
+		local appearance = appearanceId and AppearanceData[appearanceId]
+
+		if appearance and (appearance.camera == nil or appearance.camera == 0) then
+			self.appearanceCameraSelection = nil
+
+			return true
+		end
+
+		state, cameraId = AppearanceCameraUtils.resolve(pointId, appearanceId, body)
+	end
+
+	if not state then
+		return false
+	end
+
+	state.pivotX = state.pivotX + (self.appearanceCameraLayoutOffsetX or 0)
+
+	local selectionKey = table.concat({
+		tostring(pointId),
+		tostring(appearanceId),
+		tostring(body),
+		tostring(cameraId)
+	}, ":")
+
+	return self:transitionAppearanceCamera(state, selectionKey)
+end
+
+function AvatarScene:getAppearanceCameraPreset(duration)
+	if self.studioFreeCameraMode then
+		return nil
+	end
+
+	local state = self:getCameraState()
+
+	if not state then
+		return nil
+	end
+
+	state.dirY = (state.dirY - self:getAppearanceCameraModelYaw()) % 360
+	state.pivotX = state.pivotX - (self.appearanceCameraLayoutOffsetX or 0)
+
+	if type(duration) ~= "number" or duration < 0 or duration ~= duration or duration == math.huge then
+		duration = 0.35
+	end
+
+	state.duration = duration
+
+	return state
+end
+
+function AvatarScene:transitionDefaultAppearanceCamera(zoom, pivotY, duration)
+	return self:transitionAppearanceCamera({
+		dirY = 180,
+		dirZ = 0,
+		dirX = 0,
+		springArmLen = zoom,
+		pivotX = self.appearanceCameraLayoutOffsetX or 0,
+		pivotY = pivotY,
+		duration = duration or self.cameraDuration
+	})
+end
+
+function AvatarScene:onPreviewPivotOffsetXChanged(offsetX)
+	self.appearanceCameraLayoutOffsetX = offsetX
+
+	local transition = self.appearanceCameraTransition
+
+	if transition and transition.mode == self.curCameraMode then
+		transition.from.pivotX = offsetX
+		transition.target.pivotX = offsetX
+	end
 end
 
 function AvatarScene:saveCameraState(slot)
@@ -553,6 +794,7 @@ function AvatarScene:restoreCameraState(slot)
 	local state = self.cameraStateSlots[slot or "default"]
 
 	if state then
+		self:cancelAppearanceCameraTransition()
 		self.curCameraMode:applyCameraState(state)
 	end
 end
@@ -562,6 +804,7 @@ function AvatarScene:applyCameraState(state)
 		return
 	end
 
+	self:cancelAppearanceCameraTransition()
 	self.curCameraMode:applyCameraState(state)
 end
 
@@ -626,6 +869,8 @@ function AvatarScene:setStudioOutlineVolumeActive(active)
 end
 
 function AvatarScene:enableStudioFreeCamera()
+	self:cancelAppearanceCameraTransition()
+
 	if self.studioFreeCameraMode then
 		self.studioFreeCameraMode:setActive(true)
 
@@ -1494,6 +1739,14 @@ function AvatarScene:applyStudioPlayerAppearanceAndState(uid, entity, appearance
 	self:applyStudioPlayerReadyState(uid, entity, data, onLoaded)
 end
 
+local function applyStudioPlayerWhenPartsLoaded(scene, uid, entity, appearanceMap, data, onLoaded)
+	function entity.modelPartModelAllLoaded()
+		entity.modelPartModelAllLoaded = nil
+
+		scene:applyStudioPlayerAppearanceAndState(uid, entity, appearanceMap, true, data, onLoaded)
+	end
+end
+
 function AvatarScene:spawnStudioPlayer(uid, data, onLoaded)
 	if not uid or not data then
 		return nil
@@ -1527,6 +1780,13 @@ function AvatarScene:spawnStudioPlayer(uid, data, onLoaded)
 		self:setStudioEntityLocalPos(uid, data.pos)
 		self:setStudioEntityLocalRotY(uid, data.rot)
 		PhotographyStudioUtils.setStudioEntityScale(existing, data.scale)
+
+		if existing.modelPartModelAllLoaded then
+			applyStudioPlayerWhenPartsLoaded(self, uid, existing, appearanceMap, data, onLoaded)
+
+			return existing
+		end
+
 		self:applyStudioPlayerAppearanceAndState(uid, existing, appearanceMap, avatarConfigChanged or customAppearanceChanged, data, onLoaded)
 
 		return existing
@@ -1556,12 +1816,7 @@ function AvatarScene:spawnStudioPlayer(uid, data, onLoaded)
 	self:setStudioEntityLocalRotY(uid, data.rot)
 	PhotographyStudioUtils.setStudioEntityScale(entity, data.scale)
 	self:setStudioPlayerVisible(uid, data.visible ~= false)
-
-	function entity.modelPartModelAllLoaded()
-		entity.modelPartModelAllLoaded = nil
-
-		self:applyStudioPlayerAppearanceAndState(uid, entity, appearanceMap, true, data, onLoaded)
-	end
+	applyStudioPlayerWhenPartsLoaded(self, uid, entity, appearanceMap, data, onLoaded)
 
 	return entity
 end
@@ -2559,7 +2814,7 @@ local function syncAvatarSceneFaceReaction(entity)
 	end
 end
 
-function AvatarScene:showAvatar(presetKey, onAvatarLoaded)
+function AvatarScene:showAvatar(presetKey, onAvatarLoaded, previewRequest)
 	local avatarMgr = self:getAvatarManager()
 
 	self.curEntityId = presetKey
@@ -2570,6 +2825,14 @@ function AvatarScene:showAvatar(presetKey, onAvatarLoaded)
 
 	if curEntity then
 		self:showEntityWithId(presetKey)
+
+		if previewRequest and curEntity._pendingPlayerPreview then
+			previewRequest.onLoaded = onAvatarLoaded
+			curEntity._pendingPlayerPreview = previewRequest
+
+			return
+		end
+
 		self:enableCameraMode(self.CAMERA.SIMPLE)
 		avatarMgr:SetAvatarInstance(curEntity.eModel)
 		avatarMgr:InitAvatarPart()
@@ -2582,15 +2845,20 @@ function AvatarScene:showAvatar(presetKey, onAvatarLoaded)
 	else
 		pg.game.avatar.eyeNormalFixEntity = nil
 
-		avatarMgr:ClearAvatar()
+		if previewRequest and previewRequest.keepTemplate then
+			avatarMgr:ClearCachedAvatarCustomData()
+			avatarMgr:ClearCachedAvatarHairCustomData()
+		else
+			avatarMgr:ClearAvatar()
+		end
 
 		local templateId = pg.game.avatar:getAvatarPresetData(presetKey).templateId
 
 		avatarMgr:InitWorkSpace(presetKey, templateId, GlobalData.UserName)
 
 		local initDict = {
-			isAppearancePreview = true,
 			needFacialHighLight = true,
+			isAppearancePreview = true,
 			copyEntity = pg.me,
 			studioPlayerUid = pg.me.uid,
 			ownerUid = pg.me.uid
@@ -2608,8 +2876,25 @@ function AvatarScene:showAvatar(presetKey, onAvatarLoaded)
 
 		curEntity:setDisableEffectLod(true)
 
+		if previewRequest then
+			previewRequest.onLoaded = onAvatarLoaded
+			curEntity._pendingPlayerPreview = previewRequest
+		end
+
 		function curEntity.modelPartModelAllLoaded()
 			curEntity.modelPartModelAllLoaded = nil
+
+			if previewRequest then
+				local pending = curEntity._pendingPlayerPreview
+
+				curEntity._pendingPlayerPreview = nil
+
+				if not pending or not pending.isCurrent() or self:getCurEntity() ~= curEntity then
+					return
+				end
+
+				onAvatarLoaded = pending.onLoaded
+			end
 
 			self:enableCameraMode(self.CAMERA.SIMPLE)
 			self:playIdleAnimation(curEntity)
@@ -2671,9 +2956,9 @@ function AvatarScene:showAvatarTemplate(presetKey, onAvatarLoaded, sync, force)
 	self:switchLight()
 
 	local initDict = {
+		needFacialHighLight = true,
 		useDefaultParts = true,
 		isAppearancePreview = true,
-		needFacialHighLight = true,
 		templateId = templateId,
 		avatarPresetKey = presetKey,
 		studioPlayerUid = pg.me and pg.me.uid or 0,
@@ -2792,9 +3077,89 @@ function AvatarScene:hideClothes()
 	ClientModelUtils.refreshModels(entity, modelView)
 end
 
+function AvatarScene:setAppearanceShopPose(entity, actionKey)
+	if actionKey == 0 or actionKey == "" then
+		actionKey = nil
+	end
+
+	if self.appearanceShopPoseKey == actionKey and self.appearanceShopPoseEntity == entity then
+		if actionKey then
+			self:playAppearanceShopPose(entity, actionKey, false)
+		end
+
+		return
+	end
+
+	local previous = self.appearanceShopPoseKey
+
+	self.appearanceShopPoseKey = nil
+	self.appearanceShopPoseEntity = nil
+
+	if not actionKey then
+		if previous and entity then
+			self:playIdleAnimation(entity)
+		end
+
+		return
+	end
+
+	self.appearanceShopPoseKey = actionKey
+	self.appearanceShopPoseEntity = entity
+
+	if not self:playAppearanceShopPose(entity, actionKey, true) then
+		self.appearanceShopPoseKey = nil
+		self.appearanceShopPoseEntity = nil
+
+		if previous and entity then
+			self:playIdleAnimation(entity)
+		end
+	end
+end
+
+function AvatarScene:playAppearanceShopPose(entity, actionKey, force)
+	if not entity or not entity.eModel or type(entity.playAnimation) ~= "function" then
+		return false
+	end
+
+	if not entity.eModel:HasPlayableMotion(Const.COMPONENT_IDX_PLAYABLE, actionKey) then
+		return false
+	end
+
+	local layer = PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY
+
+	entity.eModel:SetLayerDefaultAnimation(Const.COMPONENT_IDX_PLAYABLE, layer, actionKey)
+
+	local state = entity.getCurrentPlayableState and entity:getCurrentPlayableState(layer)
+	local current = not IsNil(state) and (state.Key or state.key) or nil
+
+	if current == actionKey then
+		return true
+	end
+
+	if not force and current and current ~= PlayableConst.Idle and current ~= PlayableConst.Show_Idle then
+		return true
+	end
+
+	entity:playAnimation(actionKey, true, nil, true, layer)
+
+	return true
+end
+
 function AvatarScene:playIdleAnimation(entity, fadeTime)
 	if not entity then
 		return
+	end
+
+	if self.appearanceShopPoseKey and entity == self.appearanceShopPoseEntity then
+		if entity.outfitPreviewScene then
+			self.appearanceShopPoseKey = nil
+			self.appearanceShopPoseEntity = nil
+		elseif self:playAppearanceShopPose(entity, self.appearanceShopPoseKey, true) then
+			return
+		else
+			self.appearanceShopPoseKey = nil
+			self.appearanceShopPoseEntity = nil
+		end
 	end
 
 	local curState = entity:getCurrentPlayableState(PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
@@ -2817,7 +3182,7 @@ function AvatarScene:destroyPet(templateId)
 	self:removeEntity(templateId)
 end
 
-function AvatarScene:showPetTemplate(petInfo, scale, offset)
+function AvatarScene:showPetTemplate(petInfo, scale, offset, cameraDuration)
 	local templateId = petInfo.templateId
 	local configData = petInfo.configData or PetData[templateId]
 	local realPetId = petInfo.id and pg.me.pets[petInfo.id] and petInfo.id
@@ -2834,8 +3199,8 @@ function AvatarScene:showPetTemplate(petInfo, scale, offset)
 
 	if curEntity then
 		self:showEntityWithId(templateId)
-		self:enableCameraMode(self.CAMERA.PET)
-		self:setAvatarCameraModeFar()
+		self:enableCameraMode(self.CAMERA.PET, cameraDuration)
+		self:setAvatarCameraModeFar(cameraDuration)
 	else
 		local initDict = {
 			templateId = templateId,
@@ -2886,8 +3251,8 @@ function AvatarScene:showPetTemplate(petInfo, scale, offset)
 
 		curEntity.modelLoadedCallback = nil
 
-		self:enableCameraMode(self.CAMERA.PET)
-		self:setAvatarCameraModeFar()
+		self:enableCameraMode(self.CAMERA.PET, cameraDuration)
+		self:setAvatarCameraModeFar(cameraDuration)
 		self:runWhenAnimatorReady(curEntity, function()
 			if isCurrentRequest() then
 				curEntity:playAnimation(PlayableConst.Idle)
@@ -3348,8 +3713,8 @@ function AvatarScene:isCameraLookAtEnabled()
 	return self.cameraLookAtEnabled == true
 end
 
-function AvatarScene:previewCustomShow(entityId, outfitId, applyMakeup)
-	return require("Guis.Panels.AppearanceOutfit.AppearanceOutfitPresetService").preview(self, entityId, outfitId, applyMakeup == true)
+function AvatarScene:previewCustomShow(entityId, outfitId, applyMakeup, applyFace)
+	return require("Guis.Panels.AppearanceOutfit.AppearanceOutfitPresetService").preview(self, entityId, outfitId, applyMakeup == true, applyFace == true)
 end
 
 function AvatarScene:showNameBG(resId, localPosition, onResLoaded)
@@ -3394,8 +3759,7 @@ function AvatarScene:playPosAnim(entity, animName, isLoop, finishedCallback)
 end
 
 function AvatarScene:setPreviewCameraMode()
-	self:doSpringArmTween(self.curCameraMode.cameraMode.maxZoom, 1)
-	self:doVerticalTween(self.curCameraMode.maxZoomOffsetY, 1)
+	self:setAvatarCameraModeFar()
 end
 
 function AvatarScene:setTagCameraMode(callback, duration)
@@ -3429,13 +3793,13 @@ function AvatarScene:setTipCameraMode(duration)
 end
 
 function AvatarScene:setAvatarCameraMode()
+	self:enableCameraMode(self.CAMERA.SIMPLE)
 	self:doSpringArmTween(5, 1)
 
 	local start = self.curCameraMode:getPivotOffset()
 	local to = self.tagAndNameOffset or Vector3.New(0, 1, 0)
 
 	self:doMoveTween(start, to, 1)
-	self:enableCameraMode(self.CAMERA.SIMPLE)
 end
 
 function AvatarScene:setCameraRotationOffset(rotationOffsetY, duration)
@@ -3449,55 +3813,46 @@ function AvatarScene:reachMinZoom()
 end
 
 function AvatarScene:setAvatarCameraModeCloseHead()
-	self:doSpringArmTween(self.curCameraMode.cameraMode.minZoom, self.cameraDuration)
-
-	if self.curCameraMode.minZoomOffsetYSplit then
-		self:doVerticalTween(self.curCameraMode.minZoomOffsetYSplit.Hair, self.cameraDuration, true)
+	if self.curCameraMode and self.curCameraMode.minZoomOffsetYSplit then
+		self:transitionDefaultAppearanceCamera(self.curCameraMode.cameraMode.minZoom, self.curCameraMode.minZoomOffsetYSplit.Hair)
 	end
 end
 
 function AvatarScene:setAvatarCameraModeCloseToChest()
-	self:doSpringArmTween(self.curCameraMode.cameraMode.minZoom, self.cameraDuration)
-
-	if self.curCameraMode.minZoomOffsetYSplit then
-		self:doVerticalTween(self.curCameraMode.minZoomOffsetYSplit.Chest, self.cameraDuration, true)
+	if self.curCameraMode and self.curCameraMode.minZoomOffsetYSplit then
+		self:transitionDefaultAppearanceCamera(self.curCameraMode.cameraMode.minZoom, self.curCameraMode.minZoomOffsetYSplit.Chest)
 	end
 end
 
 function AvatarScene:setAvatarCameraModeCloseToWaist()
-	self:doSpringArmTween(self.curCameraMode.cameraMode.minZoom, self.cameraDuration)
-
-	if self.curCameraMode.minZoomOffsetYSplit then
-		self:doVerticalTween(self.curCameraMode.minZoomOffsetYSplit.Waist, self.cameraDuration, true)
+	if self.curCameraMode and self.curCameraMode.minZoomOffsetYSplit then
+		self:transitionDefaultAppearanceCamera(self.curCameraMode.cameraMode.minZoom, self.curCameraMode.minZoomOffsetYSplit.Waist)
 	end
 end
 
 function AvatarScene:setAvatarCameraModeCloseToThigh()
-	self:doSpringArmTween(self.curCameraMode.cameraMode.minZoom, self.cameraDuration)
-
-	if self.curCameraMode.minZoomOffsetYSplit then
-		self:doVerticalTween(self.curCameraMode.minZoomOffsetYSplit.Thigh, self.cameraDuration, true)
+	if self.curCameraMode and self.curCameraMode.minZoomOffsetYSplit then
+		self:transitionDefaultAppearanceCamera(self.curCameraMode.cameraMode.minZoom, self.curCameraMode.minZoomOffsetYSplit.Thigh)
 	end
 end
 
 function AvatarScene:setAvatarCameraModeCloseToFoot()
-	self:doSpringArmTween(self.curCameraMode.cameraMode.minZoom, self.cameraDuration)
-
-	if self.curCameraMode.minZoomOffsetYSplit then
-		self:doVerticalTween(self.curCameraMode.minZoomOffsetYSplit.Foot, self.cameraDuration, true)
+	if self.curCameraMode and self.curCameraMode.minZoomOffsetYSplit then
+		self:transitionDefaultAppearanceCamera(self.curCameraMode.cameraMode.minZoom, self.curCameraMode.minZoomOffsetYSplit.Foot)
 	end
 end
 
-function AvatarScene:setAvatarCameraModeFar()
+function AvatarScene:setAvatarCameraModeFar(duration)
 	if not self.curCameraMode then
 		return
 	end
 
-	self:doSpringArmTween(self.curCameraMode.cameraMode.maxZoom, self.cameraDuration)
-	self:doVerticalTween(self.curCameraMode.maxZoomOffsetY, self.cameraDuration, true)
+	self:transitionDefaultAppearanceCamera(self.curCameraMode.cameraMode.maxZoom, self.curCameraMode.maxZoomOffsetY, duration)
 end
 
 function AvatarScene:doSpringArmTween(to, duration)
+	self:cancelAppearanceCameraTransition()
+
 	local from = self.curCameraMode:getSpringArmLen()
 
 	to = to or 0
@@ -3517,19 +3872,18 @@ function AvatarScene:doSpringArmTween(to, duration)
 end
 
 function AvatarScene:doVerticalTween(to, duration, noConstrain)
+	self:cancelAppearanceCameraTransition()
+
 	local from = self.curCameraMode.cameraMode.pivotOffset.y
 
 	to = to or 0
 	duration = duration or 1
 
-	DoTweenAnimMgr.DoFloat(self.camera.gameObject, from, to, LuaUIUtils.TweenId("armLenTween"), duration, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
+	DoTweenAnimMgr.Kill(self.camera.gameObject, LuaUIUtils.TweenId("avatarVerticalTween"))
+	DoTweenAnimMgr.DoFloat(self.camera.gameObject, from, to, LuaUIUtils.TweenId("avatarVerticalTween"), duration, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
 		return
 	end, function(len)
-		if noConstrain then
-			self.curCameraMode:setPivotOffsetY(len)
-		else
-			self.curCameraMode:moveCameraInVertical(-len)
-		end
+		self.curCameraMode:setPivotOffsetY(len)
 	end, function()
 		return
 	end, false)
@@ -3541,7 +3895,8 @@ function AvatarScene:doRotationOffsetYTween(to, duration)
 	to = to or 0
 	duration = duration or 1
 
-	DoTweenAnimMgr.DoFloat(self.camera.gameObject, from, to, LuaUIUtils.TweenId("armLenTween"), duration, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
+	DoTweenAnimMgr.Kill(self.camera.gameObject, LuaUIUtils.TweenId("avatarRotationTween"))
+	DoTweenAnimMgr.DoFloat(self.camera.gameObject, from, to, LuaUIUtils.TweenId("avatarRotationTween"), duration, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
 		return
 	end, function(rotationOffsetY)
 		local offset = self.curCameraMode.cameraMode.rotationOffset
@@ -3553,10 +3908,13 @@ function AvatarScene:doRotationOffsetYTween(to, duration)
 end
 
 function AvatarScene:doMoveTween(start, to, duration, finished)
+	self:cancelAppearanceCameraTransition()
+
 	start = start or Vector3.zero
 	to = to or Vector3.zero
 	duration = duration or 1
 
+	DoTweenAnimMgr.Kill(self.camera.gameObject, LuaUIUtils.TweenId("cameraMove"))
 	DoTweenAnimMgr.DoVector3(self.camera.gameObject, LuaUIUtils.TweenId("cameraMove"), start, to, duration, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
 		return
 	end, function(x, y, z)

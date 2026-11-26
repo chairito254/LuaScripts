@@ -39,8 +39,10 @@ function AppearanceOutfitSettingCtrl:addListener()
 
 			data.func(switchStatus)
 
-			if self.applyMakeupChanged then
-				self.applyMakeupChanged(switchStatus)
+			local changedCallback = self[data.changedCallback]
+
+			if changedCallback then
+				changedCallback(switchStatus)
 			end
 		end
 	end
@@ -54,6 +56,7 @@ function AppearanceOutfitSettingCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
 	self.applyMakeupChanged = info and info.applyMakeupChanged
+	self.applyFaceChanged = info and info.applyFaceChanged
 
 	ClientTextUtils.setText(self.view.textUSDFText, pg.getGameString("APPEARANCE_OUTFIT_SETTING_TITLE"))
 	ClientTextUtils.setText(self.view.txtDescriptionUSDFText, pg.getGameString("APPEARANCE_OUTFIT_SETTING_DESC"))

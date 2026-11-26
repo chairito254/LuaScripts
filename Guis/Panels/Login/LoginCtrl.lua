@@ -13,11 +13,13 @@ local Class = require("Core.Framework.Class")
 local ClientUtils = require("Utils.ClientUtils")
 local PSServerConst = require("Const.PSServerConst")
 local ClientConst = require("Const.ClientConst")
+local Const = require("Common.Const.Const")
 local GlobalData = require("Core.Client.GlobalData")
 local ClientRepo = require("Core.Client.ClientRepo")
 local ClientSwitch = require("Common.ClientSwitch")
 local LuaCSConst = require("Common.Const.LuaCSConst")
 local SDKLoginConfig = require("SDK.SDKLoginConfig")
+local FeedRevisit = require("GameApp.Feed.FeedRevisit")
 local UIConst = require("Const.UIConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -44,6 +46,8 @@ local SHELL_JOIN_AUTO_LOGIN_POLL_INTERVAL = 1
 local VIDEO_PREPARE_FALLBACK_SECONDS = 1
 
 LoginCtrl.RESOURCE_DOWNLOAD_REFRESH_INTERVAL = 1
+
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 
 local function isShellJoinAutoLoginPlatform()
 	local platform = pg and pg.global and pg.global.platform
@@ -159,6 +163,7 @@ function LoginCtrl:onDestroy()
 	self.loginRepairComponent = nil
 
 	pg.game.avatar:preloadShutdown()
+	RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.System_LoginUI_Off)
 end
 
 function LoginCtrl:addListener()
@@ -1191,7 +1196,74 @@ function LoginCtrl:prepareOverseaServerSelection()
 	end
 end
 
+function LoginCtrl:tryAutoLoginForRevisit()
+	if not FeedRevisit.hasPending() then
+		return false
+	end
+
+	if self._revisitAutoLoginStarted or self.isInLogin then
+		return true
+	end
+
+	if not self.view or not self:checkUIVisible() or self.view.widget.isClosing then
+		return false
+	end
+
+	if self:isOverseas() and not pg.global.prefsCacheUtils:getBool(ClientConst.PrefKey.LanguageSelectionConfirmed, false) then
+		return false
+	end
+
+	local sdkManager = pg.global.sdkManager
+
+	if not SDKLoginConfig.isEnabled() then
+		return false
+	end
+
+	if not sdkManager.isLogin or sdkManager:getAccountId() == nil then
+		if sdkManager:isLoginInProgress() then
+			return true
+		end
+
+		if not sdkManager.isInit and not sdkManager:isCloudSDKMode() then
+			return false
+		end
+
+		if self._revisitSDKLoginRequested then
+			return false
+		end
+
+		self._revisitSDKLoginRequested = true
+
+		local started, reason = sdkManager:login()
+
+		if not started then
+			FeedRevisit.logStage("sdk_login_requested", "fail", "reason=" .. tostring(reason))
+		end
+
+		return started == true
+	end
+
+	local component = self.loginServerComponent
+	local server = component and component.serverList and component.serverList[component.selectServerIndex]
+
+	if not server or server.ClusterId == nil or server.ClusterId == Const.LOGIN_DUMMY_CLUSTERID or string.isNilOrEmpty(server.ClusterName) or component._needSelectServer then
+		return false
+	end
+
+	self._revisitAutoLoginStarted = true
+
+	self:onLoginClick()
+
+	return true
+end
+
 function LoginCtrl:tryStartAutoLogin()
+	if FeedRevisit.hasPending() then
+		self:tryAutoLoginForRevisit()
+
+		return
+	end
+
 	local shellJoinAutoLoginStarted = self:tryAutoLoginByShellJoin()
 
 	if not shellJoinAutoLoginStarted then
@@ -1210,9 +1282,12 @@ end
 function LoginCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 	ClientUtils.tryWithLogErrorEx(MaintenanceHelper.requestMaintenanceStatus)
+	RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.System_LoginUI_On)
 end
 
 function LoginCtrl:onShow()
+	self._revisitAutoLoginStarted = false
+	self._revisitSDKLoginRequested = false
 	self._lastReportedServerChooseClusterId = nil
 
 	self.view.rootUComponent:TryChangePage("Tpye", 0)
@@ -1399,6 +1474,10 @@ function LoginCtrl:onSDKLogin()
 	if SDKLoginConfig.isEnabled() then
 		self:onSDKLoginOrShow()
 	end
+
+	if FeedRevisit.hasPending() then
+		self:tryAutoLoginForRevisit()
+	end
 end
 
 function LoginCtrl:checkOverseaSDKCache()
@@ -1430,6 +1509,10 @@ function LoginCtrl:onInputDeviceChanged(deviceType)
 end
 
 function LoginCtrl:resetLoginState()
+	if FeedRevisit.hasPending() and self._revisitAutoLoginStarted then
+		FeedRevisit.logStage("game_login", "fail", "reason=login_state_reset manual_retry_available=true")
+	end
+
 	if self.view then
 		self:switchLoginState(false)
 		self.view.lIzi04OnceUWidget:SetActive(false)
@@ -1720,6 +1803,10 @@ end
 function LoginCtrl:onServerSelected(fr, servList, idx, servId, servName, server)
 	self:refreshAnnouncementForSelectedServer()
 	ClientXPartQuery.tryGetUserLastScene()
+
+	if FeedRevisit.hasPending() then
+		self:tryAutoLoginForRevisit()
+	end
 end
 
 return LoginCtrl

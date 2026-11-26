@@ -4,6 +4,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
 local Class = require("Core.Framework.Class")
+local Time = require("Core.Common.Time")
 local ClientConst = require("Const.ClientConst")
 local ClientUtils = require("Utils.ClientUtils")
 local TimelineDataInfo = require("Data.timeline_info_data")
@@ -534,7 +535,7 @@ function CutsceneCmd:onTimelinePlay()
 
 	if pg.me ~= nil then
 		self.duration = self.cutscene.duration
-		self.markStartTime = pg.me:getGameTime()
+		self.markStartTime = Time.realtimeSinceStartup
 
 		LuaUIUtils.sendCustomLog(Const.BILogName.CUTSCENE, {
 			duration = 0,
@@ -556,7 +557,7 @@ function CutsceneCmd:onTimelineStartSkip()
 			cutscene_id = self.id,
 			name = self.name,
 			action = Const.BILogCutsceneAction.START_SKIP,
-			duration = pg.me:getGameTime() - self.markStartTime,
+			duration = Time.realtimeSinceStartup - self.markStartTime,
 			totalDuration = self.duration
 		})
 	end
@@ -572,7 +573,7 @@ function CutsceneCmd:onTimelineConfirmSkip()
 			cutscene_id = self.id,
 			name = self.name,
 			action = Const.BILogCutsceneAction.CONFIRM_SKIP,
-			duration = pg.me:getGameTime() - self.markStartTime,
+			duration = Time.realtimeSinceStartup - self.markStartTime,
 			totalDuration = self.duration
 		})
 	end
@@ -625,7 +626,7 @@ function CutsceneCmd:onTimelineEnd()
 			name = self.name,
 			action = Const.BILogCutsceneAction.END,
 			totalDuration = self.duration,
-			duration = self.markStartTime and pg.me:getGameTime() - self.markStartTime or 0
+			duration = self.markStartTime and Time.realtimeSinceStartup - self.markStartTime or 0
 		})
 	end
 

@@ -446,14 +446,6 @@ function Mobile3CUIComponent:refreshNormalAttackBtn()
 end
 
 function Mobile3CUIComponent:getNormalAttackVisible()
-	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
-		local isGliding = pg.pawn and CharacterStateConst.isChildOfState(pg.pawn.characterState, CharacterStateConst.GLIDING)
-
-		if not isGliding then
-			return false
-		end
-	end
-
 	if self.normalAtkBtnStateByExplore == ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE then
 		return false
 	end
@@ -484,6 +476,14 @@ function Mobile3CUIComponent:getNormalAttackVisible()
 end
 
 function Mobile3CUIComponent:getIsNormalAttackEmpty()
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
+		local isGliding = pg.pawn and CharacterStateConst.isChildOfState(pg.pawn.characterState, CharacterStateConst.GLIDING)
+
+		if not isGliding then
+			return true
+		end
+	end
+
 	if pg.me:checkArkSceneState() and self.normalAtkBtnStateByExplore ~= ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE then
 		return true
 	end

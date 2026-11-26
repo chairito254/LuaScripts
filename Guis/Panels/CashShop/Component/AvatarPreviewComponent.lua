@@ -902,7 +902,23 @@ function AvatarPreviewComponent:refreshAttachByServer(accessoryId, reactionKey)
 	avatarMgr.avatarMakeup:RefreshAttachByServer(reactionKey, jewelryInfo, overrideResId)
 end
 
-function AvatarPreviewComponent:previewEquip(id)
+function AvatarPreviewComponent:focusAppearanceCamera(id)
+	if self.extInfo and self.extInfo.disableCameraZoom then
+		return
+	end
+
+	local data = AppearanceData[id]
+
+	if not data then
+		return
+	end
+
+	if not self.avatarScene:applyAppearanceCamera(data.partId or (data.points or EMPTY_TABLE)[1], id) then
+		self:setCameraModeFar()
+	end
+end
+
+function AvatarPreviewComponent:previewEquip(id, skipCamera)
 	local idType = self:getAppearanceType(id)
 
 	if not idType then
@@ -925,6 +941,10 @@ function AvatarPreviewComponent:previewEquip(id)
 		self:applyPlayerPeripheralPreviewList({
 			id
 		})
+	end
+
+	if not skipCamera then
+		self:focusAppearanceCamera(id)
 	end
 end
 
@@ -1456,13 +1476,11 @@ function AvatarPreviewComponent:applyPlayerAppearancePreviewList(appearanceIds)
 	end
 
 	self:clearPreviewState("player")
-	self:refreshClothes()
-	self:refreshHair()
-	self:refreshAccessory()
 
 	local clothesIds = {}
 	local accessoryIds = {}
 	local peripheralIds = {}
+	local suitId, hairId
 
 	for _, appearanceId in ipairs(appearanceIds or {}) do
 		local replacedTable = ItemUtils.getReplacedItemCountTable(pg.me, {
@@ -1479,8 +1497,13 @@ function AvatarPreviewComponent:applyPlayerAppearancePreviewList(appearanceIds)
 			peripheralIds[#peripheralIds + 1] = appearanceId
 		elseif appearanceType == APPEARANCE_TYPE.CLOTHES then
 			clothesIds[#clothesIds + 1] = appearanceId
-		elseif appearanceType == APPEARANCE_TYPE.SUIT or appearanceType == APPEARANCE_TYPE.HAIR then
-			self:previewEquip(appearanceId)
+		elseif appearanceType == APPEARANCE_TYPE.SUIT then
+			suitId = appearanceId
+			hairId = nil
+
+			self:previewEquip(appearanceId, true)
+		elseif appearanceType == APPEARANCE_TYPE.HAIR then
+			hairId = appearanceId
 		end
 	end
 
@@ -1488,8 +1511,14 @@ function AvatarPreviewComponent:applyPlayerAppearancePreviewList(appearanceIds)
 		entity:setCustomShowPreview(clothesId, true)
 	end
 
-	if #clothesIds > 0 then
+	if #clothesIds > 0 or not suitId then
 		self:refreshClothes()
+	end
+
+	if hairId then
+		self:previewEquip(hairId, true)
+	elseif not suitId or not AppearanceSuitData[suitId].hair then
+		self:refreshHair()
 	end
 
 	self:applyPlayerAccessoryPreviewList(accessoryIds, false)
@@ -1903,8 +1932,8 @@ function AvatarPreviewComponent:previewPlayerPetInteraction(functionData, waitPl
 	end
 
 	local pendingInteraction = {
-		petReady = false,
 		playerReady = false,
+		petReady = false,
 		previewVersion = previewVersion,
 		actionData = actionData,
 		playerEntity = playerEntity,
@@ -2410,12 +2439,24 @@ function AvatarPreviewComponent:showPlayer(animKey, cb)
 
 	self._lastPlayerPreviewEntityId = self.curPresetKey
 
+	local previewRequest
+
+	if self.sceneType == UISceneConst.LOTTERY_SCENE then
+		previewRequest = {
+			keepTemplate = self.templatePresetKey ~= nil and self.avatarScene:getEntity(self.templatePresetKey) ~= nil,
+			isCurrent = function()
+				return self:_isPreviewRequestValid(requestVersion)
+			end
+		}
+	end
+
 	self.avatarScene:showAvatar(self.curPresetKey, function()
 		if not self:_isPreviewRequestValid(requestVersion) then
 			return
 		end
 
 		self:_bindPlayerAvatarMgr()
+		self:setCameraModeFar()
 
 		if cb then
 			cb()
@@ -2427,8 +2468,7 @@ function AvatarPreviewComponent:showPlayer(animKey, cb)
 
 		self:_ensureFacePreviewUndyedHook(self.avatarScene:getCurEntity())
 		self:_refreshScenePreviewMirror(self.avatarScene:getCurEntity())
-	end)
-	self:setCameraModeFar()
+	end, previewRequest)
 end
 
 function AvatarPreviewComponent:setCameraModeFar()
@@ -2732,8 +2772,8 @@ function AvatarPreviewComponent:showTemplateAvatar(presetKey, animKey, onLoaded)
 	avatarMgr:InitWorkSpace(presetKey, templateId, GlobalData.UserName)
 
 	local initDict = {
-		useDefaultParts = true,
 		needFacialHighLight = true,
+		useDefaultParts = true,
 		templateId = templateId,
 		avatarPresetKey = presetKey
 	}
@@ -2965,6 +3005,27 @@ function AvatarPreviewComponent:hideTemplateAvatar()
 	self:setCameraModeFar()
 end
 
+function AvatarPreviewComponent:tryEquipCurrentTemplateSuit(presetKey, suitItemId, animKey)
+	if not presetKey or not AppearanceSuitData[suitItemId] or self.templatePresetKey ~= presetKey or self.avatarScene:getCurEntityId() ~= presetKey then
+		return false
+	end
+
+	local entity = self.avatarScene:getCurEntity()
+
+	if not entity or IsNil(entity.eModel) or self:_isPlayerMirrorEntity(entity) or entity.modelPartModelAllLoaded then
+		return false
+	end
+
+	self.avatarScene:setAvatarCameraModeFar()
+
+	self._shopPreviewAnimationKey = animKey
+
+	self:_playShopAnimation(entity, animKey)
+	self:templateEquip(suitItemId)
+
+	return true
+end
+
 function AvatarPreviewComponent:templateEquip(id)
 	if not self.templatePresetKey then
 		return
@@ -3038,6 +3099,8 @@ function AvatarPreviewComponent:templateEquip(id)
 	elseif idType == APPEARANCE_TYPE.HAIR then
 		self:_templateEquipHair(entity, id)
 	end
+
+	self:focusAppearanceCamera(id)
 end
 
 function AvatarPreviewComponent:templateUnEquip(id)

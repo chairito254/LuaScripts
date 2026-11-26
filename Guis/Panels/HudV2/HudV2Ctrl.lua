@@ -47,6 +47,14 @@ local MOBILE_HUD_COMPONENTS = {
 	HudSplicingCfg.componentName.mobileExplore,
 	HudSplicingCfg.componentName.exploreBtn
 }
+local CAMP_VEHICLE_CONFLICT_HIDE_REASON = "campVehicleConflict"
+local CAMP_VEHICLE_CONFLICT_COMPONENTS = {
+	HudSplicingCfg.componentName.hp,
+	HudSplicingCfg.componentName.mobileHpFuse,
+	HudSplicingCfg.componentName.aimMobile,
+	HudSplicingCfg.componentName.mobileAddonBtn,
+	HudSplicingCfg.componentName.mobileBallBtn
+}
 local UICtrl = require("Guis.UICtrl")
 local HudV2Ctrl = Class.LightClass("HudV2Ctrl", UICtrl)
 
@@ -1311,6 +1319,8 @@ function HudV2Ctrl:onVehicleShowStateChanged(info)
 			self.RU.funcList:refreshESCBtnState()
 			self.RU.funcList:refreshFuncListBtn()
 		end
+
+		self:hideCampVehicleConflictHud()
 	elseif pg.pawn and (pg.pawn:RIDING_ST() or pg.pawn:SPECIAL_VEHICLE_RIDE_ST()) then
 		self.pendingVehicleHudRestore = true
 	else
@@ -1347,6 +1357,80 @@ function HudV2Ctrl:restoreVehicleHud()
 		self.RU.funcList:refreshESCBtnState()
 		self.RU.funcList:refreshFuncListBtn()
 	end
+
+	self:restoreCampVehicleConflictHud()
+end
+
+function HudV2Ctrl:isInHomeCampSpace()
+	local space = pg.me and pg.me.space or pg.space
+
+	return space ~= nil and type(space.isHomeCamp) == "function" and space:isHomeCamp()
+end
+
+function HudV2Ctrl:collectUnloadedCampVehicleConflictComponents()
+	local nameSet = {}
+
+	for _, componentName in ipairs(CAMP_VEHICLE_CONFLICT_COMPONENTS) do
+		nameSet[componentName] = true
+	end
+
+	local unloaded = {}
+
+	for _, layoutName in pairs(HudSplicingCfg.LayoutName) do
+		local layoutComponent = self[layoutName]
+
+		if layoutComponent and layoutComponent.uiComponents then
+			for _, component in ipairs(layoutComponent.uiComponents) do
+				if component and nameSet[component.compName] and not component.transform then
+					unloaded[component] = true
+				end
+			end
+		end
+	end
+
+	return unloaded
+end
+
+function HudV2Ctrl:hideCampVehicleConflictHud()
+	if not self:isInHomeCampSpace() then
+		return
+	end
+
+	self._campVehicleConflictUnloaded = self:collectUnloadedCampVehicleConflictComponents()
+
+	self:hideBaseComponentsWithState(CAMP_VEHICLE_CONFLICT_COMPONENTS, CAMP_VEHICLE_CONFLICT_HIDE_REASON)
+end
+
+function HudV2Ctrl:restoreCampVehicleConflictHud()
+	local stateByReason = self._baseComponentVisibleStateByReason
+	local state = stateByReason and stateByReason[CAMP_VEHICLE_CONFLICT_HIDE_REASON]
+	local unloaded = self._campVehicleConflictUnloaded
+
+	self._campVehicleConflictUnloaded = nil
+
+	if state and state.visibleState and unloaded then
+		for component in pairs(unloaded) do
+			local wasVisible = state.visibleState[component]
+
+			if wasVisible == false and component.transform and component.hideState then
+				local blockedByOtherReason = false
+
+				for key, hidden in pairs(component.hideState) do
+					if hidden and key ~= CAMP_VEHICLE_CONFLICT_HIDE_REASON then
+						blockedByOtherReason = true
+
+						break
+					end
+				end
+
+				if not blockedByOtherReason then
+					state.visibleState[component] = true
+				end
+			end
+		end
+	end
+
+	self:restoreBaseComponentsState(CAMP_VEHICLE_CONFLICT_HIDE_REASON)
 end
 
 function HudV2Ctrl:onCharacterStateChangedForVehicle()
@@ -1497,13 +1581,29 @@ end
 function HudV2Ctrl:checkCanOpenGamepadMenu()
 	local playerSpace = pg.me and pg.me.space
 
-	if playerSpace and (playerSpace:isNpcDuel() or playerSpace:isPlayerDuel()) or BossRushUtils.isInBossRushBattleLevel() then
+	if not self:checkCanOpenGamepadMenuInScene(playerSpace) then
 		return false
 	end
 
 	local orderData = playerSpace and GamepadMenuItemOrderData[playerSpace.sceneId]
 
 	if orderData and orderData.isHide == 1 then
+		return false
+	end
+
+	return true
+end
+
+function HudV2Ctrl:checkCanOpenGamepadMenuInScene(playerSpace)
+	if BossRushUtils.isInBossRushBattleLevel() then
+		return false
+	end
+
+	if playerSpace and (playerSpace:isNpcDuel() or playerSpace:isPlayerDuel()) then
+		return false
+	end
+
+	if playerSpace and Utils.isWorldRacingDungeonScene(playerSpace.sceneId) then
 		return false
 	end
 

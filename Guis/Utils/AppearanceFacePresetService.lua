@@ -1,7 +1,5 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AppearanceFacePresetService.lua
 
-local MakeupSuitData = require("Data.appearance_makeup_preset_data")
-local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearanceCustomData = require("Data.appearance_custom_data")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local PresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
@@ -33,29 +31,29 @@ local function clearDisplayResult(player, category, slotId)
 end
 
 AppearanceFacePresetService.TEXT_KEY = {
-	SLOT_UNLOCK = "APPEARANCE_FACE_PRESET_SLOT_UNLOCK",
-	SCULPT_PRESET_APPLIED = "APPEARANCE_FACE_SCULPT_PRESET_APPLIED",
-	SAVING_FULL_DESC = "APPEARANCE_FACE_PRESET_SAVING_FULL_DESC",
-	MAKEUP_PRESET_APPLIED = "APPEARANCE_FACE_MAKEUP_PRESET_APPLIED",
-	SAVING_FULL_TITLE = "APPEARANCE_FACE_PRESET_SAVING_FULL_TITLE",
-	ENTER_PINCH_FACE = "ENTER_PINCH_FACE",
-	SAVING_DESC = "APPEARANCE_FACE_PRESET_SAVING_DESC",
-	MAKEUP_PRESET_TYPE = "MAKEUP_PRESET_TYPE",
-	SAVING_TITLE = "APPEARANCE_FACE_PRESET_SAVING_TITLE",
-	UNLOCK_DESC = "HOME_BUY_DESC",
-	PRESET_DEFAULT_NAME = "APPEARANCE_FACE_PRESET_DEFAULT_NAME",
 	PRESET_UNSET = "APPEARANCE_FACE_PRESET_UNSET",
+	SAVING_TITLE = "APPEARANCE_FACE_PRESET_SAVING_TITLE",
 	MAKEUP_CUSTOM_TAB = "APPEARANCE_FACE_MAKEUP_CUSTOM_TAB",
-	UNLOCK_TITLE = "UNLOCK_TITLE",
+	SCULPT_PRESET_APPLIED = "APPEARANCE_FACE_SCULPT_PRESET_APPLIED",
 	MAKEUP_SUIT_TAB = "APPEARANCE_FACE_MAKEUP_SUIT_TAB",
-	SCULPT_PRESET_TYPE = "SCULPT_PRESET_TYPE",
+	MAKEUP_PRESET_APPLIED = "APPEARANCE_FACE_MAKEUP_PRESET_APPLIED",
 	MAKEUP_TAB = "APPEARANCE_FACE_MAKEUP_TAB",
+	ENTER_PINCH_FACE = "ENTER_PINCH_FACE",
 	SCULPT_TAB = "APPEARANCE_FACE_SCULPT_TAB",
+	MAKEUP_PRESET_TYPE = "MAKEUP_PRESET_TYPE",
 	FACE_TAB = "APPEARANCE_FACE_TAB",
-	MAKEUP_PRESET_DESC = "APPEARANCE_FACE_MAKEUP_PRESET_DESC",
+	UNLOCK_DESC = "HOME_BUY_DESC",
 	SCULPT_PRESET_DESC = "APPEARANCE_FACE_SCULPT_PRESET_DESC",
 	SAVING_CONSUME = "APPEARANCE_CONSUME_TEXT",
-	SAVING_BACK = "BACK_TO_PRE"
+	SAVING_BACK = "BACK_TO_PRE",
+	UNLOCK_TITLE = "UNLOCK_TITLE",
+	SLOT_UNLOCK = "APPEARANCE_FACE_PRESET_SLOT_UNLOCK",
+	SCULPT_PRESET_TYPE = "SCULPT_PRESET_TYPE",
+	SAVING_FULL_DESC = "APPEARANCE_FACE_PRESET_SAVING_FULL_DESC",
+	SAVING_FULL_TITLE = "APPEARANCE_FACE_PRESET_SAVING_FULL_TITLE",
+	SAVING_DESC = "APPEARANCE_FACE_PRESET_SAVING_DESC",
+	MAKEUP_PRESET_DESC = "APPEARANCE_FACE_MAKEUP_PRESET_DESC",
+	PRESET_DEFAULT_NAME = "APPEARANCE_FACE_PRESET_DEFAULT_NAME"
 }
 
 function AppearanceFacePresetService.getPresetName(name, slotId, category)
@@ -79,8 +77,8 @@ end
 AppearanceFacePresetService.SOURCE = "appearance_face"
 AppearanceFacePresetService.STANDARD_SOURCE = "avatar_face"
 AppearanceFacePresetService.SAVE_TYPE = {
-	FACE = 1,
-	MAKEUP = 2
+	MAKEUP = 2,
+	FACE = 1
 }
 AppearanceFacePresetService.CREATION_PRESET_ICON = "$UI_Img_Avatar_PhotographRoom_GeneralPresetPlaceholderFemale.png"
 
@@ -136,112 +134,16 @@ local function isConfiguredSlot(category, slotId)
 	return config[prefix .. "CostType"] ~= nil and config[prefix .. "CostNum"] ~= nil
 end
 
-local makeupOwnershipMappings = {}
-
-local function isSavedMakeupAvailable(player, preset, category)
+local function isPresetSnapshotValid(preset, category)
 	local snapshot = category == "face" and preset.avatarConfig or preset.makeupSnapshot
 
 	if type(snapshot) ~= "string" or snapshot == "" then
-		for _, configId in pairs(preset.customShow or {}) do
-			if configId > 0 and not AppearanceOwnershipUtils.isOwned(player, configId) then
-				return false
-			end
-		end
-
 		return true
 	end
 
 	local config = PresetUtils.decodeConfig(snapshot)
 
-	if not config then
-		return false
-	end
-
-	local assetId = config.makeupPartAssetId
-
-	if not assetId or assetId <= 0 then
-		assetId = AvatarUtils.getPartAssetIdByPreset(config.presetKey or pg.game.avatar:getPresetKey(player), "makeup")
-	end
-
-	if not assetId then
-		return true
-	end
-
-	local mapping = makeupOwnershipMappings[assetId]
-
-	if not mapping then
-		local ok, source = pcall(require, string.format("Data.Avatar.makeup.makeup_%s_data", assetId))
-
-		if not ok or type(source) ~= "table" then
-			return true
-		end
-
-		mapping = {}
-
-		local function collect(group)
-			for _, reaction in ipairs(group.reactionList or {}) do
-				if reaction.configId and reaction.configId > 0 then
-					for _, field in ipairs({
-						"key",
-						"key_L",
-						"key_R"
-					}) do
-						local key = reaction[field]
-
-						if key then
-							mapping[key] = mapping[key] or {}
-							mapping[key][reaction.configId] = true
-						end
-					end
-				end
-			end
-
-			for _, child in pairs(group.kindList or {}) do
-				collect(child)
-			end
-		end
-
-		for _, group in pairs(source) do
-			if type(group) == "table" then
-				collect(group)
-			end
-		end
-
-		makeupOwnershipMappings[assetId] = mapping
-	end
-
-	local ownedSuitParts = {}
-	local suit = MakeupSuitData[config.makeupSuitId]
-
-	if suit and AppearanceOwnershipUtils.isOwned(player, config.makeupSuitId) then
-		for _, id in ipairs(suit.makeupList or {}) do
-			ownedSuitParts[id] = true
-		end
-	end
-
-	for _, entries in pairs(config.makeupCustomData or {}) do
-		for _, entry in ipairs(entries) do
-			local ids = mapping[entry.id]
-
-			if ids then
-				local owned = false
-
-				for id in pairs(ids) do
-					if ownedSuitParts[id] or AppearanceOwnershipUtils.isOwned(player, id) then
-						owned = true
-
-						break
-					end
-				end
-
-				if not owned then
-					return false
-				end
-			end
-		end
-	end
-
-	return true
+	return config ~= nil
 end
 
 function AppearanceFacePresetService.getPresetDisplayData(player, category, slotId)
@@ -257,7 +159,7 @@ function AppearanceFacePresetService.getPresetDisplayData(player, category, slot
 		end
 	end
 
-	local available = hasContent and isSavedMakeupAvailable(player, preset, category)
+	local available = hasContent and isPresetSnapshotValid(preset, category)
 	local name = hasContent and preset.customName or ""
 	local results = presetDisplayResults[player]
 	local result = results and results[displayResultKey(category, slotId)]
@@ -1578,10 +1480,10 @@ function AppearanceFacePresetService.applyPreset(player, category, slotId, callb
 
 	if AppearanceFacePresetService.getPresetDisplayData(player, category, slotId).available == false then
 		if callback then
-			callback(false, "appearance_not_owned")
+			callback(false, "invalid_preset")
 		end
 
-		return false, "appearance_not_owned"
+		return false, "invalid_preset"
 	end
 
 	local ShareService = require("Guis.Utils.AvatarShareService")

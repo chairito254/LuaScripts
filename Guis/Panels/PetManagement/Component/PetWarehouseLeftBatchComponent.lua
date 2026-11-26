@@ -328,6 +328,13 @@ function PetWarehouseLeftBatchComponent:toggleFirst()
 	end
 
 	local ids = self:getFirstPetIds()
+
+	if #ids == 0 then
+		pg.global.showBubbleMessageRaw(pg.getGameString(PetWarehouseConst.PetWarehouseText.CAN_CHOOSE_NOTHING))
+
+		return
+	end
+
 	local clear = self:isFirstSelected(ids)
 	local boxPets = self.ctrl.boxPets
 
@@ -442,7 +449,7 @@ function PetWarehouseLeftBatchComponent:refresh()
 	if NotNil(self.selectButton) then
 		local ids = self:getFirstPetIds()
 
-		self.selectButton.interactable = enabled and #ids > 0
+		self.selectButton.interactable = enabled
 		self.selectButton.isSelected = self:isFirstSelected(ids)
 
 		self.selectButton:TryChangePage("button", self.selectButton.isSelected and 5 or 0)

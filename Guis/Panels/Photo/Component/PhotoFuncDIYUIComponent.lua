@@ -207,7 +207,7 @@ function PhotoFuncDIYUIComponent:InitDIY()
 
 			local dataList = self.type2DIYData[self.curTab]
 
-			self.listSecondUList:SetList(dataList)
+			self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(dataList, PhotographyAssetRedDotUtils.AssetType.DIY))
 		end
 
 		PhotographyStudioUtils.bindTabEnterFirstItem(button, self.listSecondUList)
@@ -263,7 +263,7 @@ function PhotoFuncDIYUIComponent:refreshAssetUnlockState()
 	self:sortUnlockedAssetsFirst()
 
 	if self.curTab then
-		self.listSecondUList:SetList(self.type2DIYData[self.curTab])
+		self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(self.type2DIYData[self.curTab], PhotographyAssetRedDotUtils.AssetType.DIY))
 	end
 end
 
@@ -285,6 +285,7 @@ function PhotoFuncDIYUIComponent:refreshUI()
 		self.haveRefreshed = true
 	end
 
+	self:refreshAssetUnlockState()
 	self:refreshCanFocusStickState()
 end
 

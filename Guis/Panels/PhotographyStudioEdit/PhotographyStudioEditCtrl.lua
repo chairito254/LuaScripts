@@ -11,6 +11,7 @@ local HotkeyConst = require("Const.HotkeyConst")
 local UIConst = require("Const.UIConst")
 local StudioFuncMenuUIComponent = require("Guis.Panels.PhotographyStudioEdit.Component.StudioFuncMenuUIComponent")
 local StudioPlacePetUIComponent = require("Guis.Panels.PhotographyStudioEdit.Component.StudioPlacePetUIComponent")
+local StudioPetBadgeUIComponent = require("Guis.Panels.PhotographyStudioEdit.Component.StudioPetBadgeUIComponent")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AppearanceVariableData = require("Data.appearance_variable_data")
@@ -48,6 +49,8 @@ local STUDIO_SELECTED_ORNAMENT_OUTLINE_NC_MATERIALS = {
 }
 local STUDIO_COVER_QUALITY = 100
 local STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE = 3
+local STUDIO_ENTITY_SPAWN_FALLBACK_DISTANCE = 5
+local STUDIO_ENTITY_SPAWN_SPACING = 0.5
 local LOCAL_LENS_FIELDS = {
 	"photoCameraMode",
 	"fov",
@@ -681,6 +684,70 @@ function PhotographyStudioEditCtrl:onClickRecycleOrnament()
 	end
 end
 
+function PhotographyStudioEditCtrl:findStudioEntitySpawnPos(entityId, x, z, radius)
+	local scene = self:getAvatarScene()
+	local newEntity = scene:getEntity(entityId)
+	local occupiedPositions = {}
+
+	for _, entity in ipairs(scene:getStudioSelectableEntities()) do
+		if entity ~= newEntity and entity.eModel and self:isStudioEntityVisible(entity) then
+			local px, _, pz = entity.eModel:GetPositionAgentLocalPosEx()
+
+			occupiedPositions[#occupiedPositions + 1] = {
+				x = px,
+				z = pz
+			}
+		end
+	end
+
+	local function getNearestDistanceSq(px, pz)
+		local nearest = math.huge
+
+		for _, pos in ipairs(occupiedPositions) do
+			local dx, dz = px - pos.x, pz - pos.z
+
+			nearest = math.min(nearest, dx * dx + dz * dz)
+		end
+
+		return nearest
+	end
+
+	local spacing = STUDIO_ENTITY_SPAWN_SPACING
+	local spacingSq = spacing * spacing
+	local bestX, bestZ = x, z
+	local bestDistanceSq = getNearestDistanceSq(x, z)
+
+	if spacingSq <= bestDistanceSq then
+		return x, z
+	end
+
+	local radiusSq = radius * radius
+
+	for ring = 1, math.ceil(radius * 2 / spacing) do
+		local distance = ring * spacing
+		local count = ring * 8
+
+		for index = 0, count - 1 do
+			local angle = index * math.pi * 2 / count
+			local px, pz = x + math.cos(angle) * distance, z + math.sin(angle) * distance
+
+			if radiusSq >= px * px + pz * pz then
+				local nearest = getNearestDistanceSq(px, pz)
+
+				if spacingSq <= nearest then
+					return px, pz
+				end
+
+				if bestDistanceSq < nearest then
+					bestX, bestZ, bestDistanceSq = px, pz, nearest
+				end
+			end
+		end
+	end
+
+	return bestX, bestZ
+end
+
 function PhotographyStudioEditCtrl:placeStudioEntityAtScreenCenter(entityId)
 	local scene = self:getAvatarScene()
 	local camera = self:getStudioCamera()
@@ -696,26 +763,23 @@ function PhotographyStudioEditCtrl:placeStudioEntityAtScreenCenter(entityId)
 	local valid, worldPos = mode:getPlanePos(camera, screenCenter, planeY)
 	local cameraTransform = camera.transform
 	local cameraPos = cameraTransform.position
-	local targetWorldX, targetWorldZ
+	local useFallback = not valid
 
 	if valid then
-		targetWorldX, targetWorldZ = worldPos.x, worldPos.z
-	else
-		local horizontalForward = Quaternion.Euler(0, cameraTransform.eulerAngles.y, 0) * Vector3.forward
+		local dx, dz = worldPos.x - cameraPos.x, worldPos.z - cameraPos.z
 
-		targetWorldX = cameraPos.x + horizontalForward.x * STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE
-		targetWorldZ = cameraPos.z + horizontalForward.z * STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE
+		useFallback = dx * dx + dz * dz > STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE * STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE
 	end
 
-	local dx, dz = targetWorldX - cameraPos.x, targetWorldZ - cameraPos.z
-	local cameraDistSq = dx * dx + dz * dz
-	local maxCameraDistSq = STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE * STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE
+	local targetWorldX, targetWorldZ
 
-	if maxCameraDistSq < cameraDistSq then
-		local scale = STUDIO_ENTITY_SPAWN_CAMERA_DISTANCE / math.sqrt(cameraDistSq)
+	if useFallback then
+		local horizontalForward = Quaternion.Euler(0, cameraTransform.eulerAngles.y, 0) * Vector3.forward
 
-		targetWorldX = cameraPos.x + dx * scale
-		targetWorldZ = cameraPos.z + dz * scale
+		targetWorldX = cameraPos.x + horizontalForward.x * STUDIO_ENTITY_SPAWN_FALLBACK_DISTANCE
+		targetWorldZ = cameraPos.z + horizontalForward.z * STUDIO_ENTITY_SPAWN_FALLBACK_DISTANCE
+	else
+		targetWorldX, targetWorldZ = worldPos.x, worldPos.z
 	end
 
 	local localPos = root:InverseTransformPoint(Vector3(targetWorldX, planeY, targetWorldZ))
@@ -728,6 +792,8 @@ function PhotographyStudioEditCtrl:placeStudioEntityAtScreenCenter(entityId)
 
 		lx, lz = lx * s, lz * s
 	end
+
+	lx, lz = self:findStudioEntitySpawnPos(entityId, lx, lz, r)
 
 	scene:setStudioEntityLocalPos(entityId, Vector3(lx, 0, lz))
 end
@@ -1158,6 +1224,7 @@ function PhotographyStudioEditCtrl:onOpen(info)
 	self:refreshUI()
 
 	self.placePetComp = StudioPlacePetUIComponent.new(self)
+	self.petBadgeComp = StudioPetBadgeUIComponent.new(self, self.view.nodePetIconRectTransform)
 
 	if self.funcMenu and self.funcMenu.curSelectTab == self.funcMenu.Funcs.PlayerPose then
 		self.funcMenu:refreshStudioPlayerList(true)
@@ -3010,8 +3077,8 @@ function PhotographyStudioEditCtrl:takePhoto()
 
 		local task
 		local photoInfo = {
-			onlySave = true,
 			needSave = true,
+			onlySave = true,
 			timeStamp = saveInfo.ts,
 			position = saveInfo.pos,
 			sceneId = saveInfo.sceneId,

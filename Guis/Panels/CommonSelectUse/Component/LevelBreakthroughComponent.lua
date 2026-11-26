@@ -154,17 +154,21 @@ function LevelBreakthroughComponent:renderItem(button, index, data)
 		end
 	end
 
+	local shownOwn = data.ownNum
+
+	if beReplaced then
+		shownOwn = data.ownNum + replacedNum
+	end
+
 	function button.luaClick()
 		local select = false
 
 		if pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_ITEM_TIP) then
 			pg.global.ui:close(UIConst.UI_ID_COMMON_ITEM_TIP)
 		else
-			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				id = data.id,
-				num = data.ownNum,
-				targetRect = button
-			})
+			LuaUIUtils.openConsumeItemTip(button, data.id, data.ownNum, function()
+				self:refreshItemList()
+			end)
 
 			select = true
 		end
@@ -187,11 +191,12 @@ function LevelBreakthroughComponent:renderItem(button, index, data)
 	iconUImage.url = data.icon
 
 	if beReplaced then
-		LuaUIUtils.renderConsumeText(txtNumUText, data.ownNum + replacedNum, data.requiredNum, UIConst.ITEM_STATE.EXCHANGE)
+		LuaUIUtils.renderConsumeText(txtNumUText, shownOwn, data.requiredNum, UIConst.ITEM_STATE.EXCHANGE)
 	else
-		LuaUIUtils.renderConsumeText(txtNumUText, data.ownNum, data.requiredNum, UIConst.ITEM_STATE.FULL)
+		LuaUIUtils.renderConsumeText(txtNumUText, shownOwn, data.requiredNum, UIConst.ITEM_STATE.FULL)
 	end
 
+	LuaUIUtils.refreshConsumeItemLock(button, data.id, data.requiredNum, shownOwn)
 	button:SetSelected(false)
 end
 

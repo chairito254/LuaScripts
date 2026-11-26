@@ -6,17 +6,18 @@ local UIConst = require("Const.UIConst")
 local Class = require("Core.Framework.Class")
 local ShopBaseCtrl = require("Guis.Panels.Shop.ShopBaseCtrl")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local SeasonShopCtrl = Class.LightClass("SeasonShopCtrl", ShopBaseCtrl)
 local SEASON_ITEM_STATE = {
-	COUNT_DOWN_LOCKED = 2,
 	TEXT_LOCKED = 1,
 	CURRENCY_LOCKED = 0,
-	NORMAL = 3
+	NORMAL = 3,
+	COUNT_DOWN_LOCKED = 2
 }
 local SEASON_ITEM_SELECTED_STATE = {
-	SELECTED = 1,
-	UNSELECTED = 0
+	UNSELECTED = 0,
+	SELECTED = 1
 }
 
 SeasonShopCtrl.messages = {
@@ -308,14 +309,8 @@ function SeasonShopCtrl:_renderSeasonExclusiveItem(button, data)
 	itemComs.iconUImage.url = LuaUIUtils.getIconByIconId(itemConfig.icon)
 
 	self.shopBuyComponent:refreshSeasonLimitedTag(itemComs, shopItemConfig)
-
-	local itemName = pg.getLocalizationText(itemConfig.itemName)
-
-	if shopItemConfig.itemNum and shopItemConfig.itemNum > 1 then
-		itemName = string.format("%s ×%d", itemName, shopItemConfig.itemNum)
-	end
-
-	ClientTextUtils.setText(itemComs.itemNameUSDFText, itemName)
+	self.shopBuyComponent:refreshItemLimitInfo(button, itemComs, shopItemConfig, data.id)
+	ClientCashShopUtils.refreshItemName(itemComs.itemNameUSDFText, pg.getLocalizationText(itemConfig.itemName), shopItemConfig.itemNum)
 	self:_refreshSeasonExclusiveItemCost(itemComs, shopItemConfig, data.id)
 	self:_refreshSeasonExclusiveItemState(button, itemComs, data.id, shopItemConfig)
 

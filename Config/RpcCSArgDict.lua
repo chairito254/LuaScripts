@@ -818,6 +818,13 @@ local Config = {
 		"int",
 		"int"
 	},
+	RPC_CS_ReturnChooseEgg = {
+		"int"
+	},
+	RPC_CS_ReturnReceiveEgg = {},
+	RPC_CS_AckAppearanceExpiredNotices = {
+		"table"
+	},
 	RPC_CS_SetAvatarConfig = {
 		"string",
 		"int"
@@ -932,6 +939,7 @@ local Config = {
 	},
 	RPC_CS_SetAppearanceCustom = {
 		"int",
+		"boolean",
 		"boolean"
 	},
 	RPC_CS_UploadAppearancePhoto = {
@@ -1157,6 +1165,7 @@ local Config = {
 		"table",
 		"table"
 	},
+	RPC_CS_ActivateFashionCollectionLevels = {},
 	RPC_CS_GetRecentDungeonPlaymates = {},
 	RPC_CS_GetRecommendPlayer = {},
 	RPC_CS_UnlockFriendshipPermission = {
@@ -1300,7 +1309,6 @@ local Config = {
 		"boolean"
 	},
 	RPC_CS_MagnesisHitTarget = {
-		"table",
 		"table"
 	},
 	RPC_CS_SyncPlayerPlayMagnesisEffect = {
@@ -1557,7 +1565,8 @@ local Config = {
 		"string"
 	},
 	RPC_CS_PetShinyReroll = {
-		"string"
+		"string",
+		"int"
 	},
 	RPC_CS_PetShinySwitchStyle = {
 		"string",
@@ -1587,9 +1596,7 @@ local Config = {
 	},
 	RPC_CS_LeavePet = {},
 	RPC_CS_PetBoxUpdateSequence = {
-		"table",
-		"int",
-		"boolean"
+		"table"
 	},
 	RPC_CS_PetBoxMovePet = {
 		"string",
@@ -3301,7 +3308,8 @@ local Config = {
 	RPC_CS_ShopMallBuyCommodity = {
 		"int",
 		"int",
-		"table"
+		"table",
+		"string"
 	},
 	RPC_CS_ShopMallGiveCommodity = {
 		"string",

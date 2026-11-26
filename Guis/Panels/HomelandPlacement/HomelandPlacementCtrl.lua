@@ -1045,8 +1045,8 @@ function HomelandPlacementCtrl:requireRedeemOrnament(buyNum)
 
 		pg.global.ui.commonUseConfirm:open({
 			hideCurrency = 1,
-			type = 1,
 			showHint = true,
+			type = 1,
 			title = pg.getGameString("CONFIRM_BUY"),
 			tipTop = pg.getFormatText(pg.getGameString("HOME_PLACE_REDEEM_DESC"), ornamentText, buyNum),
 			data = buyData,
@@ -1121,8 +1121,8 @@ function HomelandPlacementCtrl:requireBuyOrnament(buyNum)
 		local ornamentText = pg.getFormatText(" <style=Hint_BgL>{0}</style>", ornamentName)
 
 		pg.global.ui.commonUseConfirm:open({
-			type = 4,
 			showHint = true,
+			type = 4,
 			title = pg.getGameString("CONFIRM_BUY"),
 			tipTop = pg.getFormatText(pg.getGameString("HOME_PLACE_BUY_DESC"), ornamentText, buyNum, costText),
 			data = {
@@ -1241,8 +1241,8 @@ function HomelandPlacementCtrl:doConfirm(isBuy, isSaveCompose)
 	end
 
 	GlobalData.BILogger:customeLog("home_build_mode", {
-		action_type = "edit_confirm",
 		is_multiple_choice = 0,
+		action_type = "edit_confirm",
 		is_multiple_edit = self.isFromMultiSelect and 1 or 0,
 		is_continuous_place = is_continuous_place and 1 or 0,
 		is_continuous_buy = isBuy and is_continuous_place and 1 or 0
@@ -1416,7 +1416,7 @@ function HomelandPlacementCtrl:renderAreaTooltip(btn, tipPanel)
 	local txtTitleUSDFText = objectReference:GetRefValue("txtTitleUSDFText")
 
 	if self.carGroup then
-		ClientTextUtils.setText(txtTitleUSDFText, ClientTextUtils.pg.getGameString("HOME_CAMP"))
+		ClientTextUtils.setText(txtTitleUSDFText, pg.getGameString("HOME_CAMP"))
 	elseif AreaData[self.areaId] and AreaData[self.areaId].name then
 		ClientTextUtils.setText(txtTitleUSDFText, ClientTextUtils.getLocalizationText(AreaData[self.areaId].name))
 	end

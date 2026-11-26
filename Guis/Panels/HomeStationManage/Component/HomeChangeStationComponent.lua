@@ -366,7 +366,11 @@ function HomeChangeStationComponent:onSpecifyBtnClick()
 end
 
 function HomeChangeStationComponent:confirm()
-	local confirmText = HomeSeasonUtils.getStationChangeConfirmText(pg.me)
+	local confirmText
+
+	if not self.isPrivate or not self.isManager then
+		confirmText = HomeSeasonUtils.getStationChangeConfirmText(pg.me)
+	end
 
 	if confirmText then
 		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), confirmText, function()

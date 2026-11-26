@@ -1,6 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientInventoryComponent.lua
 
-local EMPTY_TABLE = require("Core.Common.EmptyTable")
+local AppearanceExpiryUIService = require("Utils.AppearanceExpiryUIService")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
@@ -10,7 +10,6 @@ local Const = require("Common.Const.Const")
 local Time = require("Core.Common.Time")
 local InventoryData = require("Data.inventory_data")
 local messageName = require("Const.MessageName")
-local ItemCdMap = require("Data.item_cd_map")
 local ItemConstSourceData = require("Data.item_const_source_data")
 local ItemBatchNotifySideData = require("Data.item_batch_notify_side_data")
 local ItemData = require("Data.item_data")
@@ -345,6 +344,7 @@ function ClientInventoryComponent:onTaskItemDeleted(genId, item)
 end
 
 function ClientInventoryComponent:onPetJewelryItemBagChanged(ov, nv)
+	AppearanceExpiryUIService.markDirty(self)
 	handleInventoryBagChanged(self, ov, nv)
 end
 
@@ -361,10 +361,12 @@ function ClientInventoryComponent:onPetJewelryItemPropsChanged(ov, nv, genId)
 end
 
 function ClientInventoryComponent:onPetJewelryItemAdded(genId, item)
+	AppearanceExpiryUIService.markDirty(self)
 	handleInventoryItemAdded(self, genId, item, ItemConst.INV_TYPE_PET_JEWELRY)
 end
 
 function ClientInventoryComponent:onPetJewelryItemDeleted(genId, item)
+	AppearanceExpiryUIService.markDirty(self)
 	handleInventoryItemDeleted(self, genId, item, ItemConst.INV_TYPE_PET_JEWELRY)
 end
 
@@ -548,21 +550,23 @@ function ClientInventoryComponent:on_unboundMoney_changed(oldVal, newVal)
 	})
 end
 
+function ClientInventoryComponent:notifyItemCanUseTime(cdId, nextTs)
+	facade:sendMsgToUI(messageName.ITEM_USE_TIME_CHANGE, {
+		itemId = cdId,
+		nextTs = nextTs
+	})
+end
+
 function ClientInventoryComponent:RPC_SC_OnUpdateItemCanUseTime(cdId, nextTs)
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		self.logger:info("RPC_SC_OnUpdateItemCanUseTime", cdId, nextTs)
 	end
 
-	for _, itemId in pairs(ItemCdMap[cdId] or EMPTY_TABLE) do
-		facade:sendMsgToUI(messageName.ITEM_USE_TIME_CHANGE, {
-			itemId = itemId,
-			nextTs = nextTs
-		})
+	self:notifyItemCanUseTime(cdId, nextTs)
+end
 
-		if LoggerManager.checkLogger(LoggerConst.INFO) then
-			self.logger:info("RPC_SC_OnUpdateItemCanUseTime update itemId:%d, next_timestamp:%d", itemId, nextTs)
-		end
-	end
+function ClientInventoryComponent:on_itemCanUseTime_changed(oldVal, newVal, cdId)
+	self:notifyItemCanUseTime(cdId, newVal)
 end
 
 function ClientInventoryComponent:_pushSocialPartyRewardItemTip(itemId, itemCount, items)

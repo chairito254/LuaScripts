@@ -153,6 +153,7 @@ end
 
 function ScreenCtrlBase:onOpen(info)
 	UICtrl.onOpen(self, info)
+	self:cancelCloseScreen()
 
 	self.startCloseCb = info.startCloseCb
 	self.context = info.context
@@ -581,6 +582,37 @@ function ScreenCtrlBase:isShowFinished()
 	return self.curDialogIndex == 0 or self.curDialogIndex > #self.allDialogs
 end
 
+function ScreenCtrlBase:cancelCloseScreen()
+	self._screenCloseToken = (self._screenCloseToken or 0) + 1
+
+	if self.isClosingScreen ~= true then
+		return
+	end
+
+	self.isClosingScreen = false
+
+	if self.view == nil then
+		return
+	end
+
+	self.view.mainAni:Stop()
+
+	local closeOpacity = self._screenCloseOpacity
+
+	self._screenCloseOpacity = nil
+
+	if closeOpacity ~= nil then
+		for _, info in ipairs(closeOpacity) do
+			if NotNil(info.widget) then
+				info.widget.renderOpacity = info.opacity
+			end
+		end
+	end
+
+	self.view.mainAni:GetComponent(typeof(CS.XGUI.UWidget)).renderOpacity = 1
+	self.view.listUList.renderOpacity = 1
+end
+
 function ScreenCtrlBase:startCloseScreen(blendOutTime)
 	self:killMaxDurationTimer()
 
@@ -590,8 +622,26 @@ function ScreenCtrlBase:startCloseScreen(blendOutTime)
 
 	self:stopPlayVoice()
 
-	self.isClosingScreen = true
+	if self.isClosingScreen ~= true then
+		self._screenCloseOpacity = {}
 
+		local widgets = self.view.mainAni:GetComponentsInChildren(typeof(CS.XGUI.UWidget), true)
+
+		for i = 0, widgets.Length - 1 do
+			local widget = widgets[i]
+			local closeOpacity = self._screenCloseOpacity
+
+			closeOpacity[#closeOpacity + 1] = {
+				widget = widget,
+				opacity = widget.renderOpacity
+			}
+		end
+	end
+
+	self.isClosingScreen = true
+	self._screenCloseToken = (self._screenCloseToken or 0) + 1
+
+	local closeToken = self._screenCloseToken
 	local blendTime
 
 	if blendOutTime ~= nil then
@@ -612,7 +662,7 @@ function ScreenCtrlBase:startCloseScreen(blendOutTime)
 		local blendSpeed = self.SCREEN_OUT_ANI_TIME / blendTime
 
 		UIUtils.PlayAnimation(self.view.mainAni, self.SCREEN_OUT_ANI, function()
-			if self.isClosingScreen == true then
+			if self.isClosingScreen == true and self._screenCloseToken == closeToken then
 				self.isClosingScreen = false
 
 				self:closeScreen()
@@ -626,6 +676,7 @@ function ScreenCtrlBase:startCloseScreen(blendOutTime)
 end
 
 function ScreenCtrlBase:closeScreen()
+	self._screenCloseOpacity = nil
 	self.isClosingScreen = false
 
 	self:dismiss()

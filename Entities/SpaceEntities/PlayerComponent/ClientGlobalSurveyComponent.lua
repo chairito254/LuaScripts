@@ -35,10 +35,6 @@ function ClientGlobalSurveyComponent:RPC_SC_StartSurvey(surveyMap)
 	})
 end
 
-function ClientGlobalSurveyComponent:finishSurvey(surveyId)
-	self:serverMsg("RPC_CS_FinishedSurvey", surveyId)
-end
-
 function ClientGlobalSurveyComponent:finishFirstDisplaySurvey(surveyId)
 	self:serverMsg("RPC_CS_FinishedFirstDisplaySurvey", surveyId)
 end

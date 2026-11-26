@@ -1,9 +1,9 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91540962.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91540962,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -26,40 +26,11 @@ return {
 			}
 		},
 		{
-			kind = 2,
-			fields = {
-				portCount = 3
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				["0"] = {
-					{
-						portId = "In",
-						nodeId = 7
-					}
-				},
-				["1"] = {
-					{
-						portId = "In",
-						nodeId = 3
-					}
-				},
-				["2"] = {
-					{
-						portId = "In",
-						nodeId = 9
-					}
-				}
-			}
-		},
-		{
 			kind = 25,
 			fields = {
 				condition = {
 					"QUEST_STATE",
-					8702078,
+					8702067,
 					nil,
 					"=",
 					4
@@ -69,10 +40,16 @@ return {
 				In = 0
 			},
 			flowOut = {
+				False = {
+					{
+						portId = "In",
+						nodeId = 6
+					}
+				},
 				True = {
 					{
 						portId = "In",
-						nodeId = 4
+						nodeId = 3
 					}
 				}
 			}
@@ -82,7 +59,7 @@ return {
 			fields = {
 				uid = 190,
 				param = {
-					[1] = 433
+					[1] = 432
 				}
 			},
 			flowIn = {
@@ -91,8 +68,8 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						portId = "1",
-						nodeId = 5
+						portId = "0",
+						nodeId = 4
 					}
 				}
 			}
@@ -104,15 +81,15 @@ return {
 				executeOnce = false
 			},
 			flowIn = {
-				["2"] = 0,
+				["0"] = 0,
 				["1"] = 0,
-				["0"] = 0
+				["2"] = 0
 			},
 			flowOut = {
 				Out = {
 					{
 						portId = "In",
-						nodeId = 6
+						nodeId = 5
 					}
 				}
 			}
@@ -161,7 +138,7 @@ return {
 			fields = {
 				condition = {
 					"QUEST_STATE",
-					8702067,
+					8702078,
 					nil,
 					"=",
 					4
@@ -171,10 +148,16 @@ return {
 				In = 0
 			},
 			flowOut = {
-				True = {
+				False = {
 					{
 						portId = "In",
 						nodeId = 8
+					}
+				},
+				True = {
+					{
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -184,7 +167,7 @@ return {
 			fields = {
 				uid = 190,
 				param = {
-					[1] = 432
+					[1] = 433
 				}
 			},
 			flowIn = {
@@ -193,8 +176,8 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						portId = "0",
-						nodeId = 5
+						portId = "1",
+						nodeId = 4
 					}
 				}
 			}
@@ -214,10 +197,16 @@ return {
 				In = 0
 			},
 			flowOut = {
+				False = {
+					{
+						portId = "End",
+						nodeId = 0
+					}
+				},
 				True = {
 					{
 						portId = "In",
-						nodeId = 10
+						nodeId = 9
 					}
 				}
 			}
@@ -237,7 +226,7 @@ return {
 				CloseOut = {
 					{
 						portId = "2",
-						nodeId = 5
+						nodeId = 4
 					}
 				}
 			}

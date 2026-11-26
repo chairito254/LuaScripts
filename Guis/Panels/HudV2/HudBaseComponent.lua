@@ -300,6 +300,22 @@ function HudBaseComponent:setupDirectUiSubCanvas(trans)
 	UIUtils.SetupHudSubCanvas(trans.gameObject, subCanvasMode == HudSplicingCfg.SubCanvasMode.Interactive)
 end
 
+local function hasActiveHideReason(component)
+	local hideState = component.hideState
+
+	if not hideState then
+		return false
+	end
+
+	for _, hidden in pairs(hideState) do
+		if hidden then
+			return true
+		end
+	end
+
+	return false
+end
+
 function HudBaseComponent:onRootNodeLoaded(trans)
 	self._resLoading = false
 
@@ -311,6 +327,12 @@ function HudBaseComponent:onRootNodeLoaded(trans)
 	self:initView()
 
 	self._visible = self:checkActive(true)
+
+	if hasActiveHideReason(self) then
+		self._visible = false
+
+		self:refreshComponentVisible()
+	end
 
 	pg.global.ui:registerComponentMessages(self)
 

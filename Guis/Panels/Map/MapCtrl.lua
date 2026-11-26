@@ -6,6 +6,7 @@ local UICtrl = require("Guis.UICtrl")
 local lume = require("Core.Common.lume")
 local Class = require("Core.Framework.Class")
 local MapCtrl = Class.LightClass("MapCtrl", UICtrl)
+local MapZoomHelper = require("Guis.Panels.Map.MapZoomHelper")
 local ClientUtils = require("Utils.ClientUtils")
 local SceneData = require("Data.scene_data")
 local MapOverlapScene = require("Data.map_overlap_scene")
@@ -64,6 +65,7 @@ local HomeCampData = require("Data.home_camp_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local Utils = require("Common.Utils.Utils")
 local HomeCampUtils = require("Utils.HomeCampUtils")
+local TeamUtils = require("Utils.TeamUtils")
 local NoticeDef = require("Common.NoticeDef")
 local MapHelper = require("GameApp.Map.MapHelper")
 local CustomMapMarkHelper = require("GameApp.Map.CustomMapMarkHelper")
@@ -78,6 +80,7 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 require("Guis.Panels.Map.Partials.MapCtrlPartial1")(MapCtrl)
 require("Guis.Panels.Map.Partials.MapCtrlPartialInputLockFallback")(MapCtrl)
 require("Guis.Panels.Map.Partials.MapCtrlPartialQuestPerformance")(MapCtrl)
+require("Guis.Panels.Map.Partials.MapCtrlPartialZoom")(MapCtrl)
 
 local SceneUtils = require("Common.Utils.SceneUtils")
 local AudioConst = require("Const.AudioConst")
@@ -86,7 +89,6 @@ local MAP_SCROLL_SCALE_TWEEN_ID = "mapScrollRectRectTransformScale"
 local ANCHOR_POSITION_MOVE_TWEEN_ID = "anchorPositionMove"
 local MAP_GAMEPAD_MOVE_SPEED = UIConst.MAP_CONST.GAMEPAD_MOVE_PIXELS_PER_FRAME_AT_60_FPS * 60
 local MAP_GAMEPAD_MOVE_DEADZONE = 0.15
-local MAP_GAMEPAD_SCALE_DEADZONE = 0.3
 local MAP_GAMEPAD_SNAP_RADIUS = 36
 local MAP_GAMEPAD_ZOOM_ANCHOR_CLAMP = 0.5
 local MAP_GAMEPAD_SCROLL_SLACK_EPSILON = 0.001
@@ -348,6 +350,12 @@ function MapCtrl:_checkTrackMarkExists(spawnerId, anyMember)
 end
 
 function MapCtrl:onInputDeviceChange()
+	if self.touchStart2Fingers then
+		self:finishMapPinch(true)
+	else
+		self:stopMapZoom(true)
+	end
+
 	pg.global.ui:refreshLockCursor()
 	self:RefreshMapVirtualMouseState()
 end
@@ -731,7 +739,15 @@ end
 function MapCtrl:onVisibleChange(visible)
 	if visible then
 		self:_startMapMarkLoads()
+		self:onMapVisionChanged(true, true)
 	else
+		if self.touchStart2Fingers then
+			self:finishMapPinch(false)
+		else
+			self:stopMapZoom(false)
+		end
+
+		self:cancelMapViewRefresh()
 		self:_pauseMapMarkLoads()
 	end
 end
@@ -758,13 +774,7 @@ function MapCtrl:onDestroy()
 	self.mapMoveLastUnityFrame = nil
 	self.mapMoveStickValue = nil
 
-	if self.mapScaleTimer then
-		self:killTimer(self.mapScaleTimer)
-
-		self.mapScaleTimer = nil
-	end
-
-	self.mapScaleDirection = nil
+	self:stopMapZoom(false)
 
 	local _, _, dailyKey = self:_checkTeaPartyMapHint()
 
@@ -794,6 +804,17 @@ function MapCtrl:onDestroy()
 end
 
 function MapCtrl:destroy()
+	if self.touchStart2Fingers then
+		self:finishMapPinch(false)
+	else
+		self:stopMapZoom(false)
+	end
+
+	self:cancelMapViewRefresh()
+
+	self.mapZoomAppliedStage, self.mapZoomDisplayGroup, self.mapZoomGlobal = nil
+	self.mapCanvasRect = nil
+
 	self:_cancelMapInputFallback()
 	MapMarkPrefabPoolManager:UnregisterReclaimProvider(self)
 	self:_stopMapMarkLoads()
@@ -928,11 +949,15 @@ function MapCtrl:destroy()
 
 	self.view.fakeCustomMarkDefaultParent = nil
 	self.view.closeBtn.luaClick = nil
+	self.view.sliderFakeUSlider.luaPress = nil
 	self.view.sliderFakeUSlider.luaValueChanged = nil
 	self.view.sliderFakeUSlider.luaRelease = nil
 	self.view.btnAddUButton.luaClick = nil
 	self.view.btnReduceUButton.luaClick = nil
 	self.view.mapScroll.zoomTool.luaEndScale = nil
+
+	self:unbindMapWheelInput()
+
 	self.view.mapScroll.luaBeginDrag = nil
 	self.view.mapScroll.luaEndDrag = nil
 	self.view.chooseList.luaRenderItem = nil
@@ -1087,19 +1112,22 @@ function MapCtrl:refreshPetAreaRedDot(areaId, redDotUButton)
 end
 
 function MapCtrl:scaleMap(value, fromSlider)
+	if self.touchStart2Fingers then
+		self:finishMapPinch(false)
+	else
+		self:stopMapZoom(false)
+	end
+
 	if not math.isFloatMultipleOf(value, self.view.stepSize, 0.01) or value < 0 or value > 1.000001 then
 		value = pg.game.map:getDefaultMapScaleRatio(self.sceneId)
 	end
 
-	self.scaleValue = value
+	local index = math.clamp(math.round(value / self.view.stepSize) + 1, 1, #self.view.scales)
 
-	self.view.mapScroll.zoomTool:SetTargetIndex(math.round(value / self.view.stepSize))
-	self:endScale(math.round((1 - value) / self.view.stepSize) + 1, self.view.scales[math.round(value / self.view.stepSize) + 1])
+	self:endScale(#self.view.scales + 1 - index, self.view.scales[index])
+end
 
-	if not fromSlider then
-		self.view.sliderFakeUSlider.value = value
-	end
-
+function MapCtrl:refreshMapScaleContent()
 	if self.mapAreaOverlayComponent then
 		self.mapAreaOverlayComponent:setVisible(self.curStage == #self.view.scaleBasicTable)
 	end
@@ -1121,10 +1149,15 @@ function MapCtrl:scaleMap(value, fromSlider)
 	end
 
 	self:onMapScaleValueMin()
-	self:onMapVisionChanged()
 
-	if self.mapFogGenerator then
-		self.mapFogGenerator:SetThinFogTexSt(self.currentZoom or 1)
+	local global = #self.view.mapLevelBreakdown == 4 and self.curStage == #self.view.scaleBasicTable
+
+	if self.mapNavLineComponent then
+		self.mapNavLineComponent:setVisible(not global)
+	end
+
+	if self.grabEggAreaComponent then
+		self.grabEggAreaComponent:adjustActiveState(not global)
 	end
 end
 
@@ -1334,47 +1367,14 @@ function MapCtrl:listener()
 		end
 	end
 
-	function self.view.sliderFakeUSlider.luaValueChanged(value)
-		if self.mapDragging then
-			return
-		end
-
-		self:scaleMap(value, true)
-	end
-
-	function self.view.btnAddUButton.luaClick()
-		if self.mapDragging then
-			return
-		end
-
-		if self.scaleValue + self.view.stepSize > 1.000001 then
-			return
-		end
-
-		self:scaleMap(self.scaleValue + self.view.stepSize)
-	end
-
-	function self.view.btnReduceUButton.luaClick()
-		if self.mapDragging then
-			return
-		end
-
-		if self.scaleValue - self.view.stepSize < 0 then
-			return
-		end
-
-		self:scaleMap(self.scaleValue - self.view.stepSize)
-	end
-
-	function self.view.mapScroll.zoomTool.luaEndScale(stage, _, _, _)
-		self:scaleMap(1 - (stage - 1) * self.view.stepSize)
-		self:loadVisibleMarks()
-	end
+	self:bindMapZoomControls()
 
 	function self.view.mapScroll.luaBeginDrag()
 		if self.touchStart2Fingers then
 			return
 		end
+
+		self:stopMapZoom(true)
 
 		self.mapDragging = true
 		self.view.mapScroll.zoomTool.disableZoomWhileDragging = true
@@ -1396,7 +1396,7 @@ function MapCtrl:listener()
 			return
 		end
 
-		self:onMapVisionChanged()
+		self:onMapVisionChanged(false, true)
 	end
 
 	function self.view.chooseList.luaRenderItem(button, _, data)
@@ -1422,6 +1422,8 @@ function MapCtrl:listener()
 			self:killTimer(self.mapMoveTimer)
 
 			self.mapMoveTimer = nil
+
+			self:flushMapViewRefresh()
 		end
 
 		self.mapMoveLastUnityFrame = nil
@@ -1584,41 +1586,9 @@ function MapCtrl:listener()
 	end
 
 	local function stopMapScale()
-		if self.mapScaleTimer then
-			self:killTimer(self.mapScaleTimer)
-
-			self.mapScaleTimer = nil
+		if self.mapZoomSource == UIConst.MAP_ZOOM_SOURCE.GAMEPAD then
+			self:stopMapZoom(true)
 		end
-
-		self.mapScaleDirection = nil
-	end
-
-	local function startMapScale(direction)
-		if self.mapScaleTimer and self.mapScaleDirection == direction then
-			return
-		end
-
-		stopMapScale()
-
-		self.mapScaleDirection = direction
-
-		local function scaleMapFunc()
-			if not self.view then
-				return
-			end
-
-			local targetScale = self.scaleValue + self.view.stepSize * direction
-
-			if targetScale > 1.000001 or targetScale < -1e-06 then
-				return
-			end
-
-			self:scaleMap(targetScale)
-		end
-
-		scaleMapFunc()
-
-		self.mapScaleTimer = self:startTimer(scaleMapFunc, 0.2, true)
 	end
 
 	local function updateMapPanByRightStick(stickValue, deltaTime)
@@ -1658,6 +1628,8 @@ function MapCtrl:listener()
 			self:killTimer(self.mapPanRightStickTimer)
 
 			self.mapPanRightStickTimer = nil
+
+			self:flushMapViewRefresh()
 		end
 
 		self.mapPanRightStickValue = nil
@@ -1695,18 +1667,9 @@ function MapCtrl:listener()
 			end
 
 			stopMapPanByRightStick()
-
-			local stickY = inputInfo.valueVec2.y
-
-			if stickY > MAP_GAMEPAD_SCALE_DEADZONE then
-				startMapScale(1)
-			elseif stickY < -MAP_GAMEPAD_SCALE_DEADZONE then
-				startMapScale(-1)
-			else
-				stopMapScale()
-			end
+			self:setGamepadMapZoom(inputInfo.valueVec2.y)
 		elseif inputInfo.phase == "Canceled" then
-			stopMapScale()
+			self:finishGamepadMapZoom()
 			stopMapPanByRightStick()
 		end
 	end
@@ -1768,6 +1731,20 @@ function MapCtrl:renderChooseList(button, data)
 		local questIcon = QuestUtils.getQuestTypeIcon(data.questId)
 
 		icon.url = questIcon or "$UI_Hud_Icon_MainLine_Grayed.png"
+	elseif data.markType == Const.MAP_MARK_ALLY then
+		local teamInfo = pg.me:getCurTeamInfo()
+		local sort = 1
+
+		for index, uid in ipairs(teamInfo.sortList or {}) do
+			if uid == data.spawnerId then
+				sort = index
+
+				break
+			end
+		end
+
+		icon.url = string.format("$Img_Map_Mark_GrabEgg_Position%s.png", sort)
+		textContent = LuaUIUtils.getPlayerDisplayName(data.spawnerId, nil)
 	else
 		local k = self:getMarkInfo(data.spawnerId)
 
@@ -1916,9 +1893,11 @@ function MapCtrl:initGesture()
 	fingerGestures.EnableTwist(false)
 	fingerGestures.EnablePinch(true)
 
-	function fingerGestures.luaOnTouchStart2Fingers(_)
+	function fingerGestures.luaOnTouchStart2Fingers(gesture)
+		self:stopMapZoom(true)
+
 		self.touchStart2Fingers = true
-		self.pinchAccum = 0
+		self.twoFingersPosition = Vector3(gesture.position.x, gesture.position.y, 0)
 		self.mapDragging = false
 		self.view.mapScroll.zoomTool.disableZoomWhileDragging = false
 
@@ -1926,38 +1905,19 @@ function MapCtrl:initGesture()
 		self.view.mapScroll:SetDragEventEnabled(false)
 	end
 
-	function fingerGestures.luaOnTouchUp2Fingers(gesture)
-		self.touchStart2Fingers = false
-		self.pinchAccum = 0
+	function fingerGestures.luaOnTouchUp2Fingers(_)
+		if self.mapZoomSource == UIConst.MAP_ZOOM_SOURCE.PINCH and self:isMapZoomInputAllowed() then
+			self:consumeMapPinchZoom()
+			self:snapMapZoomToGlobal()
+		end
 
-		self.view.mapScroll:SetScrollDisabled(false)
-
-		self.touchCount = 0
-		self.mapDragging = false
-		self.view.mapScroll.zoomTool.disableZoomWhileDragging = false
-
-		self.view.mapScroll:SetDragEventEnabled(true)
+		self:finishMapPinch(true)
 	end
-
-	self.pinchStepThreshold = self.pinchStepThreshold or 120
-	self.pinchAccum = 0
 
 	local function handlePinch(gesture, isLarger)
 		self.twoFingersPosition = Vector3(gesture.position.x, gesture.position.y, 0)
 
-		local signed = (isLarger and 1 or -1) * (gesture.deltaPinch or 0)
-
-		if self.pinchAccum * signed < 0 then
-			self.pinchAccum = 0
-		end
-
-		self.pinchAccum = self.pinchAccum + signed
-
-		while math.abs(self.pinchAccum) >= self.pinchStepThreshold do
-			self.pinchAccum = self.pinchAccum - (isLarger and 1 or -1) * self.pinchStepThreshold
-
-			self:scrollMap(isLarger)
-		end
+		self:addMapPinchZoom((isLarger and 1 or -1) * (gesture.deltaPinch or 0))
 	end
 
 	function fingerGestures.luaOnPinchIn(gesture)
@@ -2212,7 +2172,8 @@ function MapCtrl:preprocessing()
 	self.view.listCurrency:SetList(currencyList)
 	self:renderLeylineTreeBtn()
 
-	self.view.sliderFakeUSlider.stepSize = self.view.stepSize
+	self.view.sliderFakeUSlider.stepSize = 0
+	self.view.sliderFakeUSlider.useNodes = false
 	self.allyTickTimer = self:startTimer(function()
 		self:startMovingTargetTick()
 		self:processBindMarkStatus()
@@ -2379,7 +2340,7 @@ function MapCtrl:checkFromWhichType()
 		self:scaleMap(pg.me.mapShowScaleMap[self.sceneId] or pg.game.map:getDefaultMapScaleRatio(self.sceneId))
 	end
 
-	self.view.sliderFakeUSlider.value = self.scaleValue
+	self:syncMapZoomControls(true)
 end
 
 function MapCtrl:focusRequestedSmallArea()
@@ -2594,32 +2555,18 @@ function MapCtrl:onPinBtnClick(eventData, forceWorldX, forceWorldZ)
 end
 
 function MapCtrl:scrollMap(isLarger)
-	if self.mapDragging then
-		return
-	end
-
-	if isLarger == true then
-		if self.curStage <= 1 then
-			return
-		end
-
-		self.view.mapScroll.zoomTool.luaEndScale(self.curStage - 1, nil, nil, self.view.scaleOriTable[self.curStage - 1])
-	else
-		if self.curStage >= #self.view.scaleOriTable then
-			return
-		end
-
-		self.view.mapScroll.zoomTool.luaEndScale(self.curStage + 1, nil, nil, self.view.scaleOriTable[self.curStage + 1])
-	end
+	self:stepMapButtonZoom(isLarger and 1 or -1)
 end
 
 function MapCtrl:refreshMinMaxMapAnchoredPosXY(zoom)
-	local referenceResolution = pg.global.uiMgr.uiRootCanvasRt:GetComponent("RectTransform")
+	self.mapCanvasRect = self.mapCanvasRect or pg.global.uiMgr.uiRootCanvasRt:GetComponent("RectTransform")
+
+	local referenceResolution = self.mapCanvasRect
 
 	UIConst.MAP_CONST.FIXED_MAP_RECT_WIDTH = referenceResolution.sizeDelta[1]
 	UIConst.MAP_CONST.FIXED_MAP_RECT_HEIGHT = referenceResolution.sizeDelta[2]
-	UIConst.MAP_CONST.FIXED_MAP_WIDTH = self.view.mapScrollContent:GetComponent("RectTransform").sizeDelta[1]
-	UIConst.MAP_CONST.FIXED_MAP_HEIGHT = self.view.mapScrollContent:GetComponent("RectTransform").sizeDelta[2]
+	UIConst.MAP_CONST.FIXED_MAP_WIDTH = self.view.mapScrollContent.sizeDelta[1]
+	UIConst.MAP_CONST.FIXED_MAP_HEIGHT = self.view.mapScrollContent.sizeDelta[2]
 	self.minMapAnchoredPosX = -(zoom * UIConst.MAP_CONST.FIXED_MAP_WIDTH - UIConst.MAP_CONST.FIXED_MAP_RECT_WIDTH) / 2
 	self.maxMapAnchoredPosX = (zoom * UIConst.MAP_CONST.FIXED_MAP_WIDTH - UIConst.MAP_CONST.FIXED_MAP_RECT_WIDTH) / 2
 	self.minMapAnchoredPosY = -(zoom * UIConst.MAP_CONST.FIXED_MAP_HEIGHT - UIConst.MAP_CONST.FIXED_MAP_RECT_HEIGHT) / 2
@@ -2656,7 +2603,9 @@ function MapCtrl:recordLastPointerPosInScreen()
 	local x, y
 	local curPlatform = ClientUtils.getAdaptionPlatform()
 
-	if pg.game.input:isUsingGamepad() and self.mapVirtualMouseField then
+	if self.mapZoomSource == UIConst.MAP_ZOOM_SOURCE.SLIDER or self.mapZoomSource == UIConst.MAP_ZOOM_SOURCE.BUTTON then
+		x, y = self:getPointerPos(self:getMapViewCenterScreenPos())
+	elseif pg.game.input:isUsingGamepad() and self.mapVirtualMouseField then
 		x, y = self:getPointerPos(self:getZoomAnchorScreenPos())
 	elseif curPlatform == UIConst.PLATFORM.Mobile then
 		x, y = self:getPointerPos(self.twoFingersPosition)
@@ -2670,10 +2619,13 @@ end
 
 function MapCtrl:doMapOffset(zoom)
 	local x, y
-	local usingVirtualCursor = pg.game.input:isUsingGamepad() and self.mapVirtualMouseField ~= nil
+	local useMapCenter = self.mapZoomSource == UIConst.MAP_ZOOM_SOURCE.SLIDER or self.mapZoomSource == UIConst.MAP_ZOOM_SOURCE.BUTTON
+	local usingVirtualCursor = not useMapCenter and pg.game.input:isUsingGamepad() and self.mapVirtualMouseField ~= nil
 	local curPlatform = ClientUtils.getAdaptionPlatform()
 
-	if usingVirtualCursor then
+	if useMapCenter then
+		x, y = self:getPointerPos(self:getMapViewCenterScreenPos())
+	elseif usingVirtualCursor then
 		x, y = self:getPointerPos(self:getZoomAnchorScreenPos())
 	elseif curPlatform == UIConst.PLATFORM.Mobile then
 		x, y = self:getPointerPos(self.twoFingersPosition)
@@ -2767,8 +2719,25 @@ function MapCtrl:getMapViewCenterScreenPos()
 	return UIUtils.WorldToScreenPoint(viewRect:TransformPoint(viewRect.rect.center))
 end
 
+function MapCtrl:getPlayerSceneIdOnMap()
+	local playerSceneId = pg.game.map:convertSceneId(self:_getCurrentSpaceSceneId()) or self.sceneId
+
+	if playerSceneId == self.sceneId then
+		return playerSceneId
+	end
+
+	local playerScene = SceneData[playerSceneId]
+	local mapScene = SceneData[self.sceneId]
+
+	if playerScene and mapScene and playerScene.mapImage and playerScene.mapImage == mapScene.mapImage and MapHelper.getRootScene(playerSceneId) == MapHelper.getRootScene(self.sceneId) then
+		return playerSceneId
+	end
+end
+
 function MapCtrl:refreshPlayerPosInMap()
-	if self:isDifferentScene() then
+	local playerSceneId = self:getPlayerSceneIdOnMap()
+
+	if not playerSceneId then
 		local x, y
 		local scenePos = pg.me.recordPosMap[self.sceneId]
 
@@ -2787,7 +2756,7 @@ function MapCtrl:refreshPlayerPosInMap()
 	else
 		local _ppx, _, _ppz = self.playerEModel:GetPositionAgentPosEx()
 		local _, _pry, _ = self.playerEModel:GetPositionAgentLocalEulerEx()
-		local x, y = pg.game.map:convertPos(_ppx, _ppz, self.sceneId, true)
+		local x, y = pg.game.map:convertPos(_ppx, _ppz, playerSceneId, true)
 
 		self.view.mineMarkTrans.anchoredPosition = Vector2(x, y)
 
@@ -3161,6 +3130,17 @@ function MapCtrl:shouldPreloadMark(markPointData, spawnerId)
 	return markPointData.markType == Const.MAP_MARK_QUEST or markPointData.markType == Const.MAP_MARK_CUSTOM or markPointData.markType == Const.MAP_MARK_SHARE or markPointData.markType == Const.MAP_MARK_TRACE or markPointData.markType == Const.MAP_MARK_ALLY or markPointData.markType == Const.MAP_MARK_ENEMY or markPointData.markType == Const.MAP_MARK_FAST_TARGET or markPointData.markType == Const.MAP_MARK_GOLD_MONSTER or markPointData.markType == Const.MAP_MARK_ZONE
 end
 
+function MapCtrl:getEffectiveMarkMapPos(spawnerId, markPointData)
+	local map = pg.game.map
+	local sourceMarkData
+
+	if self.sceneMarkPointData == map.sceneMarkPointData and self.tempMarkPointData == map.tempMarkPointData and self.teamMarkPointData == map.teamMarkPointData then
+		sourceMarkData = markPointData
+	end
+
+	return map:getDynamicTempMarkMapPos(spawnerId, markPointData.realSceneId or self.sceneId, markPointData.markPosition, sourceMarkData)
+end
+
 function MapCtrl:isMarkInCurrentView(markPointData, spawnerId)
 	if not self.markBubbleComponent then
 		return false
@@ -3188,8 +3168,7 @@ function MapCtrl:isMarkInCurrentView(markPointData, spawnerId)
 		return false
 	end
 
-	local pos = pg.game.map:getEffectiveMarkPos(spawnerId, markPointData.markPosition)
-	local mapX, mapY = pg.game.map:convertPos(pos[1], pos[3], markPointData.realSceneId or self.sceneId, true)
+	local mapX, mapY = self:getEffectiveMarkMapPos(spawnerId, markPointData)
 
 	return not self.markBubbleComponent:isOutOfViewPort(mapX, mapY)
 end
@@ -3211,8 +3190,7 @@ function MapCtrl:isMarkOutOfRecycleRange(spawnerId)
 		return false
 	end
 
-	local pos = pg.game.map:getEffectiveMarkPos(spawnerId, data.markPosition)
-	local mapX, mapY = pg.game.map:convertPos(pos[1], pos[3], data.realSceneId or self.sceneId, true)
+	local mapX, mapY = self:getEffectiveMarkMapPos(spawnerId, data)
 	local padX = (bub.rightTopX - bub.leftBotX) * RECYCLE_VIEWPORT_PADDING
 	local padY = (bub.rightTopY - bub.leftBotY) * RECYCLE_VIEWPORT_PADDING
 
@@ -3438,19 +3416,91 @@ function MapCtrl:evictOverflowNormalMarks()
 end
 
 function MapCtrl:requestLoadVisibleMarks()
-	if self.visibleMarkLoadTimer then
+	self.mapViewMarksPending = true
+
+	self:scheduleMapViewRefresh()
+end
+
+function MapCtrl:scheduleMapViewRefresh()
+	if self.visibleMarkLoadTimer or not self.view or not self:checkUIVisible() or self:checkUIClosing() then
 		return
 	end
 
 	self.visibleMarkLoadTimer = self:startTimer(function()
 		self.visibleMarkLoadTimer = nil
 
-		local loadedCount = self:loadVisibleMarks()
+		self:flushMapViewRefresh()
+	end, self.mapViewRefreshUrgent and 0 or UIConst.MAP_CONST.VIEWPORT_REFRESH_INTERVAL, false)
+end
 
-		if loadedCount and loadedCount >= VISIBLE_MARK_LOAD_BATCH then
-			self:requestLoadVisibleMarks()
+function MapCtrl:cancelMapViewRefresh()
+	if self.visibleMarkLoadTimer then
+		self:killTimer(self.visibleMarkLoadTimer)
+	end
+
+	self.visibleMarkLoadTimer = nil
+	self.mapViewDirty, self.mapFogScaleDirty, self.mapViewMarksPending, self.mapViewRefreshUrgent = nil
+end
+
+function MapCtrl:flushMapViewRefresh()
+	if not self.mapViewDirty and not self.mapFogScaleDirty and not self.mapViewMarksPending then
+		return
+	end
+
+	if not self.view or not self:checkUIVisible() or self:checkUIClosing() then
+		return
+	end
+
+	local frame = CS.UnityEngine.Time.frameCount
+
+	if self.mapViewRefreshLastFrame == frame then
+		if self.visibleMarkLoadTimer then
+			self:killTimer(self.visibleMarkLoadTimer)
+
+			self.visibleMarkLoadTimer = nil
 		end
-	end, 0.05, false)
+
+		self.mapViewRefreshUrgent = true
+
+		self:scheduleMapViewRefresh()
+
+		return
+	end
+
+	if self.visibleMarkLoadTimer then
+		self:killTimer(self.visibleMarkLoadTimer)
+
+		self.visibleMarkLoadTimer = nil
+	end
+
+	local viewDirty, fogDirty, loadPending = self.mapViewDirty, self.mapFogScaleDirty, self.mapViewMarksPending
+
+	self.mapViewDirty, self.mapFogScaleDirty, self.mapViewMarksPending, self.mapViewRefreshUrgent = nil
+	self.mapViewRefreshLastFrame = frame
+
+	if self.markBubbleComponent then
+		self.markBubbleComponent:refreshViewportBounds()
+	end
+
+	if viewDirty then
+		self:refreshNotInteractPointsInView()
+	end
+
+	if loadPending or viewDirty then
+		local count = self:loadVisibleMarks()
+
+		if count and count >= VISIBLE_MARK_LOAD_BATCH then
+			self.mapViewMarksPending = true
+		end
+	end
+
+	if fogDirty and self.mapFogGenerator then
+		self.mapFogGenerator:SetThinFogTexSt(self.currentZoom or 1)
+	end
+
+	if self.mapViewDirty or self.mapFogScaleDirty or self.mapViewMarksPending then
+		self:scheduleMapViewRefresh()
+	end
 end
 
 function MapCtrl:addMarks(markPointData, spawnerId)
@@ -4317,6 +4367,131 @@ function MapCtrl:changeTrackedMarkButtonState(spawnerTable, enableTeleportBtn)
 	local lockUntrack = spawnerTable.markType == Const.MAP_MARK_TRACE and spawnerTable.markConfigId ~= Const.MAP_MARK_DAILY_SURVEY or spawnerTable.markType == Const.MAP_MARK_QUEST and spawnerTable.questId and QuestUtils.isMainQuestType(spawnerTable.questId)
 
 	self.view:changeLocationInfoPage("MapMarkButtonStates", lockUntrack and 5 or enableTeleportBtn and 0 or 3)
+end
+
+function MapCtrl:getTeammateUidByMark(spawnerId)
+	if not pg.me then
+		return nil
+	end
+
+	local teamInfo = pg.me:getCurTeamInfo()
+	local membersInfo = teamInfo and teamInfo.membersInfo
+
+	if not membersInfo then
+		return nil
+	end
+
+	for uid, memberInfo in pairs(membersInfo) do
+		if memberInfo.entityId == spawnerId and uid ~= pg.me.uid then
+			return uid
+		end
+	end
+
+	return nil
+end
+
+function MapCtrl:setTeammateLocationInfo(spawnerId, playerId)
+	if self.mapMarkFilterComponent.panelOpened then
+		self.mapMarkFilterComponent:closePanel()
+	end
+
+	if self.mapPetAreaComponent then
+		self.mapPetAreaComponent:closePanel()
+	end
+
+	self.locationInfoPanelCurMarkId = spawnerId
+
+	local objectReference = self.view:getLocationInfoObjectReference()
+
+	if IsNil(objectReference) then
+		return
+	end
+
+	local bossInfoUWidget = objectReference:GetRefValue("bossInfoUWidget")
+
+	bossInfoUWidget.gameObject:SetActiveEx(false)
+
+	local function closeHandler()
+		self:onLocationInfoCloseBtnClick()
+	end
+
+	local closeBtn = objectReference:GetRefValue("closeBtn")
+
+	closeBtn.luaClick = closeHandler
+	self.currentLocationInfoCloseBtn = closeBtn
+	self.currentLocationInfoCloseHandler = closeHandler
+
+	local _h = MapCtrl._platformHooks
+
+	if _h and _h.shouldHideLocationInfoCloseBtn then
+		_h.shouldHideLocationInfoCloseBtn(self)
+	end
+
+	local titleTxt = objectReference:GetRefValue("titleTxt")
+	local txtTitleNameUSDFText = objectReference:GetRefValue("txtTitleNameUSDFText")
+	local playerName = LuaUIUtils.getPlayerDisplayName(playerId, nil)
+
+	ClientTextUtils.setText(titleTxt, playerName)
+	txtTitleNameUSDFText.gameObject:SetActiveEx(false)
+
+	local selectIconUComponent = objectReference:GetRefValue("selectIconUComponent")
+
+	selectIconUComponent:TryChangePage("TitleNumber", 0)
+	selectIconUComponent:TryChangePage("PetSize", 0)
+	selectIconUComponent:TryChangePage("Inject", 0)
+	self.view:changeLocationInfoPage("PageState", 0)
+	self.view:changeLocationInfoPage("showPetIcon", 0)
+
+	local iconImg = objectReference:GetRefValue("iconImg")
+
+	iconImg.gameObject:SetActiveEx(true)
+	objectReference:GetRefValue("previewImgImg").gameObject:SetActiveEx(false)
+	self.view:changeLocationInfoPage("NoImage", 1)
+
+	local teamInfo = pg.me:getCurTeamInfo()
+	local sort = 1
+
+	for index, uid in ipairs(teamInfo.sortList or {}) do
+		if uid == spawnerId then
+			sort = index
+
+			break
+		end
+	end
+
+	iconImg.url = string.format("$Img_Map_Mark_GrabEgg_Position%s.png", sort)
+
+	local previewImgImg = objectReference:GetRefValue("previewImgImg")
+
+	previewImgImg.gameObject:SetActiveEx(true)
+
+	previewImgImg.url = SysConfigData.MAP_TEAMMATE_INFO_BG or ""
+
+	self:renderLocationInfoPanelRewards(objectReference, spawnerId, Const.MAP_MARK_STATUS_UNLOCKED, {})
+	self:renderDetailScrollRect(objectReference:GetRefValue("scrollRectUScrollRect"), {
+		desc = pg.getGameString("MAP_TEAMMATE_INFO_DESC")
+	})
+	self.view:changeLocationInfoPage("MapMarkButtonStates", 7)
+
+	local btnGoUButton = objectReference:GetRefValue("btnGoUButton")
+	local btnComeUButton = objectReference:GetRefValue("btnComeUButton")
+
+	ClientTextUtils.setText(btnGoUButton:GetComponent("ObjectReference"):GetRefValue("txtNameUText"), pg.getGameString("COME_TO_PLAYER"))
+	ClientTextUtils.setText(btnComeUButton:GetComponent("ObjectReference"):GetRefValue("txtNameUText"), pg.getGameString("COME_TO_ME"))
+
+	local interactable = pg.space and not Utils.isSpaceDungeon(pg.space.spaceType)
+
+	btnGoUButton.interactable = interactable
+	btnComeUButton.interactable = interactable
+
+	function btnGoUButton.luaClick()
+		TeamUtils.comeToPlayer(btnGoUButton, playerId)
+		self:closePanel(true)
+	end
+
+	function btnComeUButton.luaClick()
+		TeamUtils.comeToMe(btnComeUButton, playerId)
+	end
 end
 
 function MapCtrl:trackMark(spawnerId, spawnerTable, enableTeleportBtn)
@@ -5932,72 +6107,53 @@ function MapCtrl:debugQuickMove(mousePos)
 	self:closePanel(true)
 end
 
-function MapCtrl:endScale(stage, currentZoom)
+function MapCtrl:endScale(stage, currentZoom, continuous)
+	local stageChanged = self.mapZoomAppliedStage ~= stage or self.currentZoom == self.view.scales[1] ~= (currentZoom == self.view.scales[1])
+	local displayGroup = self:curStageScaleConvertor(stage)
+	local global = #self.view.mapLevelBreakdown == 4 and stage == #self.view.scaleBasicTable
+	local refreshVisibility = not continuous or self.mapZoomDisplayGroup ~= displayGroup or self.mapZoomGlobal ~= global
+
 	self:recordLastPointerPosInScreen()
 
-	self.curStage = stage
-	self.currentZoom = currentZoom
+	self.curStage, self.currentZoom = stage, currentZoom
+	self.scaleValue = (#self.view.scales - stage) * self.view.stepSize
+	self.mapZoomAppliedStage, self.mapZoomDisplayGroup, self.mapZoomGlobal = stage, displayGroup, global
+	self.view.mapScrollContent.localScale = Vector3(currentZoom, currentZoom, 1)
+
+	self:refreshMinMaxMapAnchoredPosXY(currentZoom)
 
 	if self.firstIn then
-		self.view.mapScrollContent.localScale = Vector3(currentZoom, currentZoom, 1)
-
-		self:refreshMinMaxMapAnchoredPosXY(currentZoom)
 		self:centralizeMark("BtnMine", true)
 
 		self.firstIn = nil
 	else
-		self.view.mapScrollContent.transform.localScale = Vector3(currentZoom, currentZoom, 1)
-
-		self:refreshMinMaxMapAnchoredPosXY(currentZoom)
 		self:doMapOffset(currentZoom)
 	end
 
 	self.view.mineMarkTrans.localScale = Vector3(1 / currentZoom, 1 / currentZoom, 1)
 	self.view.fakeCustomMarkUButton.transform.localScale = Vector3(1 / currentZoom, 1 / currentZoom, 1)
 
-	local scaleKey = string.format("scale%s", self:curStageScaleConvertor(self.curStage))
+	local scaleKey = "scale" .. displayGroup
 
-	for spawnerId, v in pairs(self.markCaches) do
-		if NotNil(v.gameObject) then
+	for spawnerId, info in pairs(self.markCaches) do
+		if refreshVisibility then
 			self:refreshMarkVisibility(spawnerId, scaleKey)
-			v.recTrans:SetLocalScaleEx(1 / currentZoom, 1 / currentZoom, 1)
-
-			if (v.type == Const.MAP_CONST.TYPE.LEYLINE_TREE_CREATE or v.type == Const.MAP_CONST.TYPE.ECO_TRACE) and v.resObj then
-				local objectReference = v.resObj:GetComponent("ObjectReference")
-				local imgGlowUImage = objectReference:GetRefValue("imgGlowUImage")
-
-				imgGlowUImage.transform.localScale = Vector3(currentZoom, currentZoom, 1)
-			elseif v.circleRadius and v.resObj then
-				local objRef = v.resObj.gameObject.transform:GetComponent("ObjectReference")
-				local circleAreaTransform = objRef:GetRefValue("circleAreaTransform")
-
-				if circleAreaTransform then
-					local r = pg.game.map:calRadius(self.sceneId, v.circleRadius)
-					local sizeDeltaNum = r / (1 / self.currentZoom) * 2
-
-					circleAreaTransform.transform.sizeDelta = Vector2(sizeDeltaNum, sizeDeltaNum)
-				end
-			end
+		else
+			self:updateMarkZoomGeometry(info)
 		end
 	end
 
-	if #self.view.mapLevelBreakdown == 4 and self.curStage == #self.view.scaleBasicTable then
-		if self.mapNavLineComponent then
-			self.mapNavLineComponent:setVisible(false)
-		end
+	if stageChanged or not continuous then
+		self:refreshMapScaleContent()
+	end
 
-		if self.grabEggAreaComponent then
-			self.grabEggAreaComponent:adjustActiveState(false)
-		end
-	else
+	if not global then
 		if self.mapNavLineComponent then
 			self.mapNavLineComponent:adjustLineWidth()
-			self.mapNavLineComponent:setVisible(true)
 		end
 
 		if self.grabEggAreaComponent then
-			self.grabEggAreaComponent:adjustScale(self.currentZoom)
-			self.grabEggAreaComponent:adjustActiveState(true)
+			self.grabEggAreaComponent:adjustScale(currentZoom)
 		end
 	end
 
@@ -6014,6 +6170,9 @@ function MapCtrl:endScale(stage, currentZoom)
 
 		UIUtils.CalculateSelectionBox(elements, self.multiSelectBoxTaskObj.transform, size.transform)
 	end
+
+	self:syncMapZoomControls(not continuous)
+	self:onMapVisionChanged(true, not continuous)
 end
 
 function MapCtrl:hideOrShowMarkByMarkTypeExcept(exceptMarkTypeTable, hide)
@@ -6200,6 +6359,10 @@ function MapCtrl:refreshMarkVisibility(spawnerId, scaleKey)
 	local active = self:isMarkActiveByData(spawnerId, info, scaleKey)
 
 	info.gameObject:SetActiveEx(active)
+
+	if active then
+		self:updateMarkZoomGeometry(info)
+	end
 end
 
 function MapCtrl:onMarkSelectedChanged(btn, isSelect)
@@ -6725,15 +6888,25 @@ function MapCtrl:renderDetailScrollRect(scrollRect, info)
 	if isEcoTrack then
 		local researchList = ClientActivityUtils.getEcoStageInfo(true) or {}
 
-		function ecoTrackUList.luaRenderItem(b, index, d)
+		function ecoTrackUList.luaRenderItem(b, _, d)
 			local activityData = ClientActivityUtils.getEcoTraceActivityData()
 			local objReference = b:GetComponent("ObjectReference")
 			local textDescriptionUBaseText = objReference:GetRefValue("textDescriptionUBaseText")
-			local stage = index + 1
-			local curPro, maxPro = ClientActivityUtils.getEcoStagePro(stage)
+			local stage = d.stage
+			local _, maxPro = ClientActivityUtils.getEcoStagePro(stage)
 			local taskPro = activityData and activityData.ecoTraceSearchStageRecord == stage and (activityData.ecoTraceSearchTaskNumRecord or 0) or maxPro
-			local pro = ClientActivityUtils.getEcoStageProNum(stage, taskPro)
-			local proMultiplier = 1 + (tonumber(pro) or 0) / 100
+			local proMultiplier = 1
+
+			if taskPro > 0 then
+				local pro = ClientActivityUtils.getEcoStageProNum(stage, taskPro)
+
+				pro = tonumber(pro) or 0
+
+				if pro > 0 and pro < math.huge then
+					proMultiplier = 1 + pro / 100
+				end
+			end
+
 			local petName = pg.getLocalizationText(pg.global.ui.eventEcoTraceResearch.model:getChosedPetName())
 
 			ClientTextUtils.setText(textDescriptionUBaseText, pg.getFormatText(pg.getGameString("ECOLOGICAL_SEARCH_MAP_TIP_" .. stage), petName, proMultiplier))
@@ -7127,9 +7300,18 @@ function MapCtrl:swapMarkLayer(markId, newLayer, reset)
 	end
 end
 
-function MapCtrl:onMapVisionChanged()
+function MapCtrl:onMapVisionChanged(zoomChanged, immediate)
+	self.mapViewDirty = true
+	self.mapFogScaleDirty = self.mapFogScaleDirty or zoomChanged
+
 	self:requestLoadVisibleMarks()
 
+	if immediate then
+		self:flushMapViewRefresh()
+	end
+end
+
+function MapCtrl:refreshNotInteractPointsInView()
 	if not self.notInteractPoints then
 		return
 	end
@@ -7468,22 +7650,16 @@ function MapCtrl:processBindMarkStatus()
 	pg.game.map:BindMapForeach(self._processOneBindMarkStatus, self)
 end
 
-function MapCtrl:_processOneDynamicTempMarkStatus(markId, pos)
+function MapCtrl:_processOneDynamicTempMarkStatus(markId)
 	local markPointData = self:getMarkInfo(markId)
 
 	if not markPointData then
 		return
 	end
 
-	pos = pos or markPointData.markPosition
-
-	if not pos then
-		return
-	end
-
 	local spawner = self.markCaches[markId]
 
-	if not spawner and self:isMarkInCurrentView(markPointData, markId) then
+	if not spawner and markPointData.markPosition and self:isMarkInCurrentView(markPointData, markId) then
 		self:addMarks(markPointData, markId)
 
 		if self.activeNormalMarks then
@@ -7494,14 +7670,19 @@ function MapCtrl:_processOneDynamicTempMarkStatus(markId, pos)
 	end
 
 	if spawner then
-		local x, y = pg.game.map:convertPos(pos[1], pos[3], markPointData.realSceneId or self.sceneId, true)
+		local x, y = self:getEffectiveMarkMapPos(markId, markPointData)
 
-		spawner.anchoredPositionX = x
-		spawner.anchoredPositionY = y
-		spawner.mapX = x
-		spawner.mapY = y
+		if x then
+			spawner.mapX = x
+			spawner.mapY = y
 
-		spawner.recTrans:SetAnchoredPositionEx(x, y)
+			if spawner.anchoredPositionX ~= x or spawner.anchoredPositionY ~= y then
+				spawner.anchoredPositionX = x
+				spawner.anchoredPositionY = y
+
+				spawner.recTrans:SetAnchoredPositionEx(x, y)
+			end
+		end
 	end
 end
 

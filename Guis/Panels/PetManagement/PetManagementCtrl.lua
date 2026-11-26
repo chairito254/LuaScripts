@@ -2,6 +2,7 @@
 
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
+local AddressDataConst = require("Const.AddressDataConst")
 local NoticeDef = require("Common.NoticeDef")
 local Class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
@@ -29,6 +30,7 @@ local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local SysConfigData = require("Data.sys_config_data")
 local PetManagementFilterModel = require("Guis.Panels.PetManagementFilter.PetManagementFilterModel")
 local PetRenameValidator = require("Utils.PetRenameValidator")
+local SceneUIPreloadConst = require("Const.SceneUIPreloadConst")
 
 PetManagementCtrl.messages = {
 	[MessageName.PET_BOX_MAP_UPDATE] = {
@@ -190,30 +192,30 @@ PetManagementCtrl.BACK_TO_WORLD_SETTLE_FRAMES = 2
 PetManagementCtrl.timedOutSwitchBoxPetsByUid = PetManagementCtrl.timedOutSwitchBoxPetsByUid or {}
 PetManagementCtrl._switchBoxPetRecordSeq = PetManagementCtrl._switchBoxPetRecordSeq or 0
 PetManagementCtrl.DRAGGING_REPLICA_WIDGET = {
+	WAREHOUSE_CARD = 5,
 	BOX_LIST_CARD = 4,
 	EXPLORE_GROUP_CARD = 3,
 	FIGHT_GROUP_CARD = 2,
-	PET_BOX_CARD = 1,
-	WAREHOUSE_CARD = 5
+	PET_BOX_CARD = 1
 }
 PetManagementCtrl.CONSOLE_BAR_STATE = {
+	IN_EMPTY_PET_BOX = "PetManagement_inEmptyPetBox",
 	CAN_DROP = "PetManagement_canDrop",
-	CAN_START_DRAG = "PetManagement_canStartDrag",
-	IN_DRAGGING = "PetManagement_inDragging",
 	IN_HOME_PET = "PetManagement_inHomePet",
-	WAREHOUSE_FOCUS_PET = "PetManagement_inWarehouseFocusPet",
+	CAN_START_DRAG = "PetManagement_canStartDrag",
 	IN_BAG_MANAGE = "PetManagement_inBagManage",
-	NOT_WAREHOUSE_IN_BATCH = "Not_PetManagement_inWarehouseBatch",
+	IN_DRAGGING = "PetManagement_inDragging",
 	WAREHOUSE_TIPS_MODAL = "PetManagement_warehouseTipsModal",
-	NOT_IN_WAREHOUSE = "Not_PetManagement_InWarehouse",
 	WAREHOUSE_TIPS_OPEN = "PetManagement_warehouseTipsOpen",
-	WAREHOUSE_IN_BATCH = "PetManagement_inWarehouseBatch",
 	WAREHOUSE_SELECTOR_OPEN = "PetManagement_warehouseSelectorOpen",
-	IN_WAREHOUSE = "PetManagement_inWarehouse",
 	WAREHOUSE_FOCUS_WAREHOURSE = "PetManagement_inWarehouseFocusWarehouse",
-	IN_EMPTY_SKILL = "PetManagement_inEmptySkill",
 	WAREHOUSE_FOCUS_LEFT_LIST = "PetManagement_inWarehouseFocusLeftList",
-	IN_EMPTY_PET_BOX = "PetManagement_inEmptyPetBox"
+	WAREHOUSE_FOCUS_PET = "PetManagement_inWarehouseFocusPet",
+	NOT_WAREHOUSE_IN_BATCH = "Not_PetManagement_inWarehouseBatch",
+	NOT_IN_WAREHOUSE = "Not_PetManagement_InWarehouse",
+	WAREHOUSE_IN_BATCH = "PetManagement_inWarehouseBatch",
+	IN_WAREHOUSE = "PetManagement_inWarehouse",
+	IN_EMPTY_SKILL = "PetManagement_inEmptySkill"
 }
 
 function PetManagementCtrl:onShow()
@@ -607,7 +609,11 @@ function PetManagementCtrl:setIsDragging(isDragging)
 	end
 
 	if self._hoveredComponent and self._hoveredButton and not IsNil(self._hoveredButton) then
-		self._hoveredComponent:onHover(self._hoveredButton, self._hoveredIsEmpty, self._hoveredIsInUse)
+		if self._hoveredComponent == self.petWarehouse then
+			self.petWarehouse:onWarehousePetHover(self._hoveredButton)
+		else
+			self._hoveredComponent:onHover(self._hoveredButton, self._hoveredIsEmpty, self._hoveredIsInUse)
+		end
 	end
 
 	if self.currentPage == UIConst.PetMgrTabType.WAREHOUSE and self.boxPets and self.boxPets.refreshBoxPetsActions then
@@ -616,6 +622,119 @@ function PetManagementCtrl:setIsDragging(isDragging)
 
 	if self.petWarehouse and self.petWarehouse.refreshSideHotkeys then
 		self.petWarehouse:refreshSideHotkeys()
+	end
+
+	self:refreshDraggingPetExpiredBadge()
+end
+
+function PetManagementCtrl:refreshDraggingPetExpiredBadge()
+	local replica = self.draggingReplicaWidget
+	local replicaType = self.draggingReplicaWidgetType
+	local petDrag = self.isDragging == true and (replicaType == self.DRAGGING_REPLICA_WIDGET.PET_BOX_CARD or replicaType == self.DRAGGING_REPLICA_WIDGET.WAREHOUSE_CARD)
+	local boxId
+
+	if petDrag and NotNil(replica) and NotNil(self._hoveredButton) then
+		if self._hoveredComponent == self.boxLists then
+			boxId = tonumber(string.match(self._hoveredButton.name, "^Box(%d+)$"))
+		elseif self._hoveredComponent == self.boxPets and not self.model:isHomePetMode() then
+			if self.inFilterMode then
+				local data = self._hoveredButton.dataFromUList
+
+				if Utils.isTable(data) and data.id then
+					boxId = self.model:findBoxIdByPetId(data.id)
+				end
+			else
+				boxId = self.model:getSelectBoxId()
+			end
+		end
+	end
+
+	if petDrag and NotNil(replica) and not boxId and not self.inFilterMode and not self.model:isHomePetMode() and not pg.game.input:isUsingGamepad() then
+		local grid = self.view.boxPetNewList
+
+		if NotNil(grid) and grid.gameObject.activeInHierarchy and CS.UnityEngine.RectTransformUtility.RectangleContainsScreenPoint(grid.rectTransform, UnityInput.mousePosition, CS.XGUI.UWidget.uiCamera) then
+			boxId = self.model:getSelectBoxId()
+		end
+	end
+
+	local boxInfo = boxId and pg.me.petBoxMap[boxId]
+	local warehouse = self.petWarehouse
+	local warehouseBox
+
+	if petDrag and NotNil(replica) and warehouse and warehouse._visible and warehouse._loaded then
+		if self._hoveredComponent == warehouse and NotNil(self._hoveredButton) then
+			warehouseBox = warehouse:getDragPreviewBox(self._hoveredButton)
+		elseif not pg.game.input:isUsingGamepad() and warehouse:isPointerInWarehouseArea() then
+			warehouseBox = warehouse:getDragPreviewBox()
+		end
+	end
+
+	local expired = false
+
+	if warehouseBox then
+		expired = warehouseBox.tempLocked == true
+	elseif boxInfo then
+		expired = boxInfo:isTempLocked()
+	end
+
+	local previous = self._draggingPetExpiredBadge
+
+	if previous and (not expired or previous.replica ~= replica) then
+		if NotNil(previous.icon) then
+			previous.icon.url = previous.url
+
+			previous.icon:SetActive(previous.iconVisible)
+		end
+
+		if NotNil(previous.favorite) then
+			previous.favorite:SetActive(previous.favoriteVisible)
+		end
+
+		if NotNil(previous.switchIcon) then
+			previous.switchIcon:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, false)
+		end
+
+		self._draggingPetExpiredBadge = nil
+	end
+
+	if not expired or self._draggingPetExpiredBadge then
+		return
+	end
+
+	local refs = replica:GetComponent("ObjectReference")
+	local icon = refs and refs:GetRefValue("iconHomeUImage")
+
+	if IsNil(icon) then
+		return
+	end
+
+	local favorite = refs:GetRefValue("iconFavUContainer")
+	local switchTransform = replica.transform:Find("Btn/Addon/ImgSwitch")
+	local switchIcon
+
+	if NotNil(switchTransform) then
+		switchIcon = switchTransform:GetComponent("UWidget")
+	end
+
+	self._draggingPetExpiredBadge = {
+		replica = replica,
+		icon = icon,
+		url = icon.url,
+		iconVisible = icon.gameObject.activeSelf,
+		favorite = favorite,
+		favoriteVisible = NotNil(favorite) and favorite.gameObject.activeSelf,
+		switchIcon = switchIcon
+	}
+	icon.url = AddressDataConst.PET_BELONG_EXPIRED_ICON
+
+	icon:SetActive(true)
+
+	if NotNil(favorite) then
+		favorite:SetActive(false)
+	end
+
+	if NotNil(switchIcon) then
+		switchIcon:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, true)
 	end
 end
 
@@ -626,6 +745,7 @@ function PetManagementCtrl:recordHoveredButton(component, button, isEmpty, isInU
 	self._hoveredIsInUse = isInUse
 
 	self:refreshMultiSelectBtnForbidden()
+	self:refreshDraggingPetExpiredBadge()
 end
 
 function PetManagementCtrl:clearHoveredButton(component, button)
@@ -636,6 +756,7 @@ function PetManagementCtrl:clearHoveredButton(component, button)
 		self._hoveredIsInUse = nil
 
 		self:refreshMultiSelectBtnForbidden()
+		self:refreshDraggingPetExpiredBadge()
 	end
 end
 
@@ -666,6 +787,19 @@ end
 
 function PetManagementCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+
+	local resMgr = pg.global.resMgr
+
+	if resMgr.BeginPrefabPreloadScope and resMgr.EndPrefabPreloadScope then
+		local config = SceneUIPreloadConst.PET_MANAGEMENT
+		local paths = SceneUIPreloadConst.getPrefabPaths(config)
+		local token = resMgr:BeginPrefabPreloadScope(paths, config.module)
+
+		if token ~= 0 then
+			self.petManagementPrefabPreloadToken = token
+		end
+	end
+
 	self:initializeManagedBlur()
 
 	self.model.isPvp = info and info.isPvp or false
@@ -1224,14 +1358,34 @@ function PetManagementCtrl:onPlayerStartCarry()
 end
 
 function PetManagementCtrl:tick()
+	if self.boxPets then
+		self.boxPets:tickFilterCreation()
+	end
+
 	self.boxLists:tick()
 
 	if self.warehouseLeftBatch then
 		self.warehouseLeftBatch:tick()
 	end
+
+	if self.isDragging or self._draggingPetExpiredBadge then
+		self:refreshDraggingPetExpiredBadge()
+	end
 end
 
 function PetManagementCtrl:onDestroy()
+	if self.boxPets then
+		self.boxPets:destroyFilterCreation()
+	end
+
+	local token = self.petManagementPrefabPreloadToken
+
+	self.petManagementPrefabPreloadToken = nil
+
+	if token then
+		pg.global.resMgr:EndPrefabPreloadScope(token)
+	end
+
 	self:clearDragReleaseXBright()
 	self:clearOptPetBoxRefreshFrame()
 
@@ -1964,6 +2118,7 @@ function PetManagementCtrl:switchManagementPages(index)
 		self.boxPets:refreshBoxPetsActions()
 
 		if index == UIConst.PetMgrTabType.WAREHOUSE then
+			self.petWarehouse:clearBagPetSelection()
 			self.boxPets:restoreDefaultHeadOverlayOnWarehouseTab()
 		end
 	end
@@ -2337,6 +2492,17 @@ function PetManagementCtrl:showRename(renameType, forceId, ensureCb, cancelCb, l
 		return
 	end
 
+	local extraConfig = {
+		characterLimit = renameType == self.model.RENAME_FOR_BOX and 12 or 14,
+		text = text or ""
+	}
+
+	if renameType == self.model.RENAME_FOR_GROUP then
+		extraConfig.placeholder = text or ""
+		extraConfig.text = ""
+		extraConfig.emptyAsCancel = true
+	end
+
 	pg.global.ui.tips:showCommonInput(title, function(newName)
 		if string.isNilOrEmpty(newName) or string.find(newName, "%s") then
 			pg.global.showBubbleMessageRaw(pg.getGameString("NAME_NOT_VALID"))
@@ -2353,10 +2519,7 @@ function PetManagementCtrl:showRename(renameType, forceId, ensureCb, cancelCb, l
 		if cancelCb then
 			cancelCb()
 		end
-	end, {
-		characterLimit = renameType == self.model.RENAME_FOR_BOX and 12 or 14,
-		text = text or ""
-	}, loadCb)
+	end, extraConfig, loadCb)
 end
 
 function PetManagementCtrl:onGroupNameChanged(info)

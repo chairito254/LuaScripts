@@ -1,6 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandWorkAllocateManager.lua
 
 local Class = require("Core.Framework.Class")
+local Time = require("Core.Common.Time")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local EventConst = require("Const.EventConst")
 local Const = require("Common.Const.Const")
@@ -84,12 +85,25 @@ end
 function HomelandWorkAllocateManager:calcAndGetPetBestFitAllocateWork(petEnt, petId, forceRecalc, replaceableOrnamentId)
 	table.clear(self.tempCalcAllocateResult)
 
+	local currentAllocationInfo = self.space.allocation[petId]
+
+	if petEnt and (petEnt.destroyed or not petEnt.isHomePet or petEnt.space ~= self.space) then
+		local now = Time.getTickSecond()
+
+		if now >= (self.space._nextInvalidPetWorkWarnTime or 0) then
+			self.space._nextInvalidPetWorkWarnTime = now + Const.SECONDS_ONE_MINUTE
+
+			self.space.logger:warn("skip home pet work allocation, homelandKey=%s, spaceId=%s, petId=%s, entityType=%s, entitySpaceId=%s, destroyed=%s, ornamentId=%s, opId=%s", self.space.homelandKey, self.space.id, petId, petEnt:getClassType(), petEnt.space and petEnt.space.id, petEnt.destroyed, currentAllocationInfo and currentAllocationInfo.ornamentId or replaceableOrnamentId, currentAllocationInfo and currentAllocationInfo.opId)
+		end
+
+		return nil, nil, nil, true
+	end
+
 	if not HomeLandUtils.isHomePetInProduceArea(self.space, petId) then
 		return nil, nil, nil
 	end
 
 	local allFacility = self.space.facility
-	local currentAllocationInfo = self.space.allocation[petId]
 
 	if not forceRecalc and currentAllocationInfo and currentAllocationInfo.opId ~= 0 then
 		return currentAllocationInfo.ornamentId, currentAllocationInfo.opId, currentAllocationInfo.posIndex
@@ -102,8 +116,16 @@ function HomelandWorkAllocateManager:calcAndGetPetBestFitAllocateWork(petEnt, pe
 	local lastOrnamentId = currentAllocationInfo and currentAllocationInfo.ornamentId
 	local petInfo = self.space.pets[petId]
 
+	self.tempCalcPetOperAbility = self.tempCalcPetOperAbility or {}
+
+	local petOperAbility = self.tempCalcPetOperAbility
+
+	table.clear(petOperAbility)
+
+	local skipOperation = self.space.shouldSkipPetAutoOperation
+
 	for ornamentId, facilityInfo in pairs(allFacility) do
-		local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, ornamentId, petId, replaceableOrnamentId)
+		local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, ornamentId, petId, replaceableOrnamentId, skipOperation, petInfo, facilityInfo, petOperAbility)
 
 		if opId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE then
 			local isOnlyCurrentPet = currentAllocationInfo and currentAllocationInfo.opId ~= 0 and currentAllocationInfo.ornamentId == ornamentId and curWorkCount == 1
@@ -250,7 +272,8 @@ function HomelandWorkAllocateManager:onHomeOperationFinished(petId, ornamentId)
 		elseif allocation.opId == Const.HOMELAND_FACILITY_OP_TYPE.GOTO_TRANSPORT then
 			self:doAllocatePetWork(petId, allocation.ornamentId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT, 1)
 		elseif allocation.opId == Const.HOMELAND_FACILITY_OP_TYPE.MOVING then
-			local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, allocation.ornamentId, petId)
+			local skipOperation = not allocation.manual and self.space.shouldSkipPetAutoOperation or nil
+			local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, allocation.ornamentId, petId, nil, skipOperation)
 
 			if opId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE then
 				self:doAllocatePetWork(petId, allocation.ornamentId, opId, posIndex)

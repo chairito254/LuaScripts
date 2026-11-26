@@ -38,6 +38,7 @@ local PetFertilityConst = require("Const.PetFertilityConst")
 local BossTitleTrapInvisibleOwner = require("Utils.BossTitleTrapInvisibleOwner")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
 local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local CaptureStates = CaptureFsm.states
 local ClientCaptureMainComponent = class.Component("ClientCaptureMainComponent")
 
@@ -196,6 +197,12 @@ function ClientCaptureMainComponent:switchContext(context)
 
 		if wasInCatchMode then
 			facade:SendMessageCommand(MessageName.LEAVE_CATCH_MODE_ST)
+		end
+
+		if isInCatchMode then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_On)
+		elseif wasInCatchMode then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Off)
 		end
 	end
 end
@@ -530,6 +537,30 @@ function ClientCaptureMainComponent:RPC_SC_OnCaptureSuccess(clientPetInfos, sess
 			end)
 		end
 	end
+
+	self:sendRazerEventOnCaptureSuccess(validPetInfos)
+end
+
+function ClientCaptureMainComponent:sendRazerEventOnCaptureSuccess(validPetInfos)
+	for _, info in ipairs(validPetInfos) do
+		local isShiny = Utils.isLabelShiny(info.label)
+		local isDark = Utils.isLabelDark(info.label)
+		local isRainbow = Utils.isRainbowTypeByTemplateId(info.templateId)
+
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Success_Pet)
+
+		if isShiny then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Success_ShinyPet)
+		end
+
+		if isDark then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Success_DarkPet)
+		end
+
+		if isRainbow then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Success_RainbowPet)
+		end
+	end
 end
 
 function ClientCaptureMainComponent:EVENT_BeControlled()
@@ -758,8 +789,8 @@ function ClientCaptureMainComponent:setBossCaptureInteraction(isShow, actorId)
 
 	if entity then
 		local interactionDatas = {
-			actionPrototypeId = 253,
 			airBlock = 1,
+			actionPrototypeId = 253,
 			overrideType = InteractionConst.INTERACTION_TYPE_BOSS_CAPTURE,
 			globalId = entity:getGlobalId()
 		}

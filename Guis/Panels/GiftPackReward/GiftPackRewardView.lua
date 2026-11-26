@@ -15,12 +15,12 @@ function GiftPackRewardView:findObjects()
 	self.listItemUList = objectReference:GetRefValue("listItemUList")
 	self.txtTltleUBaseText = objectReference:GetRefValue("txtTltleUBaseText")
 	self.textContentBaseText = objectReference:GetRefValue("textContentBaseText")
-	self.costIconUImage = objectReference:GetRefValue("costIconUImage")
-	self.costTextUBaseText = objectReference:GetRefValue("costTextUBaseText")
+	self.moneyUButton = objectReference:GetRefValue("moneyUButton")
 	self.btnBuyUButton = objectReference:GetRefValue("btnBuyUButton")
 	self.btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")
 	self.giftUImage = objectReference:GetRefValue("giftUImage")
 	self.root = objectReference:GetRefValue("root")
+	self.discountUContent = objectReference:GetRefValue("discountUContent")
 
 	local buyObjectReference = self.btnBuyUButton:GetComponent("ObjectReference")
 
@@ -31,6 +31,26 @@ function GiftPackRewardView:findObjects()
 	self.timeUCountDown = objectReference:GetRefValue("timeUCountDown")
 	self.tagUWidget = objectReference:GetRefValue("tagUWidget")
 	self.tagTxt = objectReference:GetRefValue("tagTxt")
+end
+
+function GiftPackRewardView:refreshDiscountCoupon(commodityId, couponContext)
+	local coupon = self.discountUContent and ClientCashShopUtils.refreshDiscountCoupon(self.discountUContent, commodityId, function(selectedCoupon)
+		self:onDiscountCouponChanged(commodityId, selectedCoupon)
+	end, couponContext)
+
+	self:onDiscountCouponChanged(commodityId, coupon)
+end
+
+function GiftPackRewardView:onDiscountCouponChanged(commodityId, coupon)
+	self.discountCoupon = coupon
+
+	local availableCoupon = self.discountUContent and ClientCashShopUtils.getCommodityDiscountCoupon(commodityId)
+
+	self.root:TryChangePage("Discount", availableCoupon and 1 or 0)
+
+	if self.moneyUButton then
+		ClientCashShopUtils.refreshDiscountMoney(self.moneyUButton, ClientCashShopUtils.getCommodityDiscountPrice(commodityId, coupon))
+	end
 end
 
 return GiftPackRewardView

@@ -87,7 +87,11 @@ function M:onDialogueFinish(noResumeNpc, customInfo)
 	self:__cancelPlayerAndPetLookAt(lookAtFadeTime)
 	self:__cancelDialogueGraphTargetLookAt(lookAtFadeTime)
 
-	if not noResumeNpc then
+	if noResumeNpc ~= nil then
+		self:recoverTargetNpcFaceTowards(customInfo, {
+			needResetRotation = not noResumeNpc
+		})
+	else
 		self:recoverTargetNpcFaceTowards(customInfo)
 	end
 
@@ -96,6 +100,7 @@ function M:onDialogueFinish(noResumeNpc, customInfo)
 	pg.game.camera:enableNpcDialogue(false)
 	ClientUtils.stopDialogueCameraDof()
 	self:stopDialogVoice()
+	self:stopAllBubbleVoice()
 	self:clearBubbleCallback()
 
 	self.toplogoShowConfig[UIConst.TOPLOGO_COMPONENT.CHAT] = false
@@ -155,6 +160,12 @@ function M:__cancelDialogueGraphTargetLookAt(lookAtFadeTime)
 
 	if dialogueGraphTargetEntity ~= nil then
 		EntityLookAtUtils.removeLookAtManual(dialogueGraphTargetEntity, lookAtFadeTime)
+	end
+end
+
+function M:onDialogueGraphStart()
+	if self.curChatType ~= DialogueConst.ChatType.NONE and not self.isInDialogueGraphControl then
+		self:finishNpcDialog()
 	end
 end
 

@@ -6,6 +6,7 @@ local Class = require("Core.Framework.Class")
 local AppearancePointEnum = require("Data.appearance_point_enum")
 local logger = require("Core.Log.LoggerManager").getLogger("Avatar")
 local AvatarPresetData = require("Data.avatar_preset_data")
+local AvatarPresetUtils = require("Common.Utils.AvatarPresetUtils")
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local AppearanceData = require("Data.appearance_data")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
@@ -17,13 +18,14 @@ local TimerManager = require("Core.Timer.TimerManager")
 local Utils = require("Common.Utils.Utils")
 local AvatarData = require("Data.avatar_data")
 local MessageName = require("Const.MessageName")
+local RedDotConst = require("Const.RedDotConst")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local AppearanceFacePresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
 local AvatarSystem = Class.LightClass("AvatarSystem", SystemBase)
 
 AvatarSystem.BODY = {
-	BOY = 21,
-	GIRL = 11
+	GIRL = 11,
+	BOY = 21
 }
 AvatarSystem.TEMPLATE_ID = {
 	[AvatarSystem.BODY.GIRL] = 3,
@@ -36,8 +38,16 @@ AvatarSystem.ANIM_CONTROLLER = {
 
 function AvatarSystem:getMessageBindMap()
 	return {
-		[MessageName.CUR_COMBAT_PET_CHANGED] = "onCurCombatPetChanged"
+		[MessageName.CUR_COMBAT_PET_CHANGED] = "onCurCombatPetChanged",
+		[MessageName.ON_AVATAR_FASHION_SCORE_CHANGED] = "refreshFashionCollectionRedDot",
+		[MessageName.ON_AVATAR_FASHION_COLLECTION_CHANGED] = "refreshFashionCollectionRedDot"
 	}
+end
+
+function AvatarSystem:refreshFashionCollectionRedDot()
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.AVATAR_ANDBOOK)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU_APPEARANCE)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU)
 end
 
 function AvatarSystem:getAvatarPresetData(presetKey)
@@ -48,6 +58,12 @@ function AvatarSystem:getAvatarPresetData(presetKey)
 	end
 
 	local function getBody(v)
+		local _, body = AvatarPresetUtils.getIdentity(tonumber(v))
+
+		if body then
+			return body
+		end
+
 		local s = tostring(v)
 
 		if not s:match("^%d%d%d%d%d%d$") then
@@ -127,6 +143,7 @@ function AvatarSystem:onInit()
 	self.hairSelection = {}
 	self.jewelryInfo = {}
 	self.outfitApplyMakeup = false
+	self.outfitApplyFace = false
 	self.ctxPreload = {
 		iTimerID = 0,
 		iStatus = 0,

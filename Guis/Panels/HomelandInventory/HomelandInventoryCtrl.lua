@@ -19,12 +19,17 @@ local PropListComponent = require("Guis.Panels.HomelandInventory.HomePropListCom
 local UIConst = require("Const.UIConst")
 local HotkeyConst = require("Const.HotkeyConst")
 local AudioConst = require("Const.AudioConst")
+local TimerManager = require("Core.Timer.TimerManager")
 local rectTransformUtility = CS.UnityEngine.RectTransformUtility
 local NAV_GROUP_BAG = "PanelBagTop"
 local NAV_GROUP_WAREHOUSE = "PanelWareHouseTop"
 local ITEM_TIP_PADDING = 8
 
 HomelandInventoryCtrl.messages = {
+	[MessageName.INPUT_DEVICE_CHANGED] = {
+		"cancelItemDrag",
+		true
+	},
 	[MessageName.HOMELAND_STORE_ITEMS_SUCC] = {
 		"refreshItemList",
 		true
@@ -105,6 +110,8 @@ function HomelandInventoryCtrl:addListener()
 			return
 		end
 
+		self:cancelItemDrag()
+
 		if self.inBagMultiSelect then
 			local itemInfo = {}
 
@@ -125,6 +132,10 @@ function HomelandInventoryCtrl:addListener()
 			self.view.uIPbHomeWareHouse:TryChangePage("State", 0)
 			self:refreshModeHotkey()
 		else
+			if self._itemDragRefreshFrameId then
+				self:refreshItemList()
+			end
+
 			self.inBagMultiSelect = true
 
 			self.view.listBag:RefreshList()
@@ -144,6 +155,8 @@ function HomelandInventoryCtrl:addListener()
 		if self.inBagMultiSelect then
 			return
 		end
+
+		self:cancelItemDrag()
 
 		if self.inInventoryMultiSelect then
 			local itemInfo = {}
@@ -165,6 +178,10 @@ function HomelandInventoryCtrl:addListener()
 			self.view.uIPbHomeWareHouse:TryChangePage("State", 0)
 			self:refreshModeHotkey()
 		else
+			if self._itemDragRefreshFrameId then
+				self:refreshItemList()
+			end
+
 			self.inInventoryMultiSelect = true
 
 			self.view.listInventory:RefreshList()
@@ -346,6 +363,8 @@ function HomelandInventoryCtrl:refreshModeHotkey()
 end
 
 function HomelandInventoryCtrl:setSortAscendingOrder(propType)
+	self:cancelItemDrag()
+
 	if propType == self.propTypeBag then
 		self.isBagSortDESC = not self.isBagSortDESC
 		self.bagItemData = self.model:getBagList(self.bagIdxType, self.isBagSortDESC, self.selectedHomeType)
@@ -360,6 +379,8 @@ function HomelandInventoryCtrl:setSortAscendingOrder(propType)
 end
 
 function HomelandInventoryCtrl:setSortIdxType(idxType, propType)
+	self:cancelItemDrag()
+
 	if propType == self.propTypeBag then
 		self.bagIdxType = idxType
 		self.bagItemData = self.model:getBagList(self.bagIdxType, self.isBagSortDESC, self.selectedHomeType)
@@ -374,6 +395,8 @@ function HomelandInventoryCtrl:setSortIdxType(idxType, propType)
 end
 
 function HomelandInventoryCtrl:cancelBagSelect()
+	self:cancelItemDrag()
+
 	for _, data in pairs(self.bagItemData) do
 		data.enableChecked = false
 	end
@@ -390,6 +413,8 @@ function HomelandInventoryCtrl:cancelBagSelect()
 end
 
 function HomelandInventoryCtrl:cancelInventorySelect()
+	self:cancelItemDrag()
+
 	for _, data in pairs(self.inventoryItemData) do
 		data.enableChecked = false
 	end
@@ -405,6 +430,9 @@ function HomelandInventoryCtrl:cancelInventorySelect()
 end
 
 function HomelandInventoryCtrl:refreshItemList()
+	self:cancelItemDragRefresh()
+	self:cancelItemDrag()
+
 	self.bagItemData = self.model:getBagList(self.bagIdxType, self.isBagSortDESC, self.selectedHomeType)
 
 	self.view.listBag:SetList(self.bagItemData)
@@ -422,6 +450,173 @@ function HomelandInventoryCtrl:refreshItemList()
 	end
 
 	self:refreshModeHotkey()
+end
+
+function HomelandInventoryCtrl:cancelItemDragRefresh()
+	if not self._itemDragRefreshFrameId then
+		return
+	end
+
+	TimerManager.delFrameCb(self._itemDragRefreshFrameId)
+
+	self._itemDragRefreshFrameId = nil
+end
+
+function HomelandInventoryCtrl:queueItemDragRefresh()
+	if self._itemDragRefreshFrameId then
+		return
+	end
+
+	self._itemDragRefreshFrameId = TimerManager.addNextFrameCb(function()
+		self._itemDragRefreshFrameId = nil
+
+		if self:checkUIVisible() then
+			self:refreshItemList()
+		end
+	end)
+
+	pg.global.showBubbleMessage(NoticeDef.ITEM_COUNT_LACK)
+end
+
+function HomelandInventoryCtrl:clearItemDrag()
+	local drag = self._itemDrag
+
+	if not drag then
+		return
+	end
+
+	self._itemDrag = nil
+
+	if drag.frameId then
+		TimerManager.delFrameCb(drag.frameId)
+	end
+
+	if not IsNil(drag.list) then
+		drag.list:SetScrollDisabled(false)
+	end
+
+	return drag
+end
+
+function HomelandInventoryCtrl:cancelItemDrag()
+	local drag = self:clearItemDrag()
+
+	if drag and not IsNil(drag.button) and drag.button.isDragging and CS.XGUI.UComponent.rawDraggingWidget == drag.button and not IsNil(CS.XGUI.UComponent.draggingWidget) then
+		local offset = CS.UnityEngine.Vector2.zero
+
+		drag.button:OnDragSimulate(CS.UnityEngine.Vector3(-99999, -99999, 0), offset)
+		drag.button:OnEndDragSimulate(offset)
+	end
+end
+
+function HomelandInventoryCtrl:bindItemDrag(button, data, isStore)
+	if self._itemDrag and self._itemDrag.button == button then
+		self:cancelItemDrag()
+	end
+
+	function button.luaBeginDrag()
+		self:beginItemDrag(button, data, isStore)
+	end
+
+	function button.luaEndDrag(dropWidget)
+		self:endItemDrag(button, dropWidget)
+	end
+end
+
+function HomelandInventoryCtrl:beginItemDrag(button, data, isStore)
+	self:clearItemDrag()
+
+	local num = data.num
+
+	if not isStore then
+		num = (pg.space.itemMap or {})[data.id] or 0
+	end
+
+	local list = isStore and self.view.listBag or self.view.listInventory
+
+	list:SetScrollDisabled(true)
+
+	local drag = {
+		button = button,
+		list = list,
+		id = data.id,
+		num = num,
+		isStore = isStore
+	}
+
+	self._itemDrag = drag
+
+	if drag.num <= 0 then
+		self:cancelItemDrag()
+		self:queueItemDragRefresh()
+
+		return
+	end
+
+	drag.frameId = TimerManager.addRepeatNextFrameCb(function()
+		if self._itemDrag ~= drag then
+			return
+		end
+
+		if IsNil(button) or IsNil(list) or not button.isDragging or CS.XGUI.UComponent.rawDraggingWidget ~= button then
+			self:cancelItemDrag()
+		end
+	end)
+
+	if not IsNil(button.replicaWidget) then
+		LuaUIUtils.renderItem(button.replicaWidget, {
+			enableChecked = false,
+			id = drag.id,
+			num = drag.num
+		})
+	end
+end
+
+function HomelandInventoryCtrl:endItemDrag(button, dropWidget)
+	local drag = self._itemDrag
+
+	if not drag or drag.button ~= button then
+		return
+	end
+
+	self:clearItemDrag()
+
+	if IsNil(dropWidget) then
+		return
+	end
+
+	local targetPanel = drag.isStore and self.view.panelWareHouseRectTransform or self.view.panelBagRectTransform
+	local targetTag = drag.isStore and self.model.LISTINVENTORY_TAG or self.model.LISTBAG_TAG
+
+	if dropWidget.gameObject ~= targetPanel.gameObject and self:dragPanelIndex(dropWidget.gameObject.name) ~= targetTag then
+		return
+	end
+
+	local available
+
+	if drag.isStore then
+		available = ItemUtils.getItemCountById(pg.me, drag.id, true)
+	else
+		available = (pg.space.itemMap or {})[drag.id] or 0
+	end
+
+	if drag.num <= 0 or available < drag.num then
+		self:queueItemDragRefresh()
+
+		return
+	end
+
+	local itemInfo = {
+		[drag.id] = drag.num
+	}
+
+	if drag.isStore then
+		pg.space:reqStoreHomelandItems(itemInfo)
+	else
+		pg.space:reqTakeHomelandItems(itemInfo)
+	end
+
+	pg.game.audio:triggerEvent(AudioConst.EVENT_HOME_STOREHOUSE_TRANSFER)
 end
 
 function HomelandInventoryCtrl:dragPanelIndex(targetName)
@@ -460,8 +655,8 @@ function HomelandInventoryCtrl:openItemTip(data, button, isStore)
 
 	pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
 		inHome = true,
-		fromParamCount = true,
 		autoHor = true,
+		fromParamCount = true,
 		id = data.id,
 		num = data.num,
 		itemCount = data.num,
@@ -478,6 +673,8 @@ function HomelandInventoryCtrl:initUI()
 	self.bagItemData = self.model:getBagList(self.propTypeBag, true, self.selectedHomeType)
 
 	function self.view.listBag.luaRenderItem(button, index, data)
+		self:bindItemDrag(button, data, true)
+
 		function data.extraFunc()
 			self.lastButton = button
 
@@ -519,21 +716,6 @@ function HomelandInventoryCtrl:initUI()
 
 			self._suppressTipOnSelect = false
 		end
-
-		function button.luaEndDrag(dropWidget, pointerWidget)
-			if not dropWidget then
-				return
-			end
-
-			if dropWidget.gameObject == self.view.panelWareHouseRectTransform.gameObject or self:dragPanelIndex(dropWidget.gameObject.name) == self.model.LISTINVENTORY_TAG then
-				local itemInfo = {}
-
-				itemInfo[data.id] = data.num
-
-				pg.space:reqStoreHomelandItems(itemInfo)
-				pg.game.audio:triggerEvent(AudioConst.EVENT_HOME_STOREHOUSE_TRANSFER)
-			end
-		end
 	end
 
 	self.view.listBag:SetList(self.bagItemData)
@@ -541,6 +723,8 @@ function HomelandInventoryCtrl:initUI()
 	self.inventoryItemData = self.model:getInventoryList(self.propTypeInventory, true, self.selectedHomeType)
 
 	function self.view.listInventory.luaRenderItem(button, index, data)
+		self:bindItemDrag(button, data, false)
+
 		function data.extraFunc()
 			self.lastButton = button
 
@@ -581,27 +765,6 @@ function HomelandInventoryCtrl:initUI()
 			data.extraFunc()
 
 			self._suppressTipOnSelect = false
-		end
-
-		function button.luaBeginDrag()
-			function button.luaEndDrag(dropWidget, pointerWidget)
-				if not dropWidget then
-					return
-				end
-
-				if dropWidget.gameObject == self.view.panelBagRectTransform.gameObject or self:dragPanelIndex(dropWidget.gameObject.name) == self.model.LISTBAG_TAG then
-					local num = pg.space.itemMap[data.id]
-
-					if not num or num <= 0 then
-						return
-					end
-
-					pg.space:reqTakeHomelandItems({
-						[data.id] = num
-					})
-					pg.game.audio:triggerEvent(AudioConst.EVENT_HOME_STOREHOUSE_TRANSFER)
-				end
-			end
 		end
 	end
 
@@ -668,6 +831,9 @@ function HomelandInventoryCtrl:initUI()
 end
 
 function HomelandInventoryCtrl:onDestroy()
+	self:cancelItemDragRefresh()
+	self:cancelItemDrag()
+
 	if CS.XGUI.Navigation.NavManager.Instance then
 		CS.XGUI.Navigation.NavManager.Instance:RemoveLuaFocusCursorMovedListener("HomelandInventory")
 		CS.XGUI.Navigation.NavManager.Instance:RemoveLuaHotkeyActivationChangedListener("HomelandInventory")
@@ -689,6 +855,8 @@ function HomelandInventoryCtrl:onOpen(info)
 end
 
 function HomelandInventoryCtrl:close()
+	self:cancelItemDragRefresh()
+	self:cancelItemDrag()
 	pg.game.audio:triggerEvent(AudioConst.EVENT_HOME_STOREHOUSE_CLOSE)
 	UICtrl.close(self)
 end
@@ -732,7 +900,8 @@ function HomelandInventoryCtrl:onShow()
 end
 
 function HomelandInventoryCtrl:onHide()
-	return
+	self:cancelItemDragRefresh()
+	self:cancelItemDrag()
 end
 
 return HomelandInventoryCtrl

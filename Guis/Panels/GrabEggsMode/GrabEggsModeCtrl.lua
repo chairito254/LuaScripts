@@ -18,6 +18,7 @@ local HotkeyConst = require("Const.HotkeyConst")
 local ClientConst = require("Const.ClientConst")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local SeasonInfoComp = require("Guis.Panels.GrabEggsMode.Component.GrabEggsSeasonInfoComponent")
+local GrabEggsBannerComponent = require("Guis.Panels.GrabEggsMode.Component.GrabEggsBannerComponent")
 local GrabEggsRankUtils = require("Guis.Utils.GrabEggsRankUtils")
 local GameStringConfig = require("Data.gamestring_config_data")
 local GRAB_EGG_SHOP_CLASSIFY_ID = 35
@@ -115,6 +116,7 @@ function GrabEggsModeCtrl:onCreate(info)
 
 	self.selectDifIndex = 1
 	self.SeasonInfoComp = SeasonInfoComp.new(self, self.view.seasonInfoUContainer)
+	self.bannerComp = GrabEggsBannerComponent.new(self, self.view.acBanner)
 	self.chaosTicketNormalColor = self.view.chaosCostCurTicket.color
 
 	self.view.textWarningTip:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, true)
@@ -508,6 +510,7 @@ function GrabEggsModeCtrl:onShow()
 	pg.global.refreshRedDotState(RedDotConst.RedDotPath.GRAB_EGG_MODE)
 	self:refreshSelectedMode()
 	self.SeasonInfoComp:refresh()
+	self.bannerComp:refresh()
 	self:refreshRankScoreDoubleView(true)
 
 	if self.timeLimitTimer then
@@ -1297,8 +1300,8 @@ function GrabEggsModeCtrl:renderTalentItem(button, index, data)
 		self.selectUButton = button
 
 		local openInfo = {
-			singleDisplay = true,
 			autoHor = true,
+			singleDisplay = true,
 			targetRect = button,
 			data = data,
 			onCallback = function(isLearn)

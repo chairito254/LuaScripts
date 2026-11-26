@@ -41,6 +41,10 @@ AvatarCreateRoleScene.ENTITY_TYPE = {
 	GIRL = getPresetIdByBody(BODY_TYPE.GIRL)
 }
 
+function AvatarCreateRoleScene:getAvatarManager()
+	return self:getIndependentAvatarManager()
+end
+
 function AvatarCreateRoleScene:onStart()
 	self:initScene()
 end
@@ -81,33 +85,48 @@ function AvatarCreateRoleScene:onDestroy()
 end
 
 function AvatarCreateRoleScene:preProcess()
+	self.timelineAssetsPrepared = false
+
 	self.createRoleCutSceneRoot:BindCreateEntityDelegate(function(data)
-		if data.slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.GIRL then
+		local slotKey = tonumber(data.slotKey)
+
+		if slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.GIRL then
 			return self:createTrackRefVirtualEntity(data, AvatarCreateRoleScene.ENTITY_TYPE.GIRL)
-		elseif data.slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.BOY then
+		elseif slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.BOY then
 			return self:createTrackRefVirtualEntity(data, AvatarCreateRoleScene.ENTITY_TYPE.BOY)
 		end
 	end)
 	self.createRoleCutSceneRoot:CreateAndBindAssets(true)
 	self.createRoleCutSceneRoot:WaitAssetsReady(function()
+		if self.expire then
+			return
+		end
+
 		self:bindLoopTimelineToSharedModels()
 	end)
 end
 
 function AvatarCreateRoleScene:bindLoopTimelineToSharedModels()
 	self.createRoleLoopCutSceneRoot:BindCreateEntityDelegate(function(data)
-		if data.slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.GIRL_LOOP then
+		local slotKey = tonumber(data.slotKey)
+
+		if slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.GIRL_LOOP then
 			local girlEnt = self.entPool[AvatarCreateRoleScene.ENTITY_SLOT_ID.GIRL]
 
-			return girlEnt and girlEnt.eModel
-		elseif data.slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.BOY_LOOP then
+			return self:bindTimelineEntity(data, girlEnt)
+		elseif slotKey == AvatarCreateRoleScene.ENTITY_SLOT_ID.BOY_LOOP then
 			local boyEnt = self.entPool[AvatarCreateRoleScene.ENTITY_SLOT_ID.BOY]
 
-			return boyEnt and boyEnt.eModel
+			return self:bindTimelineEntity(data, boyEnt)
 		end
 	end)
 	self.createRoleLoopCutSceneRoot:CreateAndBindAssets(true)
 	self:ensureCutsceneLayer()
+	self.createRoleLoopCutSceneRoot:WaitAssetsReady(function()
+		if not self.expire then
+			self.timelineAssetsPrepared = true
+		end
+	end)
 end
 
 function AvatarCreateRoleScene:createTrackRefVirtualEntity(virtualEntityData, presetKey)
@@ -117,7 +136,7 @@ function AvatarCreateRoleScene:createTrackRefVirtualEntity(virtualEntityData, pr
 		templateId = templateId,
 		avatarPresetKey = presetKey
 	}
-	local virtualEntity = self:createEntity(virtualEntityData.slotKey, ClientSimpleVirtualPlayer, initDict)
+	local virtualEntity = self:createEntity(tonumber(virtualEntityData.slotKey), ClientSimpleVirtualPlayer, initDict)
 
 	virtualEntity.eModel:SetTransformParent(self.sharedModelAnchor)
 	virtualEntity.eModel:SetTransformLocalPosition()
@@ -144,18 +163,67 @@ function AvatarCreateRoleScene:createTrackRefVirtualEntity(virtualEntityData, pr
 		end
 	end
 
-	return virtualEntity and virtualEntity.eModel
+	return self:bindTimelineEntity(virtualEntityData, virtualEntity)
 end
 
-function AvatarCreateRoleScene:tryActivatePreviewModels()
+function AvatarCreateRoleScene:bindTimelineEntity(data, entity)
+	if not entity then
+		return nil
+	end
+
+	local function prepared()
+		if not self.expire and data.OnVirtualEntityPrepared then
+			data.OnVirtualEntityPrepared()
+		end
+	end
+
+	local modelView = entity.eModel.modelView
+
+	if NotNil(modelView) and not modelView:IsAnimatorRead() then
+		local previousCallback = entity.onAnimatorReadyCallback
+
+		function entity.onAnimatorReadyCallback(...)
+			if self.expire then
+				return
+			end
+
+			if previousCallback then
+				previousCallback(...)
+			end
+
+			prepared()
+		end
+	else
+		prepared()
+	end
+
+	return entity.eModel
+end
+
+function AvatarCreateRoleScene:arePreviewModelsLoaded()
 	if self.expire then
-		return
+		return false
 	end
 
 	local boy = self.entPool[AvatarCreateRoleScene.ENTITY_SLOT_ID.BOY]
 	local girl = self.entPool[AvatarCreateRoleScene.ENTITY_SLOT_ID.GIRL]
 
-	if boy and girl and boy.isModelLoaded and girl.isModelLoaded then
+	return boy ~= nil and girl ~= nil and boy.isModelLoaded == true and girl.isModelLoaded == true
+end
+
+function AvatarCreateRoleScene:arePreviewModelsReady()
+	if not self:arePreviewModelsLoaded() then
+		return false
+	end
+
+	local boyModel = self.entPool[AvatarCreateRoleScene.ENTITY_SLOT_ID.BOY].eModel.modelView
+	local girlModel = self.entPool[AvatarCreateRoleScene.ENTITY_SLOT_ID.GIRL].eModel.modelView
+
+	return NotNil(boyModel) and NotNil(girlModel) and boyModel:IsAnimatorRead() and girlModel:IsAnimatorRead()
+end
+
+function AvatarCreateRoleScene:tryActivatePreviewModels()
+	if self:arePreviewModelsLoaded() then
 		self.sharedModelAnchor.gameObject:SetActiveEx(true)
 	end
 end

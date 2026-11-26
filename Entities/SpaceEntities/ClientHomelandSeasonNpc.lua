@@ -5,11 +5,15 @@ local ClientPuppet = require("Entities.SpaceEntities.ClientPuppet")
 local ClientUtils = require("Utils.ClientUtils")
 local DialogueConst = require("Const.DialogueConst")
 local InteractionConst = require("Common.Const.InteractionConst")
+local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")
+local NoticeDef = require("Common.NoticeDef")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local ClientConst = require("Const.ClientConst")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeSeasonBuffData = require("Data.home_season_buff_data")
 local HomeSeasonConfigData = require("Data.home_season_config_data")
+local HomeSeasonModuleData = require("Data.home_season_module_data")
 local HomeSeasonPumpkinData = require("Data.home_season_pumpkin_data")
 local HomeSeasonPumpkinPosData = require("Data.home_season_pumpkin_pos_data")
 local InteractData = require("Data.interact_data")
@@ -18,6 +22,8 @@ local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local HOME_SEASON_NPC_TYPE_CAMP_DAILY = 2
+local PUMPKIN_GIFT_MODULE = HomeSeasonModuleData[207]
+local PUMPKIN_STORY_FINAL_QUEST_ID = 6527022
 local ClientHomelandSeasonNpc = Class.Class("ClientHomelandSeasonNpc", ClientPuppet)
 
 function ClientHomelandSeasonNpc:start()
@@ -52,11 +58,28 @@ function ClientHomelandSeasonNpc:start()
 	if not self:isCampDailyRewardNpc() then
 		self:refreshHomeSeasonNpcScale()
 	end
+
+	self:refreshCampSeasonUnlockVisible()
 end
 
 function ClientHomelandSeasonNpc:onEnterSpace()
 	ClientHomelandSeasonNpc.super.onEnterSpace(self)
 	self:refreshHomeSeasonNpcScale()
+	self:refreshCampSeasonUnlockVisible()
+end
+
+function ClientHomelandSeasonNpc:refreshCampSeasonUnlockVisible()
+	if not self:isCampDailyRewardNpc() then
+		return
+	end
+
+	local visible = HomeSeasonUtils.isSeasonUnlockConditionMet(pg.me)
+
+	self:setActive(ClientConst.MODEL_VISIBLE_KEY.HOME_SEASON_UNLOCK, visible)
+
+	if self.eModel then
+		self:refreshActive()
+	end
 end
 
 function ClientHomelandSeasonNpc:isCampDailyRewardNpc()
@@ -92,7 +115,17 @@ function ClientHomelandSeasonNpc:canHomeSeasonNpcInteractive()
 	end
 
 	if self:isCampDailyRewardNpc() then
-		return space.isSelfHomeCamp and space:isSelfHomeCamp(pg.me) and self:canClaimHomeSeasonDailyCampReward()
+		local isPumpkinGiftSeason = pg.me.homeSeasonId == PUMPKIN_GIFT_MODULE.seasonId
+
+		if isPumpkinGiftSeason and not QuestCommonUtils.questInSubmit(pg.me, PUMPKIN_STORY_FINAL_QUEST_ID) then
+			return false
+		end
+
+		if self.giftConfig and not self:canCampGiftInteract() then
+			return false
+		end
+
+		return HomeSeasonUtils.isSeasonUnlockConditionMet(pg.me) and space.isSelfHomeCamp and space:isSelfHomeCamp(pg.me) and self:canClaimHomeSeasonDailyCampReward()
 	end
 
 	return space:isSelfHomeland(pg.me)
@@ -376,6 +409,7 @@ end
 function ClientHomelandSeasonNpc:onEModelCreateEffect()
 	ClientHomelandSeasonNpc.super.onEModelCreateEffect(self)
 	self:refreshHomeSeasonNpcScale()
+	self:refreshCampSeasonUnlockVisible()
 end
 
 function ClientHomelandSeasonNpc:onModelRefreshed()

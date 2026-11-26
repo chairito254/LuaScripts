@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAppearanceComponent.lua
 
+local AppearanceExpiryUIService = require("Utils.AppearanceExpiryUIService")
 local AppearanceCustomizationComponent = require("Entities.SpaceEntities.CommonComponent.AppearanceCustomization.AppearanceCustomizationComponent")
 local Class = require("Core.Framework.Class")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -110,6 +111,30 @@ function ClientAppearanceComponent:recordLoadedMakeUpTexture()
 	modelView.partModel:RecordLoadedMakeUpTexture()
 end
 
+function ClientAppearanceComponent:on_appearanceOwnership_added(key, value)
+	AppearanceExpiryUIService.markDirty(self)
+end
+
+function ClientAppearanceComponent:on_appearanceOwnership_removed(key, value)
+	AppearanceExpiryUIService.markDirty(self)
+end
+
+function ClientAppearanceComponent:on_appearanceExpiry_changed(oldValue, newValue, key)
+	AppearanceExpiryUIService.markDirty(self)
+end
+
+function ClientAppearanceComponent:on_appearanceNonStackExpiry_changed(oldValue, newValue, key)
+	AppearanceExpiryUIService.markDirty(self)
+end
+
+function ClientAppearanceComponent:on_petJewelryExpiry_changed(oldValue, newValue, genId)
+	AppearanceExpiryUIService.markDirty(self)
+end
+
+function ClientAppearanceComponent:on_petJewelryValidStart_changed(oldValue, newValue, genId)
+	AppearanceExpiryUIService.markDirty(self)
+end
+
 function ClientAppearanceComponent:on_color_accessory_unlock(k, v)
 	if v == false then
 		return
@@ -157,6 +182,18 @@ function ClientAppearanceComponent:on_fashion_score_changed(ov, nv)
 		oldValue = ov,
 		newValue = nv
 	})
+end
+
+function ClientAppearanceComponent:on_fashion_collection_activated_levels_changed(ov, nv)
+	if self ~= pg.me then
+		return
+	end
+
+	facade:SendMessageCommand(MessageName.ON_AVATAR_FASHION_COLLECTION_CHANGED)
+end
+
+function ClientAppearanceComponent:reqActivateFashionCollectionLevels()
+	self:serverMsg("RPC_CS_ActivateFashionCollectionLevels")
 end
 
 function ClientAppearanceComponent:on_appearanceBackgrounds_changed(oldVal, newVal)
@@ -259,6 +296,12 @@ function ClientAppearanceComponent:on_curShow_customShow_changed(ov, nv, key)
 		elseif key == AppearancePointEnum.HandHeld and not self.isMainPlayer and self.singleActionState and self.singleActionState > 0 and self.tryRefreshInteractionAction then
 			self:tryRefreshInteractionAction()
 		end
+	end
+
+	local outfitService = require("Guis.Panels.AppearanceOutfit.AppearanceOutfitPresetService")
+
+	if outfitService.onPlayerCurShowSlotChanged then
+		outfitService.onPlayerCurShowSlotChanged(self)
 	end
 
 	self:markDirty(AvatarUtils.PROPERTY.REFRESH_MODELS)
@@ -771,11 +814,15 @@ function ClientAppearanceComponent:checkAndResetDirty(flag)
 end
 
 function ClientAppearanceComponent:tick()
-	if self:checkAndResetDirty(AvatarUtils.PROPERTY.REFRESH_MODELS) then
-		if self.delayRecordHairInfo then
-			pg.me:serverMsg("RPC_CS_UpdateAppearanceCustom", "curShow", self.delayRecordHairInfo.index, true, self.delayRecordHairInfo.hairCustomData)
+	AppearanceExpiryUIService.tick(self)
 
+	if self:checkAndResetDirty(AvatarUtils.PROPERTY.REFRESH_MODELS) then
+		local pending = self.delayRecordHairInfo
+
+		if pending and not pending.awaitingCommit and (not pending.expectedHairParts or AvatarUtils.matchesSuitHairParts(pending.expectedHairParts, self.curShow.customShow)) then
 			self.delayRecordHairInfo = nil
+
+			self:serverMsg("RPC_CS_UpdateAppearanceCustom", "curShow", pending.index, true, pending.hairCustomData)
 		end
 
 		AvatarUtils.refreshWithCustomData(self.eModel.modelView, self)
@@ -957,6 +1004,10 @@ function ClientAppearanceComponent:onPartModelAllLoaded()
 	ClientModelUtils.applyPartRendererVisibility(self, partVisibleList)
 	ClientModelUtils.refreshAvatarMakeup(self)
 	facade:SendMessageCommand(MessageName.ON_PART_MODEL_ALL_LOADED, self.id)
+
+	if self.onAppearanceModelChanged then
+		self.onAppearanceModelChanged()
+	end
 
 	if self.modelPartModelAllLoaded then
 		self.modelPartModelAllLoaded()

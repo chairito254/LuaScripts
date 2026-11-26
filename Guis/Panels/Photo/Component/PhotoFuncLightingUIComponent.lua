@@ -18,8 +18,8 @@ local Utils = require("Common.Utils.Utils")
 local playerLight = "Alight01"
 
 PhotoFuncLightingUIComponent.LightMode = {
-	Character = 1,
-	Custom = 2
+	Custom = 2,
+	Character = 1
 }
 PhotoFuncLightingUIComponent.LightModeTabs = {
 	{
@@ -37,14 +37,14 @@ PhotoFuncLightingUIComponent.CameraParamTipType = {
 
 local AssetsId2Param = {
 	[802101] = {
-		minValue = 0.2,
 		defaultValue = 0.6,
-		maxValue = 1.3
+		maxValue = 1.3,
+		minValue = 0.2
 	},
 	[802102] = {
-		minValue = 0,
 		defaultValue = 1.5,
-		maxValue = 3
+		maxValue = 3,
+		minValue = 0
 	}
 }
 
@@ -344,8 +344,8 @@ function PhotoFuncLightingUIComponent:refreshUI()
 
 		local listData = {
 			{
-				tIndex = 1,
-				assetsId = -1
+				assetsId = -1,
+				tIndex = 1
 			}
 		}
 
@@ -372,6 +372,8 @@ function PhotoFuncLightingUIComponent:refreshUI()
 
 		self.haveRefreshed = true
 	end
+
+	self:refreshAssetUnlockState()
 
 	if self.curLightMode == self.LightMode.Custom then
 		if #self.customLightList > 0 then
@@ -489,15 +491,15 @@ function PhotoFuncLightingUIComponent:refreshAssetUnlockState()
 	self:sortUnlockedAssetsFirst()
 
 	if self.curLightMode == self.LightMode.Character then
-		self.listSecondUList:SetList(self.characterLightList)
+		self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(self.characterLightList, PhotographyAssetRedDotUtils.AssetType.Lighting, "assetsId"))
 	end
 end
 
 function PhotoFuncLightingUIComponent:buildCustomLightList()
 	local listData = {
 		{
-			tIndex = 1,
-			customNone = true
+			customNone = true,
+			tIndex = 1
 		}
 	}
 	local count = tonumber(pg.me.photoLightSchemeCount) or 0
@@ -547,7 +549,7 @@ function PhotoFuncLightingUIComponent:switchLightMode(mode)
 	end
 
 	self:hideCustomLight()
-	self.listSecondUList:SetList(self.characterLightList)
+	self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(self.characterLightList, PhotographyAssetRedDotUtils.AssetType.Lighting, "assetsId"))
 	self.lightIntensitySliderUWidget:SetActive(self:validLightId())
 
 	if self:validLightId() then

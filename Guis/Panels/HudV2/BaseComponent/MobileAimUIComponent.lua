@@ -150,6 +150,7 @@ function MobileAimUIComponent:refreshAimBtnState()
 		return
 	end
 
+	local isHomeland = pg.space and Utils.isHomeland(pg.space.spaceType)
 	local visible = true
 
 	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
@@ -163,6 +164,8 @@ function MobileAimUIComponent:refreshAimBtnState()
 	if self.ctrl and self.ctrl.quickChat and self.ctrl.quickChat.gameObject and self.ctrl.quickChat.gameObject.activeSelf then
 		visible = false
 	end
+
+	self.uWidget:SetActiveQuickly(not isHomeland)
 
 	self.aimBtn.renderOpacity = visible and 1 or 0
 end

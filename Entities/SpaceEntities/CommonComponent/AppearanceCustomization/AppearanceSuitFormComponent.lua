@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\AppearanceCustomization\\AppearanceSuitFormComponent.lua
 
+local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
 local Class = require("Core.Framework.Class")
 local AppearanceFormConfig = require("Entities.SpaceEntities.CommonComponent.AppearanceCustomization.AppearanceFormConfig")
@@ -245,6 +246,22 @@ function AppearanceSuitFormComponent:apply(itemId, index, appearanceData, suitDa
 	return self:applyForm(itemId, index, appearanceData, suitData, formData, false)
 end
 
+function AppearanceSuitFormComponent:applySkillForm(itemId, index, appearanceData, suitData)
+	local function refreshCard()
+		if self.owner and self.owner == pg.me then
+			facade:SendMessageCommand(MessageName.APPEARANCE_SUIT_FORM_CHANGED, itemId)
+		end
+	end
+
+	local ok, err = self:applyForm(itemId, index, appearanceData, suitData, nil, false, refreshCard)
+
+	if ok then
+		refreshCard()
+	end
+
+	return ok, err
+end
+
 function AppearanceSuitFormComponent:preview(itemId, index, appearanceData, suitData, formData, onFailed)
 	return self:applyForm(itemId, index, appearanceData, suitData, formData, true, onFailed)
 end
@@ -308,6 +325,10 @@ end
 
 function AppearanceSuitFormComponent:prune(appearanceData, suitData)
 	local state = self:getState()
+
+	if state and state.rebuilding then
+		return true
+	end
 
 	if state and (not self:previewBaseMatches(state) or not state.preview and not self:isWorn(state.itemId, appearanceData, suitData)) then
 		self.context.model.data.formAnimation = nil

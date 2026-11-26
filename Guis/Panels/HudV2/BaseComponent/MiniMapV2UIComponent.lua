@@ -836,6 +836,41 @@ function MiniMapV2UIComponent:refreshMinimapVisible()
 	LuaUIUtils.setUIVisible(self.uWidget, visible)
 end
 
+function MiniMapV2UIComponent:getMapFollowPosition()
+	if pg.space and pg.space:isGrabEgg() and ToBool(pg.me.controlEggId) then
+		local entityId = pg.me.controlEggId
+		local cache = self._mapFollowCache
+
+		if not cache then
+			cache = {}
+			self._mapFollowCache = cache
+		end
+
+		if cache.entityId ~= entityId or cache.frame ~= Time.frameCount then
+			cache.entityId = entityId
+			cache.frame = Time.frameCount
+
+			local pos = MapHelper.GetEntityPos(entityId)
+
+			if pos then
+				cache.pos = cache.pos or Vector3.ForceNew(0, 0, 0)
+
+				cache.pos:Copy(pos)
+			else
+				cache.pos = nil
+			end
+		end
+
+		if cache.pos then
+			return cache.pos, entityId
+		end
+	else
+		self._mapFollowCache = nil
+	end
+
+	return self.playerPos
+end
+
 local _checkSpecialAreaInterval = 8
 
 function MiniMapV2UIComponent:startTicking()
@@ -890,12 +925,18 @@ end
 
 function MiniMapV2UIComponent:refreshMarks()
 	local map = pg.game.map
+	local followPos, followEntityId = self:getMapFollowPosition()
 	local x, y = self.playerPosXInMap, self.playerPosYInMap
+
+	if followEntityId then
+		x, y = MapHelper.posSceneToMapCached(followPos[1], followPos[3], self._offsetX, self._offsetZ)
+	end
+
 	local targetSqrtDistance = self.miniMapFieldViewRangeDistance
 	local visialeDis = self._disArr[1]
 	local disableDis = self._disArr[2]
-	local px = self.playerPos[1]
-	local pz = self.playerPos[3]
+	local px = followPos[1]
+	local pz = followPos[3]
 	local arr = self._trackMarkerPoolArray
 
 	if #arr > 0 then
@@ -906,7 +947,14 @@ function MiniMapV2UIComponent:refreshMarks()
 		local index = self.updateDataFrame % #arr + 1
 		local mark = arr[index]
 		local spawnerTable = mark.spawnerTable
-		local pos = map:getEffectiveMarkPos(mark.markId, spawnerTable.markPosition)
+		local pos
+
+		if followEntityId and map.bindMap[mark.markId] == followEntityId then
+			pos = followPos
+		else
+			pos = map:getEffectiveMarkPos(mark.markId, spawnerTable.markPosition)
+		end
+
 		local sx = pos[1]
 		local sz = pos[3]
 		local dx = sx - px
@@ -953,7 +1001,17 @@ function MiniMapV2UIComponent:UpdateData()
 end
 
 function MiniMapV2UIComponent:_processOneBindMarkStatus(markId, entityId)
-	local pos = MapHelper.GetEntityPos(entityId)
+	local pos
+
+	if entityId == pg.me.controlEggId and pg.space and pg.space:isGrabEgg() then
+		local followPos, followEntityId = self:getMapFollowPosition()
+
+		if followEntityId then
+			pos = followPos
+		end
+	else
+		pos = MapHelper.GetEntityPos(entityId)
+	end
 
 	if pos then
 		local spawner = self._markerPoolMap[markId]
@@ -980,29 +1038,30 @@ function MiniMapV2UIComponent:processBindMarkStatus()
 	pg.game.map:BindMapForeach(self._processOneBindMarkStatus, self)
 end
 
-function MiniMapV2UIComponent:_processOneDynamicTempMarkStatus(markId, pos)
-	local spawnerData = pg.game.map:getMarkInfo(markId)
+function MiniMapV2UIComponent:_processOneDynamicTempMarkStatus(markId)
+	local spawner = self._markerPoolMap[markId]
+
+	if spawner and spawner.track then
+		return
+	end
+
+	local map = pg.game.map
+	local spawnerData = map:getMarkInfo(markId)
 
 	if not spawnerData then
 		return
 	end
-
-	pos = pos or spawnerData.markPosition
-
-	if not pos then
-		return
-	end
-
-	local spawner = self._markerPoolMap[markId]
 
 	if not spawner and self:checkMarkCondition(markId, spawnerData) then
 		spawner = self:generateMarkPool(markId, spawnerData, false)
 	end
 
 	if spawner and not spawner.track then
-		local x, y = pg.game.map:convertPos(pos[1], pos[3], spawnerData.realSceneId, true)
+		local x, y = map:getDynamicTempMarkMapPos(markId, spawnerData.realSceneId, spawnerData.markPosition, spawnerData)
 
-		spawner:SetXY(x, y)
+		if x then
+			spawner:SetXY(x, y)
+		end
 	end
 end
 
@@ -1492,10 +1551,16 @@ function MiniMapV2UIComponent:refreshMiniMapAnchorPosAndPlayerAnchorPos()
 	self.playerPosXInMap = x
 	self.playerPosYInMap = y
 
+	local followPos, followEntityId = self:getMapFollowPosition()
+
+	if followEntityId then
+		x, y = MapHelper.posSceneToMapCached(followPos[1], followPos[3], self._offsetX, self._offsetZ)
+	end
+
 	local x1, y1 = MapHelper.calMapUISizeCached(x, y)
 	local scaleFactor = self.scaleFactor
 	local worldX = MapHelper.posViewToSceneXCached(x + UIConst.MAP_CONST.MINIMAP_UI_RADIUS / scaleFactor, self._offsetX)
-	local fvDx = self.playerPos[1] - worldX
+	local fvDx = followPos[1] - worldX
 
 	self.miniMapFieldViewRangeDistance = fvDx * fvDx
 
@@ -1800,7 +1865,7 @@ function MiniMapV2UIComponent:loadTeamMemberMarks()
 		local isDead = isGrabEgg and ent and ent:isDead()
 		local isObserving = obTargetUid and uid and ToBool(obTargetUid[uid])
 
-		return isDead or isObserving or self:shouldHideMemberMarkForEgg(entityId)
+		return memberInfo[uid].online == false or isDead or isObserving or self:shouldHideMemberMarkForEgg(entityId)
 	end
 
 	local function findUid(entityId)

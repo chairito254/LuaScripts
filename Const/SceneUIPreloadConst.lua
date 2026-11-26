@@ -3,6 +3,7 @@
 local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local SceneUIPreloadConst = {}
 
 function SceneUIPreloadConst.getHudPrefab(componentName)
@@ -14,6 +15,49 @@ function SceneUIPreloadConst.getHudPrefab(componentName)
 	return path
 end
 
+function SceneUIPreloadConst.getPrefabPaths(config)
+	local paths = {}
+
+	local function addPath(path)
+		assert(type(path) == "string" and path ~= "", "Invalid UI preload resource for " .. tostring(config.module) .. " at index " .. tostring(#paths + 1))
+
+		paths[#paths + 1] = path
+	end
+
+	for _, uiId in ipairs(config.uiIds or EMPTY_TABLE) do
+		local uiConfig = assert(UIConst.UI_CONFIGS[uiId], "Missing UI preload configuration: " .. tostring(uiId))
+
+		addPath(assert(uiConfig.resID, "Missing UI preload resource: " .. tostring(uiId)))
+
+		if uiConfig.uiSceneResId then
+			addPath(uiConfig.uiSceneResId)
+		end
+	end
+
+	for _, path in ipairs(config.prefabs or EMPTY_TABLE) do
+		addPath(path)
+	end
+
+	return paths
+end
+
+SceneUIPreloadConst.PET_MANAGEMENT = {
+	normalPrewarmDelay = 0.3,
+	normalPrewarmCount = 10,
+	module = "SceneUI/PetManagement",
+	prefabs = {
+		"$UI_Node_PetHead_Manage160.prefab",
+		"$UI_PanelCP.prefab",
+		"$UI_PetQuality.prefab",
+		"$UI_Com_RedTag_New.prefab"
+	},
+	filterCreation = {
+		maxCreatesPerFrame = 12,
+		prewarmCount = 10,
+		placeholderIndex = 2,
+		budgetMs = 5
+	}
+}
 SceneUIPreloadConst.GRAB_EGG = {
 	module = "SceneUI/GrabEgg",
 	uiIds = {

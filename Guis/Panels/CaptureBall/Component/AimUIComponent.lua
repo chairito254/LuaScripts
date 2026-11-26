@@ -31,24 +31,24 @@ local logger = LoggerManager.getLogger("AimUIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local CatchState = {
-	None = 0,
 	Lock = 2,
-	Select = 1
+	Select = 1,
+	None = 0
 }
 local SuccessRate = {
+	Low = 3,
+	Mid = 2,
 	High = 1,
 	Success = 5,
 	None = 0,
-	Zero = 4,
-	Low = 3,
-	Mid = 2
+	Zero = 4
 }
 local BuffType = {
+	LowestBuff = 4,
+	Mustbuff = 3,
 	Highbuff = 2,
 	Debuff = 1,
-	Midbuff = 0,
-	LowestBuff = 4,
-	Mustbuff = 3
+	Midbuff = 0
 }
 local CatchBuffState = {
 	ShinyChampion = 2,
@@ -365,6 +365,9 @@ function AimUIComponent:addSingleElementToUList(catchDisplayConfigKey, effective
 	elseif catchDisplayConfigKey == CaptureConst.CAPTURE_DISPLAY_KEY_NEWBIE_BUFF then
 		buffText = pg.getGameString("CHAT_NEWBIE_MARK_TITLE")
 		buffType = BuffType.Midbuff
+	elseif catchDisplayConfigKey == CaptureConst.CAPTURE_DISPLAY_KEY_RETURN_BUFF then
+		buffText = pg.getGameString("RETURN_BUFF_TITLE")
+		buffType = BuffType.Midbuff
 	else
 		local catchDisplayConfig = CatchDisplayData[catchDisplayConfigKey]
 
@@ -476,6 +479,13 @@ function AimUIComponent:getDisplayConfigName(ent, context, propTab, textTab)
 			if newbieBonus > 0 then
 				propTab[#propTab + 1] = string.format("%.1f", 1 + newbieBonus)
 				textTab[#textTab + 1] = CaptureConst.CAPTURE_DISPLAY_KEY_NEWBIE_BUFF
+			end
+
+			local returnBonus = Utils.getReturnBuffBonus(pg.me, Const.NEWBIE_BUFF_BENEFIT_TYPE.CAPTURE_PROBABILITY)
+
+			if returnBonus > 0 then
+				propTab[#propTab + 1] = string.format("%.1f", 1 + returnBonus)
+				textTab[#textTab + 1] = CaptureConst.CAPTURE_DISPLAY_KEY_RETURN_BUFF
 			end
 		end
 

@@ -9,10 +9,16 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local GameEventData = require("Data.game_event_data")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
+local ActivityPopUtils = require("Utils.ActivityPopUtils")
 local Time = require("Core.Common.Time")
+local LoggerManager = require("Core.Log.LoggerManager")
+local LoggerConst = require("Core.Log.LoggerConst")
+local inspect = require("Core.Common.inspect")
+local logger = LoggerManager.getLogger("ClientPlayerActivityComponent")
 local ClientPlayerActivityComponent = class.Component("ClientPlayerActivityComponent")
 
 function ClientPlayerActivityComponent:ctor()
+	self._cdnPopConfigs = {}
 	self._bpLastGear = nil
 	self._bpLastUnlockCycleReward = nil
 end
@@ -239,6 +245,31 @@ end
 
 function ClientPlayerActivityComponent:on_sparkLastLightDayMap_changed(oldDay, newDay, playerUid)
 	facade:sendMsgToUI(MessageName.PLAYER_SPARK_CHANGE, playerUid)
+end
+
+function ClientPlayerActivityComponent:RPC_SC_Notify_CdnConfig(configs)
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("@ActivityPop RPC_SC_Notify_CdnConfig 原始数据=%s", inspect(configs, {
+			noReplace = true,
+			depth = math.huge
+		}, true))
+	end
+
+	self:applyCdnConfig(configs)
+end
+
+function ClientPlayerActivityComponent:applyCdnConfig(configs)
+	local records = ActivityPopUtils.adaptCdnConfigs(configs)
+
+	if not records then
+		return false
+	end
+
+	self._cdnPopConfigs = records
+
+	facade:sendMsgToUI(MessageName.CDN_POP_CONFIG_UPDATED, self)
+
+	return true
 end
 
 function ClientPlayerActivityComponent:RPC_SC_NotifyActivityStageInfo(activityStageInfo)

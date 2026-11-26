@@ -331,7 +331,9 @@ function PetTopicComponent:getStatisticsInfo()
 					temp.canGet = isComplete
 				end
 
-				if branchCondition == -1 then
+				if idx > item.curProgressIdx and not isComplete then
+					temp.curNum = 0
+				elseif branchCondition == -1 then
 					temp.curNum = isComplete and 1 or 0
 				elseif isComplete then
 					temp.curNum = player.triggerMap:getConditionTargetCount(conditionInfo[1], branchCondition)

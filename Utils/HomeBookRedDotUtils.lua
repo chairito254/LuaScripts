@@ -284,6 +284,25 @@ function HomeBookRedDotUtils.canReceiveOrnamentSetReward(setId)
 	end)
 end
 
+function HomeBookRedDotUtils.getTabStyle(entries)
+	local snapshot = HomeBookRedDotUtils.getUnreadSnapshot()
+	local style = RedDotConst.RedDotStyle.NONE
+
+	for _, entry in ipairs(entries) do
+		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+			if HomeBookRedDotUtils.canReceiveOrnamentSetReward(entry.id) then
+				return RedDotConst.RedDotStyle.REWARD
+			end
+
+			if snapshot and snapshot[entry.id] == true then
+				style = RedDotConst.RedDotStyle.NEW
+			end
+		end
+	end
+
+	return style
+end
+
 function HomeBookRedDotUtils.canReceiveCategoryReward(categoryId, isUnlocked)
 	if not isUnlocked then
 		return false
@@ -412,6 +431,12 @@ function HomeBookRedDotUtils.refreshTree(firstType)
 
 	if firstType then
 		pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.HOME_BOOK_ENTRY, firstType))
+	end
+
+	for _, category in ipairs(HomeBookDataUtils.getFirstCategories()) do
+		for _, secondType in ipairs(HomeBookDataUtils.getSecondTypesByFirstType(category.id)) do
+			pg.global.refreshRedDotState(HomeBookRedDotUtils.getSecondNewPath(category.id, secondType))
+		end
 	end
 
 	pg.global.refreshRedDotState(RedDotConst.RedDotPath.HOME_BOOK_SCORE)

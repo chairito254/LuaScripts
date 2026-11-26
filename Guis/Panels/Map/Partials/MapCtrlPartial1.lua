@@ -297,9 +297,11 @@ return function(MapCtrl)
 			objInfo.gameObject.transform:Find("RayBox").gameObject:SetActiveEx(false)
 		end
 
-		local scale = spawnerTable[string.format("scale%s", self:curStageScaleConvertor(self.curStage))]
+		local function currentScale()
+			return spawnerTable["scale" .. self:curStageScaleConvertor(self.curStage)]
+		end
 
-		cache.scale = scale
+		cache.scale = currentScale()
 
 		self:clearPreviousTask(spawnerId)
 
@@ -325,10 +327,12 @@ return function(MapCtrl)
 				LuaUIUtils.renderRainbowPetIcon(obj1.gameObject, MapHelper.getRainbowPetTemplateIdByPointId(spawnerId, spawnerTable.realSceneId or self.sceneId))
 
 				cache.resObj = obj1.gameObject
+
+				self:updateMarkZoomGeometry(cache)
 			end, false, false, 0)
 
 			local isUsable = spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus)
-			local shouldShow = isUsable and self:shouldShowMarkOnLoad(scale, spawnerId)
+			local shouldShow = isUsable and self:shouldShowMarkOnLoad(currentScale(), spawnerId)
 
 			objInfo.gameObject:SetActiveEx(shouldShow)
 
@@ -384,6 +388,7 @@ return function(MapCtrl)
 
 							cache.resObj = obj1.gameObject
 
+							self:updateMarkZoomGeometry(cache)
 							GrabEggPvpNestMark.bind(cache, cache.resObj)
 						end, false, false, 0)
 					elseif isGrabEggTransmitter then
@@ -397,13 +402,15 @@ return function(MapCtrl)
 							end
 
 							cache.resObj = obj1.gameObject
+
+							self:updateMarkZoomGeometry(cache)
 						end, false, false, 0)
 					else
 						self:_acquireCommonMarkIcon(cache, btnRectTransform, imgPath)
 					end
 				end
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -429,6 +436,8 @@ return function(MapCtrl)
 						objRef1:GetRefValue("iconPet").transform:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_BOSS_INACTIVE
 						objRef1:GetRefValue("iconFrame").transform:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_BORDER_BOSS2
 						cache.resObj = obj1.gameObject
+
+						self:updateMarkZoomGeometry(cache)
 					end, false, false, 0)
 				else
 					locationImgPath = AddressDataConst.UI_MARK_IMG_BORDER_BOSS
@@ -438,10 +447,12 @@ return function(MapCtrl)
 						objRef1:GetRefValue("iconPet").transform:GetComponent("UImage").url = imgPath
 						objRef1:GetRefValue("iconFrame").transform:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_BORDER_BOSS
 						cache.resObj = obj1.gameObject
+
+						self:updateMarkZoomGeometry(cache)
 					end, false, false, 0)
 				end
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -463,6 +474,8 @@ return function(MapCtrl)
 						objRef1:GetRefValue("iconPet").transform:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_BOSS_INACTIVE1
 						objRef1:GetRefValue("iconFrame").transform:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_BORDER_BOSS1
 						cache.resObj = obj1.gameObject
+
+						self:updateMarkZoomGeometry(cache)
 					end, false, false, 0)
 				else
 					locationImgPath = AddressDataConst.UI_MARK_IMG_BORDER_BOSS1
@@ -472,10 +485,12 @@ return function(MapCtrl)
 						objRef1:GetRefValue("iconPet").transform:GetComponent("UImage").url = imgPath
 						objRef1:GetRefValue("iconFrame").transform:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_BORDER_BOSS1
 						cache.resObj = obj1.gameObject
+
+						self:updateMarkZoomGeometry(cache)
 					end, false, false, 0)
 				end
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -502,7 +517,7 @@ return function(MapCtrl)
 
 				self:_acquireCommonMarkIcon(cache, btnRectTransform, imgPath)
 
-				if self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -594,7 +609,7 @@ return function(MapCtrl)
 
 					locationImgPath = defaultRes.icon
 
-					if self:shouldShowMarkOnLoad(scale, spawnerId) then
+					if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 						objInfo.gameObject:SetActiveEx(true)
 						self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 					end
@@ -602,6 +617,8 @@ return function(MapCtrl)
 					questNumberUComponent:SetActive(not showTag)
 
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, false, 0)
 
 				if spawnerTable and isSpawnerId then
@@ -706,11 +723,13 @@ return function(MapCtrl)
 						end
 					end
 
-					if scale == 1 then
+					if currentScale() == 1 then
 						objInfo.gameObject:SetActiveEx(true)
 					end
 
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, false, 0)
 			elseif spawnerTable.type == Const.MAP_CONST.TYPE.DISTRIBUTION_AREA then
 				recTrans.localScale = Vector3(1 / self.currentZoom, 1 / self.currentZoom, 1)
@@ -737,9 +756,11 @@ return function(MapCtrl)
 					end
 
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, false, 0)
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -768,12 +789,13 @@ return function(MapCtrl)
 
 					cache.resObj = obj1.gameObject
 
+					self:updateMarkZoomGeometry(cache)
 					self:tryPlayLeylineFlowerQualityVx(spawnerId)
 					pg.game.map:storeExtraSharedInfoToMarkId(spawnerId, "imgPath", currentImgPath)
 					pg.game.map:storeExtraSharedInfoToMarkId(spawnerId, "locationImgPath", currentImgPath)
 				end, false, false, 0)
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -802,7 +824,7 @@ return function(MapCtrl)
 					end, false, false, 0)
 				end
 
-				if self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -826,9 +848,11 @@ return function(MapCtrl)
 					imgGlowUImage.transform.sizeDelta = Vector2(r * 2, r * 2)
 					imgGlowUImage.transform.localScale = Vector3(self.currentZoom, self.currentZoom, 1)
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, false, 0)
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -849,9 +873,11 @@ return function(MapCtrl)
 					imgGlowUImage.gameObject:SetActiveEx(false)
 
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, true, 0)
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -862,10 +888,12 @@ return function(MapCtrl)
 					obj1.gameObject:GetComponent("UButton"):TryChangePage("IconType", spawnerTable.markIconIndex)
 
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, false, 0)
 				locationImgPath = imgPath
 
-				if self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -887,9 +915,11 @@ return function(MapCtrl)
 					cache.resTaskId = self.view:addPrefabWithPathAsync(btnRectTransform, AddressDataConst.UI_MARK_NODE_PLAYER_DOT, function(obj1)
 						obj1.gameObject:GetComponent("UImage").url = MapHelper.GetPlayerDotUrl(style)
 						cache.resObj = obj1.gameObject
+
+						self:updateMarkZoomGeometry(cache)
 					end, false, true, 0)
 
-					if self:shouldShowMarkOnLoad(scale, spawnerId) then
+					if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 						objInfo.gameObject:SetActiveEx(true)
 					end
 				else
@@ -906,9 +936,11 @@ return function(MapCtrl)
 						end
 
 						cache.resObj = obj1.gameObject
+
+						self:updateMarkZoomGeometry(cache)
 					end, false, true, 0)
 
-					if self:shouldShowMarkOnLoad(scale, spawnerId) then
+					if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 						objInfo.gameObject:SetActiveEx(true)
 					end
 				end
@@ -919,9 +951,11 @@ return function(MapCtrl)
 				cache.resTaskId = self.view:addPrefabWithPathAsync(btnRectTransform, AddressDataConst.UI_MARK_NODE_PLAYER_DOT, function(obj1)
 					obj1.gameObject:GetComponent("UImage").url = imgPath
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, true, 0)
 
-				if self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 				end
 			elseif spawnerTable.type == Const.MAP_CONST.TYPE.FAST_TARGET then
@@ -940,14 +974,15 @@ return function(MapCtrl)
 
 					cache.resObj = obj1.gameObject
 
+					self:updateMarkZoomGeometry(cache)
 					objInfo.gameObject:SetActiveEx(true)
 				end, false, true, 0)
 
 				if #self.view.mapLevelBreakdown == 4 then
-					if scale == 1 or self.curStage ~= #self.view.scaleBasicTable then
+					if currentScale() == 1 or self.curStage ~= #self.view.scaleBasicTable then
 						objInfo.gameObject:SetActiveEx(true)
 					end
-				elseif scale == 1 then
+				elseif currentScale() == 1 then
 					objInfo.gameObject:SetActiveEx(true)
 				end
 			elseif spawnerTable.type == Const.MAP_CONST.TYPE.GRAB_EGG then
@@ -966,9 +1001,11 @@ return function(MapCtrl)
 					GrabEggMapMarkUtils.applyEggMarkView(objectReference, eggView, imgPath)
 
 					cache.resObj = obj1.gameObject
+
+					self:updateMarkZoomGeometry(cache)
 				end, false, true, 0)
 
-				if self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 				end
 			elseif spawnerTable.type == Const.MAP_CONST.TYPE.DUEL then
@@ -986,7 +1023,7 @@ return function(MapCtrl)
 
 				self:_acquireCommonMarkIcon(cache, btnRectTransform, imgPath)
 
-				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(scale, spawnerId) then
+				if spawnerTable.UsableState ~= nil and LuaUIUtils.tableContains(spawnerTable.UsableState, cache.markStatus) and self:shouldShowMarkOnLoad(currentScale(), spawnerId) then
 					objInfo.gameObject:SetActiveEx(true)
 					self:checkMarkDisplay(root, spawnerTable.refreshLogicTimes)
 				end
@@ -1083,6 +1120,13 @@ return function(MapCtrl)
 
 					self:openLocationPanel(true)
 					self:setLocationInfo(root, spawnerId, spawnerTable, spawnerTable.infoTitle, AddressDataConst.UI_MAP_RAINBOW_PET_PREVIEW, spawnerTable.infoText, false)
+				elseif spawnerTable.type == Const.MAP_CONST.TYPE.ALLY and self:getTeammateUidByMark(spawnerId) then
+					if self.view:isLocationInfoActive() then
+						self.chooseListClick = false
+					end
+
+					self:openLocationPanel(true)
+					self:setTeammateLocationInfo(spawnerId, self:getTeammateUidByMark(spawnerId))
 				elseif spawnerTable.markType == Const.MAP_MARK_QUEST then
 					if self:isLocationDetailOpened() then
 						self.chooseListClick = false

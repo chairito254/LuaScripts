@@ -120,6 +120,10 @@ function EntityCountSystem:onClear()
 
 	self:_clearGroupMap(self.requestCreateMap, true)
 
+	self.requestCreateStartTime = self.requestCreateStartTime or {}
+
+	table.clear(self.requestCreateStartTime)
+
 	self.pendingDestroyMap = self.pendingDestroyMap or {}
 
 	self:_clearGroupMap(self.pendingDestroyMap, false)
@@ -257,6 +261,8 @@ function EntityCountSystem:refreshEntityCountConfig()
 	self.envBalanceTickDelay = config.timing.envBalance
 	self.normalTickDelay = config.timing.stable
 	self.pendingRetryDelay = config.timing.pendingRetry
+	self.pendingCreateTimeout = config.timing.pendingCreateTimeout
+	self.requestCreateStartTime = self.requestCreateStartTime or {}
 	self.nextCreateCheckTime = 0
 	self.nearestSearchDistanceSqr = config.timing.nearestSearchRadius^2
 	self.replaceScoreMargin = config.replaceScoreMargin
@@ -558,6 +564,8 @@ function EntityCountSystem:addEntityInfo(entityId, entityType, staticId, pos, di
 end
 
 function EntityCountSystem:_markEntityState(entityId, state)
+	self.requestCreateStartTime[entityId] = nil
+
 	for k, v in pairs(self.entityInfo) do
 		if v[entityId] ~= nil then
 			self.entityInfo[k][entityId][STATE] = state
@@ -606,6 +614,8 @@ function EntityCountSystem:markEntityNotCreated(entityId)
 end
 
 function EntityCountSystem:removeEntityInfo(entityId)
+	self.requestCreateStartTime[entityId] = nil
+
 	if self.billboardBridge then
 		self.billboardBridge:remove(entityId)
 	end
@@ -654,7 +664,10 @@ function EntityCountSystem:requestEntityToCreate(entityId, entityType, force)
 	end
 
 	if (isFound or force) and self.requestCreateMap[entityType][entityId] == nil then
-		self.requestCreateMap[entityType][entityId] = Time.getTickSecond()
+		local current = Time.getTickSecond()
+
+		self.requestCreateMap[entityType][entityId] = current
+		self.requestCreateStartTime[entityId] = current
 
 		self:sendRpc(entityId)
 	end
@@ -980,15 +993,25 @@ function EntityCountSystem:destroyOneFarthestEntity()
 	return destroyEntityId
 end
 
-function EntityCountSystem:checkEntityCreate()
+function EntityCountSystem:checkEntityCreate(allowRetry)
 	local current = Time.getTickSecond()
 
 	for k, v in pairs(self.requestCreateMap) do
-		for id, time in pairs(v) do
-			if current > time + self.pendingRetryDelay then
-				self:sendRpc(id)
+		for id, lastRequestTime in pairs(v) do
+			local startTime = self.requestCreateStartTime[id] or lastRequestTime
 
-				self.requestCreateMap[k][id] = current
+			self.requestCreateStartTime[id] = startTime
+
+			if current - startTime >= self.pendingCreateTimeout then
+				self:removeEntityInfo(id)
+
+				if self.nextTickTime[k] ~= nil then
+					self.nextTickTime[k], self.inBalancing[k] = 0, true
+				end
+			elseif allowRetry ~= false and current > lastRequestTime + self.pendingRetryDelay then
+				v[id] = current
+
+				self:sendRpc(id)
 			end
 		end
 	end
@@ -1040,6 +1063,14 @@ end
 
 function EntityCountSystem:onTick()
 	if self:isBalanceSuspended() or pg.playerPos == nil then
+		local currentTime = Time.getTickSecond()
+
+		if currentTime >= self.nextCreateCheckTime then
+			self:checkEntityCreate(false)
+
+			self.nextCreateCheckTime = currentTime + self.normalTickDelay
+		end
+
 		return
 	end
 

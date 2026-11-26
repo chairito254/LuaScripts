@@ -35,8 +35,8 @@ local COLOR_CUSTOM_ITEM_ID = 640021
 local BODY_FEMALE = 11
 local BODY_MALE = 21
 local SECTION_TITLE = {
-	OUTFIT = "APPEARANCE_OUTFIT",
-	STUDIO = "PHOTO_STUDIO"
+	STUDIO = "PHOTO_STUDIO",
+	OUTFIT = "APPEARANCE_OUTFIT"
 }
 local ASSET_TITLE = {
 	[PhotographyAssetRedDotUtils.AssetType.Filter] = "PHOTO_FILTER",
@@ -44,19 +44,19 @@ local ASSET_TITLE = {
 	[PhotographyAssetRedDotUtils.AssetType.DIY] = "PHOTO_DIY"
 }
 local PLAN_TITLE = {
-	PHOTO = "PHOTOGRAPHY_STUDIO_PLAN_PHOTO",
-	HAIR = "PHOTOGRAPHY_STUDIO_PLAN_HAIR",
-	CLOTHES = "PHOTOGRAPHY_STUDIO_PLAN_CLOTHES",
 	MAKEUP = "PHOTOGRAPHY_STUDIO_PLAN_MAKEUP",
-	FACE = "PHOTOGRAPHY_STUDIO_PLAN_FACE"
+	PHOTO = "PHOTOGRAPHY_STUDIO_PLAN_PHOTO",
+	FACE = "PHOTOGRAPHY_STUDIO_PLAN_FACE",
+	HAIR = "PHOTOGRAPHY_STUDIO_PLAN_HAIR",
+	CLOTHES = "PHOTOGRAPHY_STUDIO_PLAN_CLOTHES"
 }
 
 PhotoStudioImportUtils.ItemState = {
-	NOT_BUY = 0,
-	NUMBER = 4,
 	NOT_MONEY = 3,
 	MONEY = 2,
-	HAVE = 1
+	HAVE = 1,
+	NOT_BUY = 0,
+	NUMBER = 4
 }
 
 local function uidKey(uid)
@@ -1220,8 +1220,8 @@ local function appendCartMaterial(items, commodityId, itemId, item, needCount, t
 	end
 
 	local material = {
-		owned = false,
 		costNum = 0,
+		owned = false,
 		id = itemId,
 		num = needCount,
 		icon = getIcon(itemId, ItemData[itemId]),
@@ -1318,7 +1318,7 @@ local function getCartMaterials(content)
 			local design = designs[section.sourceSlotId] or designs[tostring(section.sourceSlotId)]
 			local appearance = pg.me.appearanceInfo[section.configId]
 
-			consumes = Utils.calculateWsStainConsume(design, true, appearance and appearance.designList)
+			consumes = Utils.calculateWsStainConsume(design, true, appearance and appearance.designList, section.configId)
 		elseif section.category == "hair" then
 			local hairCustomInfo = {}
 			local customShow, hairInfo = ownerShow.customShow, ownerShow.hairInfo
@@ -2099,8 +2099,8 @@ function PhotoStudioImportUtils.buildPlanSections(content, cartItems)
 
 					if #targetItems > 0 then
 						sections[#sections + 1] = {
-							category = "clothes",
 							tIndex = 0,
+							category = "clothes",
 							sourceSlotId = partId,
 							configId = clothesId,
 							titleKey = PLAN_TITLE.CLOTHES,
@@ -2131,8 +2131,8 @@ function PhotoStudioImportUtils.buildPlanSections(content, cartItems)
 
 		if #targetItems > 0 then
 			sections[#sections + 1] = {
-				category = "hair",
 				tIndex = 0,
+				category = "hair",
 				configId = hairSuitId,
 				titleKey = PLAN_TITLE.HAIR,
 				items = targetItems
@@ -2196,10 +2196,11 @@ function PhotoStudioImportUtils.buildPlanSections(content, cartItems)
 
 		local photoItems = {}
 		local lockedCosts = {}
-		local unlockCount = pg.me.photographyUnlockCount or 0
+		local extraCount = PhotographyStudioUtils.getExtraSlotCount(pg.me)
+		local unlockCount = (pg.me.photographyUnlockCount or 0) + extraCount
 
-		for slotId = 1, #PhotographyStudioSlotData do
-			local slotCfg = PhotographyStudioSlotData[slotId]
+		for slotId = 1, #PhotographyStudioSlotData + extraCount do
+			local slotCfg = PhotographyStudioSlotData[slotId - extraCount]
 			local studio = studioBySlot[slotId]
 			local unlocked = slotId <= unlockCount
 

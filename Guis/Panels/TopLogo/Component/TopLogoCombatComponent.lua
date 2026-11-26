@@ -36,12 +36,12 @@ local UIUtils = UIUtils
 local TopLogoCombatComponent = Class.LightClass("TopLogoCombatComponent", TopLogoItemComponent)
 local UNLOCK_FX_DURATION = 0.4
 local LVTITLE_IN_SPACE = {
-	LEFT = "left",
-	TOP = "top"
+	TOP = "top",
+	LEFT = "left"
 }
 local BLOOD_TYPE = {
-	NORMAL = 1,
-	MINI = 2
+	MINI = 2,
+	NORMAL = 1
 }
 local BLOOD_TYPE_LAYOUTS_OFFSET = {
 	[BLOOD_TYPE.NORMAL] = {
@@ -66,8 +66,8 @@ local BLOOD_TYPE_LAYOUTS_OFFSET = {
 	}
 }
 local COMBAT_INFO_MODE = {
-	FULL = 1,
-	SIMPLIFIED = 2
+	SIMPLIFIED = 2,
+	FULL = 1
 }
 local STATUS_EFFECT_WIDTH = {
 	[BLOOD_TYPE.NORMAL] = 372,
@@ -104,16 +104,16 @@ local function countTitleElementList(elementList)
 end
 
 local BLOOD_CB_FUNC = {
+	FREEZE_HP_HIT = "freezeHpHit",
 	REFRESH_BREAK_BAR = "refreshBreakBar",
-	TPL_INFO = "tplInfo",
+	FREEZE_HP = "freezeHp",
 	BUFF_CHANGE = "buffChange",
+	NAME_COLOR = "nameColor",
+	TPL_INFO = "tplInfo",
 	SHIELD_BREAK = "shieldBreak",
 	SHIELD_POINT = "shieldPoint",
 	HEALTH_POINT = "healthPoint",
-	FREEZE_HP_OUT = "freezeHpOut",
-	FREEZE_HP_HIT = "freezeHpHit",
-	FREEZE_HP = "freezeHp",
-	NAME_COLOR = "nameColor"
+	FREEZE_HP_OUT = "freezeHpOut"
 }
 
 function TopLogoCombatComponent:ctor(refUContainer, topLogoItem)
@@ -948,8 +948,14 @@ function TopLogoCombatComponent:getGvgTeamNameColor(ent)
 
 	self.m_pvpNameTeamIndex = teamIndex
 
-	return SysConfigData.GvgTeamColors[teamIndex]
+	return SysConfigData.GvgTeamColors[teamIndex], teamIndex
 end
+
+local colorUIMap = {
+	1,
+	0,
+	2
+}
 
 function TopLogoCombatComponent:setNameColor()
 	local masterEnt = self.entity.getMasterEntity and self.entity:getMasterEntity()
@@ -995,7 +1001,14 @@ function TopLogoCombatComponent:setNameColor()
 		self:checkAndLoadBloodUrlAsync(cbInfo.cbFunc, BLOOD_CB_FUNC.NAME_COLOR)
 	end
 
-	local teamColor = self:getGvgTeamNameColor(ent)
+	local teamColor, teamIndex = self:getGvgTeamNameColor(ent)
+
+	if teamIndex then
+		self.rootUComponent:TryChangePage("TeamColor", colorUIMap[teamIndex])
+		self.rootUComponent:TryChangePage("ColorIconState", 0)
+	else
+		self.rootUComponent:TryChangePage("ColorIconState", 1)
+	end
 
 	if self.m_pvpTeamNameColor ~= teamColor then
 		self.m_pvpTeamNameColor = teamColor
@@ -2526,28 +2539,24 @@ function TopLogoCombatComponent:shouldApplySimplifiedForFriendlyPet()
 	return self.combatInfoMode == COMBAT_INFO_MODE.SIMPLIFIED
 end
 
-function TopLogoCombatComponent:applyPvp2EnemyCombatInfoState(state)
-	if not TopLogoPvp2Helper.isPvp2EnemyTarget(self.entity) then
-		return state
-	end
-
-	if not TopLogoPvp2Helper.canShowPvp2EnemyTarget(self.entity) then
-		return UIConst.HEALTH_STATE.NONE
-	end
-
-	if state == UIConst.HEALTH_STATE.NAME_INFO then
-		return UIConst.HEALTH_STATE.NAME_BLOOD
-	end
-
-	if state ~= UIConst.HEALTH_STATE.NONE then
-		return state
-	end
-
-	return UIConst.HEALTH_STATE.NAME_BLOOD
+function TopLogoCombatComponent:needName()
+	return pg.me._isPvp2Scene or not self.entity.isInCombat or not self.entity:isInCombat()
 end
 
-function TopLogoCombatComponent:needName()
-	return self.entity._isPvp or not self.entity.isInCombat or not self.entity:isInCombat()
+function TopLogoCombatComponent:getCombatInfoStateCommonEnemy()
+	local isFullHp = self.entity.actorCombatAttribute:getHp() >= self.entity.actorCombatAttribute:getMaxHp()
+	local isFullBp = self.entity.actorCombatAttribute:getBp() == 0
+	local isLocked = pg.me.lockedActorId == self.entity.actorId
+	local isAimed = pg.me.catchAimActorId == self.entity.actorId
+	local rawState
+
+	if isLocked or isAimed then
+		rawState = isFullHp and isFullBp and UIConst.HEALTH_STATE.NAME_INFO or UIConst.HEALTH_STATE.NAME_BLOOD
+	else
+		rawState = isFullHp and isFullBp and UIConst.HEALTH_STATE.NONE or UIConst.HEALTH_STATE.BLOOD
+	end
+
+	return rawState
 end
 
 function TopLogoCombatComponent:getCombatInfoState()
@@ -2560,10 +2569,24 @@ function TopLogoCombatComponent:getCombatInfoState()
 			return UIConst.HEALTH_STATE.NONE
 		end
 
+		if self.entity._fakeTopLogoEnt then
+			return UIConst.HEALTH_STATE.NAME
+		end
+
 		local state
 
 		if Utils.isEnemy(pg.pawn, self.entity) then
-			state = UIConst.HEALTH_STATE.NAME_BLOOD
+			if pg.me._isPvp2Scene then
+				state = self:getCombatInfoStateCommonEnemy()
+
+				if state == UIConst.HEALTH_STATE.BLOOD then
+					state = UIConst.HEALTH_STATE.NAME_BLOOD
+				elseif state == UIConst.HEALTH_STATE.NONE then
+					state = UIConst.HEALTH_STATE.NAME
+				end
+			else
+				state = UIConst.HEALTH_STATE.NAME_BLOOD
+			end
 		else
 			local inCombat = self.entity.isInCombat and self.entity:isInCombat()
 			local masterEnt = self.entity:getMasterEntity()
@@ -2594,10 +2617,6 @@ function TopLogoCombatComponent:getCombatInfoState()
 			end
 		end
 
-		if TopLogoPvp2Helper.isPvp2EnemyTarget(self.entity) then
-			return self:applyPvp2EnemyCombatInfoState(state)
-		end
-
 		if TopLogoPvp2Helper.isPvp2FriendlyTarget(self.entity) then
 			local masterEnt = self.entity.getMasterEntity and self.entity:getMasterEntity()
 
@@ -2605,7 +2624,10 @@ function TopLogoCombatComponent:getCombatInfoState()
 				return UIConst.HEALTH_STATE.NAME
 			end
 
-			if self.entity == pg.pawn then
+			local owner = self.topLogoItem.entity
+			local pawn = pg.pawn
+
+			if owner == pawn or self.entity == pawn then
 				return state
 			end
 
@@ -2625,23 +2647,7 @@ function TopLogoCombatComponent:getCombatInfoState()
 		return UIConst.HEALTH_STATE.NONE
 	elseif self._isPuppet then
 		if Utils.isEnemy(pg.pawn, self.entity) then
-			local isFullHp = self.entity.actorCombatAttribute:getHp() >= self.entity.actorCombatAttribute:getMaxHp()
-			local isFullBp = self.entity.actorCombatAttribute:getBp() == 0
-			local isLocked = pg.me.lockedActorId == self.entity.actorId
-			local isAimed = pg.me.catchAimActorId == self.entity.actorId
-			local rawState
-
-			if isLocked or isAimed then
-				rawState = isFullHp and isFullBp and UIConst.HEALTH_STATE.NAME_INFO or UIConst.HEALTH_STATE.NAME_BLOOD
-			else
-				rawState = isFullHp and isFullBp and UIConst.HEALTH_STATE.NONE or UIConst.HEALTH_STATE.BLOOD
-			end
-
-			if TopLogoPvp2Helper.isPvp2EnemyTarget(self.entity) then
-				return self:applyPvp2EnemyCombatInfoState(rawState)
-			end
-
-			return rawState
+			return self:getCombatInfoStateCommonEnemy()
 		else
 			local inCombat = self.entity.isInCombat and self.entity:isInCombat()
 
@@ -3324,8 +3330,8 @@ function TopLogoCombatComponent:refreshEcsAmount(ent, cacheSpecailBuff)
 	end
 
 	self.m_preEcsAmountCacheState = {
-		isDelayShowLevel = false,
-		visibleSpecailBuff = false
+		visibleSpecailBuff = false,
+		isDelayShowLevel = false
 	}
 
 	if not self.elementToplogoUContainer then

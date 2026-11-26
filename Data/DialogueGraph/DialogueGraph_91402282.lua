@@ -1,23 +1,14 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91402282.lua
 
 return {
-	dialogueId = 91402282,
 	schema = 1,
-	startNodeId = 2,
+	startNodeId = 1,
+	dialogueId = 91402282,
 	nodes = {
 		[0] = {
 			kind = 6,
 			fields = {
-				retFlag = 2
-			},
-			flowIn = {
-				End = 0
-			}
-		},
-		{
-			kind = 6,
-			fields = {
-				retFlag = 1
+				retFlag = 0
 			},
 			flowIn = {
 				End = 0
@@ -29,7 +20,7 @@ return {
 				Start = {
 					{
 						portId = "In",
-						nodeId = 3
+						nodeId = 2
 					}
 				}
 			}
@@ -39,7 +30,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideTopLogo = true,
 					hideMarkShare = false,
 					hideInteractionSign = true,
 					showHud = true,
@@ -53,9 +43,8 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
 					toplogoComList = {
-						battleRoom = true,
-						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -69,7 +58,9 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true
+						alert = true,
+						battleRoom = true,
+						actionState = true
 					}
 				}
 			},
@@ -80,172 +71,13 @@ return {
 				OnSkipStart = {
 					{
 						portId = "In",
-						nodeId = 9
+						nodeId = 3
 					}
 				},
 				Out = {
 					{
 						portId = "In",
 						nodeId = 4
-					}
-				}
-			}
-		},
-		{
-			kind = 13,
-			valueIn = {
-				npcIdVInput = {
-					portId = "EntityID",
-					nodeId = 10
-				}
-			},
-			fields = {
-				cameraPreset = 0,
-				resetOrientation = true,
-				reactPreset = 0,
-				nodeMode = 0,
-				enableGroupLookAt = true,
-				enableDefaultLookAt = true
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				Finish = {
-					{
-						portId = "In",
-						nodeId = 5
-					}
-				}
-			}
-		},
-		{
-			kind = 25,
-			fields = {
-				condition = {
-					"QUEST_STATE",
-					8701148,
-					nil,
-					">=",
-					2
-				}
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				False = {
-					{
-						portId = "End",
-						nodeId = 0
-					}
-				},
-				True = {
-					{
-						portId = "In",
-						nodeId = 6
-					}
-				}
-			}
-		},
-		{
-			kind = 1,
-			inputs = {
-				dialogueIdVInput = 3714137,
-				dialogsetCameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				}
-			},
-			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 0,
-				disableCamera = false,
-				chatType = 0,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				["0"] = {
-					{
-						portId = "In",
-						nodeId = 7
-					}
-				}
-			}
-		},
-		{
-			kind = 1,
-			inputs = {
-				dialogueIdVInput = 3714138,
-				dialogsetCameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				}
-			},
-			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 0,
-				disableCamera = false,
-				chatType = 0,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				["0"] = {
-					{
-						portId = "In",
-						nodeId = 8
-					}
-				}
-			}
-		},
-		{
-			kind = 1,
-			inputs = {
-				dialogueIdVInput = 3714139,
-				dialogsetCameraMovementAxisVInput = {
-					0,
-					1,
-					0
-				}
-			},
-			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 6.38,
-				disableCamera = false,
-				chatType = 0,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				["0"] = {
-					{
-						portId = "In",
-						nodeId = 9
 					}
 				}
 			}
@@ -262,9 +94,253 @@ return {
 				Out = {
 					{
 						portId = "End",
-						nodeId = 1
+						nodeId = 0
 					}
 				}
+			}
+		},
+		{
+			kind = 24,
+			inputs = {
+				switchToPlayerVInput = true
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				Out = {
+					{
+						portId = "In",
+						nodeId = 5
+					}
+				}
+			}
+		},
+		{
+			kind = 13,
+			valueIn = {
+				npcIdVInput = {
+					portId = "EntityID",
+					nodeId = 14
+				}
+			},
+			fields = {
+				resetOrientation = true,
+				reactPreset = 0,
+				nodeMode = 0,
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true,
+				cameraPreset = 0
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				Finish = {
+					{
+						portId = "In",
+						nodeId = 6
+					}
+				}
+			}
+		},
+		{
+			kind = 2,
+			fields = {
+				portCount = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						portId = "In",
+						nodeId = 7
+					}
+				},
+				["1"] = {
+					{
+						portId = "In",
+						nodeId = 13
+					}
+				}
+			}
+		},
+		{
+			kind = 1,
+			inputs = {
+				dialogueIdVInput = 3714137,
+				dialogsetCameraMovementAxisVInput = {
+					0,
+					1,
+					0
+				}
+			},
+			fields = {
+				portCount = 1,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 501038,
+				matchAudioDuration = true,
+				duration = 8.62,
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						portId = "In",
+						nodeId = 8
+					}
+				}
+			}
+		},
+		{
+			kind = 7,
+			fields = {
+				dialogueId = 3714138
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				Out = {
+					{
+						portId = "In",
+						nodeId = 9
+					}
+				}
+			}
+		},
+		{
+			kind = 2,
+			fields = {
+				portCount = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						portId = "In",
+						nodeId = 10
+					}
+				},
+				["1"] = {
+					{
+						portId = "In",
+						nodeId = 12
+					}
+				}
+			}
+		},
+		{
+			kind = 1,
+			inputs = {
+				dialogueIdVInput = 3714139,
+				dialogsetCameraMovementAxisVInput = {
+					0,
+					1,
+					0
+				}
+			},
+			fields = {
+				portCount = 1,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 501038,
+				matchAudioDuration = true,
+				duration = 12,
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						portId = "In",
+						nodeId = 11
+					}
+				}
+			}
+		},
+		{
+			kind = 1,
+			inputs = {
+				dialogueIdVInput = 37141391,
+				dialogsetCameraMovementAxisVInput = {
+					0,
+					1,
+					0
+				}
+			},
+			fields = {
+				portCount = 1,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 501038,
+				matchAudioDuration = true,
+				duration = 2,
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						portId = "In",
+						nodeId = 3
+					}
+				}
+			}
+		},
+		{
+			kind = 5,
+			inputs = {
+				playableStateVInput = "Talk_Normal",
+				staticIdVInput = 91377574
+			},
+			fields = {
+				templateId = 501038,
+				processingTime = 6.267,
+				playAniType = 1,
+				isLooping = false,
+				entityType = 2
+			},
+			flowIn = {
+				In = 0
+			}
+		},
+		{
+			kind = 5,
+			inputs = {
+				playableStateVInput = "Daily_Handwhistle",
+				staticIdVInput = 91377574
+			},
+			fields = {
+				templateId = 501038,
+				processingTime = 7.9,
+				playAniType = 1,
+				isLooping = false,
+				entityType = 2
+			},
+			flowIn = {
+				In = 0
 			}
 		},
 		{

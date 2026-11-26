@@ -23,6 +23,7 @@ local HpFuseUIComponent = Class.LightClass("HpFuseUIComponent", HudBaseComponent
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local BuffUIUtils = require("Utils.BuffUIUtils")
 local NewbieBuffUIUtils = require("Utils.NewbieBuffUIUtils")
+local ReturnBuffUIUtils = require("Utils.ReturnBuffUIUtils")
 local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 local pg = pg
 local ClientUtils = require("Utils.ClientUtils")
@@ -176,10 +177,10 @@ HpFuseUIComponent.messages = {
 }
 
 local QuickLinkState = {
-	RUNNING = 3,
-	WAIT = 2,
 	NONE = 1,
-	BAN_LINK = 4
+	BAN_LINK = 4,
+	RUNNING = 3,
+	WAIT = 2
 }
 
 function HpFuseUIComponent:onPossessedChange()
@@ -305,7 +306,7 @@ function HpFuseUIComponent:initView()
 	end
 
 	function self.ecsBuffUList.luaClick(button, data)
-		if not NewbieBuffUIUtils.isNewbieBuffInfo(data) and not HomeSeasonBuffUIUtils.isHomeSeasonBuffInfo(data) then
+		if not NewbieBuffUIUtils.isNewbieBuffInfo(data) and not ReturnBuffUIUtils.isReturnBuffInfo(data) and not HomeSeasonBuffUIUtils.isHomeSeasonBuffInfo(data) then
 			return
 		end
 
@@ -832,8 +833,8 @@ function HpFuseUIComponent:refreshEpBallData(epBallList, curEp, maxEp, resultLis
 	while ballCount <= maxBallCount do
 		if epBallList[ballCount] == nil then
 			epBallList[ballCount] = {
-				tIndex = 0,
-				state = 0
+				state = 0,
+				tIndex = 0
 			}
 		end
 
@@ -870,6 +871,7 @@ function HpFuseUIComponent:refreshBuff(pawn)
 	self.curBuffPawn = pawn
 
 	NewbieBuffUIUtils.watch(self)
+	ReturnBuffUIUtils.watch(self)
 	HomeSeasonBuffUIUtils.watch(self)
 
 	if pg.me:isControllingPet() then
@@ -882,6 +884,7 @@ function HpFuseUIComponent:refreshBuff(pawn)
 		local buffList = BuffUIUtils.getUIBuffList(pawn, maxCount)
 
 		NewbieBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
+		ReturnBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
 		HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
 
 		if #buffList > 0 then
@@ -902,6 +905,7 @@ function HpFuseUIComponent:refreshBuff(pawn)
 		local buffList = BuffUIUtils.getEcsBuffList(pawn, 2)
 
 		NewbieBuffUIUtils.appendBuff(buffList, 2, pg.me)
+		ReturnBuffUIUtils.appendBuff(buffList, 2, pg.me)
 		HomeSeasonBuffUIUtils.appendBuff(buffList, 2, pg.me)
 		self.ecsBuffUList:SetList(buffList)
 		LuaUIUtils.setUIVisible(self.ecsBuffUList, #buffList > 0)
@@ -922,12 +926,14 @@ function HpFuseUIComponent:refreshEcsBuff()
 	self.curBuffPawn = me
 
 	NewbieBuffUIUtils.watch(self)
+	ReturnBuffUIUtils.watch(self)
 	HomeSeasonBuffUIUtils.watch(self)
 
 	local maxCount = SysConfigData.selfStatusBuffCount or 6
 	local buffList = BuffUIUtils.getUIBuffList(me, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(buffList, maxCount, me)
+	ReturnBuffUIUtils.appendBuff(buffList, maxCount, me)
 	HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, me)
 	LuaUIUtils.setUIVisible(self.ecsBuffUList, true)
 	self.ecsBuffUList:SetList(buffList)

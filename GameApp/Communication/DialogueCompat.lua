@@ -13,10 +13,10 @@ local UIConst = require("Const.UIConst")
 local DialogueLookAt = require("GameApp.Communication.DialogueLookAt")
 local M = {}
 local DialogueResult = {
-	None = 0,
 	FAILED = 3,
 	NORMAL = 2,
-	SPECIAL = 1
+	SPECIAL = 1,
+	None = 0
 }
 
 function M:__showDialogText(chatType, dialogueId, index, param, npcEntityId, customInfo)
@@ -211,6 +211,18 @@ function M:stopSimpleNpcCallAnim()
 	if pg.global.ui:checkUIShow(UIConst.UI_ID_NPC_CALL) then
 		pg.global.ui.npcCall:hideHeadIconUI()
 	end
+end
+
+function M:stopCombatDialogue(dialogId)
+	if self.srcPriority ~= DialogueConst.SrcType.COMBAT then
+		return
+	end
+
+	if dialogId ~= self.curDialogueId then
+		return
+	end
+
+	self:finishNpcDialog()
 end
 
 return M

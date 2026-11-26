@@ -109,18 +109,28 @@ function GateClientRpcHandler:connectServer(reqType, auth, entMbBin, version)
 			logger:info("clientRpcReplay connectServer reqType=%s lastClientRpcSeqId=%s forceFullSync=%s", reqType, lastClientRpcSeqId, forceFullSync)
 		end
 
-		self:dispatchRpc("sendConnectServer", reqType, self.deviceid, auth, entMbBin, version, lastClientRpcSeqId)
-
-		return
+		return self:dispatchRpc("sendConnectServer", reqType, self.deviceid, auth, entMbBin, version, lastClientRpcSeqId)
 	end
 
-	self:dispatchRpc("sendConnectServer", reqType, self.deviceid, auth, entMbBin, version)
+	return self:dispatchRpc("sendConnectServer", reqType, self.deviceid, auth, entMbBin, version)
 end
 
 function GateClientRpcHandler:dispatchRpc(rpcName, ...)
-	if self.cObj then
-		self.cObj:dispatchRpc(rpcName, ...)
+	if self.cObj == nil then
+		return false
 	end
+
+	if CommonSwitch.ReuseSoulGateConnection == true and self.client and self.client.isSoulClient and self.client:isSoulClient() and not self.client:isGameBound() and (rpcName == "sendEntityMessage" or rpcName == "sendEntityMessageV2" or rpcName == "sendChannelMessage" or rpcName == "sendEntityMessage2C") then
+		return false
+	end
+
+	self.cObj:dispatchRpc(rpcName, ...)
+
+	return true
+end
+
+function GateClientRpcHandler:canReceiveGamePayload()
+	return self.client ~= nil and self.client:canReceiveGamePayload()
 end
 
 function GateClientRpcHandler:getClientRpcSeqId()
@@ -201,7 +211,22 @@ function GateClientRpcHandler:resumeEntityServer()
 end
 
 function GateClientRpcHandler:connectResponse(respType, recoveryMode)
-	assert(self.client ~= nil)
+	if respType == ProtobufConst.CONNECT_RESPONSE_TYPE_CONNECTED and ClientRepo.loginAgent and ClientRepo.loginAgent.updateLoginDiagnostics then
+		ClientRepo.loginAgent:updateLoginDiagnostics("connect_response_connected_received", {
+			rpc_handler_id = tostring(self),
+			rpc_client_id = tostring(self.client),
+			rpc_client_handler_id = tostring(self.client and self.client.handler),
+			rpc_current_client_id = tostring(ClientRepo.netHandler and ClientRepo.netHandler.gateClientSoul),
+			rpc_handler_is_current = self.client ~= nil and self.client.handler == self,
+			rpc_client_is_current = self.client ~= nil and ClientRepo.netHandler ~= nil and self.client == ClientRepo.netHandler.gateClientSoul,
+			rpc_client_missing = self.client == nil,
+			rpc_will_be_filtered = self.client == nil or self.client.handler ~= self
+		})
+	end
+
+	if self.client == nil or self.client.handler ~= self then
+		return
+	end
 
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("clientRpcReplay connectResponse respType=%s recoveryMode=%s", tostring(respType), tostring(recoveryMode))
@@ -237,6 +262,23 @@ function GateClientRpcHandler:clientRpcSeqGap(expectedSeqId, actualSeqId)
 end
 
 function GateClientRpcHandler:createChannelEntity(entityType, initData, entityId, lazyload, createMode)
+	if ClientRepo.loginAgent and ClientRepo.loginAgent.updateLoginDiagnostics then
+		ClientRepo.loginAgent:updateLoginDiagnostics("create_channel_entity_received", {
+			rpc_handler_id = tostring(self),
+			rpc_client_id = tostring(self.client),
+			rpc_client_handler_id = tostring(self.client and self.client.handler),
+			rpc_current_client_id = tostring(ClientRepo.netHandler and ClientRepo.netHandler.gateClientSoul),
+			rpc_handler_is_current = self.client ~= nil and self.client.handler == self,
+			rpc_client_is_current = self.client ~= nil and ClientRepo.netHandler ~= nil and self.client == ClientRepo.netHandler.gateClientSoul,
+			rpc_client_missing = self.client == nil,
+			rpc_will_be_filtered = not self:canReceiveGamePayload()
+		})
+	end
+
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	pg.game.seamless:seam_sys_createChannelEntity(createMode)
 
 	local entity = EntityManager.getEntity(entityId)
@@ -300,6 +342,10 @@ function GateClientRpcHandler:createChannelEntity(entityType, initData, entityId
 end
 
 function GateClientRpcHandler:recoverChannelEntity(entityId, channelId)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	local entity = EntityManager.getEntity(entityId)
 
 	if entity == nil then
@@ -330,6 +376,10 @@ function GateClientRpcHandler:recoverChannelEntity(entityId, channelId)
 end
 
 function GateClientRpcHandler:entityMessage(entityId, raw, index, parameters, context)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	local ownEntity = self.serverProxy.owner
 
 	if ownEntity == nil then
@@ -384,6 +434,10 @@ function GateClientRpcHandler:entityMessage(entityId, raw, index, parameters, co
 end
 
 function GateClientRpcHandler:entityMessageV2(entityId, raw, index, context, ...)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	local ownEntity = self.serverProxy.owner
 
 	if ownEntity == nil then
@@ -442,6 +496,10 @@ function GateClientRpcHandler:ecsMessage(entityId, parameters, context)
 end
 
 function GateClientRpcHandler:disconnectClient()
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("client notified disconnect server")
 	end
@@ -452,34 +510,34 @@ function GateClientRpcHandler:disconnectClient()
 end
 
 function GateClientRpcHandler:bindSoul(gates, auth, soulMbBin)
+	if self.client == nil or self.client.handler ~= self then
+		return
+	end
+
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("client notified bindSoul")
 	end
 
-	assert(self.client ~= nil)
+	local gatesList = ClientRepo.protoCodec:decode(gates)
+	local soulInfo = {
+		gates = gatesList,
+		auth = auth,
+		soulMbBin = soulMbBin
+	}
 
-	if self.client then
-		local gatesList = ClientRepo.protoCodec:decode(gates)
-		local soulInfo = {
-			gates = gatesList,
-			auth = auth,
-			soulMbBin = soulMbBin
-		}
-
-		self.client:handleBindSoul(soulInfo)
-	end
+	self.client:handleBindSoul(soulInfo)
 end
 
 function GateClientRpcHandler:unbindSoul()
+	if self.client == nil or self.client.handler ~= self then
+		return
+	end
+
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("client notified unbindSoul")
 	end
 
-	assert(self.client ~= nil)
-
-	if self.client then
-		self.client:handleUnbindSoul()
-	end
+	self.client:handleUnbindSoul()
 end
 
 function GateClientRpcHandler:sendHeartbeat()
@@ -503,6 +561,10 @@ function GateClientRpcHandler:setHeartbeatCb(cb)
 end
 
 function GateClientRpcHandler:onSyncProperty(ownerid, propertyid, optype, name, value)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	local clientOwner = self.serverProxy.owner
 
 	if clientOwner == nil then
@@ -535,6 +597,10 @@ function GateClientRpcHandler:onSyncProperty(ownerid, propertyid, optype, name, 
 end
 
 function GateClientRpcHandler:onSyncPropertyId(ownerid, propertyid, name, value)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	local clientOwner = self.serverProxy.owner
 
 	if clientOwner == nil then
@@ -565,6 +631,10 @@ function GateClientRpcHandler:onSyncPropertyId(ownerid, propertyid, name, value)
 end
 
 function GateClientRpcHandler:onStrategySyncProperty(syncMode, ownerid, syncdata)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	local clientOwner = self.serverProxy.owner
 
 	if clientOwner == nil then
@@ -649,6 +719,10 @@ function GateClientRpcHandler:onMicroPush(orgType, targetIds, msgUUId, serviceNa
 end
 
 function GateClientRpcHandler:onHotfix(content)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	if pg[LAST_HOTFIX_CONTENT_KEY] == content then
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			logger:info("client hotfix content duplicated, skip, len: %s", #content)
@@ -689,6 +763,10 @@ function GateClientRpcHandler:onHotfix(content)
 end
 
 function GateClientRpcHandler:onPropertyDeclare(bundleConfig, customTypeConfig)
+	if not self:canReceiveGamePayload() then
+		return
+	end
+
 	if pg[PROPERTY_DECLARE_INITIALIZED_KEY] then
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			logger:info("client property declare already initialized, skip, bundle len: %s, custom len: %s", #bundleConfig, #customTypeConfig)

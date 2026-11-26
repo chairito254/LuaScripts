@@ -374,7 +374,7 @@ function M:triggerDialogueSwitchBack(dialogueId, index)
 	return true, switchBackInfo[1], switchBackInfo[2]
 end
 
-function M:recoverTargetNpcFaceTowards(customInfo)
+function M:recoverTargetNpcFaceTowards(customInfo, setting)
 	local targetNpcEntity
 
 	if self.isInDialogueGraphControl then
@@ -391,17 +391,21 @@ function M:recoverTargetNpcFaceTowards(customInfo)
 		return
 	end
 
-	if not targetNpcEntity:isFullBodyDefaultAnimationPlaying() then
-		targetNpcEntity:stopLayerAnimation(PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
-	end
-
 	if isRidingEntity(targetNpcEntity) then
+		self:stopAnimation(targetNpcEntity)
+
 		return
 	end
 
 	local needResetRotation, rotation
 
-	if customInfo then
+	if setting then
+		if setting.needResetRotation == nil then
+			needResetRotation = self.needResetRotation
+		else
+			needResetRotation = setting.needResetRotation
+		end
+	elseif customInfo then
 		needResetRotation = customInfo.needResetRotation
 		rotation = customInfo.rotation
 	else
@@ -409,6 +413,8 @@ function M:recoverTargetNpcFaceTowards(customInfo)
 	end
 
 	if needResetRotation ~= true then
+		self:stopAnimation(targetNpcEntity)
+
 		return
 	end
 
@@ -419,17 +425,24 @@ function M:recoverTargetNpcFaceTowards(customInfo)
 	self:clearRecoverTargetNpc(targetNpcEntity)
 
 	if rotation == nil then
+		self:stopAnimation(targetNpcEntity)
+
 		return
 	end
 
 	local npcEntityId = targetNpcEntity.id
 
 	AIUtils.PauseAI(npcEntityId, AiConst.PauseBtReason.DialogueControl)
-	pg.global.ui.interact:setUIHide(UIConst.UI_HIDE_KEY.Dialogue, true)
-	self:turnToRotation(targetNpcEntity, rotation)
+	self:turnToRotation(targetNpcEntity, rotation, true)
 end
 
-function M:turnToRotation(targetNpcEntity, rotation)
+function M:stopAnimation(targetNpcEntity)
+	if not targetNpcEntity:isFullBodyDefaultAnimationPlaying() then
+		targetNpcEntity:stopLayerAnimation(PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
+	end
+end
+
+function M:turnToRotation(targetNpcEntity, rotation, needHideInteract)
 	local npcTurnTime = AnimationUtils.getAnimationTurnTime(targetNpcEntity, rotation)
 
 	if npcTurnTime and npcTurnTime < 0.01 then
@@ -438,6 +451,10 @@ function M:turnToRotation(targetNpcEntity, rotation)
 		targetNpcEntity.isInInteractTurnAnim = true
 
 		if targetNpcEntity.onInteractRotationRecovered ~= nil then
+			if needHideInteract then
+				pg.global.ui.interact:setUIHide(UIConst.UI_HIDE_KEY.Dialogue, true)
+			end
+
 			targetNpcEntity:onInteractRotationRecovered()
 		end
 
@@ -447,6 +464,10 @@ function M:turnToRotation(targetNpcEntity, rotation)
 	targetNpcEntity:turnToRotation(rotation)
 
 	if targetNpcEntity.startInteractTurnTimer ~= nil then
+		if needHideInteract then
+			pg.global.ui.interact:setUIHide(UIConst.UI_HIDE_KEY.Dialogue, true)
+		end
+
 		targetNpcEntity:startInteractTurnTimer(npcTurnTime)
 	end
 end

@@ -103,7 +103,7 @@ function BossRushBattleResultCtrl:initUI()
 
 	time = math.min(BossRushUtils.getCombatDuration(), math.ceil(time))
 
-	ClientTextUtils.setText(self.view.timeUBaseText, time, "s")
+	ClientTextUtils.setText(self.view.timeUBaseText, time, pg.getGameString("SECOND"))
 
 	function self.view.playerUList.luaRenderItem(button, index, data)
 		local objectReference = button:GetComponent("ObjectReference")
@@ -272,9 +272,9 @@ function BossRushBattleResultCtrl:buildFinalFunData(funData, serverDatas)
 
 		if not data then
 			data = {
-				type = 1,
-				score = 0,
 				priority = 1,
+				score = 0,
+				type = 1,
 				pId = pId,
 				statistic = statistic,
 				isAi = isAi

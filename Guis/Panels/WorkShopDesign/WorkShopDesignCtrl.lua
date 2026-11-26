@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\WorkShopDesignCtrl.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -9,6 +10,10 @@ local UIConst = require("Const.UIConst")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 
 WorkShopDesignCtrl.messages = {
+	[AppearanceOwnershipUIUtils.CHANGED] = {
+		"onAppearanceOwnershipChanged",
+		true
+	},
 	[MessageName.ON_PART_MODEL_ALL_LOADED] = {
 		"onPartModelLoaded",
 		true
@@ -82,6 +87,14 @@ end
 
 function WorkShopDesignCtrl:closePanel()
 	self:dismiss()
+end
+
+function WorkShopDesignCtrl:onAppearanceOwnershipChanged()
+	if self:checkUIClosing() or not self.view or not self.component then
+		return
+	end
+
+	self:onEnterPage()
 end
 
 function WorkShopDesignCtrl:onEnterPage(slotId)

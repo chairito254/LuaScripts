@@ -3,16 +3,13 @@
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local AudioConst = require("Const.AudioConst")
-local AbilityConst = require("Common.Const.AbilityConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local SkillWheelComponent = Class.LightClass("SkillWheelComponent", UIComponent)
-local SKILL_ITEM_NUM = 8
+local SKILL_ITEM_NUM = 4
 
 function SkillWheelComponent:initView()
-	self.skillWheels = {}
-	self.skillGroupCount = 0
-	self.selectedWheelIndex = nil
+	self:clearWheels()
 end
 
 function SkillWheelComponent:clearWheels()
@@ -21,43 +18,61 @@ function SkillWheelComponent:clearWheels()
 end
 
 function SkillWheelComponent:initSkillWheel(button)
-	local skillWheelTransform = button.transform
+	local objectReference = button:GetComponent("ObjectReference")
+	local menu = objectReference:GetRefValue("menu")
+	local txtWheelUSDFText = objectReference:GetRefValue("txtWheelUSDFText")
+	local battleNameUSDFText = objectReference:GetRefValue("battleNameUSDFText")
+	local exploreNameUSDFText = objectReference:GetRefValue("exploreNameUSDFText")
+	local battleUList = objectReference:GetRefValue("battleUList")
+	local exploreUList = objectReference:GetRefValue("exploreUList")
+	local forbiddenUSDFText = objectReference:GetRefValue("forbiddenUSDFText")
+	local cell0UButton = objectReference:GetRefValue("cell0UButton")
+	local cell1UButton = objectReference:GetRefValue("cell1UButton")
+	local cell2UButton = objectReference:GetRefValue("cell2UButton")
+	local cell3UButton = objectReference:GetRefValue("cell3UButton")
 
-	skillWheelTransform:GetComponent("UButton"):TryChangePage("Type", 0)
+	ClientTextUtils.setText(txtWheelUSDFText, pg.getGameString("GAMEPADMENU_EXPLORESKILLS"))
+	ClientTextUtils.setText(forbiddenUSDFText, pg.getGameString("SKILL_WHEEL_BATTLE_TIP"))
+	ClientTextUtils.setText(battleNameUSDFText, pg.getGameString("ENTRY_COMBAT"))
+	ClientTextUtils.setText(exploreNameUSDFText, pg.getGameString("ENTRY_EXPLORE"))
 
-	local skillWheelObjRef = skillWheelTransform:GetComponent("ObjectReference")
-	local skillWheel = skillWheelObjRef:GetRefValue("menu")
-	local skillListBtn = skillWheelObjRef:GetRefValue("listSkillButton")
-	local skillListName = skillWheelObjRef:GetRefValue("name")
-	local titleText = skillWheelObjRef:GetRefValue("txtWheelUSDFText")
-
-	if titleText then
-		ClientTextUtils.setText(titleText, pg.getGameString("GAMEPADMENU_EXPLORESKILLS"))
-	end
-
-	skillWheel.areaNum = SKILL_ITEM_NUM
-
-	local items = {}
-
-	for i = 1, SKILL_ITEM_NUM do
-		items[i] = skillWheel.transform:GetChild(i - 1):GetComponent("UButton")
-	end
+	menu.areaNum = SKILL_ITEM_NUM
 
 	local entry = {
-		transform = skillWheelTransform,
-		wheel = skillWheel,
-		listBtn = skillListBtn,
-		listName = skillListName,
-		items = items
+		button = button,
+		wheel = menu,
+		battleList = battleUList,
+		exploreList = exploreUList,
+		items = {
+			cell0UButton,
+			cell1UButton,
+			cell2UButton,
+			cell3UButton
+		}
 	}
+
+	for index, item in ipairs(entry.items) do
+		local itemReference = item:GetComponent("ObjectReference")
+
+		ClientTextUtils.setText(itemReference:GetRefValue("numUText"), tostring(index))
+	end
 
 	table.insert(self.skillWheels, entry)
 
-	function skillListBtn.luaRenderItem(b, idx, data)
-		self:setupSkillList(b, idx, data)
+	local function renderSkill(skillButton, index, data)
+		self:onRenderSkillGroup(skillButton, index, data)
 	end
 
-	function skillWheel.onLuaWheelIndexChange(index)
+	battleUList.luaRenderItem = renderSkill
+	exploreUList.luaRenderItem = renderSkill
+	battleUList.visibility = CS.XGUI.EVisibility.HitTestInvisible
+	exploreUList.visibility = CS.XGUI.EVisibility.HitTestInvisible
+
+	function menu.onLuaWheelIndexChange(index)
+		if not self.ctrl.isOpen or self.ctrl.curWheelListIndex ~= 2 then
+			return
+		end
+
 		self:refreshSkill()
 
 		if index ~= -1 then
@@ -68,44 +83,20 @@ function SkillWheelComponent:initSkillWheel(button)
 			end
 		end
 
-		if index >= self.skillGroupCount then
-			self:_broadcastListName("")
-			self:_broadcastListBtnList({})
-		elseif index ~= -1 and index < self.skillGroupCount then
-			self:refreshSkillGroup(index + 1)
-		end
-
 		pg.game.audio:triggerEvent(AudioConst.EVENT_GAMEPAD_MENU_SELECTED_CHANGED)
 	end
 
-	function skillWheel.onLuaWheelSelect(index)
-		index = self.selectedWheelIndex or index
-
-		if not index or index < 0 then
-			self.ctrl:setMenuOpen(false)
-
+	function menu.onLuaWheelSelect(index)
+		if not self.ctrl.isOpen or self.ctrl.curWheelListIndex ~= 2 then
 			return
 		end
 
-		if index >= self.skillGroupCount then
-			pg.global.ui.tips:showTextTip(pg.getGameString("WHEEL_EMPTY"))
-		end
-
-		if not pg.me:isInCombat() then
-			pg.me:switchToAbilityGroup(index + 1)
-		end
-
-		self:_broadcastWheelIndex(-1)
+		self:selectGroup(self.selectedWheelIndex or index)
+		self:resetWheel()
 		self.ctrl:setMenuOpen(false)
 	end
 
-	self.skillGroupCount = math.min(SKILL_ITEM_NUM, #pg.me.exploreCustomAbilityIds)
-
 	self:refreshSkill()
-
-	if #self.skillWheels == 1 then
-		self:refreshSkillGroup(pg.me.exploreCustomIndex)
-	end
 end
 
 function SkillWheelComponent:setWheelOffset(offset)
@@ -117,73 +108,87 @@ function SkillWheelComponent:setWheelOffset(offset)
 end
 
 function SkillWheelComponent:resetWheel()
+	self.selectedWheelIndex = nil
+
 	for _, entry in ipairs(self.skillWheels) do
 		entry.wheel:ResetWheel()
 	end
 end
 
-function SkillWheelComponent:_broadcastWheelIndex(value)
-	for _, entry in ipairs(self.skillWheels) do
-		entry.wheel.wheelIndex = value
-	end
-end
+function SkillWheelComponent:getSkillList(scheme)
+	local skills = {}
 
-function SkillWheelComponent:_broadcastListName(text)
-	for _, entry in ipairs(self.skillWheels) do
-		ClientTextUtils.setText(entry.listName, text)
-	end
-end
+	for index = 1, 2 do
+		local abilityId = scheme and scheme.abilityIds[index]
+		local skill = {
+			isEmpty = abilityId == nil or abilityId == 0
+		}
 
-function SkillWheelComponent:_broadcastListBtnList(data)
-	for _, entry in ipairs(self.skillWheels) do
-		entry.listBtn:SetList(data)
-	end
-end
+		if not skill.isEmpty then
+			local abilityParamData = pg.global.abilityMgr:getAbilityParamData(abilityId)
 
-function SkillWheelComponent:refreshSkillGroup(index)
-	local skillList = {}
-	local skillGroup = pg.me.exploreCustomAbilityIds[index].abilityIds
-
-	for type, id in pairs(skillGroup) do
-		if type == AbilityConst.PLAYER_INITIATIVE_TYPE.INITIATIVE_Q or type == AbilityConst.PLAYER_INITIATIVE_TYPE.INITIATIVE_E then
-			local abilityParamData = pg.global.abilityMgr:getAbilityParamData(id)
-			local skillInfo = {
-				skillIcon = LuaUIUtils.getSkillIcon(abilityParamData.icon),
-				name = abilityParamData.name
-			}
-
-			skillList[#skillList + 1] = skillInfo
-
-			self:_broadcastListBtnList(skillList)
+			skill.icon = LuaUIUtils.getSkillIcon(abilityParamData.icon)
 		end
+
+		skills[index] = skill
 	end
 
-	if string.isNilOrEmpty(pg.me.exploreCustomAbilityIds[index].name) then
-		self:_broadcastListName(string.format("%s %d", pg.getGameString("EXPLORE_SKILL_GROUP"), index))
-	else
-		self:_broadcastListName(pg.me.exploreCustomAbilityIds[index].name)
-	end
+	return skills
 end
 
-function SkillWheelComponent:setupSkillList(button, index, data)
-	button.transform:GetComponent("UButton"):TryChangePage("State", 1)
-
+function SkillWheelComponent:onRenderSkillGroup(button, index, data)
 	local objectReference = button:GetComponent("ObjectReference")
-	local iconNormalUImage = objectReference:GetRefValue("iconNormalUImage")
-	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+	local skillIconUImage = objectReference:GetRefValue("skillIconUImage")
 
-	ClientTextUtils.setText(txtNameUSDFText, pg.getLocalizationText(data.name))
+	skillIconUImage.url = data.icon or ""
 
-	iconNormalUImage.url = data.skillIcon
+	button:TryChangePage("Empty", data.isEmpty and 1 or 0)
+
+	button.draggable = false
+	button.navForceNonInteractable = true
+end
+
+function SkillWheelComponent:selectGroup(wheelIndex)
+	if wheelIndex == nil or wheelIndex < 0 then
+		return
+	end
+
+	local groupIndex = wheelIndex + 1
+	local me = pg.me
+
+	if groupIndex > SKILL_ITEM_NUM or not me.fightCustomAbilityIds[groupIndex] and not me.exploreCustomAbilityIds[groupIndex] then
+		pg.global.ui.tips:showTextTip(pg.getGameString("WHEEL_EMPTY"))
+
+		return
+	end
+
+	if me:isInCombat() then
+		return
+	end
+
+	if not pg.game.controller:isInControlMainPlayer() then
+		pg.global.ui.tips:showTextTip(pg.getGameString("SKILL_WHEEL_LINK_TIP"))
+
+		return
+	end
+
+	if me:SKILL_ST() then
+		pg.global.ui.tips:showTextTip(pg.getGameString("SKILL_WHEEL_USING_TIP"))
+
+		return
+	end
+
+	me:switchToAbilityGroup(groupIndex)
 end
 
 function SkillWheelComponent:refreshSkill()
-	self.skillGroupCount = math.min(SKILL_ITEM_NUM, #pg.me.exploreCustomAbilityIds)
-
 	if #self.skillWheels == 0 then
 		return
 	end
 
+	local me = pg.me
+	local inCombat = me:isInCombat()
+	local currentGroupIndex = inCombat and me.fightCustomIndex or me.exploreCustomIndex
 	local rawIndex = self.skillWheels[1].wheel.wheelIndex
 
 	if self.ctrl.isOpen and self.ctrl.curWheelListIndex == 2 and rawIndex ~= -1 then
@@ -191,23 +196,28 @@ function SkillWheelComponent:refreshSkill()
 	end
 
 	local wheelIndex = self.ctrl.curWheelListIndex == 2 and rawIndex + 1 or -1
-	local rootEmpty = self.skillGroupCount == 0 and 0 or 1
+	local previewIndex = self.selectedWheelIndex and self.selectedWheelIndex + 1 or currentGroupIndex
+	local battleSkills, exploreSkills
 
 	for _, entry in ipairs(self.skillWheels) do
-		entry.transform:GetComponent("UButton"):TryChangePage("Empty", rootEmpty)
+		entry.button:TryChangePage("Forbidden", inCombat and self.ctrl.curWheelListIndex == 2 and 1 or 0)
 
 		for i, skillItem in ipairs(entry.items) do
-			if i <= self.skillGroupCount then
-				skillItem:TryChangePage("Empty", 1)
-			else
-				skillItem:TryChangePage("Empty", 0)
-			end
+			local exists = me.fightCustomAbilityIds[i] ~= nil or me.exploreCustomAbilityIds[i] ~= nil
 
-			if i == wheelIndex then
-				skillItem:TryChangePage("button", 5)
-			else
-				skillItem:TryChangePage("button", 0)
-			end
+			skillItem:TryChangePage("Empty", exists and 1 or 0)
+			skillItem:TryChangePage("IsEquipped", exists and i == currentGroupIndex and 1 or 0)
+			skillItem:TryChangePage("button", i == wheelIndex and 5 or 0)
+		end
+
+		if entry.previewIndex ~= previewIndex then
+			battleSkills = battleSkills or self:getSkillList(me.fightCustomAbilityIds[previewIndex])
+			exploreSkills = exploreSkills or self:getSkillList(me.exploreCustomAbilityIds[previewIndex])
+
+			entry.battleList:SetList(battleSkills)
+			entry.exploreList:SetList(exploreSkills)
+
+			entry.previewIndex = previewIndex
 		end
 	end
 end

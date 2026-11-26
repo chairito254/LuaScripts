@@ -117,7 +117,7 @@ function HomelandEditorTopListComponent:initView()
 			GlobalData.BILogger:customeLog("home_build_mode", {
 				action_type = "open_store"
 			})
-			self.ctrl:shopButtonClick()
+			self.ctrl:shopButtonClick(true)
 		end
 	end
 

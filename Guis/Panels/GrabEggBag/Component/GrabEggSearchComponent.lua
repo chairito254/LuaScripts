@@ -23,7 +23,7 @@ local Quality2SearchResultAnim = {
 	"VX_Node_GrabEggs_Searching_Normal",
 	"VX_Node_GrabEggs_Searching_Purple",
 	"VX_Node_GrabEggs_Searching_Yellow",
-	"VX_Node_GrabEggs_Searching_Yellow"
+	"VX_Node_GrabEggs_Searching_Color"
 }
 local Quality2SearchResultSound = {
 	[0] = "GrabEgg_Loot_White",
@@ -65,6 +65,9 @@ function GrabEggSearchComponent:findContainerObjects()
 		self:onRenderNormalItem(button, index, data, self.listLootUList)
 	end
 
+	self.itemListUList.luaSetToPool = LuaUIUtils.stopGrabEggButtonDragEffect
+	self.listLootUList.luaSetToPool = LuaUIUtils.stopGrabEggButtonDragEffect
+
 	function self.itemListUList.luaVirtualListRefreshCb()
 		self.ctrl:refreshHoverDataFromPointer(self.itemListUList)
 	end
@@ -94,7 +97,16 @@ function GrabEggSearchComponent:initView()
 	self.view.inventoryContainer:SetActive(false)
 end
 
+function GrabEggSearchComponent:onHide()
+	LuaUIUtils.stopGrabEggListDragEffects(self.itemListUList)
+	LuaUIUtils.stopGrabEggListDragEffects(self.listLootUList)
+	LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
+	LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
+end
+
 function GrabEggSearchComponent:onDestroy()
+	self:onHide()
+
 	if self.discoveringTimer then
 		TimerManager.removeTimer(self.discoveringTimer)
 	end
@@ -134,6 +146,8 @@ end
 
 function GrabEggSearchComponent:showResourceBox(slots)
 	self:initContainer(function()
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.playerBagUWidget:SetActive(false)
 		self.groundItemUWidget:SetActive(true)
 		self:refreshLootList(slots)
@@ -143,6 +157,8 @@ end
 
 function GrabEggSearchComponent:showDeathMonsterBox(slots)
 	self:initContainer(function()
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.playerBagUWidget:SetActive(false)
 		self.groundItemUWidget:SetActive(true)
 		self:refreshLootList(slots)
@@ -163,6 +179,8 @@ end
 
 function GrabEggSearchComponent:showNearbyItems()
 	self:initContainer(function()
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.playerBagUWidget:SetActive(false)
 		self.groundItemUWidget:SetActive(true)
 		self.searchBarUComponent:TryChangePage("State", 1)
@@ -178,6 +196,15 @@ function GrabEggSearchComponent:onRenderNormalItem(button, index, data, list)
 	LuaUIUtils.refreshGrabEggAntiqueTags(button, data)
 
 	local haveData = ToBool(data.itemId)
+	local objectReference = button:GetComponent("ObjectReference")
+	local buttonDragDropUContainer = objectReference and objectReference:GetRefValue("buttonDragDropUContainer")
+	local dragDropOwner = data.entityId or tostring(self.model:getBoxEntityId()) .. ":" .. tostring(data.itemId)
+
+	if not haveData or data.needDiscovery or data.searchingUid then
+		LuaUIUtils.stopGrabEggButtonDragEffect(button)
+	else
+		LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, dragDropOwner, data.slotIndex, false)
+	end
 
 	button.draggable = false
 
@@ -209,7 +236,6 @@ function GrabEggSearchComponent:onRenderNormalItem(button, index, data, list)
 		return
 	end
 
-	local objectReference = button:GetComponent("ObjectReference")
 	local progressUProgress = objectReference:GetRefValue("progressUProgress")
 	local itemId = data.itemId
 	local itemData = ItemData[itemId]
@@ -265,16 +291,9 @@ function GrabEggSearchComponent:onRenderNormalItem(button, index, data, list)
 
 		local itemIconUImage = objectReference:GetRefValue("itemIconUImage")
 		local txtNumUBaseText = objectReference:GetRefValue("txtNumUBaseText")
-		local btnAnimation = objectReference:GetRefValue("btnAnimation")
-		local searchEffectWidget = objectReference:GetRefValue("searchEffectWidget")
 		local weightPanelUWidget = objectReference:GetRefValue("weightPanelUWidget")
 		local txtValueUBaseText = objectReference:GetRefValue("txtValueUBaseText")
-		local dragDropAnimation = objectReference:GetRefValue("dragDropAnimation")
 		local durableUContainer = objectReference and objectReference:GetRefValue("durableUContainer")
-
-		if not btnAnimation.isPlaying then
-			searchEffectWidget:SetActive(false)
-		end
 
 		itemIconUImage.forceSyncLoad = true
 		itemIconUImage.url = data.icon
@@ -287,11 +306,13 @@ function GrabEggSearchComponent:onRenderNormalItem(button, index, data, list)
 
 		ClientTextUtils.setText(txtValueUBaseText, ClientTextUtils.formatSeparatedNumber(price * data.count))
 
-		if self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.Search, data.slotIndex) then
+		local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.Search, data.slotIndex)
+
+		if needPlayDragEffect then
 			self.ctrl:unRegisterDragEffect(self.ctrl.CompName.Search, data.slotIndex)
-			dragDropAnimation:Play()
 		end
 
+		LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, dragDropOwner, data.slotIndex, needPlayDragEffect)
 		button:TryChangePage("Quality", data.quality)
 		self.ctrl:refreshOwnerTag(button, data.ownerUid)
 
@@ -363,9 +384,9 @@ function GrabEggSearchComponent:onClickItem(button, data, btnDataList)
 	local isNearbyItem = self.model:getBagType() == UIConst.GRAB_EGG_BAG_TYPE.NEARBY_ITEM and not data.isMyBag
 
 	LuaUIUtils.popupPropTip({
+		showGrabEgg = true,
 		showLock = false,
 		fromParamCount = true,
-		showGrabEgg = true,
 		id = data.itemId,
 		num = data.num,
 		targetRect = button,
@@ -403,9 +424,16 @@ function GrabEggSearchComponent:refreshBagState()
 	local bagData = self.model:getOtherBagData()
 
 	self.btnBag.dataFromUList = bagData
+
+	local objectReference = self.btnBag:GetComponent("ObjectReference")
+	local dragDropUContainer = objectReference:GetRefValue("vXComItemButtonDragDropUContainer")
+
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnBag, dragDropUContainer, self.model:getBoxEntityId(), bagData.itemId, false)
+
 	self.btnBag.draggable = bagCapacity > 0
 
 	if bagCapacity == 0 then
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
 		self.btnBag:TryChangePage("BagState", 1)
 
 		self.btnBag.luaClick = nil
@@ -413,14 +441,13 @@ function GrabEggSearchComponent:refreshBagState()
 		return
 	end
 
-	local objectReference = self.btnBag:GetComponent("ObjectReference")
-	local dragDropAnimation = objectReference:GetRefValue("dragDropAnimation")
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.Search, bagData.slotIndex)
 
-	if self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.Search, bagData.slotIndex) then
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.Search, bagData.slotIndex)
-		dragDropAnimation:Play()
 	end
 
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnBag, dragDropUContainer, self.model:getBoxEntityId(), bagData.itemId, needPlayDragEffect)
 	self.btnBag:TryChangePage("BagState", 0)
 	self.btnBag:TryChangePage("Quality", bagData.quality)
 
@@ -457,28 +484,35 @@ function GrabEggSearchComponent:refreshEgg()
 	local haveEgg = eggData.itemId ~= nil
 
 	self.btnEgg.dataFromUList = eggData
+
+	local objectReference = self.btnEgg:GetComponent("ObjectReference")
+	local dragDropUContainer = objectReference:GetRefValue("vXComItemButtonDragDropUContainer")
+
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnEgg, dragDropUContainer, self.model:getBoxEntityId(), eggData.itemId, false)
+
 	self.btnEgg.draggable = haveEgg
 
 	if eggCapacity == 0 then
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.btnEgg:TryChangePage("EggState", 2)
 
 		return
 	end
 
 	if not haveEgg then
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.btnEgg:TryChangePage("EggState", 1)
 
 		return
 	end
 
-	local objectReference = self.btnEgg:GetComponent("ObjectReference")
-	local dragDropAnimation = objectReference:GetRefValue("dragDropAnimation")
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.Search, eggData.slotIndex)
 
-	if self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.Search, eggData.slotIndex) then
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.Search, eggData.slotIndex)
-		dragDropAnimation:Play()
 	end
 
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnEgg, dragDropUContainer, self.model:getBoxEntityId(), eggData.itemId, needPlayDragEffect)
 	self.btnEgg:TryChangePage("EggState", 0)
 	self.btnEgg:TryChangePage("Quality", eggData.quality)
 
@@ -684,11 +718,20 @@ function GrabEggSearchComponent:playBtnResultEffect(slotIndex)
 		if data.slotIndex == slotIndex then
 			local objectReference = button:GetComponent("ObjectReference")
 			local btnAnimation = objectReference:GetRefValue("btnAnimation")
-			local searchEffectWidget = objectReference:GetRefValue("searchEffectWidget")
 			local resultAnim = Quality2SearchResultAnim[data.quality]
 
 			if resultAnim then
-				searchEffectWidget:SetActive(true)
+				local vXFxUContainer = objectReference:GetRefValue("vXFxUContainer")
+
+				if vXFxUContainer then
+					btnAnimation:Stop()
+					UIUtils.SampleAnimation(btnAnimation, 0, resultAnim)
+
+					vXFxUContainer.forceSyncLoad = true
+
+					vXFxUContainer:LoadDefaultUrlManually()
+				end
+
 				UIUtils.PlayAnimation(btnAnimation, resultAnim)
 			end
 
@@ -846,10 +889,10 @@ function GrabEggSearchComponent:onDragBegin(button)
 	dragWidget:TryChangePage("DragState", 1)
 
 	local objectReference = dragWidget:GetComponent("ObjectReference")
-	local searchEffectWidget = objectReference:GetRefValue("searchEffectWidget")
+	local vXFxUContainer = objectReference:GetRefValue("vXFxUContainer")
 
-	if searchEffectWidget then
-		searchEffectWidget:SetActive(false)
+	if vXFxUContainer then
+		vXFxUContainer:SetActive(false)
 	end
 
 	local bagType = self.model:getBagType()

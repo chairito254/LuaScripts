@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\Component\\WorkShopCostumeDesignComponent.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local Class = require("Core.Framework.Class")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -59,13 +61,17 @@ function WorkShopCostumeDesignComponent:onClickFabric()
 end
 
 function WorkShopCostumeDesignComponent:onOpenStainPanel(mode)
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, self.selectClothId) then
+		return
+	end
+
 	if self.selectClothId == nil or not AvatarUtils.isDyeingEnabled(self.selectClothId) then
 		pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_CLOTH_DYEING_NOT_VALID"), 3)
 
 		return
 	end
 
-	local claimed = pg.me.appearanceInfo[self.selectClothId] ~= nil and true or false
+	local claimed = AppearanceOwnershipUtils.isOwned(pg.me, self.selectClothId)
 
 	if not claimed then
 		pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_CLOTH_DYEING_NOT_OWNED"), 3)
@@ -107,20 +113,26 @@ function WorkShopCostumeDesignComponent:onEnterPage(slotId)
 		end
 	end
 
+	self.model.avatarScene:setAvatarCameraModeFar()
+
 	local res, button = self.ctrl.slotOptionComponent.slotUList:TryGetChildAt(selectIndex)
 
 	if res then
 		button:OnClickSimulate()
 	end
-
-	self.model.avatarScene:setAvatarCameraModeFar()
 end
 
 function WorkShopCostumeDesignComponent:onSlotSelectedChanged(data)
+	local changedSlot = self.slotId ~= data.slotId
+
 	self.slotId = data.slotId
 
 	self:refreshClothesList(data.slotId, data.clothesId)
 	self:updateSelectClothId()
+
+	if changedSlot and not self.model.avatarScene:applyAppearanceCamera(data.slotId) then
+		self.model.avatarScene:setAvatarCameraModeFar()
+	end
 end
 
 function WorkShopCostumeDesignComponent:onOptionSelectedChanged(data)
@@ -238,6 +250,10 @@ function WorkShopCostumeDesignComponent:unEquipClothes(clothesId, slotId, isPrev
 	self:refreshClothes(isPreview)
 	self:refreshSlotList()
 	self:updateSelectClothId()
+
+	if not self.model.avatarScene:applyAppearanceCamera(slotId) then
+		self.model.avatarScene:setAvatarCameraModeFar()
+	end
 end
 
 function WorkShopCostumeDesignComponent:equipClothes(clothesId, slotId, isPreview)
@@ -265,6 +281,10 @@ function WorkShopCostumeDesignComponent:equipClothes(clothesId, slotId, isPrevie
 		self:refreshClothes(isPreview)
 		self:refreshSlotList()
 		self:updateSelectClothId()
+
+		if not self.model.avatarScene:applyAppearanceCamera(slotId, clothesId) then
+			self.model.avatarScene:setAvatarCameraModeFar()
+		end
 	end
 
 	AvatarUtils.tryEquipClothesWithConflictConfirm(entity, clothesId, isPreview, doEquip)

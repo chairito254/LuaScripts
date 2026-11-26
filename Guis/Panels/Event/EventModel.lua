@@ -11,6 +11,7 @@ local ClientConst = require("Const.ClientConst")
 local RedDotConst = require("Const.RedDotConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
+local ReturnBuffUIUtils = require("Utils.ReturnBuffUIUtils")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local Time = require("Core.Common.Time")
 local ServiceUtils = require("Common.Utils.ServiceUtils")
@@ -33,7 +34,6 @@ local LevelData = require("Data.level_data")
 local BuffConfigData = require("Data.buff_config_data")
 local EventOfficialGroupData = require("Data.event_official_group_data")
 local EventSocialBindData = require("Data.event_social_bind_data")
-local GameEventTypePostData = require("Data.game_event_type_post_data")
 local EventCatchRogueData = require("Data.event_catch_rogue_data")
 local CustomTriggerData = require("Data.custom_trigger_data")
 local PetFamilyData = require("Data.pet_family_data")
@@ -50,6 +50,7 @@ local EcoTraceSearchData = require("Data.ecotrace_search_data")
 local EventArkCarnData = require("Data.event_ark_carn_data")
 local EventAreaActivityData = require("Data.event_area_activity_data")
 local EventTaskData = require("Data.event_task_data")
+local ItemSourceData = require("Data.item_source_data")
 local AppearanceJewelryPetData = require("Data.appearance_jewelry_pet_data")
 local EventSignNewbie = require("Data.event_sign_newbie_data")
 local EventSignVersion = require("Data.event_sign_version_data")
@@ -62,6 +63,7 @@ local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local EventGrowthGiftData = require("Data.event_growth_gitf_data")
 local EventHalloweenData = require("Data.event_halloween_data")
 local EventRainbowPhotoData = require("Data.event_rainbow_photo_data")
+local EventCollaborateData = require("Data.event_collaborate_data")
 local ActivateTasksData = require("Data.activate_tasks_data")
 local PetShinyStyleData = require("Data.pet_shiny_style_data")
 local PetShinyFunctionStyleData = require("Data.pet_shiny_function_style_data")
@@ -72,38 +74,11 @@ EventModel.TitleColor = {
 }
 
 function EventModel:getEventIdByEventType(eventType)
-	local data = GameEventTypePostData[eventType]
-
-	if not data then
-		return
-	end
-
-	for eventId, info in pairs(data) do
-		if self:isEventIdOpen(eventId) then
-			return eventId
-		end
-	end
+	return ClientActivityUtils.getEventIdByEventType(eventType)
 end
 
 function EventModel:isEventIdOpen(eventId)
-	local eventData = GameEventData[eventId]
-
-	if not eventData then
-		return false
-	end
-
-	local forceStageMap = pg.me and pg.me.forceOprActivityStage
-	local forceStage = forceStageMap and forceStageMap[eventId]
-
-	if forceStage ~= nil then
-		return forceStage ~= 0
-	end
-
-	if not ClientActivityUtils.isGameEventTabOpen(eventId) then
-		return false
-	end
-
-	return ActivityUtils.getOprActivityUnlockCond(eventId) or eventData.alwaysShow == 1
+	return ClientActivityUtils.isEventIdOpen(eventId)
 end
 
 function EventModel:getTabText(eventId)
@@ -270,6 +245,12 @@ function EventModel:getTeaPartyGuideEndTime(dailyStartTime)
 	return targetEndTime
 end
 
+function EventModel:getEventTabEndTime(eventId)
+	local eventTimeConfig = Utils.getEventTimeConfig(eventId)
+
+	return eventTimeConfig.tabEndDayTime
+end
+
 function EventModel:getEventLockInfo(eventId)
 	local gameEventData = GameEventData[eventId]
 	local condId = gameEventData.conditions
@@ -316,10 +297,10 @@ function EventModel:getEventLockInfo(eventId)
 end
 
 EventModel.WeekWishPageState = {
-	Prayers = 1,
 	Begin = 0,
 	EggGet = 3,
-	EggAppear = 2
+	EggAppear = 2,
+	Prayers = 1
 }
 
 function EventModel:getWeekWishInfo(curPhase)
@@ -439,10 +420,10 @@ function EventModel:isWeekWishEggRewardCanGet(curPhase)
 end
 
 EventModel.PuppetCatchState = {
-	Track = 1,
-	Normal = 0,
 	Finish = 3,
-	Reward = 2
+	Reward = 2,
+	Track = 1,
+	Normal = 0
 }
 
 function EventModel:getCurPuppetCatchActivityId()
@@ -911,9 +892,9 @@ function EventModel:getArkPartyVoteInfo(voteKey)
 end
 
 EventModel.PuppetPhotoState = {
-	Normal = 0,
 	Finish = 2,
-	Reward = 1
+	Reward = 1,
+	Normal = 0
 }
 
 function EventModel:getPhotoPuppet(eventId)
@@ -1783,30 +1764,30 @@ end
 
 EventModel.FishingCaptureStageContentFields = {
 	[FishingCaptureConst.ActivityStage.FlowerGathering] = {
-		desc = "trainDesc",
 		title = "trainTab",
-		rule = "trainRule"
+		rule = "trainRule",
+		desc = "trainDesc"
 	},
 	[FishingCaptureConst.ActivityStage.IrisCompanion] = {
-		desc = "trainDesc2",
 		title = "trainTab2",
-		rule = "trainRule2"
+		rule = "trainRule2",
+		desc = "trainDesc2"
 	},
 	[FishingCaptureConst.ActivityStage.WindkissCompanion] = {
-		desc = "trainDesc3",
 		title = "trainTab3",
-		rule = "trainRule3"
+		rule = "trainRule3",
+		desc = "trainDesc3"
 	}
 }
 EventModel.FishingCaptureExchangeState = {
+	Exchanged = 3,
 	NotEnough = 2,
-	Normal = 1,
-	Exchanged = 3
+	Normal = 1
 }
 EventModel.FishingCaptureEntranceState = {
+	Completed = 3,
 	Available = 2,
-	Locked = 1,
-	Completed = 3
+	Locked = 1
 }
 
 function EventModel:getFishingCaptureActivityConfig(eventPhase)
@@ -2025,7 +2006,7 @@ function EventModel:getRainbowPhotoConfig(eventId)
 end
 
 function EventModel:_getRainbowPhotoStyleConfig(style)
-	if not style or style == 0 or not PetShinyFunctionStyleData[style] then
+	if not style or not PetShinyFunctionStyleData[style] then
 		return nil
 	end
 
@@ -2132,6 +2113,242 @@ function EventModel:getRainbowPhotoPageData(eventId)
 		taskList = self:getRainbowPhotoTaskList(eventId),
 		hiddenSlot = self:_makeRainbowPhotoSlot(eventId, 1, snapshot and snapshot.hiddenRecord)
 	}
+end
+
+function EventModel:getCollaborateEventConfig(eventId)
+	local config = eventId and GameEventData[eventId]
+
+	if config and config.eventType == ActivityConst.EventType.Collaborate then
+		return config
+	end
+end
+
+function EventModel:getCollaborateActivityConfig(eventId)
+	local config = self:getCollaborateEventConfig(eventId)
+
+	if not config then
+		return
+	end
+
+	return EventCollaborateData[config.phase]
+end
+
+function EventModel:getCollaborateTaskInfo(eventId, taskId)
+	if not self:getCollaborateEventConfig(eventId) or not taskId then
+		return
+	end
+
+	local config = EventTaskData[taskId]
+
+	if not config or config.activityId ~= eventId then
+		return
+	end
+
+	local taskInfo = ClientActivityUtils.getTaskInfoByTaskId(ActivityConst.EventType.Collaborate, taskId)
+
+	if taskInfo and taskInfo.taskId then
+		return taskInfo
+	end
+
+	return {
+		taskId = taskId,
+		taskDes = config.taskDes,
+		taskAward = config.award,
+		sourceId = config.sourceId,
+		sort = config.sort
+	}
+end
+
+function EventModel:getCollaborateTaskList(eventId)
+	local eventConfig = self:getCollaborateEventConfig(eventId)
+	local taskConfig = eventConfig and ActivateTasksData[eventId]
+	local taskGroups = taskConfig and taskConfig.foreverTaskGroup
+	local taskList = {}
+
+	for _, groupId in ipairs(taskGroups or EMPTY_TABLE) do
+		for _, groupTask in ipairs(ClientActivityUtils.getTaskInfoList(groupId, true)) do
+			local taskInfo = self:getCollaborateTaskInfo(eventId, groupTask.taskId)
+
+			if taskInfo then
+				taskList[#taskList + 1] = taskInfo
+			end
+		end
+	end
+
+	return taskList
+end
+
+function EventModel:getCollaborateTaskViewData(eventId, taskId)
+	local taskInfo = self:getCollaborateTaskInfo(eventId, taskId)
+
+	if not taskInfo then
+		return
+	end
+
+	local received = taskInfo.taskState == ActivityConst.TaskState.Received or taskInfo.taskState == ActivityConst.TaskState.Received_SendMail
+	local canReceive = taskInfo.taskState == ActivityConst.TaskState.Finihed_CanRecv
+	local sourceData = taskInfo.sourceId and ItemSourceData[taskInfo.sourceId]
+	local canGo = not received and not canReceive and sourceData ~= nil
+	local description = taskInfo.taskDes and pg.getLocalizationText(taskInfo.taskDes) or ""
+
+	return {
+		taskId = taskId,
+		descriptionText = pg.getFormatText(description, taskInfo.progress or "--", taskInfo.target or "--"),
+		canReceive = canReceive,
+		received = received,
+		canGo = canGo,
+		sourceId = taskInfo.sourceId,
+		sourceData = sourceData,
+		statePage = canReceive and 2 or received and 3 or canGo and 0 or 1,
+		sort = taskInfo.sort or taskId,
+		sortPriority = canReceive and 1 or received and 3 or 2,
+		rewardList = taskInfo.taskAward and LuaUIUtils.getRewardItemByDropId(taskInfo.taskAward, received, canReceive) or {}
+	}
+end
+
+function EventModel:getCollaborateTaskPageData(eventId)
+	local page = {
+		completedCount = 0,
+		ready = false,
+		totalCount = 0,
+		taskList = {}
+	}
+
+	for _, task in ipairs(self:getCollaborateTaskList(eventId)) do
+		local item = self:getCollaborateTaskViewData(eventId, task.taskId)
+
+		if EventTaskData[task.taskId].actSubTaskType == ActivityConst.ActivityTaskSubType.Collaborate_All then
+			page.totalReward = item
+		else
+			page.taskList[#page.taskList + 1] = item
+
+			if item.canReceive or item.received then
+				page.completedCount = page.completedCount + 1
+			end
+		end
+	end
+
+	table.sort(page.taskList, function(a, b)
+		if a.sortPriority ~= b.sortPriority then
+			return a.sortPriority < b.sortPriority
+		end
+
+		if a.sort ~= b.sort then
+			return a.sort < b.sort
+		end
+
+		return a.taskId < b.taskId
+	end)
+
+	page.totalCount = #page.taskList
+	page.ready = page.totalReward ~= nil
+
+	return page
+end
+
+function EventModel:getReturnEndTime(eventId)
+	local activity = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.Return)
+	local activityBase = activity and activity.activityBase
+
+	if not activityBase or activityBase.activityId ~= eventId then
+		return nil
+	end
+
+	local endTime = ReturnBuffUIUtils.getActivityEndTime(eventId, activityBase.activateTm)
+
+	return endTime > 0 and endTime or nil
+end
+
+function EventModel:getReturnReceivedTaskCount(tasks)
+	local received = 0
+
+	for _, task in ipairs(tasks) do
+		if task.taskState == ActivityConst.TaskState.Received or task.taskState == ActivityConst.TaskState.Received_SendMail then
+			received = received + 1
+		end
+	end
+
+	return received
+end
+
+function EventModel:getReturnCompletedTaskCount(tasks)
+	local completed = 0
+
+	for _, task in ipairs(tasks) do
+		if task.taskState >= ActivityConst.TaskState.Finihed_CanRecv then
+			completed = completed + 1
+		end
+	end
+
+	return completed
+end
+
+function EventModel:getReturnTasks(eventId, groupType)
+	local groups = ClientActivityUtils.getReturnTaskGroups(eventId, groupType)
+	local result = {}
+
+	for _, groupId in ipairs(groups) do
+		for _, task in ipairs(ClientActivityUtils.getTaskInfoList(groupId, true)) do
+			result[#result + 1] = task
+		end
+	end
+
+	table.sort(result, function(a, b)
+		if groupType == ClientActivityUtils.ReturnTaskGroup.Progress then
+			local _, aTarget = self:getReturnTaskProgress(a)
+			local _, bTarget = self:getReturnTaskProgress(b)
+
+			if aTarget ~= bTarget then
+				return aTarget < bTarget
+			end
+
+			return a.taskId < b.taskId
+		end
+
+		local byState = groupType == ClientActivityUtils.ReturnTaskGroup.Daily or groupType == ClientActivityUtils.ReturnTaskGroup.Achievement
+		local aPriority = byState and ActivityConst.TaskSortPri[a.taskState] or 0
+		local bPriority = byState and ActivityConst.TaskSortPri[b.taskState] or 0
+
+		if aPriority ~= bPriority then
+			return bPriority < aPriority
+		end
+
+		if a.showIndex ~= b.showIndex then
+			return a.showIndex < b.showIndex
+		end
+
+		return a.taskId < b.taskId
+	end)
+
+	return result
+end
+
+function EventModel:getReturnTaskProgress(task)
+	if not task.taskCondition or not pg.me.triggerMap then
+		return 0, 0
+	end
+
+	local current = pg.me.triggerMap:getConditionFinishCount(task.taskCondition, 1) or 0
+	local target = pg.me.triggerMap:getConditionTargetCount(task.taskCondition, 1) or 0
+
+	if task.taskState == ActivityConst.TaskState.Finihed_CanRecv or task.taskState == ActivityConst.TaskState.Received then
+		current = math.max(current, target)
+	end
+
+	return current, target
+end
+
+function EventModel:getReturnProgressInfo(tasks)
+	local current, target = 0, 0
+
+	for _, task in ipairs(tasks) do
+		local progress, maximum = self:getReturnTaskProgress(task)
+
+		current = math.max(current, progress)
+		target = math.max(target, maximum)
+	end
+
+	return current, target
 end
 
 return EventModel

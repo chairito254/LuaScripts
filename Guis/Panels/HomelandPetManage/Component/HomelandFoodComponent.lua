@@ -188,8 +188,8 @@ function HomelandFoodComponent:renderFoodList(button, idx, data)
 			local maxNum = self:getCanAddNum(data.id, data.count)
 
 			pg.global.ui.commonItemTip:open({
-				inHome = true,
 				fromParamCount = true,
+				inHome = true,
 				id = data.id,
 				num = data.count,
 				maxNum = maxNum,
@@ -226,8 +226,8 @@ function HomelandFoodComponent:refreshItemTip()
 
 		local maxNum = self:getCanAddNum(self.itemId, ownCount)
 		local tipData = {
-			inHome = true,
 			fromParamCount = true,
+			inHome = true,
 			id = self.itemId,
 			itemId = self.itemId,
 			num = ownCount,
@@ -307,17 +307,17 @@ function HomelandFoodComponent:isFoodEnergyFree(space)
 	end
 
 	local now = Time.secondCache
-	local reduction = 0
+	local buffEndTs = 0
 
 	for buffId, state in pairs(stateMap) do
 		local row = HomeSeasonBuffData[buffId]
 
-		if row and row.effectType == HOME_SEASON_ENERGY_EFFECT_TYPE and now < state.buffTime and (state.effectCountLimit <= 0 or state.effectCount < state.effectCountLimit) then
-			reduction = math.max(reduction, state.buffValue or 0)
+		if row and row.effectType == HOME_SEASON_ENERGY_EFFECT_TYPE and (state.buffValue or 0) >= 100 and now < state.buffTime and (state.effectCountLimit <= 0 or state.effectCount < state.effectCountLimit) then
+			buffEndTs = math.max(buffEndTs, state.buffTime)
 		end
 	end
 
-	return reduction >= 100
+	return now < buffEndTs, buffEndTs
 end
 
 function HomelandFoodComponent:refreshEstimateTimeDisplay(energyFree)
@@ -327,10 +327,13 @@ function HomelandFoodComponent:refreshEstimateTimeDisplay(energyFree)
 		return
 	end
 
+	self._estimateTitleText = self._estimateTitleText or title.text
 	self._showNoEnergyCostText = energyFree
 
 	if energyFree then
 		ClientTextUtils.setText(title, pg.getGameString("HOME_FOOD_NO_ENERGY_COST"))
+	else
+		ClientTextUtils.setText(title, self._estimateTitleText)
 	end
 end
 
@@ -341,7 +344,7 @@ function HomelandFoodComponent:refreshFoodBandInfo()
 
 	local foodSlotList = pg.space.homeFoodSlotList
 	local space = pg.space
-	local energyFree = self:isFoodEnergyFree(space)
+	local energyFree, buffEndTs = self:isFoodEnergyFree(space)
 	local speed = foodSlotList:_calcFoodConsumeSpeed(space)
 
 	if energyFree then
@@ -357,9 +360,16 @@ function HomelandFoodComponent:refreshFoodBandInfo()
 	self:clearTotalFoodTimer()
 	self:refreshEstimateTimeDisplay(energyFree)
 	self.timeUComponent:TryChangePage("Empty", hasFood and 0 or 1)
-	self.countDownUCountDown.gameObject:SetActiveEx(isConsuming)
+	self.countDownUCountDown:Stop()
+	self.countDownUCountDown.gameObject:SetActiveEx(energyFree or isConsuming)
 
-	if isConsuming then
+	if energyFree then
+		LuaUIUtils.setCountDownTime(self.countDownUCountDown, buffEndTs, UIConst.TimeType.Short, nil, nil, nil, "HOME_BUFF_REST_TIME")
+
+		self.totalFoodTimer = self:startTimer(function()
+			self:refreshFoodBandInfo()
+		end, buffEndTs - Time.secondCache)
+	elseif isConsuming then
 		local remainTime = foodSlotList:getEstimatedEndTs(space) - Time.secondCache
 
 		if remainTime < Const.SECONDS_ONE_DAY then

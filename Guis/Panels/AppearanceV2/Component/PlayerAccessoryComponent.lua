@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerAccessoryComponent.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("PlayerAccessoryComponent")
@@ -241,6 +243,11 @@ function PlayerAccessoryComponent:addListener()
 
 	function self.designUButton.luaClick()
 		local selectedAccessory = self.slotOptionComponent.optionUList.selectedItem
+
+		if not selectedAccessory or not AppearanceOwnershipUIUtils.checkNotTemporary(pg.me, selectedAccessory.accessoryId) then
+			return
+		end
+
 		local appearanceConfig = selectedAccessory and AppearanceData[selectedAccessory.accessoryId]
 
 		if not appearanceConfig or appearanceConfig.noAdjust == 1 then
@@ -421,6 +428,16 @@ function PlayerAccessoryComponent:refreshExportButton()
 	self.btnExportUButton.gameObject:SetActiveEx(self.enableTick == true and pg.me ~= nil and pg.me.gmMode == 1)
 end
 
+function PlayerAccessoryComponent:focusAppearanceCamera(slotId, appearanceId)
+	if self.refreshingAppearanceCamera then
+		return
+	end
+
+	if not self.avatarScene:applyAppearanceCamera(slotId, appearanceId) then
+		self.avatarScene:setAvatarCameraModeFar()
+	end
+end
+
 function PlayerAccessoryComponent:onEnterPage()
 	self:refreshExportButton()
 	self:addListener()
@@ -431,10 +448,29 @@ function PlayerAccessoryComponent:onEnterPage()
 	self.slotOptionComponent:setFilterRule(filterRule, "kindKey")
 	self.slotOptionComponent:reset()
 	self.slotOptionComponent.slotUList:SelectItem(0)
-	self.avatarScene:setAvatarCameraModeFar()
+
+	local cameraSlot = self.slotOptionComponent.slotUList.selectedItem
+
+	self:focusAppearanceCamera(cameraSlot and cameraSlot.slotId)
 end
 
-function PlayerAccessoryComponent:refreshPage()
+function PlayerAccessoryComponent:refreshPage(...)
+	local refreshing = self.refreshingAppearanceCamera
+
+	self.refreshingAppearanceCamera = true
+
+	self:refreshPageContent(...)
+
+	self.refreshingAppearanceCamera = refreshing
+end
+
+function PlayerAccessoryComponent:refreshPageContent()
+	if self.enableTick then
+		self:refreshOperationList(self.selectReactionKey, self.selectAccessoryId)
+
+		return
+	end
+
 	self:initSlotList()
 
 	local filterRule = self:getFilterRule()
@@ -446,7 +482,14 @@ end
 
 function PlayerAccessoryComponent:onSlotSelectedChanged(data)
 	if data.state == LuaUIUtils.SLOT_STATE.LOCKED then
-		local costText = LuaUIUtils.getItemCountConsumeShowText(data.costItemId, data.costNum, true)
+		local pointData = AppearancePointData[data.slotId]
+
+		if not pointData or LuaUIUtils.isAppearancePointHidden(data.slotId) or not pointData.costType or not pointData.costNum or pointData.costNum <= 0 or pg.me.curShow.customShow[data.slotId] ~= nil then
+			return
+		end
+
+		local costItemId, costNum = pointData.costType, pointData.costNum
+		local costText = LuaUIUtils.getItemCountConsumeShowText(costItemId, costNum, true)
 
 		pg.global.ui.commonUseConfirm:open({
 			type = 4,
@@ -454,8 +497,8 @@ function PlayerAccessoryComponent:onSlotSelectedChanged(data)
 			tipTop = string.format(pg.getGameString("HOME_BUY_DESC"), costText),
 			data = {
 				{
-					data.costItemId,
-					data.costNum
+					costItemId,
+					costNum
 				}
 			},
 			confirmCb = function()
@@ -467,6 +510,7 @@ function PlayerAccessoryComponent:onSlotSelectedChanged(data)
 		})
 	else
 		self:initOptionList()
+		self:focusAppearanceCamera(data.slotId)
 	end
 end
 
@@ -709,42 +753,30 @@ function PlayerAccessoryComponent:initOptionList(filterFunc)
 
 	local slotId = slotData.slotId
 	local entity = self.avatarScene:getCurEntity()
-	local forceFirstAccessoryId = entity:getAppearanceConfigId(slotId)
+	local forceFirstAccessoryId = entity:getAppearanceConfigId(slotId, true, true)
 	local presetData = pg.game.avatar:getAvatarPresetData(self.presetKey) or {}
 	local accessoryList = self.model:getAccessoryInfoList(presetData.body, forceFirstAccessoryId, filterFunc)
 
 	self.slotOptionComponent.optionUList:SetList(accessoryList)
+	self.slotOptionComponent.optionUList:DeselectAll()
+
+	self.instanceData = nil
+	self.selectReactionKey, self.selectAccessoryId = nil
 
 	for index, optionData in ipairs(accessoryList) do
 		if optionData.itemId == forceFirstAccessoryId then
-			local res, btn = self.slotOptionComponent.optionUList:TryGetChildAt(index - 1)
+			self.slotOptionComponent.optionUList:SelectItem(index - 1)
+			self.slotOptionComponent.optionUList:GoToIndex(index - 1, true)
 
-			if res then
-				btn:OnClickSimulate()
-			end
+			self.instanceData = optionData
 
-			break
+			self:refreshPageEquip(optionData)
+
+			return
 		end
 	end
 
-	if #accessoryList > 0 then
-		self.selectReactionKey = accessoryList[1].reactionKey
-		self.selectAccessoryId = accessoryList[1].accessoryId
-	end
-
-	local wearedCount = 0
-	local previewId = entity.customShowPreview and entity.customShowPreview[slotId]
-	local hasPreview = previewId and previewId ~= 0
-
-	for _, v in pairs(accessoryList) do
-		if v.claimed and v.equipped then
-			wearedCount = wearedCount + 1
-		end
-	end
-
-	if (not forceFirstAccessoryId or forceFirstAccessoryId == 0) and wearedCount <= 0 and not hasPreview then
-		self:refreshPageUnEquip()
-	end
+	self:refreshPageUnEquip()
 end
 
 function PlayerAccessoryComponent:refreshOptionList()
@@ -758,7 +790,7 @@ function PlayerAccessoryComponent:refreshOptionList()
 	local entity = self.avatarScene:getCurEntity()
 
 	for _, v in pairs(data) do
-		v.equipped = LuaUIUtils.isAccessoryEquipped(entity, v.accessoryId)
+		v.equipped = self.model:isAccessoryFormallyEquipped(entity, v.accessoryId)
 		v.state = LuaUIUtils.getAccessorySelectState(v.claimed, v.equipped)
 	end
 
@@ -829,9 +861,13 @@ function PlayerAccessoryComponent:refreshOperationList(reactionKey, accessoryId,
 		operation.costData = costData
 
 		function operation.unlockClicked()
-			if not pg.me.appearanceInfo[accessoryId] then
+			if not AppearanceOwnershipUtils.isOwned(pg.me, accessoryId) then
 				pg.global.showBubbleMessageRaw(pg.getGameString("ACCESSORY_SAVE_FAILED"), 3)
 
+				return
+			end
+
+			if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, accessoryId) then
 				return
 			end
 
@@ -847,6 +883,10 @@ function PlayerAccessoryComponent:refreshOperationList(reactionKey, accessoryId,
 				tipTop = string.format(pg.getGameString("HOME_BUY_DESC"), costText),
 				data = costData,
 				confirmCb = function()
+					if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, accessoryId) then
+						return
+					end
+
 					pg.me:serverMsg("RPC_CS_UnlockJewelryInfo", accessoryId, idx, CallbackHandler(self, "unlockAccessoryCallback", idx))
 				end
 			}
@@ -881,9 +921,13 @@ function PlayerAccessoryComponent:refreshOperationList(reactionKey, accessoryId,
 		ClientTextUtils.setText(txtNumTextPlus, costData[1][2])
 
 		function self.btnAllUnlockUButton.luaClick()
-			if not pg.me.appearanceInfo[accessoryId] then
+			if not AppearanceOwnershipUtils.isOwned(pg.me, accessoryId) then
 				pg.global.showBubbleMessageRaw(pg.getGameString("ACCESSORY_SAVE_FAILED"), 3)
 
+				return
+			end
+
+			if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, accessoryId) then
 				return
 			end
 
@@ -899,6 +943,10 @@ function PlayerAccessoryComponent:refreshOperationList(reactionKey, accessoryId,
 				tipTop = string.format(pg.getGameString("HOME_BUY_DESC"), costText),
 				data = costData,
 				confirmCb = function()
+					if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, accessoryId) then
+						return
+					end
+
 					pg.me:serverMsg("RPC_CS_UnlockJewelryInfo", accessoryId, 4, CallbackHandler(self, "unlockAccessoryCallback", 4))
 				end
 			})
@@ -966,7 +1014,7 @@ function PlayerAccessoryComponent:getSourceList(accessoryId)
 	return list
 end
 
-function PlayerAccessoryComponent:refreshAccessory()
+function PlayerAccessoryComponent:refreshAccessory(skipModelRefresh)
 	if avatarMgr.avatarMakeup and NotNil(avatarMgr.avatarMakeup) then
 		avatarMgr.avatarMakeup:InitAnimBoneToRootMatrixes()
 	end
@@ -1006,7 +1054,9 @@ function PlayerAccessoryComponent:refreshAccessory()
 		end
 	end
 
-	ClientModelUtils.refreshModels(entity, modelView)
+	if not skipModelRefresh then
+		ClientModelUtils.refreshModels(entity, modelView)
+	end
 
 	for _, attach in ipairs(attachList) do
 		self:refreshAttachByServer(attach.accessoryId, attach.reactionKey)
@@ -1054,6 +1104,7 @@ function PlayerAccessoryComponent:equipAccessory(slotId, accessoryId, isPreview)
 	self:refreshSlotList()
 	self:refreshOptionList()
 	entity:refreshAppearanceFunction()
+	self:focusAppearanceCamera(slotId, accessoryId)
 end
 
 function PlayerAccessoryComponent:unEquipAccessory(slotId, accessoryId, isPreview)
@@ -1069,6 +1120,7 @@ function PlayerAccessoryComponent:unEquipAccessory(slotId, accessoryId, isPrevie
 	self:refreshSlotList()
 	self:refreshOptionList()
 	self.slotOptionComponent.optionUList:DeselectAll()
+	self:focusAppearanceCamera(slotId)
 end
 
 function PlayerAccessoryComponent:createJewelryInfo(accessoryId, reactionKey)
@@ -1125,9 +1177,13 @@ function PlayerAccessoryComponent:saveEditor()
 		return
 	end
 
-	if not optionData.claimed then
+	if not AppearanceOwnershipUtils.isOwned(pg.me, optionData.accessoryId) then
 		pg.global.ui.tips:showTextTip(pg.getGameString("ACCESSORY_SAVE_FAILED"))
 
+		return
+	end
+
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, optionData.accessoryId) then
 		return
 	end
 

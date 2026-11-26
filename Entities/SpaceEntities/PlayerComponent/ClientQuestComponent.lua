@@ -79,11 +79,16 @@ function ClientQuestComponent:acceptQuest(id, callback)
 		logger:info("clientAcceptQuest id = %d  ", id)
 	end
 
-	self:serverMsg("RPC_CS_AcceptQuest", id, function(retStatus, questId)
-		self:callbackOnAcceptQuest(retStatus, questId)
+	self:serverMsg("RPC_CS_AcceptQuest", id, false, "", function(isAccepted)
+		local retStatus = {
+			reason = 0,
+			status = isAccepted
+		}
+
+		self:callbackOnAcceptQuest(retStatus, id)
 
 		if callback then
-			callback(retStatus, questId)
+			callback(retStatus, id)
 		end
 	end)
 end

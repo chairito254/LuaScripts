@@ -47,7 +47,9 @@ local TRACK_TRIGGER_COMPLEX_ARGS = {
 	[TriggerConst.TRIGGER_TARGET_TRACK_TOP_RANK_COUNT] = COMPLEX_ARG_RANK,
 	[TriggerConst.TRIGGER_TARGET_RACING_TRANS_THUNDER] = COMPLEX_ARG_NONE,
 	[TriggerConst.TRIGGER_TARGET_SCENE_CONTROL_PET_ADD_BUFF] = COMPLEX_ARG_NONE,
-	[TriggerConst.TRIGGER_TARGET_UNLOCK_DIALOGUE_GRAPH_SCENE] = COMPLEX_ARG_NONE
+	[TriggerConst.TRIGGER_TARGET_UNLOCK_DIALOGUE_GRAPH_SCENE] = COMPLEX_ARG_NONE,
+	[TriggerConst.TRIGGER_TARGET_TRACK_USE_PROP_COUNT] = COMPLEX_ARG_NONE,
+	[TriggerConst.TRIGGER_TARGET_TRIGGER_RACING_LIKE_COUNT] = COMPLEX_ARG_NONE
 }
 local STATE_PAGE_GO = 0
 local STATE_PAGE_GOT = 1
@@ -594,7 +596,7 @@ function WorldRacingLimitedRewardCtrl:refreshTaskLockTime(button, taskInfo)
 	local remainTime = math.ceil(taskInfo.openTime - Time.secondCache)
 	local timeText = LuaUIUtils.getCountDownString(remainTime, UIConst.TimeType.Short, true)
 
-	ClientTextUtils.setText(lockTimeUBaseText, pg.getFormatText(pg.getGameString("CONDITION_LESS"), timeText) .. "\n" .. pg.getGameString("COMMODITY_STATE_LOCKED"))
+	ClientTextUtils.setText(lockTimeUBaseText, pg.getFormatText(pg.getGameString("START_TIME_DESC"), timeText) .. "\n" .. pg.getGameString("COMMODITY_STATE_LOCKED"))
 end
 
 function WorldRacingLimitedRewardCtrl:refreshTaskOpenState()

@@ -6,6 +6,7 @@ local PetTransmogSuitPerviewData = require("Data.pet_transmog_suit_perview_data"
 local PetTransmogTypesetData = require("Data.pet_transmog_typeset_data")
 local PetTransmogDefaultSuitData = require("Data.pet_transmog_default_suit_data")
 local PetData = require("Data.pet_data")
+local StyleCollectionData = require("Data.style_collection_data")
 local AppearancePointEnum = require("Data.appearance_point_enum")
 local logger = require("Core.Log.LoggerManager").getLogger("PetTransmogUtils")
 local Const = require("Common.Const.Const")
@@ -61,7 +62,32 @@ function PetTransmogUtils.getSpecialSlotSuitId()
 end
 
 function PetTransmogUtils.getMaxCustomCount()
-	return PetTransmogUtils.getBaseNumber("UGC_num")
+	local count = PetTransmogUtils.getBaseNumber("UGC_num")
+
+	if not pg.me then
+		return count
+	end
+
+	local score = pg.me.fashionScore or 0
+	local currentLevel = 0
+	local currentConfig
+
+	for level, config in pairs(StyleCollectionData) do
+		if score >= config.needNum and currentLevel < level then
+			currentLevel = level
+			currentConfig = config
+		end
+	end
+
+	if currentConfig and currentConfig.type then
+		for index, privilegeType in ipairs(currentConfig.type) do
+			if privilegeType == Const.FashionCollectionPrivilegeType.TRANSMOG then
+				return count + currentConfig.addNum[index]
+			end
+		end
+	end
+
+	return count
 end
 
 function PetTransmogUtils.getMaxTempCount()
@@ -410,8 +436,8 @@ function PetTransmogUtils.getSchemeModelPaths(templateId, scheme)
 
 		if path and path ~= "" then
 			result[#result + 1] = {
-				isBaseModel = true,
 				holeIndex = 0,
+				isBaseModel = true,
 				slotId = 0,
 				path = path
 			}

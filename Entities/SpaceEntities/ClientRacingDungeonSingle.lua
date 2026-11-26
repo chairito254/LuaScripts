@@ -8,10 +8,50 @@ local WorldRacingTrackData = require("Data.world_racing_track_data")
 local Time = require("Core.Common.Time")
 local MessageName = require("Const.MessageName")
 local DungeonConst = require("Common.Const.DungeonConst")
+local EventConst = require("Const.EventConst")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local ClientRacingDungeonSingle = Class.Class("ClientRacingDungeonSingle", ClientRacingDungeonBase)
 
 function ClientRacingDungeonSingle:racingDungeonGetMode()
 	return WorldRaceDungeonConst.MODE.SINGLE
+end
+
+function ClientRacingDungeonSingle:onBeforeSceneLoad(createInfo)
+	ClientRacingDungeonSingle.super.onBeforeSceneLoad(self, createInfo)
+
+	if self.firstCreate or not self.racingRetryUid or self.racingRetryUid == "" then
+		return
+	end
+
+	self._retryControlHandler = CallbackHandler(self, "_onRetryPetControlled")
+
+	pg.global.eventEmitter:addEventListener(EventConst.ON_PLAYER_SWITCH_CONTROL, self._retryControlHandler)
+end
+
+function ClientRacingDungeonSingle:_onRetryPetControlled()
+	local me = pg.me
+	local pet = pg.pawn
+
+	if pg.space ~= self or not me or me.space ~= self or self.racingRetryUid ~= me.uid or self.status >= DungeonConst.STATUS.PLAYING then
+		return
+	end
+
+	if not pet or pet.id ~= me.curCombatPetId or pet.space ~= self or not pet.eModel then
+		return
+	end
+
+	local pos = pet:getPositionAgentPosition()
+
+	self:_removeRetryControlHandler()
+	me:serverMsg("RPC_CS_AlignControlPosition", pet.id, pos.x, pos.y, pos.z)
+end
+
+function ClientRacingDungeonSingle:_removeRetryControlHandler()
+	if self._retryControlHandler then
+		pg.global.eventEmitter:removeEventListener(EventConst.ON_PLAYER_SWITCH_CONTROL, self._retryControlHandler)
+
+		self._retryControlHandler = nil
+	end
 end
 
 function ClientRacingDungeonSingle:onHideLoadingPanel()
@@ -118,6 +158,7 @@ function ClientRacingDungeonSingle:racingDungeonRefreshSinglePresentation()
 end
 
 function ClientRacingDungeonSingle:onStatusPlaying(params)
+	self:_removeRetryControlHandler()
 	ClientRacingDungeonSingle.super.onStatusPlaying(self, params)
 
 	if pg.global and pg.global.ui and pg.global.ui.tips then
@@ -155,6 +196,7 @@ function ClientRacingDungeonSingle:onStatusClosed(params)
 end
 
 function ClientRacingDungeonSingle:destroy()
+	self:_removeRetryControlHandler()
 	self:_stopWorldRaceSingleUIRefresh(true)
 
 	if pg.global and pg.global.ui and pg.global.ui.tips then

@@ -36,11 +36,11 @@ local AudioConst = require("Const.AudioConst")
 local RedDotConst = require("Const.RedDotConst")
 local Time = require("Core.Common.Time")
 local ItemOwnState = {
-	CanBuy = 1,
-	Normal = 0,
 	SoldOut = 4,
 	Locked = 3,
-	NotHave = 2
+	NotHave = 2,
+	CanBuy = 1,
+	Normal = 0
 }
 local ComposePlaceState = {
 	AreaNotMatch = 3,
@@ -2061,6 +2061,7 @@ function HomelandItemListComponent:onSearchBtnClick()
 		return
 	end, {
 		characterLimit = 14,
+		noSensitiveWordsCheck = true,
 		text = pg.game.home.lastSearchText or ""
 	})
 end

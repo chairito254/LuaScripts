@@ -23,6 +23,8 @@ local UIUtils = UIUtils
 local PET_LIST_COUNT = 36
 local TOP_PET_COUNT = 3
 local MIN_ITEM_COUNT = 9
+local PET_REVEAL_CLIP = "VX_Ani_SubmitPetReport_PetItem_SubmitPoint_In"
+local PET_STAR_REVEAL_CLIP = "VX_Ani_SubmitPetReport_PetItem_SubmitPoint_In2"
 
 function ResearchPointReportComponent:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
@@ -49,6 +51,15 @@ function ResearchPointReportComponent:findObjects()
 end
 
 function ResearchPointReportComponent:initView()
+	self.revealDataByButton = {}
+
+	local function clearReveal(button)
+		self.revealDataByButton[button] = nil
+	end
+
+	self.petListUList.luaSetToPool = clearReveal
+	self.resultListUList.luaSetToPool = clearReveal
+
 	function self.petListUList.luaRenderItem(button, idx, data)
 		self:renderPetResearchItem(button, data)
 	end
@@ -157,6 +168,13 @@ end
 
 function ResearchPointReportComponent:skipVx()
 	self:cancelNextReportStartTimer()
+
+	if self.scrollEnd then
+		self.resultListUList:UnRegisterToScrollEndEvent(self.scrollEnd)
+
+		self.scrollEnd = nil
+	end
+
 	self:setReportCompletedState()
 
 	if self.petTimer then
@@ -418,14 +436,9 @@ end
 function ResearchPointReportComponent:showPetListSequence(idx)
 	if idx <= self.realPetLen then
 		if idx <= TOP_PET_COUNT then
-			local button = self["petItem" .. idx]
-
-			if button and self.top3Pet[idx] then
-				self:petAppearVx(button, self.top3Pet[idx])
-			end
+			self:petAppearVx(self["petItem" .. idx], self.top3Pet[idx])
 		else
 			local index = idx - TOP_PET_COUNT - 1
-			local ret, button = self.petListUList:TryGetChildAt(index)
 			local _, min, max = self.petListUList:TryGetVisualRange()
 			local colCount = self:getColCount()
 
@@ -435,11 +448,9 @@ function ResearchPointReportComponent:showPetListSequence(idx)
 				self.petListUList:GoToIndex(targetIdx)
 			end
 
-			if ret then
-				local data = self.petListUList:GetData(index)
+			local _, button = self.petListUList:TryGetChildAt(index)
 
-				self:petAppearVx(button, data)
-			end
+			self:petAppearVx(button, self.petListUList:GetData(index))
 		end
 
 		self.petTimer = self:startTimer(function()
@@ -459,10 +470,15 @@ function ResearchPointReportComponent:getColCount()
 end
 
 function ResearchPointReportComponent:petAppearVx(button, data)
-	button:TryChangePage("IsEmpty", 0)
-
 	data.isShow = true
 
+	if not button then
+		return
+	end
+
+	self.revealDataByButton[button] = data
+
+	button:TryChangePage("IsEmpty", 0)
 	pg.game.audio:playEvent("SFX_UI_SubmitUpload_AniimoShow")
 	button:TryChangePage("CrownHide", 1)
 
@@ -473,7 +489,9 @@ function ResearchPointReportComponent:petAppearVx(button, data)
 	end
 
 	self:startTimer(function()
-		self:crownProgress(button, data)
+		if self.revealDataByButton[button] == data then
+			self:crownProgress(button, data)
+		end
 	end, 0.5)
 end
 
@@ -549,7 +567,16 @@ end
 
 function ResearchPointReportComponent:showNextReportCountry()
 	self:cancelNextReportStartTimer()
+
+	if self.leftMoveTimer then
+		self.ctrl:killTimer(self.leftMoveTimer)
+
+		self.leftMoveTimer = nil
+	end
+
 	self:setReportWaitingState()
+	self.petListUList:StopScroll()
+	self.petListUList:SetNormalizedScrollPosition(CS.UnityEngine.Vector2(0, 1))
 	self:setupItemAndResultList()
 
 	self.nextReportStartTimer = self:startTimer(function()
@@ -642,11 +669,26 @@ function ResearchPointReportComponent:refreshPlayerExpShow()
 	self.playerLevelProgress.value = curExp
 end
 
+function ResearchPointReportComponent:keepItemReveal(button, data)
+	if not self.vxIsCompleted and self.revealDataByButton[button] == data then
+		return true
+	end
+
+	self.revealDataByButton[button] = nil
+
+	return false
+end
+
 function ResearchPointReportComponent:renderPetResearchItem(button, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local iconUImage = objectReference:GetRefValue("iconUImage")
 	local pointsUSDFText = objectReference:GetRefValue("pointsUSDFText")
 	local circleSliderUSlider = objectReference:GetRefValue("circleSliderUSlider")
+	local keepReveal = self:keepItemReveal(button, data)
+
+	if not keepReveal then
+		circleSliderUSlider:ProgressToValue(circleSliderUSlider.value, nil, 0)
+	end
 
 	if data.isEmpty then
 		button:TryChangePage("IsEmpty", 1)
@@ -654,7 +696,15 @@ function ResearchPointReportComponent:renderPetResearchItem(button, data)
 		if data.isShow then
 			button:TryChangePage("IsEmpty", 0)
 			button:TryChangePage("CrownHide", 1)
-			self:crownProgress(button, data, true)
+
+			if not keepReveal then
+				local anim = circleSliderUSlider.parentWidget.anim
+				local clip = data.starRaise and PET_STAR_REVEAL_CLIP or PET_REVEAL_CLIP
+
+				anim:Stop()
+				UIUtils.SampleAnimation(anim, UIUtils.GetAnimationClipLength(anim, clip), clip)
+				self:crownProgress(button, data, true)
+			end
 		else
 			button:TryChangePage("IsEmpty", 1)
 			button:TryChangePage("CrownHide", 0)
@@ -674,11 +724,20 @@ function ResearchPointReportComponent:renderPetResearchItem(button, data)
 end
 
 function ResearchPointReportComponent:renderResearchItem(button, data)
+	local keepReveal = self:keepItemReveal(button, data)
+
 	if data.isEmpty then
 		button:TryChangePage("Empty", 1)
 	else
 		if data.isShow then
 			button:TryChangePage("Empty", 0)
+
+			if not keepReveal then
+				local anim = button.anim
+
+				anim:Stop()
+				UIUtils.SampleAnimation(anim, anim.clip.length, anim.clip.name)
+			end
 		else
 			button:TryChangePage("Empty", 1)
 		end
@@ -737,10 +796,6 @@ function ResearchPointReportComponent:showResultItemSequence(idx)
 	if idx > self.realUnlockItemCount then
 		local _, min, max = self.resultListUList:TryGetVisualRange()
 
-		self.resultListUList:UnRegisterToScrollEndEvent(self.scrollEnd)
-
-		self.scrollEnd = nil
-
 		if min > self.realUnlockItemCount - 1 then
 			self:increaseFinalPoint()
 		else
@@ -754,13 +809,15 @@ function ResearchPointReportComponent:showResultItemSequence(idx)
 	local index = idx - 1
 
 	if max < index then
-		self.resultListUList:GoToIndex(index - 5)
+		if not self.scrollEnd then
+			function self.scrollEnd()
+				self:showResultItemSequence(idx)
+			end
 
-		function self.scrollEnd()
-			self:showResultItemSequence(idx)
+			self.resultListUList:RegisterToScrollEndEvent(self.scrollEnd)
 		end
 
-		self.resultListUList:RegisterToScrollEndEvent(self.scrollEnd)
+		self.resultListUList:GoToIndex(math.max(min + 1, index - 5))
 
 		return
 	end
@@ -771,12 +828,14 @@ function ResearchPointReportComponent:showResultItemSequence(idx)
 		self.scrollEnd = nil
 	end
 
+	local data = self.resultListUList:GetData(index)
+
+	data.isShow = true
+
 	local flag, button = self.resultListUList:TryGetChildAt(index)
 
 	if flag then
-		local data = self.resultListUList:GetData(index)
-
-		data.isShow = true
+		self.revealDataByButton[button] = data
 
 		button:TryChangePage("Empty", 0)
 		pg.game.audio:playEvent("SFX_UI_SubmitUpload_ClassActive")
@@ -877,8 +936,8 @@ function ResearchPointReportComponent:getPetResearchDatas(countryId)
 			top3Ret[idx] = ret[idx]
 		else
 			top3Ret[idx] = {
-				isEmpty = true,
-				point = 0
+				point = 0,
+				isEmpty = true
 			}
 		end
 	end
@@ -890,8 +949,8 @@ function ResearchPointReportComponent:getPetResearchDatas(countryId)
 			normalRet[idx] = ret[idx + TOP_PET_COUNT]
 		else
 			normalRet[idx] = {
-				isEmpty = true,
-				point = 0
+				point = 0,
+				isEmpty = true
 			}
 		end
 	end

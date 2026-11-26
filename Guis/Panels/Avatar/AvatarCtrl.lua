@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\AvatarCtrl.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local json = require("json")
 local Class = require("Core.Framework.Class")
@@ -37,7 +38,12 @@ local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
 local FeedLogin = require("GameApp.Feed.FeedLogin")
 local AvatarCtrl = Class.LightClass("AvatarCtrl", UICtrl)
 
-AvatarCtrl.messages = {}
+AvatarCtrl.messages = {
+	[AppearanceOwnershipUIUtils.CHANGED] = {
+		"onAppearanceOwnershipChanged",
+		true
+	}
+}
 
 function AvatarCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -633,6 +639,18 @@ function AvatarCtrl:refreshConsoleBarSubState()
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ConsoleBar_PinchFace_CameraZoom", showCameraControl)
 end
 
+function AvatarCtrl:onAppearanceOwnershipChanged()
+	if self:checkUIClosing() or not pg.me or self.isFeedTrial or not self.openData or self.openData.isFeedTrial or not self.components or not self.view or not self.avatarScene or self.avatarScene.expire then
+		return
+	end
+
+	local component = self:getCurrentComponent()
+
+	if component and component.onAppearanceOwnershipChanged then
+		component:onAppearanceOwnershipChanged()
+	end
+end
+
 function AvatarCtrl:onShow()
 	self:refreshPage()
 
@@ -882,14 +900,14 @@ function AvatarCtrl:finishAppearancePresetPhoto(session, savedInfo, callback)
 		end
 
 		if callback then
-			local var_59_0 = callback
-			local var_59_1 = true
+			local var_60_0 = callback
+			local var_60_1 = true
 
 			if photoSuccess then
 				-- block empty
 			end
 
-			var_59_0(var_59_1, photoError, savedInfo)
+			var_60_0(var_60_1, photoError, savedInfo)
 		end
 	end
 
@@ -1211,6 +1229,14 @@ function AvatarCtrl:openAppearancePresetSaving(defaultSaveType, showSlots)
 end
 
 function AvatarCtrl:finishDesign()
+	if pg.me and self.openData.avatarType == AvatarUtils.AVATAR_TYPE.HAIR then
+		local hairId = self.avatarScene and self.avatarScene:getCurHairSuitId(self.presetKey)
+
+		if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, hairId) then
+			return
+		end
+	end
+
 	if self:isAppearancePresetSource() then
 		local session = self._appearancePresetSession
 

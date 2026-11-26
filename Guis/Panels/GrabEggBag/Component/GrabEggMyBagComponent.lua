@@ -84,6 +84,7 @@ function GrabEggMyBagComponent:findObjects()
 	self.textSoonUBaseText = objectReference:GetRefValue("textSoonUBaseText")
 	self.textSafeBoxWeightUBaseText = objectReference:GetRefValue("textSafeBoxWeightUBaseText")
 	self.listSafeBoxUList = objectReference:GetRefValue("listSafeBoxUList")
+	self.listNormalItem.luaSetToPool = LuaUIUtils.stopGrabEggButtonDragEffect
 
 	function self.listNormalItem.luaRenderItem(button, index, data)
 		self:onRenderNormalItem(button, index, data)
@@ -94,6 +95,7 @@ function GrabEggMyBagComponent:findObjects()
 	end
 
 	self.listNormalItem.poolMode = 0
+	self.listSafeBoxUList.luaSetToPool = LuaUIUtils.stopGrabEggButtonDragEffect
 
 	function self.listSafeBoxUList.luaRenderItem(button, index, data)
 		self:onRenderSafeBoxItem(button, index, data)
@@ -179,33 +181,33 @@ function GrabEggMyBagComponent:initView()
 
 		local loadTipsData = {
 			{
-				buffNum = 0,
 				loadState = 0,
+				buffNum = 0,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_1")
 			},
 			{
-				buffNum = 1,
 				loadState = 1,
+				buffNum = 1,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_2")
 			},
 			{
-				buffNum = 2,
 				loadState = 2,
+				buffNum = 2,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_3")
 			},
 			{
-				buffNum = 3,
 				loadState = 3,
+				buffNum = 3,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_4")
 			},
 			{
-				buffNum = 4,
 				loadState = 4,
+				buffNum = 4,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_5")
 			},
 			{
-				buffNum = 5,
 				loadState = 5,
+				buffNum = 5,
 				name = pg.getGameString("GRAB_EGG_BAG_LOAD_6")
 			}
 		}
@@ -273,7 +275,22 @@ function GrabEggMyBagComponent:initView()
 	ClientTextUtils.setText(self.textSoonUBaseText, pg.getGameString("GRAB_EGG_PENDANT_SOON"))
 end
 
+function GrabEggMyBagComponent:onHide()
+	LuaUIUtils.stopGrabEggListDragEffects(self.listNormalItem)
+	LuaUIUtils.stopGrabEggListDragEffects(self.listSafeBoxUList)
+
+	for _, button in pairs(self.listEquipBtn or {}) do
+		LuaUIUtils.stopGrabEggButtonDragEffect(button)
+	end
+
+	for _, button in pairs(self.chipBtns or {}) do
+		LuaUIUtils.stopGrabEggButtonDragEffect(button)
+	end
+end
+
 function GrabEggMyBagComponent:onDestroy()
+	self:onHide()
+
 	if self._weightRefreshFrameId then
 		TimerManager.delFrameCb(self._weightRefreshFrameId)
 
@@ -322,10 +339,15 @@ function GrabEggMyBagComponent:onRenderNormalItem(button, index, data)
 	LuaUIUtils.refreshGrabEggAntiqueTags(button, data)
 
 	local haveData = data.itemId ~= nil
+	local objectReference = button:GetComponent("ObjectReference")
+	local buttonDragDropUContainer = objectReference and objectReference:GetRefValue("buttonDragDropUContainer")
+
+	LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, data.genID, data.slotIndex, false)
 
 	button.draggable = haveData
 
 	if not haveData then
+		LuaUIUtils.stopGrabEggButtonDragEffect(button)
 		self:refreshRepairProgressOnButton(button)
 		LuaUIUtils.refreshGrabEggSkillChipIcon(button, nil)
 
@@ -348,13 +370,11 @@ function GrabEggMyBagComponent:onRenderNormalItem(button, index, data)
 		return
 	end
 
-	local objectReference = button:GetComponent("ObjectReference")
 	local itemIconUImage = objectReference:GetRefValue("itemIconUImage")
 	local txtNumUBaseText = objectReference:GetRefValue("txtNumUBaseText")
 	local progressUProgress = objectReference:GetRefValue("progressUProgress")
 	local weightPanelUWidget = objectReference:GetRefValue("weightPanelUWidget")
 	local txtValueUBaseText = objectReference:GetRefValue("txtValueUBaseText")
-	local dragDropAnimation = objectReference:GetRefValue("dragDropAnimation")
 	local durableUContainer = objectReference:GetRefValue("durableUContainer")
 	local itemId = data.itemId
 	local itemData = ItemData[itemId]
@@ -379,11 +399,13 @@ function GrabEggMyBagComponent:onRenderNormalItem(button, index, data)
 	self.ctrl:refreshOwnerTag(button, data.ownerUid, not self.model:isInGrabEggSpace())
 	self:refreshRepairProgressOnButton(button, nil, nil, true)
 
-	if self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, data.slotIndex) then
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, data.slotIndex)
+
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.MyBag, data.slotIndex)
-		dragDropAnimation:Play()
 	end
 
+	LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, data.genID, data.slotIndex, needPlayDragEffect)
 	self:refreshCommonTips(data)
 
 	function button.luaEndDrag(dropWidget)
@@ -424,6 +446,10 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 	button.gameObject.name = data.slotIndex
 
 	local objectReference = button:GetComponent("ObjectReference")
+	local buttonDragDropUContainer = objectReference:GetRefValue("vXComItemButtonDragDropUContainer")
+
+	LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, data.genID, data.slotIndex, false)
+
 	local itemUButton = objectReference and objectReference:GetRefValue("itemUButton")
 
 	LuaUIUtils.refreshGrabEggAntiqueTags(itemUButton, data)
@@ -431,6 +457,8 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 	local unlock = data.unlock
 
 	if not unlock then
+		LuaUIUtils.stopGrabEggButtonDragEffect(button)
+
 		button.draggable = false
 
 		button:TryChangePage("Safebox", 2)
@@ -448,6 +476,7 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 	button.luaClick = nil
 
 	if not haveData then
+		LuaUIUtils.stopGrabEggButtonDragEffect(button)
 		button:TryChangePage("Safebox", 0)
 
 		function button.luaHover()
@@ -465,8 +494,6 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 	end
 
 	button:TryChangePage("Safebox", 1)
-
-	local dragDropAnimation = objectReference:GetRefValue("dragDropAnimation")
 
 	objectReference = objectReference:GetRefValue("itemObjectReference")
 
@@ -495,11 +522,13 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 	self.ctrl:refreshOwnerTag(itemUButton, data.ownerUid, not self.model:isInGrabEggSpace())
 	self:refreshRepairProgressOnButton(itemUButton, data, button, true)
 
-	if self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, data.slotIndex) then
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, data.slotIndex)
+
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.MyBag, data.slotIndex)
-		dragDropAnimation:Play()
 	end
 
+	LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, data.genID, data.slotIndex, needPlayDragEffect)
 	self:refreshCommonTips(data)
 
 	function button.luaEndDrag(dropWidget)
@@ -637,9 +666,9 @@ function GrabEggMyBagComponent:onClickItem(button, data, btnDataList)
 	end
 
 	LuaUIUtils.popupPropTip({
-		showLock = false,
-		showGrabEgg = true,
 		fromParamCount = true,
+		showGrabEgg = true,
+		showLock = false,
 		id = data.itemId,
 		num = data.num,
 		targetRect = button,
@@ -844,9 +873,16 @@ function GrabEggMyBagComponent:refreshBagState()
 	local bagData = self.model:getBagData()
 
 	self.btnBag.dataFromUList = bagData
+
+	local objectReference = self.btnBag:GetComponent("ObjectReference")
+	local dragDropUContainer = objectReference:GetRefValue("vXComItemButtonDragDropUContainer")
+
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnBag, dragDropUContainer, bagData.invId, bagData.genID, false)
+
 	self.btnBag.draggable = bagCapacity > 0
 
 	if bagCapacity == 0 then
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
 		self.btnBag:TryChangePage("BagState", 1)
 
 		self.btnBag.luaClick = nil
@@ -856,14 +892,13 @@ function GrabEggMyBagComponent:refreshBagState()
 		return
 	end
 
-	local objectReference = self.btnBag:GetComponent("ObjectReference")
-	local dragDropAnimation = objectReference:GetRefValue("dragDropAnimation")
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, bagData.slotIndex)
 
-	if self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, bagData.slotIndex) then
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.MyBag, bagData.slotIndex)
-		dragDropAnimation:Play()
 	end
 
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnBag, dragDropUContainer, bagData.invId, bagData.genID, needPlayDragEffect)
 	self.btnBag:TryChangePage("BagState", 0)
 	self.btnBag:TryChangePage("Quality", bagData.quality)
 
@@ -874,9 +909,11 @@ function GrabEggMyBagComponent:refreshBagState()
 	local bagName = pg.getLocalizationText(bagData.name)
 	local formatStr
 
-	formatStr = normalItemCount == bagCapacity and "%s: <style=Item_Lack>%s</style>/%s" or "%s: %s/%s"
+	formatStr = normalItemCount == bagCapacity and "<style=Item_Lack>%s</style>/%s" or "%s/%s"
 
-	ClientTextUtils.setText(self.txtBagCapacity, string.format(formatStr, bagName, normalItemCount, bagCapacity))
+	local capacityText = string.format(formatStr, normalItemCount, bagCapacity)
+
+	ClientTextUtils.setText(self.txtBagCapacity, ClientTextUtils.concatWithColonByLanguage(bagName, capacityText))
 	self.ctrl:refreshOwnerTag(self.btnBag, bagData.ownerUid, not self.model:isInGrabEggSpace())
 	self:refreshCommonTips(bagData)
 
@@ -905,30 +942,37 @@ function GrabEggMyBagComponent:refreshEgg()
 	local haveEgg = eggData.itemId ~= nil
 
 	self.btnEgg.dataFromUList = eggData
+
+	local objectReference = self.btnEgg:GetComponent("ObjectReference")
+	local dragDropUContainer = objectReference:GetRefValue("vXComItemButtonDragDropUContainer")
+
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnEgg, dragDropUContainer, eggData.invId, eggData.genID, false)
+
 	self.btnEgg.draggable = haveEgg
 
 	self.btnEgg:SetActive(eggCapacity > 0)
 
 	if eggCapacity == 0 then
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.btnEgg:TryChangePage("EggState", 2)
 
 		return
 	end
 
 	if not haveEgg then
+		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.btnEgg:TryChangePage("EggState", 1)
 
 		return
 	end
 
-	local objectReference = self.btnEgg:GetComponent("ObjectReference")
-	local dragDropAnimation = objectReference:GetRefValue("dragDropAnimation")
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, eggData.slotIndex)
 
-	if self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, eggData.slotIndex) then
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.MyBag, eggData.slotIndex)
-		dragDropAnimation:Play()
 	end
 
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnEgg, dragDropUContainer, eggData.invId, eggData.genID, needPlayDragEffect)
 	self.btnEgg:TryChangePage("EggState", 0)
 	self.btnEgg:TryChangePage("Quality", eggData.quality)
 
@@ -1028,7 +1072,9 @@ function GrabEggMyBagComponent:refreshEquipButton(btn, equipData, equipSlotIndex
 	btn.draggable = haveData and not isRepairing
 
 	local objectReference = btn:GetComponent("ObjectReference")
+	local buttonDragDropUContainer = objectReference and objectReference:GetRefValue("vXComItemButtonDragDropUContainer")
 
+	LuaUIUtils.refreshGrabEggDragEffect(btn, buttonDragDropUContainer, equipData and equipData.invId, equipData and equipData.genID, false)
 	LuaUIUtils.refreshGrabEggAntiqueTags(btn, equipData)
 
 	local textEmptyUBaseText = objectReference and objectReference:GetRefValue("textEmptyUBaseText")
@@ -1036,6 +1082,7 @@ function GrabEggMyBagComponent:refreshEquipButton(btn, equipData, equipSlotIndex
 	local weightPanelUWidget = objectReference and objectReference:GetRefValue("weightPanelUWidget")
 
 	if not haveData then
+		LuaUIUtils.stopGrabEggButtonDragEffect(btn)
 		btn:TryChangePage("EggState", 1)
 
 		if textEmptyUBaseText then
@@ -1077,13 +1124,13 @@ function GrabEggMyBagComponent:refreshEquipButton(btn, equipData, equipSlotIndex
 		ClientTextUtils.setText(txtNumUBaseText, self.model:getItemCountText(equipData, false, true))
 	end
 
-	local dragDropAnimation = objectReference and objectReference:GetRefValue("dragDropAnimation")
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, equipSlotIndex)
 
-	if dragDropAnimation and self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, equipSlotIndex) then
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.MyBag, equipSlotIndex)
-		dragDropAnimation:Play()
 	end
 
+	LuaUIUtils.refreshGrabEggDragEffect(btn, buttonDragDropUContainer, equipData.invId, equipData.genID, needPlayDragEffect)
 	self.ctrl:refreshOwnerTag(btn, equipData.ownerUid, not self.model:isInGrabEggSpace())
 	self:refreshCommonTips(equipData)
 	self:refreshRepairProgressOnButton(btn, equipData, nil, true)
@@ -1125,11 +1172,13 @@ function GrabEggMyBagComponent:refreshChipSlot(btn, equipData, slotIdx)
 	local packSlot = equipData and equipData.packSlot
 	local validSlot = packSlot and packSlot:checkChipSlotValid(slotIdx)
 	local objectReference = btn:GetComponent("ObjectReference")
+	local buttonDragDropUContainer = objectReference and objectReference:GetRefValue("vXComItemButtonDragDropUContainer")
 	local textEmptyUBaseText = objectReference and objectReference:GetRefValue("textEmptyUBaseText")
 	local iconEmptyUImage = objectReference and objectReference:GetRefValue("iconEmptyUImage")
 	local weightPanelUWidget = objectReference and objectReference:GetRefValue("weightPanelUWidget")
 
 	if not validSlot then
+		LuaUIUtils.stopGrabEggButtonDragEffect(btn)
 		btn:TryChangePage("EggState", 2)
 		btn:SetActive(false)
 
@@ -1150,10 +1199,13 @@ function GrabEggMyBagComponent:refreshChipSlot(btn, equipData, slotIdx)
 	local slotData = self.model:getChipSlotData(equipData, slotIdx)
 	local haveChip = slotData.itemId ~= nil
 
+	LuaUIUtils.refreshGrabEggDragEffect(btn, buttonDragDropUContainer, slotData.equipGenID, slotData.itemId, false)
+
 	btn.dataFromUList = slotData
 	btn.draggable = haveChip
 
 	if not haveChip then
+		LuaUIUtils.stopGrabEggButtonDragEffect(btn)
 		btn:TryChangePage("EggState", 1)
 
 		local slotCfg = slotData.chipSlotType and RobEggChipSlotData[slotData.chipSlotType]
@@ -1201,12 +1253,13 @@ function GrabEggMyBagComponent:refreshChipSlot(btn, equipData, slotIdx)
 	end
 
 	local dragKey = self:getChipDragKey(slotData.equipSlotIndex, slotData.chipSlotIdx)
-	local dragDropAnimation = objectReference and objectReference:GetRefValue("dragDropAnimation")
+	local needPlayDragEffect = self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, dragKey)
 
-	if dragDropAnimation and self.ctrl:checkNeedPlayDragEffect(self.ctrl.CompName.MyBag, dragKey) then
+	if needPlayDragEffect then
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.MyBag, dragKey)
-		dragDropAnimation:Play()
 	end
+
+	LuaUIUtils.refreshGrabEggDragEffect(btn, buttonDragDropUContainer, slotData.equipGenID, slotData.itemId, needPlayDragEffect)
 
 	function btn.luaClick()
 		self:onClickItem(btn, slotData, self:getEquipSlotBtnDataList(slotData))

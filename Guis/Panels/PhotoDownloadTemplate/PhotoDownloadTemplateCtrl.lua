@@ -3,22 +3,33 @@
 local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
-local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
 local PhotoDownloadTemplateCtrl = Class.LightClass("PhotoDownloadTemplateCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local Utils = require("Common.Utils.Utils")
 local UIConst = require("Const.UIConst")
+local MessageName = require("Const.MessageName")
 local SocialMediaShareListComponent = require("Guis.Helper.SocialMediaShareListComponent")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local AppearanceVariableData = require("Data.appearance_variable_data")
+local GlobalData = require("Core.Client.GlobalData")
+local ClientConst = require("Const.ClientConst")
+local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local STUDIO_DEFAULT_COVER_URL = AppearanceVariableData.STUDIO_DEFAULT_IMAGE
+
+PhotoDownloadTemplateCtrl.messages = {
+	[MessageName.SCREEN_RESOLUTION_UPDATE] = {
+		"onScreenResolutionUpdate",
+		true
+	}
+}
 
 function PhotoDownloadTemplateCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self.templateInfo = info.templateInfo
+	self.avatarShareInfo = info.avatarShareInfo
 	self.isPhotographyStudioShare = info.isPhotographyStudioShare or false
 	self.codeStr = nil
 end
@@ -30,7 +41,7 @@ function PhotoDownloadTemplateCtrl:addListener()
 
 	function self.view.btnCopyUButton.luaClick()
 		UIUtils.ClipboardWriter(self.codeStr)
-		pg.global.showBubbleMessageRaw(pg.getGameString("PHOTO_COPY_SUCCESS"))
+		pg.global.showBubbleMessageRaw(pg.getGameString(self.avatarShareInfo and "AVATAR_COPY" or "PHOTO_COPY_SUCCESS"))
 	end
 
 	local copy1ObjectReference = self.view.btnCopy1UButton:GetComponent("ObjectReference")
@@ -93,25 +104,58 @@ function PhotoDownloadTemplateCtrl:captureScreen()
 end
 
 function PhotoDownloadTemplateCtrl:captureTemplate(callback)
+	if self.restoreTemplateCapture or self.avatarShareInfo and not NotNil(self.avatarScreenShot) then
+		callback(false)
+
+		return
+	end
+
+	self:updateAdaptation()
+
 	local captureView = self.view
-	local canvasSize = pg.global.uiMgr.uiRootCanvasRt.sizeDelta
-	local localScale = captureView.widgetRectTransform.localScale
-	local scaleX = captureView.widgetRectTransform.sizeDelta.x * localScale.x / canvasSize.x
-	local scaleY = captureView.widgetRectTransform.sizeDelta.y * localScale.y / canvasSize.y
-	local width = Screen.width * scaleX
-	local height = Screen.height * scaleY
-	local widgetScreenCenter = UIUtils.WorldToScreenPoint(captureView.widgetRectTransform.position)
-	local position = Vector2.New(widgetScreenCenter.x - width * 0.5, widgetScreenCenter.y - height * 0.5)
+	local frame = captureView.widgetRectTransform
+	local rect = frame.rect
+	local bottomLeft = UIUtils.WorldToScreenPoint(frame:TransformPoint(rect.xMin, rect.yMin, 0))
+	local topRight = UIUtils.WorldToScreenPoint(frame:TransformPoint(rect.xMax, rect.yMax, 0))
+	local photo = captureView.photoUImage.rectTransform
+	local photoRect = photo.rect
+	local photoBottomLeft = UIUtils.WorldToScreenPoint(photo:TransformPoint(photoRect.xMin, photoRect.yMin, 0))
+	local photoTopRight = UIUtils.WorldToScreenPoint(photo:TransformPoint(photoRect.xMax, photoRect.yMax, 0))
+	local left = math.ceil(math.max(bottomLeft.x, photoBottomLeft.x))
+	local bottom = math.ceil(bottomLeft.y)
+	local right = math.floor(math.min(topRight.x, photoTopRight.x))
+	local top = math.floor(math.min(topRight.y, photoTopRight.y))
+	local position = Vector2(left, bottom)
+	local width = right - left
+	local height = top - bottom
+	local photoMaskUMask = captureView.photoMaskUMask
+	local bgCaptureScreenUWidget = captureView.bgCaptureScreenUWidget
+	local maskSprite = photoMaskUMask.maskSprite
+
+	local function restoreCapture()
+		if self.restoreTemplateCapture ~= restoreCapture then
+			return
+		end
+
+		self.restoreTemplateCapture = nil
+		photoMaskUMask.maskSprite = maskSprite
+		bgCaptureScreenUWidget.renderOpacity = 0
+
+		pg.global.ui:restoreAllUIByCustomKey(UIConst.UI_HIDE_KEY.TAKE_PHOTO)
+	end
+
+	self.restoreTemplateCapture = restoreCapture
+	photoMaskUMask.maskSprite = nil
+	bgCaptureScreenUWidget.renderOpacity = 1
+
 	local captureWhiteList = {
 		[UIConst.UI_ID_PHOTO_DOWNLOAD_TEMPLATE] = true
 	}
 
 	pg.global.ui:hideAllUIByCustomKey(UIConst.UI_HIDE_KEY.TAKE_PHOTO, captureWhiteList, 5)
 
-	captureView.bgURound.enabled = false
-
-	local function onPhotoChecked(sprite, _, success)
-		pg.global.ui:restoreAllUIByCustomKey(UIConst.UI_HIDE_KEY.TAKE_PHOTO)
+	local function onPhotoCaptured(sprite)
+		restoreCapture()
 
 		if self.view ~= captureView then
 			if NotNil(sprite) then
@@ -121,7 +165,11 @@ function PhotoDownloadTemplateCtrl:captureTemplate(callback)
 			return
 		end
 
-		captureView.bgURound.enabled = true
+		if not NotNil(sprite) then
+			callback(false)
+
+			return
+		end
 
 		if NotNil(self.capturedTemplateSprite) and self.capturedTemplateSprite ~= sprite then
 			pg.global.mobileCameraMgr:DestroySpriteTexture(self.capturedTemplateSprite)
@@ -129,10 +177,10 @@ function PhotoDownloadTemplateCtrl:captureTemplate(callback)
 
 		self.capturedTemplateSprite = sprite
 
-		callback(success == true)
+		callback(true)
 	end
 
-	Utils.captureAndCheckPhoto(Const.PhotoCheckScene.Share, onPhotoChecked, position, Vector2(width, height), 1, false)
+	pg.global.mobileCameraMgr:CaptureScreenDelaySave(onPhotoCaptured, position, Vector2(width, height), 1, false)
 end
 
 function PhotoDownloadTemplateCtrl:getTemplateImagePath(callback)
@@ -160,6 +208,18 @@ end
 function PhotoDownloadTemplateCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
+	if self.restorePreviewCapture then
+		self.restorePreviewCapture()
+	end
+
+	if self.avatarShareInfo ~= info.avatarShareInfo then
+		self:clearAvatarShareImages()
+	end
+
+	self.templateInfo = info.templateInfo
+	self.avatarShareInfo = info.avatarShareInfo
+	self.isPhotographyStudioShare = info.isPhotographyStudioShare or false
+	self.view.widget.renderOpacity = self.avatarShareInfo and not NotNil(self.avatarScreenShot) and 0 or 1
 	self.templateShareKey = string.format("%.0f_%d", Time.getMillisecond(), Time.frameCount)
 	self.templateImagePath = nil
 
@@ -168,15 +228,24 @@ function PhotoDownloadTemplateCtrl:onOpen(info)
 end
 
 function PhotoDownloadTemplateCtrl:refreshUI()
+	self.view.photoUImage.url = nil
+	self.view.photoUImage.sprite = nil
+
 	pg.global.navMgr:SetConsoleBarState("StudioMode", self.isPhotographyStudioShare)
-	pg.global.navMgr:SetConsoleBarState("PhotoMode", not self.isPhotographyStudioShare)
+	pg.global.navMgr:SetConsoleBarState("PhotoMode", not self.isPhotographyStudioShare and not self.avatarShareInfo)
 	self.view.widget:TryChangePage("CopyBtn", self.isPhotographyStudioShare and 1 or 0)
+
+	if self.avatarShareInfo then
+		self:refreshAvatarShareUI()
+
+		return
+	end
+
+	self.view.textPosUBaseText:SetActive(not self.isPhotographyStudioShare)
 
 	local preset = self.templateInfo.preset
 
-	if self.isPhotographyStudioShare then
-		ClientTextUtils.setText(self.view.textPosUBaseText, self.templateInfo.studioName or "")
-	else
+	if not self.isPhotographyStudioShare then
 		local pos = preset.playerPos
 		local sceneId = preset.sceneId
 		local pointName = self.model:getPointNameByPos(sceneId, {
@@ -193,7 +262,7 @@ function PhotoDownloadTemplateCtrl:refreshUI()
 		self.codeStr = PhotographyStudioUtils.getPhotographyStudioShareCode(self.templateInfo.id)
 
 		self.view.textPhotoCodeUBaseText:SetActive(true)
-		self.view.qRImgURawImage:SetActive(true)
+		self.view.qRImgBgUWidget:SetActive(true)
 		self.view.textUidUBaseText:SetActive(true)
 		self.view.btnSaveUButton:SetActive(true)
 		ClientTextUtils.setText(self.view.textPhotoCodeUBaseText, string.format(pg.getGameString("PHOTO_STUDIO_PRESET_CODE"), self.codeStr))
@@ -219,7 +288,7 @@ function PhotoDownloadTemplateCtrl:refreshUI()
 	self.codeStr = codeStr
 
 	self.view.textPhotoCodeUBaseText:SetActive(not isOfficial)
-	self.view.qRImgURawImage:SetActive(not isOfficial)
+	self.view.qRImgBgUWidget:SetActive(not isOfficial)
 	self.view.textUidUBaseText:SetActive(not isOfficial)
 	self.view.btnCopyUButton:SetActive(not isOfficial)
 	self.view.btnSaveUButton:SetActive(not isOfficial)
@@ -232,20 +301,22 @@ function PhotoDownloadTemplateCtrl:refreshUI()
 
 		pg.game.camera.photoCameraMode.cameraMode:SetQRCode(self.view.qRImgURawImage, presetStr)
 		pg.global.ui.photo.model:queryPresetImg(self.templateInfo.imgKey, function(sprite, id)
-			if id == self.templateInfo.id then
+			if self:checkUIOpen() and id == self.templateInfo.id then
 				self.view.photoUImage.sprite = sprite
 
-				if sprite then
-					self.view.adaptationBoxUXAdaptionRect.customResolution = Vector2(sprite.texture.width, sprite.texture.height)
-
-					self.view.adaptationBoxUXAdaptionRect:UpdateAdaptation()
-				end
+				self:updateAdaptation()
 			end
 		end, self.templateInfo.id)
 
 		self.view.btnSaveUButton.interactable = not pg.global.mobileCameraMgr:IsPresetImageExist(tostring(self.codeStr))
 	else
-		self.view.photoUImage.url = preset.icon
+		local templateInfo = self.templateInfo
+
+		self.view.photoUImage:SetUrlWithCallback(preset.icon, function()
+			if self:checkUIOpen() and self.templateInfo == templateInfo then
+				self:updateAdaptation()
+			end
+		end)
 	end
 
 	local title = isOfficial and pg.getLocalizationText(self.templateInfo.title) or self.templateInfo.title or ""
@@ -264,41 +335,237 @@ function PhotoDownloadTemplateCtrl:refreshUI()
 	ClientTextUtils.setText(self.view.textCreatorUBaseText, userName)
 end
 
+function PhotoDownloadTemplateCtrl:refreshAvatarShareUI()
+	local avatarType = self.avatarShareInfo.avatarType
+	local titleKey = "CREATE_PLAYER_FACE"
+
+	if avatarType == AvatarUtils.AVATAR_TYPE.HAIR then
+		titleKey = "CREATE_PLAYER_HAIR"
+	elseif avatarType == AvatarUtils.AVATAR_TYPE.CLOTHES then
+		titleKey = "APPEARANCE_CLOTHES"
+	end
+
+	local partName = pg.getGameString(titleKey)
+	local playerName = pg.me and pg.me.playerName or GlobalData.PlayerName or ""
+
+	self.codeStr = self.avatarShareInfo.id
+
+	ClientTextUtils.setText(self.view.textNameUBaseText, partName)
+	ClientTextUtils.setText(self.view.textCreatorUBaseText, playerName)
+	ClientTextUtils.setText(self.view.textPhotoCodeUBaseText, self.codeStr)
+	self.view.textPhotoCodeUBaseText:SetActive(true)
+	self.view.textDescUBaseText:SetActive(false)
+	self.view.textPosUBaseText:SetActive(false)
+	self.view.textUidUBaseText:SetActive(pg.me ~= nil)
+
+	if pg.me then
+		ClientTextUtils.setText(self.view.textUidUBaseText, string.format(pg.getGameString("PHOTO_UID"), pg.me.uid))
+	end
+
+	self.view.qRImgBgUWidget:SetActive(true)
+	self.view.btnCopyUButton:SetActive(true)
+	self.view.btnSaveUButton:SetActive(not UNITY_PS5)
+
+	self.view.btnSaveUButton.interactable = NotNil(self.avatarScreenShot)
+
+	if NotNil(self.avatarQRCodeTexture) then
+		CS.UnityEngine.Object.Destroy(self.avatarQRCodeTexture)
+	end
+
+	self.avatarQRCodeTexture = pg.global.qrCodeMgr:DrawQRCode(self.view.qRImgURawImage, self.codeStr)
+	self.view.photoUImage.sprite = self.avatarScreenShot
+
+	self:updateAdaptation()
+end
+
+function PhotoDownloadTemplateCtrl:capturePreview(onCaptured)
+	local ownsLogo = not pg.global.ui:checkUIOpen(UIConst.UI_ID_PHOTO_LOGO)
+
+	local function restoreCapture()
+		if self.restorePreviewCapture ~= restoreCapture then
+			return
+		end
+
+		self.restorePreviewCapture = nil
+
+		pg.game.input:setEnabledViewCtrl(true, ClientConst.ViewControl.SHARE_SNAPSHOT)
+		pg.global.ui:restoreAllUIByCustomKey(UIConst.UI_HIDE_KEY.TAKE_PHOTO)
+
+		if ownsLogo then
+			pg.global.ui:close(UIConst.UI_ID_PHOTO_LOGO)
+		else
+			pg.global.ui.photoLogo:hideLogo()
+		end
+	end
+
+	self.restorePreviewCapture = restoreCapture
+
+	local function onLogoReady()
+		if self.restorePreviewCapture ~= restoreCapture then
+			return
+		end
+
+		pg.global.ui.photoLogo:showLogo(function(success)
+			if self.restorePreviewCapture ~= restoreCapture then
+				return
+			end
+
+			if not success then
+				restoreCapture()
+				onCaptured(nil)
+
+				return
+			end
+
+			pg.global.ui:hideAllUIByCustomKey(UIConst.UI_HIDE_KEY.TAKE_PHOTO, {
+				[UIConst.UI_ID_PHOTO_LOGO] = true
+			}, 5)
+			Utils.capturePhoto(function(sprite)
+				restoreCapture()
+				onCaptured(sprite)
+			end)
+		end)
+	end
+
+	if ownsLogo then
+		pg.global.ui:open(UIConst.UI_ID_PHOTO_LOGO, nil, onLogoReady)
+	else
+		onLogoReady()
+	end
+end
+
+function PhotoDownloadTemplateCtrl:setScreenShot(screenShot)
+	if not self:checkUIOpen() or not NotNil(screenShot) then
+		return false
+	end
+
+	self.view.photoUImage.sprite = nil
+
+	if NotNil(self.avatarScreenShot) and self.avatarScreenShot ~= screenShot then
+		pg.global.mobileCameraMgr:DestroySpriteTexture(self.avatarScreenShot)
+	end
+
+	self.avatarScreenShot = screenShot
+	self.view.photoUImage.sprite = screenShot
+	self.view.btnSaveUButton.interactable = true
+
+	self:updateAdaptation()
+
+	self.view.widget.renderOpacity = 1
+
+	return true
+end
+
 function PhotoDownloadTemplateCtrl:refreshPhotographyStudioCover()
 	local studioUid = self.templateInfo.id
 	local coverVersion = self.templateInfo.coverVersion
 
 	self.view.photoUImage:SetUrlWithCallback(STUDIO_DEFAULT_COVER_URL, function()
-		if not self.isDestroyed and self.templateInfo.id == studioUid and self.view.photoUImage.url == STUDIO_DEFAULT_COVER_URL then
-			local texture = self.view.photoUImage.sprite.texture
-
-			self.view.adaptationBoxUXAdaptionRect.customResolution = Vector2(texture.width, texture.height)
-
-			self.view.adaptationBoxUXAdaptionRect:UpdateAdaptation()
+		if self:checkUIOpen() and self.templateInfo.id == studioUid and self.view.photoUImage.url == STUDIO_DEFAULT_COVER_URL then
+			self:updateAdaptation()
 		end
 	end, nil, true)
 	PhotographyStudioUtils.loadPhotographyStudioCover(studioUid, coverVersion, function(sprite, success)
-		if self.isDestroyed or not success or self.templateInfo.id ~= studioUid then
+		if not self:checkUIOpen() or not success or self.templateInfo.id ~= studioUid then
 			return
 		end
 
 		self.view.photoUImage.url = nil
 		self.view.photoUImage.sprite = sprite
 
-		local texture = sprite.texture
-
-		self.view.adaptationBoxUXAdaptionRect.customResolution = Vector2(texture.width, texture.height)
-
-		self.view.adaptationBoxUXAdaptionRect:UpdateAdaptation()
+		self:updateAdaptation()
 	end)
 end
 
+function PhotoDownloadTemplateCtrl:updateAdaptation()
+	local photo = self.view.photoUImage
+
+	if not NotNil(photo.sprite) then
+		return
+	end
+
+	local photoSize = photo:GetSpriteSize()
+
+	if photoSize.x <= 0 or photoSize.y <= 0 then
+		return
+	end
+
+	local frame = self.view.widgetRectTransform
+	local parentSize = frame.parent.rect.size
+	local anchorSpan = self.view.photoFrameAnchorSpan
+	local anchorWidth = parentSize.x * anchorSpan.x
+	local anchorHeight = parentSize.y * anchorSpan.y
+	local frameSizeDelta = self.view.photoFrameSizeDelta
+	local contentSizeDelta = self.view.photoContentSizeDelta
+	local maxWidth = anchorWidth + frameSizeDelta.x + contentSizeDelta.x
+	local maxHeight = anchorHeight + frameSizeDelta.y + contentSizeDelta.y
+
+	if maxWidth <= 0 or maxHeight <= 0 then
+		return
+	end
+
+	local scale = math.min(maxWidth / photoSize.x, maxHeight / photoSize.y)
+	local adaptation = self.view.adaptationBoxUXAdaptionRect
+
+	adaptation.useCustomResolution = true
+
+	adaptation:SetCustomResolutionEx(photoSize.x, photoSize.y)
+	frame:SetSizeDeltaEx(photoSize.x * scale - contentSizeDelta.x - anchorWidth, photoSize.y * scale - contentSizeDelta.y - anchorHeight)
+	adaptation.rectTransform:SetAnchorMinEx(0.5, 0.5)
+	adaptation.rectTransform:SetAnchorMaxEx(0.5, 0.5)
+	adaptation.rectTransform:SetPivotEx(0.5, 0.5)
+	adaptation.rectTransform:SetAnchoredPositionEx(0, 0)
+	adaptation:UpdateAdaptation()
+
+	self.templateImagePath = nil
+end
+
+function PhotoDownloadTemplateCtrl:onScreenResolutionUpdate()
+	self:startFrameTimer(function()
+		if self:checkUIOpen() then
+			self:updateAdaptation()
+		end
+	end, 2)
+end
+
+function PhotoDownloadTemplateCtrl:onShow()
+	self:updateAdaptation()
+end
+
+function PhotoDownloadTemplateCtrl:clearAvatarShareImages()
+	if NotNil(self.avatarScreenShot) then
+		self.view.photoUImage.sprite = nil
+
+		pg.global.mobileCameraMgr:DestroySpriteTexture(self.avatarScreenShot)
+
+		self.avatarScreenShot = nil
+	end
+
+	if NotNil(self.avatarQRCodeTexture) then
+		self.view.qRImgURawImage.texture = nil
+
+		CS.UnityEngine.Object.Destroy(self.avatarQRCodeTexture)
+
+		self.avatarQRCodeTexture = nil
+	end
+end
+
 function PhotoDownloadTemplateCtrl:onDestroy()
+	if self.restorePreviewCapture then
+		self.restorePreviewCapture()
+	end
+
+	if self.restoreTemplateCapture then
+		self.restoreTemplateCapture()
+	end
+
 	if NotNil(self.capturedTemplateSprite) then
 		pg.global.mobileCameraMgr:DestroySpriteTexture(self.capturedTemplateSprite)
 
 		self.capturedTemplateSprite = nil
 	end
+
+	self:clearAvatarShareImages()
 
 	self.templateShareKey = nil
 	self.templateImagePath = nil

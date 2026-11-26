@@ -1,8 +1,11 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2Ctrl.lua
 
+local AppearanceExpiryUIService = require("Utils.AppearanceExpiryUIService")
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local AppearanceWardrobeScrollComponent = require("Guis.Panels.AppearanceV2.Component.Common.AppearanceWardrobeScrollComponent")
 local NoticeDef = require("Common.NoticeDef")
 local MessageName = require("Const.MessageName")
+local RedDotConst = require("Const.RedDotConst")
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
@@ -42,6 +45,10 @@ local APPEARANCE_TAP_TYPE = {
 }
 
 AppearanceV2Ctrl.messages = {
+	[AppearanceOwnershipUIUtils.CHANGED] = {
+		"onAppearanceOwnershipChanged",
+		true
+	},
 	[MessageName.ON_PRESET_SAVE] = {
 		"onPresetSave",
 		true
@@ -109,6 +116,22 @@ function AppearanceV2Ctrl:onCreate(info)
 end
 
 function AppearanceV2Ctrl:addListener()
+	local nav = pg.global.navMgr
+
+	if nav then
+		nav:AddLuaFocusCursorMovedListener("AppearanceV2_ContentDetails", function()
+			self:refreshConsoleBarState()
+		end)
+	end
+
+	function self.view.btnFashionValueIcon2UButton.luaClick()
+		if not pg.global.ui.AvatarAndbook.model.ENTRY_ENABLED then
+			return
+		end
+
+		pg.global.ui:open(UIConst.UI_ID_AVATAR_ANDBOOK)
+	end
+
 	function self.view.backUButton.luaClick()
 		self:closePanel()
 	end
@@ -161,14 +184,6 @@ function AppearanceV2Ctrl:addListener()
 			return
 		end
 
-		local wardrobe = self.view.wardrobeUContainer.content
-
-		if NotNil(wardrobe) and wardrobe.gameObject.activeInHierarchy then
-			local list = wardrobe:GetComponent("ObjectReference"):GetRefValue("sourceListUList")
-
-			self.wardrobeScrollComponent:update(list, wardrobe)
-		end
-
 		if self.curComponentName == "pet" then
 			local petComponent = self.components.pet
 
@@ -196,6 +211,16 @@ function AppearanceV2Ctrl:addListener()
 end
 
 function AppearanceV2Ctrl:onDestroy()
+	local nav = pg.global.navMgr
+
+	if nav then
+		nav:RemoveLuaFocusCursorMovedListener("AppearanceV2_ContentDetails")
+	end
+
+	self._wardrobeDetailsOnlyButtons = nil
+
+	self:clearWardrobeReturnFocus()
+
 	if self.wardrobeScrollComponent then
 		self.wardrobeScrollComponent:clear()
 	end
@@ -224,6 +249,10 @@ function AppearanceV2Ctrl:onOpen(info)
 	self.isClosingPanel = false
 
 	UICtrl.onOpen(self, info)
+	self.view.btnFashionValueIcon2UButton:ClearRedDot()
+	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.AVATAR_ANDBOOK, self.view.btnFashionValueIcon2UButton, function()
+		return pg.global.ui.AvatarAndbook.model:getEntryRedDotStyle()
+	end)
 
 	info = info or {}
 	self.enterPage = OPEN_TYPE_TO_PAGE[info.openType] or info.enterPage or "player"
@@ -234,7 +263,9 @@ function AppearanceV2Ctrl:onOpen(info)
 		self.enterPhotographyStudioUid = nil
 	end
 
-	self.avatarScene:addCameraZoomKeyBinding(self.view.gameObject)
+	self.avatarScene:addCameraZoomKeyBinding(self.view.gameObject, nil, function()
+		return self:isPrivilegePreviewBlockingRotation()
+	end)
 
 	local enableCameraMode = info and info.enableCameraMode
 
@@ -299,11 +330,101 @@ function AppearanceV2Ctrl:refreshConsoleBarState()
 	local isPhotoStudioTab = self.curComponentName == "photoStudioEdit"
 	local enableCameraControl = not isPhotoStudioTab and self.curComponent ~= self.components.workShopHome
 	local showInfo = self.curComponentName == "pet" and self.components.pet and self.components.pet.showingAjust and self.model:isPetAccessorySimpleMode() == false
+	local nav = pg.global.navMgr
+	local focused = nav and nav.CurrentFocusedUContent
+	local detailsOnly = focused and self._wardrobeDetailsOnlyButtons and self._wardrobeDetailsOnlyButtons[focused]
 
-	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ConsoleBar_Accessories_Select", not isPhotoStudioTab)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ConsoleBar_Accessories_Select", not isPhotoStudioTab and not detailsOnly)
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ConsoleBar_Accessories_CameraZoom", enableCameraControl)
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ConsoleBar_Accessories_CameraMove", enableCameraControl)
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ConsoleBar_Accessories_PetInfo", showInfo)
+end
+
+function AppearanceV2Ctrl:clearWardrobeReturnFocus()
+	if self._wardrobeReturnFocusFrame then
+		self:killTimer(self._wardrobeReturnFocusFrame)
+
+		self._wardrobeReturnFocusFrame = nil
+	end
+
+	self._wardrobeReturnFocus = nil
+end
+
+function AppearanceV2Ctrl:withWardrobeReturnFocus(callback)
+	if not callback then
+		return nil
+	end
+
+	return function(...)
+		self:clearWardrobeReturnFocus()
+
+		local nav = pg.global.navMgr
+		local wardrobe = self.view:getWardrobe()
+		local focused = nav and nav.CurrentFocusedUContent
+
+		if pg.game.input:isUsingGamepad() and NotNil(focused) and NotNil(wardrobe) then
+			local focusedTransform = focused.transform
+
+			while NotNil(focusedTransform) do
+				if focusedTransform == wardrobe.transform then
+					self._wardrobeReturnFocus = {
+						snapshot = nav:SaveFocusStackSnapshot(),
+						itemId = self.rightInfoComponent.itemId,
+						component = self.curComponent,
+						playerComponent = self.components.player.curComponent
+					}
+
+					break
+				end
+
+				focusedTransform = focusedTransform.parent
+			end
+		end
+
+		return callback(...)
+	end
+end
+
+function AppearanceV2Ctrl:suspendWardrobeReturnFocus()
+	if self._wardrobeReturnFocus then
+		self._wardrobeReturnFocus.suspended = true
+	end
+end
+
+function AppearanceV2Ctrl:restoreWardrobeReturnFocus()
+	local state = self._wardrobeReturnFocus
+
+	if not state or not state.suspended or self._wardrobeReturnFocusFrame then
+		return
+	end
+
+	self._wardrobeReturnFocusFrame = self:startFrameTimer(function()
+		self._wardrobeReturnFocusFrame = nil
+
+		if self._wardrobeReturnFocus ~= state then
+			return
+		end
+
+		if self:checkUIClosing() or not pg.game.input:isUsingGamepad() or self.curComponent ~= state.component or self.components.player.curComponent ~= state.playerComponent or self.rightInfoComponent.itemId ~= state.itemId then
+			self:clearWardrobeReturnFocus()
+
+			return
+		end
+
+		local wardrobe = self.view:getWardrobe()
+
+		if not NotNil(wardrobe) or not wardrobe.gameObject.activeInHierarchy then
+			return
+		end
+
+		self._wardrobeReturnFocus = nil
+
+		local nav = pg.global.navMgr
+
+		if nav then
+			nav:RestoreFocusStackSnapshot(state.snapshot)
+		end
+	end, 1)
 end
 
 function AppearanceV2Ctrl:onShow()
@@ -313,15 +434,23 @@ function AppearanceV2Ctrl:onShow()
 		curEntity.eModel:SetActive(true)
 	end
 
+	local player = self.curComponentName == "player" and self.components and self.components.player
+
+	if player and player.suitPoseBound and player.refreshSuitShopPose then
+		player:refreshSuitShopPose()
+	end
+
 	self:refreshCurrencyList()
 
-	local wardrobe = self.view.wardrobeUContainer.content
+	local wardrobe = self.view:getWardrobe()
 
 	if NotNil(wardrobe) then
-		local list = wardrobe:GetComponent("ObjectReference"):GetRefValue("sourceListUList")
+		local list = self.view:getWardrobeRefs().sourceListUList
 
 		self.wardrobeScrollComponent:fit(list, wardrobe)
 	end
+
+	self:restoreWardrobeReturnFocus()
 end
 
 function AppearanceV2Ctrl:openPhotographyStudioEditor(studioUid)
@@ -338,6 +467,12 @@ function AppearanceV2Ctrl:openPhotographyStudioEditor(studioUid)
 	component:openStudioEditor(studioUid)
 end
 
+function AppearanceV2Ctrl:isPrivilegePreviewBlockingRotation()
+	local component = self.rightInfoComponent and self.rightInfoComponent.privilegeComponent
+
+	return component and component.preview and component.preview._suitPowerInteractionRotationBlocked == true or false
+end
+
 function AppearanceV2Ctrl:onVisibleChange(visible)
 	if not self.avatarScene then
 		return
@@ -346,13 +481,26 @@ function AppearanceV2Ctrl:onVisibleChange(visible)
 	if visible then
 		self.view.transform.gameObject:SetActiveEx(true)
 		self.avatarScene:registerGesture(self.uid, {
-			maskRayBoxTrans = self.view.maskRayBoxTransform
+			maskRayBoxTrans = self.view.maskRayBoxTransform,
+			isModelRotationBlocked = function()
+				return self:isPrivilegePreviewBlockingRotation()
+			end
 		})
 		ClientTextUtils.setText(self.view.fashionNumUSDFText, string.format(pg.getGameString("AVATAR_FASHION_TIP_1"), pg.me.fashionScore))
 	else
+		self:suspendWardrobeReturnFocus()
+
+		if self._adapterVisibilityState ~= UIConst.UI_ADAPTER_VISIBILITY_STATE.PANEL_COVERED then
+			self.avatarScene:cancelAppearanceCameraTransition()
+		end
+
 		self.wardrobeScrollComponent:clear()
 		self.avatarScene:unRegisterGesture(self.uid)
 		self.view.transform.gameObject:SetActiveEx(false)
+	end
+
+	if visible then
+		self:restoreWardrobeReturnFocus()
 	end
 
 	local curEntity = self.avatarScene:getCurEntity()
@@ -375,6 +523,19 @@ function AppearanceV2Ctrl:setFootprintEffectVisible(visible)
 end
 
 function AppearanceV2Ctrl:onTabClicked(componentName)
+	local previousComponentName = self.curComponentName
+	local instantCamera = previousComponentName ~= nil and previousComponentName ~= componentName and (componentName == "player" or componentName == "pet")
+
+	if self.curComponentName ~= componentName then
+		self:clearWardrobeReturnFocus()
+	end
+
+	self.avatarScene:cancelAppearanceCameraTransition()
+
+	if self.curComponentName ~= componentName and self.rightInfoComponent then
+		self.rightInfoComponent:resetPrivilegePreview()
+	end
+
 	self.avatarScene:setPhotographyStudioCharactersVisible(componentName == "photoStudioEdit")
 
 	if self.curComponentName == "player" and componentName == "photoStudioEdit" then
@@ -394,7 +555,12 @@ function AppearanceV2Ctrl:onTabClicked(componentName)
 	self.curComponent = self.components[componentName]
 	self.curComponentName = componentName
 
-	self.curComponent:onEnterPage()
+	self.curComponent:onEnterPage(instantCamera)
+
+	if instantCamera then
+		self.avatarScene:completeAppearanceCameraTransition()
+	end
+
 	self:refreshConsoleBarState()
 end
 
@@ -654,6 +820,10 @@ function AppearanceV2Ctrl:closeAppearancePanelImmediately()
 	self.closeCallback = nil
 
 	local ok, err = xpcall(function()
+		if self.rightInfoComponent then
+			self.rightInfoComponent:resetPrivilegePreview()
+		end
+
 		if pg.global.ui:checkUIOpen(UIConst.UI_ID_PHOTOGRAPHY_STUDIO_EDIT) then
 			pg.global.ui:closeImmediately(UIConst.UI_ID_PHOTOGRAPHY_STUDIO_EDIT)
 		end
@@ -716,6 +886,24 @@ function AppearanceV2Ctrl:closeAppearancePanelImmediately()
 	end
 end
 
+function AppearanceV2Ctrl:onAppearanceOwnershipChanged()
+	if self:checkUIClosing() or self.isClosingPanel or not self.view or not self.curComponent or not self.curComponent.refreshPage then
+		return
+	end
+
+	local entity = self.avatarScene and self.avatarScene:getEntity(self.entityId)
+
+	if AppearanceExpiryUIService.repairEntity(entity) then
+		self.avatarScene:previewCustomShow(self.entityId, nil, false)
+	end
+
+	if self.curComponent.onAppearanceOwnershipChanged then
+		self.curComponent:onAppearanceOwnershipChanged()
+	else
+		self:refreshPage(true)
+	end
+end
+
 function AppearanceV2Ctrl:refreshPage(ignoreSelectFirst, itemId)
 	if not self.curComponent then
 		return
@@ -758,6 +946,7 @@ end
 
 function AppearanceV2Ctrl:onMoneyChanged(data)
 	self:refreshCurrencyList()
+	AppearanceExpiryUIService.markDirty(pg.me)
 end
 
 function AppearanceV2Ctrl:onGetVitalityScore(data)
@@ -781,7 +970,9 @@ function AppearanceV2Ctrl:onGetVitalityScore(data)
 end
 
 function AppearanceV2Ctrl:onInputDeviceChanged(deviceType)
-	return
+	if not pg.game.input:isUsingGamepad() then
+		self:clearWardrobeReturnFocus()
+	end
 end
 
 function AppearanceV2Ctrl:refreshCurrencyList()
@@ -824,7 +1015,7 @@ function AppearanceV2Ctrl:passToRightInfoComponent(originCmp, extra)
 	local _, statePage = originCmp:TryGetCurrentPage("State")
 	local _, detailPage = originCmp:TryGetCurrentPage("detail")
 	local _, btnTypePage = originCmp:TryGetCurrentPage("BtnType")
-	local wardrobe = self.view.wardrobeUContainer.content
+	local wardrobe = self.view:getWardrobe()
 
 	if not wardrobe or IsNil(wardrobe.gameObject) then
 		return
@@ -849,8 +1040,15 @@ function AppearanceV2Ctrl:passToRightInfoComponent(originCmp, extra)
 		wardrobe.gameObject:SetActiveEx(false)
 	end
 
+	if not showWardrobe then
+		self:suspendWardrobeReturnFocus()
+
+		return
+	end
+
 	self.rightInfoComponent:dealPassedControllers(detailPage, btnTypePage, wardrobe, objectReference, extra)
 	self.rightInfoComponent:forceRenderSetList(wardrobe)
+	self:restoreWardrobeReturnFocus()
 end
 
 return AppearanceV2Ctrl

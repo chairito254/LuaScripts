@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioUtils.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearancePointEnum = require("Data.appearance_point_enum")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local PhotoOrnamentData = require("Data.photo_ornament_data")
@@ -21,6 +22,7 @@ local PhotographyAssetRedDotUtils = require("Utils.PhotographyAssetRedDotUtils")
 local PlayableConst = require("Common.Const.PlayableConst")
 local AppearanceAction = require("Data.appearance_action_data")
 local Const = require("Common.Const.Const")
+local StyleCollectionData = require("Data.style_collection_data")
 local json = require("json")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local PhotographyStudioUtils = {}
@@ -31,6 +33,26 @@ local readonlyDIYPrefabObjects = setmetatable({}, {
 local readonlyDIYPrefabResources = setmetatable({}, {
 	__mode = "k"
 })
+
+function PhotographyStudioUtils.getExtraSlotCount(player)
+	local currentLevel, currentRow = 0
+
+	for id, row in pairs(StyleCollectionData) do
+		if player.fashionScore >= row.needNum and currentLevel < id then
+			currentLevel, currentRow = id, row
+		end
+	end
+
+	if currentRow and currentRow.type then
+		for index, privilegeType in ipairs(currentRow.type) do
+			if privilegeType == Const.FashionCollectionPrivilegeType.PHOTO_STUDIO then
+				return currentRow.addNum[index]
+			end
+		end
+	end
+
+	return 0
+end
 
 function PhotographyStudioUtils.isDIYPrefabResource(res)
 	return type(res) == "string" and string.match(res, "%.prefab$") ~= nil
@@ -594,7 +616,7 @@ function PhotographyStudioUtils.serializeUsableAppearance(entity)
 			local configId = entity:getAppearanceConfigId(slotId, true, true)
 			local actualConfigId = entity:getAppearanceConfigId(slotId, false, true)
 
-			if configId ~= actualConfigId and configId and configId ~= 0 and appearanceInfo and appearanceInfo[configId] == nil then
+			if configId ~= actualConfigId and configId and configId ~= 0 and not AppearanceOwnershipUtils.isOwned(pg.me, configId) then
 				configId = actualConfigId
 			end
 
@@ -620,7 +642,7 @@ function PhotographyStudioUtils.hasUnownedAppearancePreview(entity)
 			local previewConfigId = entity:getAppearanceConfigId(slotId, true, true)
 			local actualConfigId = entity:getAppearanceConfigId(slotId, false, true)
 
-			if previewConfigId ~= actualConfigId and previewConfigId and previewConfigId ~= 0 and pg.me.appearanceInfo[previewConfigId] == nil then
+			if previewConfigId ~= actualConfigId and previewConfigId and previewConfigId ~= 0 and not AppearanceOwnershipUtils.isOwned(pg.me, previewConfigId) then
 				return true
 			end
 		end
@@ -789,7 +811,7 @@ function PhotographyStudioUtils.buildStudioPreviewPlayerData(content, entity, se
 		for _, range in ipairs(APPEARANCE_SLOT_RANGES) do
 			for slotId = range[1], range[2] do
 				local configId = appearanceMap[slotId] or appearanceMap[tostring(slotId)] or 0
-				local isOwned = not configId or configId == 0 or not pg.me or not pg.me.appearanceInfo or pg.me.appearanceInfo[configId] ~= nil
+				local isOwned = not configId or configId == 0 or not pg.me or not pg.me.appearanceInfo or AppearanceOwnershipUtils.isOwned(pg.me, configId)
 
 				ownedAppearance[slotId] = isOwned and configId or 0
 			end

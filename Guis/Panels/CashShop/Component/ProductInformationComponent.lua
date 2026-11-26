@@ -5,7 +5,6 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local SuitPowerInteractionComponent = require("Guis.Panels.CashShop.Component.SuitPowerInteractionComponent")
 local CashShopStainPreviewService = require("Guis.Panels.CashShop.CashShopStainPreviewService")
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local ItemPropUIUtils = require("Utils.ItemPropUIUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -17,6 +16,7 @@ local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local ItemSourceData = require("Data.item_source_data")
 local ItemData = require("Data.item_data")
+local ItemEffectData = require("Data.item_effect_data")
 local PetData = require("Data.pet_data")
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local AppearanceData = require("Data.appearance_data")
@@ -35,6 +35,7 @@ function ProductInformationComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
+	self.discountUContent = objectReference:GetRefValue("discountUContent")
 	self.btnShoppingCart = objectReference:GetRefValue("btnShoppingCart")
 	self.btnGift = objectReference:GetRefValue("btnGift")
 	self.btnBuy = objectReference:GetRefValue("btnBuy")
@@ -81,6 +82,20 @@ function ProductInformationComponent:findObjects()
 	self.downUWidget = objectReference:GetRefValue("downUWidget")
 	self.avatarStainList = objectReference:GetRefValue("avatarStainList")
 	self.txtAvatarStain = objectReference:GetRefValue("txtAvatarStain")
+	self.textDetailUWidget = objectReference:GetRefValue("textDetailUWidget")
+	self.textDetailUSDFText = nil
+	self.vipUWidget = objectReference:GetRefValue("vipUWidget")
+	self.txtSpecialTitle = objectReference:GetRefValue("txtSpecialTitle")
+	self.listSpecial = objectReference:GetRefValue("listSpecial")
+
+	if NotNil(self.vipUWidget) then
+		self.vipUWidget:SetActive(false)
+		ClientTextUtils.setText(self.txtSpecialTitle, pg.getGameString("LOTTERY_SPECIAL_TITLE"))
+	end
+
+	if self.textDetailUWidget then
+		self.textDetailUWidget.gameObject:SetActiveEx(false)
+	end
 
 	self.btnShoppingCart:SetActive(false)
 
@@ -102,6 +117,14 @@ function ProductInformationComponent:findObjects()
 end
 
 function ProductInformationComponent:addListener()
+	if NotNil(self.listSpecial) then
+		function self.listSpecial.luaClick(_, data)
+			if data and data.tIndex == 0 and data.videoUrl == self._avatarVideoUrl and self._avatarVideoUrl then
+				self.ctrl.ctrl:playRecommendationVideo(data.videoUrl)
+			end
+		end
+	end
+
 	if self.avatarStainList then
 		function self.avatarStainList.luaRenderItem(button, index, data)
 			self:_renderAvatarStainItem(button, index, data)
@@ -164,15 +187,7 @@ function ProductInformationComponent:addListener()
 	self._btnTriangleState = 0
 
 	function self.btnTriangle.luaClick()
-		self._btnTriangleState = 1 - self._btnTriangleState
-
-		self.rootUComponent:TryChangePage("BtnTriangle", self._btnTriangleState)
-
-		local commodityInfo = self._curCommodityId and ClientCashShopUtils.getCommodityData(self._curCommodityId) or nil
-
-		if commodityInfo then
-			self:_refreshSuitLogo(commodityInfo)
-		end
+		self:_onSuitAppearanceToggle()
 	end
 
 	if self.btnBuy then
@@ -346,7 +361,7 @@ function ProductInformationComponent:setBtnState(data)
 	end
 end
 
-function ProductInformationComponent:setRecommendationBtnState(showModle)
+function ProductInformationComponent:setRecommendationBtnState(showModle, lotteryName)
 	self._recommendationShowModle = showModle
 
 	local isLottery = showModle == CashShopConst.ShowModle.Lottery
@@ -365,9 +380,15 @@ function ProductInformationComponent:setRecommendationBtnState(showModle)
 		self.inventoryUWidget:SetActive(not isLottery and inventoryVisible)
 	end
 
-	local textId = isLottery and "SHOP_GO_GACHA" or "SHOP_BUY_ITEM"
+	local text
 
-	ClientTextUtils.setText(self.txtBtnBuyName, pg.getGameString(textId))
+	if isLottery and lotteryName and lotteryName ~= 0 then
+		text = pg.getLocalizationText(lotteryName)
+	else
+		text = pg.getGameString(isLottery and "SHOP_GO_GACHA" or "SHOP_BUY_ITEM")
+	end
+
+	ClientTextUtils.setText(self.txtBtnBuyName, text)
 end
 
 function ProductInformationComponent:setLotteryRecommendationMask(visible, bannerMask, blackScreenVisible)
@@ -383,6 +404,40 @@ function ProductInformationComponent:setLotteryRecommendationMask(visible, banne
 	end
 
 	self.maskRightUImage.gameObject:SetActiveEx(self._lotteryRecommendationMaskVisible and not self._lotteryRecommendationMaskBlackScreenVisible)
+end
+
+function ProductInformationComponent:setLotterySpecialList(entryConfig)
+	if IsNil(self.vipUWidget) or IsNil(self.listSpecial) then
+		return
+	end
+
+	local url
+
+	if entryConfig then
+		url = Utils.isOverseas() and entryConfig.avatarVideoUrlINT or nil
+
+		if string.isNilOrEmpty(url) then
+			url = entryConfig.avatarVideoUrl
+		end
+	end
+
+	if string.isNilOrEmpty(url) then
+		url = nil
+	end
+
+	if self._avatarVideoUrl == url then
+		return
+	end
+
+	self._avatarVideoUrl = url
+
+	self.vipUWidget:SetActive(url ~= nil)
+	self.listSpecial:SetList(url and {
+		{
+			tIndex = 0,
+			videoUrl = url
+		}
+	} or {})
 end
 
 function ProductInformationComponent:setLotteryRecommendationMaskBlackScreenVisible(visible)
@@ -409,8 +464,57 @@ function ProductInformationComponent:setBuyButtonRedDot(treePath, getStyle)
 	pg.global.setPreViewRedDot(treePath, self.btnBuy, getStyle)
 end
 
+function ProductInformationComponent:refreshDiscountCoupon(commodityId)
+	local coupon = self.discountUContent and ClientCashShopUtils.refreshDiscountCoupon(self.discountUContent, commodityId, function(selectedCoupon)
+		self:onDiscountCouponChanged(commodityId, selectedCoupon)
+	end)
+
+	self:onDiscountCouponChanged(commodityId, coupon)
+end
+
+function ProductInformationComponent:onDiscountCouponChanged(commodityId, coupon)
+	self.discountCoupon = coupon
+
+	local availableCoupon = self.discountUContent and ClientCashShopUtils.getCommodityDiscountCoupon(commodityId)
+
+	self.rootUComponent:TryChangePage("Discount", availableCoupon and 1 or 0)
+
+	if self.costItem then
+		ClientCashShopUtils.refreshDiscountMoney(self.costItem, ClientCashShopUtils.getCommodityDiscountPrice(commodityId, coupon))
+	end
+end
+
+function ProductInformationComponent:suspendRecommendationDetails()
+	if self._recommendationDetailsSuspended then
+		return
+	end
+
+	self._recommendationDetailsSuspended = true
+
+	self:_invalidateSuitPowerPreview()
+
+	self._curCommodityId = nil
+	self._curAvatarType = nil
+	self._curCost = nil
+	self._recommendationShowModle = nil
+	self.discountCoupon = nil
+	self._tabWidgetVisible = false
+	self._giftHasPlayerAppearance = false
+	self._giftHasPetAppearance = false
+	self._giftHasFurniture = false
+	self._giftCurrentTarget = nil
+	self._previewTarget = nil
+	self._showingPetView = false
+
+	self:setLotteryRecommendationMask(false)
+	self:setBuyButtonRedDot(nil)
+end
+
 function ProductInformationComponent:setInfo(data, tabWidgetVisible)
+	self._recommendationDetailsSuspended = false
+
 	self:setBtnState(data)
+	self:refreshDiscountCoupon(data.commodityId)
 
 	local commodityChanged = self._curCommodityId ~= data.commodityId
 
@@ -425,6 +529,7 @@ function ProductInformationComponent:setInfo(data, tabWidgetVisible)
 	self:_refreshTabWidget(commodityInfo, tabWidgetVisible)
 
 	if not commodityInfo then
+		self:_refreshSuitAppearanceList(nil)
 		self:_refreshSuitPowerList(nil)
 		self:_refreshGiftAppearanceList(nil, commodityChanged)
 
@@ -457,18 +562,7 @@ function ProductInformationComponent:setInfo(data, tabWidgetVisible)
 		local limitNum = commodityInfo.limitNum or 1
 		local leftLimit = ClientCashShopUtils.getCommodityLeftLimit(self._curCommodityId)
 
-		ClientTextUtils.setText(self.txtInventory, string.format("%s%d/%d", limitTitle, leftLimit, limitNum))
-	end
-
-	if self.costItem then
-		ItemPropUIUtils.renderConsumeItem(self.costItem, cost, false)
-
-		local costItemObjectReference = self.costItem:GetComponent("ObjectReference")
-		local costIconUImage = LuaUIUtils.safeGetRefValue(costItemObjectReference, "imgIcon")
-
-		if costIconUImage and cost and cost[1] then
-			costIconUImage.url = LuaUIUtils.getIconByItemId(cost[1], LuaUIUtils.ITEM_ICON_TYPE.ICON_SMALL)
-		end
+		ClientTextUtils.setText(self.txtInventory, ClientCashShopUtils.getItemLimitText(limitTitle, leftLimit, limitNum))
 	end
 
 	if self.btnShoppingCart then
@@ -548,6 +642,19 @@ function ProductInformationComponent:_refreshSuitLogo(commodityInfo)
 	self.iconUImage.url = hasLogo and logo or ""
 end
 
+function ProductInformationComponent:_onSuitAppearanceToggle()
+	self._btnTriangleState = 1 - self._btnTriangleState
+
+	local commodityInfo = self._curCommodityId and ClientCashShopUtils.getCommodityData(self._curCommodityId) or nil
+
+	self:_refreshSuitAppearanceList(commodityInfo)
+	self.rootUComponent:TryChangePage("BtnTriangle", self._btnTriangleState)
+
+	if commodityInfo then
+		self:_refreshSuitLogo(commodityInfo)
+	end
+end
+
 function ProductInformationComponent:_refreshSuitAppearanceList(commodityInfo)
 	if not self.listUList then
 		return
@@ -555,11 +662,16 @@ function ProductInformationComponent:_refreshSuitAppearanceList(commodityInfo)
 
 	self._suitAppearanceTipSwitchFrame = nil
 
-	if not ClientCashShopUtils.isSuitType(commodityInfo.avatarType) then
+	if not commodityInfo or not ClientCashShopUtils.isSuitType(commodityInfo.avatarType) then
+		self._suitAppearanceItems = nil
 		self._btnTriangleState = 0
 
 		self.rootUComponent:TryChangePage("BtnTriangle", self._btnTriangleState)
 
+		return
+	end
+
+	if self._btnTriangleState ~= 1 then
 		return
 	end
 
@@ -568,6 +680,7 @@ function ProductInformationComponent:_refreshSuitAppearanceList(commodityInfo)
 	local list = ClientCashShopUtils.getSuitAppearanceItems(commodityInfo.itemId, gender)
 
 	if not list or #list == 0 then
+		self._suitAppearanceItems = nil
 		self._btnTriangleState = 0
 
 		self.rootUComponent:TryChangePage("BtnTriangle", self._btnTriangleState)
@@ -579,7 +692,26 @@ function ProductInformationComponent:_refreshSuitAppearanceList(commodityInfo)
 		item.skipConditionConvert = true
 	end
 
+	local previous = self._suitAppearanceItems
+	local changed = not previous or #previous ~= #list
+
+	if not changed then
+		for index, item in ipairs(list) do
+			if previous[index].id ~= item.id or previous[index].num ~= item.num then
+				changed = true
+
+				break
+			end
+		end
+	end
+
+	if not changed then
+		return
+	end
+
 	self.listUList:SetList(list)
+
+	self._suitAppearanceItems = list
 end
 
 function ProductInformationComponent:_renderSuitAppearanceItem(button, index, data)
@@ -936,6 +1068,13 @@ function ProductInformationComponent:_buildGiftAppearanceList(giftItems)
 		local playerAppearanceId, petAppearanceId = self:_resolveGiftAppearanceIds(itemId)
 		local furnitureItemId = HomeObjectData[itemId] and itemId or nil
 
+		if not furnitureItemId then
+			local itemEffect = ItemEffectData[itemId]
+			local unlockFurnitureItemId = itemEffect and itemEffect.unlockFurnitureItemId
+
+			furnitureItemId = unlockFurnitureItemId and HomeObjectData[unlockFurnitureItemId] and unlockFurnitureItemId or nil
+		end
+
 		if playerAppearanceId then
 			self._giftHasPlayerAppearance = true
 		end
@@ -1095,10 +1234,47 @@ function ProductInformationComponent:_selectFirstGiftAppearance()
 	return firstData, self:_getGiftItemTarget(firstData)
 end
 
+function ProductInformationComponent:_refreshGiftAppearanceDescription()
+	local isAccessoryPackage = self:isAccessoryPackageCommodity()
+
+	self.textDetailUSDFText = nil
+
+	if self.textDetailUWidget then
+		self.textDetailUWidget.gameObject:SetActiveEx(isAccessoryPackage)
+
+		local content = self.textDetailUWidget.content
+
+		self.textDetailUSDFText = content and content:GetComponent("USDFText") or nil
+	end
+
+	if not self.textDetailUSDFText then
+		return
+	end
+
+	local description = ""
+
+	if isAccessoryPackage then
+		for _, data in ipairs(self._giftAppearanceList or {}) do
+			if data.selected then
+				local itemId = LuaUIUtils.getDisplayItemId(data.id)
+				local itemData = ItemData[itemId]
+
+				description = itemData and itemData.itemDes and pg.getLocalizationText(itemData.itemDes) or ""
+
+				break
+			end
+		end
+	end
+
+	ClientTextUtils.setText(self.textDetailUSDFText, description)
+end
+
 function ProductInformationComponent:_refreshGiftAppearanceSelection()
 	if self.fashionShowUList then
 		self.fashionShowUList:RefreshList()
 	end
+
+	self:_refreshGiftAppearanceDescription()
 end
 
 function ProductInformationComponent:_refreshGiftAppearanceList(commodityInfo, commodityChanged)
@@ -1136,6 +1312,8 @@ function ProductInformationComponent:_refreshGiftAppearanceList(commodityInfo, c
 			self.fashionShowUList:SetList({})
 		end
 
+		self:_refreshGiftAppearanceDescription()
+
 		return
 	end
 
@@ -1156,6 +1334,8 @@ function ProductInformationComponent:_refreshGiftAppearanceList(commodityInfo, c
 	if self.fashionShowUList then
 		self.fashionShowUList:SetList(self._giftAppearanceList)
 	end
+
+	self:_refreshGiftAppearanceDescription()
 end
 
 function ProductInformationComponent:_renderGiftAppearanceItem(button, index, data)
@@ -1520,10 +1700,16 @@ function ProductInformationComponent:_onConfirmToBuy()
 		return
 	end
 
-	ClientCashShopUtils.openBuyConfirm(self._curCommodityId, self._curCost, 1)
+	local couponUniqueId = self.discountCoupon and tostring(self.discountCoupon.genId) or "0"
+
+	ClientCashShopUtils.openBuyConfirm(self._curCommodityId, self._curCost, 1, nil, nil, nil, couponUniqueId)
 end
 
 function ProductInformationComponent:onDestroy()
+	if NotNil(self.listSpecial) then
+		self.listSpecial.luaClick = nil
+	end
+
 	self._avatarStainList = nil
 
 	if self.avatarStainList then

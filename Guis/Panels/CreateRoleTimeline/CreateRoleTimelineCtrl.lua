@@ -64,9 +64,54 @@ function CreateRoleTimelineCtrl:setForcePresetKey(forcePresetKey)
 	end
 end
 
+function CreateRoleTimelineCtrl:preloadTimeline(forcePresetKey, isFeedTrial)
+	if self:checkUIAssetReady() and not self:checkUIClosing() then
+		return
+	end
+
+	if self._inloadUIScene and not self:checkUIAssetReady() then
+		return
+	end
+
+	if self.view and self.view.widget.isClosing then
+		self:closeImmediately()
+	end
+
+	self:hide()
+	self:open({
+		forcePresetKey = forcePresetKey,
+		isFeedTrial = isFeedTrial == true
+	}, function()
+		local request = self.pendingTimelineRequest
+
+		if request and not self:checkUIClosing() then
+			self:showPreparedTimeline(request.forcePresetKey, request.isFeedTrial)
+		end
+	end, nil, nil, nil, true)
+end
+
 function CreateRoleTimelineCtrl:showPreparedTimeline(forcePresetKey, isFeedTrial)
 	self.forcePresetKey = forcePresetKey
 	self.isFeedTrial = isFeedTrial == true
+
+	if not self:checkUIAssetReady() or self:checkUIClosing() then
+		self:preloadTimeline(forcePresetKey, isFeedTrial)
+
+		if not self:checkUIAssetReady() or self:checkUIClosing() then
+			self.pendingTimelineRequest = {
+				forcePresetKey = forcePresetKey,
+				isFeedTrial = isFeedTrial
+			}
+
+			return
+		end
+	end
+
+	self.pendingTimelineRequest = nil
+
+	if self.preparingTimelineFirstFrame then
+		return
+	end
 
 	if not self.avatarCreateRoleScene then
 		self.avatarCreateRoleScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_CREATE_ROLE_SCENE)
@@ -79,6 +124,35 @@ function CreateRoleTimelineCtrl:showPreparedTimeline(forcePresetKey, isFeedTrial
 
 		return
 	end
+
+	local modelsLoaded = targetScene:arePreviewModelsLoaded()
+
+	if modelsLoaded and not targetScene.enable then
+		targetScene:onCtrlVisibleChange(self.module, true)
+		pg.game.uiScene:switchToScene(self._uiSceneName, nil, nil, nil, self.module)
+	end
+
+	if not modelsLoaded or not targetScene.timelineAssetsPrepared or not targetScene:arePreviewModelsReady() then
+		if not self.preparedTimelineWaitTimer then
+			self.preparedTimelineWaitTimer = self:startTimer(function()
+				self.preparedTimelineWaitTimer = nil
+
+				if not self:checkUIClosing() and not targetScene.expire then
+					self:showPreparedTimeline(self.forcePresetKey, self.isFeedTrial)
+				end
+			end, 0.05)
+		end
+
+		return
+	end
+
+	if self.preparedTimelineWaitTimer then
+		self:killTimer(self.preparedTimelineWaitTimer)
+
+		self.preparedTimelineWaitTimer = nil
+	end
+
+	self.preparingTimelineFirstFrame = true
 
 	local activatePreparedTimeline = targetScene:prepareTimelineFirstFrame(function()
 		if self:checkUIClosing() then
@@ -109,6 +183,7 @@ function CreateRoleTimelineCtrl:showPreparedTimeline(forcePresetKey, isFeedTrial
 			self:show()
 			targetScene:playPreparedTimeline()
 
+			self.preparingTimelineFirstFrame = false
 			self.preparedTimelineReleaseBlackFrameId = TimerManager.addSpecificFrameCb(2, false, function()
 				self.preparedTimelineReleaseBlackFrameId = nil
 
@@ -122,14 +197,14 @@ function CreateRoleTimelineCtrl:showPreparedTimeline(forcePresetKey, isFeedTrial
 	end)
 
 	if not activatePreparedTimeline then
+		self.preparingTimelineFirstFrame = false
+
 		self:show()
 		targetScene:playTimeline()
 
 		return
 	end
 
-	targetScene:onCtrlVisibleChange(self.module, true)
-	pg.game.uiScene:switchToScene(self._uiSceneName, nil, nil, nil, self.module)
 	activatePreparedTimeline()
 end
 
@@ -142,7 +217,15 @@ function CreateRoleTimelineCtrl:gotoAvatarMain(index)
 end
 
 function CreateRoleTimelineCtrl:clearPreparedTimelineTransition()
+	self.pendingTimelineRequest = nil
+	self.preparingTimelineFirstFrame = false
 	self.timelineScenePrepared = false
+
+	if self.preparedTimelineWaitTimer then
+		self:killTimer(self.preparedTimelineWaitTimer)
+
+		self.preparedTimelineWaitTimer = nil
+	end
 
 	if self.preparedTimelineCutFrameId then
 		TimerManager.delFrameCb(self.preparedTimelineCutFrameId)
@@ -165,6 +248,9 @@ end
 
 function CreateRoleTimelineCtrl:onDestroy()
 	self:clearPreparedTimelineTransition()
+
+	self.avatarCreateRoleScene = nil
+
 	UICtrl.onDestroy(self)
 end
 

@@ -78,6 +78,8 @@ function MapModel:getSpawnerIdByMarkName(markName)
 		for i = 4, #arr do
 			spawnerId = spawnerId .. "_" .. arr[i]
 		end
+	elseif MapHelper.IsPlayerRelationMark(tonumber(arr[2])) then
+		spawnerId = arr[3]
 	else
 		spawnerId = tonumber(arr[3])
 		spawnerId = spawnerId or arr[3]

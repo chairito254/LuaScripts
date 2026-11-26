@@ -207,7 +207,7 @@ function DialogueUtils.enterGroupCameraMode(modeType, entityIds)
 	local initRot = DialogueUtils.calculateClosestInitialRotation(playerPos, cameraLookAtPos)
 
 	pg.game.camera.npcDialogueCameraMode:enableFreedomCamera(true, initRot, cameraLookAtPos, 3, 5, 4, 45)
-	pg.game.camera:setDofEnable(CameraConst.DofStateKeys.Dialogue_HumanVSHuman, true)
+	pg.game.camera:setDofEnable(CameraConst.DofStateKeys.Dialogue_AniimoSmall, true)
 
 	local targetDir = cameraLookAtPos - playerPos
 
@@ -401,6 +401,20 @@ function DialogueUtils.getAudioDuration(dialogueId, index, customAudioName)
 	end
 
 	return -1
+end
+
+function DialogueUtils.isHuman(ent)
+	local cfg = ent and ent.getConfigData and ent:getConfigData()
+
+	if cfg and cfg.ethnicGroup then
+		if PetFamilyData[cfg.ethnicGroup] then
+			return false
+		else
+			return true
+		end
+	else
+		return true
+	end
 end
 
 function DialogueUtils.isPetsSameEthnic(petEnt1, petEnt2)

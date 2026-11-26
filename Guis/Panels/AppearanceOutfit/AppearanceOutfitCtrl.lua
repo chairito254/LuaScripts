@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitCtrl.lua
 
+local AppearanceExpiryUIService = require("Utils.AppearanceExpiryUIService")
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local MessageName = require("Const.MessageName")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local Time = require("Core.Common.Time")
@@ -25,12 +27,17 @@ local AppearanceOutfitPresetService = require("Guis.Panels.AppearanceOutfit.Appe
 local Vector3 = Vector3
 local GameConst = CS.FunPlus.WorldX.Const.GameConst
 
-AppearanceOutfitCtrl.messages = {}
+AppearanceOutfitCtrl.messages = {
+	[AppearanceOwnershipUIUtils.CHANGED] = {
+		"onAppearanceOwnershipChanged",
+		true
+	}
+}
 
 local LeftAvatarPos = Vector3(0.5, 0, 0)
 local MiddleAvatarPos = Vector3.zero
 local RightAvatarPos = Vector3(-0.5, 0, 0)
-local APPLY_MAKEUP_CONFIRM_COOLDOWN = 86400
+local APPLY_OVERRIDE_CONFIRM_COOLDOWN = 86400
 
 function AppearanceOutfitCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -57,6 +64,9 @@ function AppearanceOutfitCtrl:addListener()
 		pg.global.ui:open(UIConst.UI_ID_APPEARANCE_OUTFIT_SETTING, {
 			applyMakeupChanged = function(enabled)
 				self:setApplyMakeupState(enabled)
+			end,
+			applyFaceChanged = function(enabled)
+				self:setApplyFaceState(enabled)
 			end
 		})
 	end
@@ -189,7 +199,7 @@ function AppearanceOutfitCtrl:addListener()
 		elseif data.state == self.model.OUTFIT_TAB.EMPTY then
 			self.avatarScene:previewCustomShow(self.entityId, nil, false)
 		elseif data.state == self.model.OUTFIT_TAB.NORMAL then
-			self.avatarScene:previewCustomShow(self.entityId, data.slotId, self:getApplyMakeupState())
+			self.avatarScene:previewCustomShow(self.entityId, data.slotId, self:getApplyMakeupState(), self:getApplyFaceState())
 		elseif data.state == self.model.OUTFIT_TAB.NOW then
 			self.avatarScene:previewCustomShow(self.entityId, nil, false)
 		end
@@ -252,39 +262,7 @@ function AppearanceOutfitCtrl:addListener()
 		local entity = self.avatarScene:getEntity(self.entityId)
 
 		if self.opType == self.model.OP_TYPE.USE_FROM_OUTFIT then
-			local applyMakeup = self:getApplyMakeupState()
-
-			local function applyOutfit()
-				pg.me:serverMsg("RPC_CS_SetAppearanceCustom", slotItem.slotId, applyMakeup, CallbackHandler(self, "onConfirmCustom", slotItem.slotId))
-				self:exitSwitchConfirmMode()
-			end
-
-			if applyMakeup then
-				local hideTimestamp = pg.global.prefsCacheUtils:getInt(ClientConst.PrefKey.AppearanceOutfitMakeupOverrideTipTs, 0, ClientConst.CACHE_TYPE_FLAG.USER)
-
-				if hideTimestamp + APPLY_MAKEUP_CONFIRM_COOLDOWN > Time.secondCache then
-					applyOutfit()
-				else
-					local hideForOneDay = false
-
-					pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString("APPEARANCE_MAKEUP_OVERRIDE_TIP"), function()
-						if hideForOneDay then
-							pg.global.prefsCacheUtils:setInt(ClientConst.PrefKey.AppearanceOutfitMakeupOverrideTipTs, Time.secondCache, ClientConst.CACHE_TYPE_FLAG.USER)
-							pg.global.prefsCacheUtils:save()
-						end
-
-						applyOutfit()
-					end, nil, nil, nil, nil, {
-						hint = true,
-						hintDesc = string.format(pg.getGameString("DISABLE_HINT"), 1),
-						hintCb = function(isSelected)
-							hideForOneDay = isSelected
-						end
-					})
-				end
-			else
-				applyOutfit()
-			end
+			self:confirmApplyOutfit(slotItem.slotId)
 		else
 			self.view.rootUComponent:TryChangePage("switchPreset", "hide")
 
@@ -322,6 +300,64 @@ function AppearanceOutfitCtrl:addListener()
 	function self.view.nextUList.luaRenderItem(button, index, data)
 		self.view:renderContentList(button, data)
 	end
+end
+
+function AppearanceOutfitCtrl:confirmApplyOutfit(slotId)
+	local outfit = pg.me.appearanceCustom[slotId]
+
+	if not outfit then
+		return
+	end
+
+	local applyMakeup = self:getApplyMakeupState() and not string.isNilOrEmpty(outfit.makeupSnapshot)
+	local applyFace = self:getApplyFaceState() and not string.isNilOrEmpty(outfit.faceSnapshot)
+
+	local function applyOutfit()
+		pg.me:serverMsg("RPC_CS_SetAppearanceCustom", slotId, applyMakeup, applyFace, CallbackHandler(self, "onConfirmCustom", slotId))
+		self:exitSwitchConfirmMode()
+	end
+
+	local prefKey, tipKey
+
+	if applyMakeup and applyFace then
+		prefKey = ClientConst.PrefKey.AppearanceOutfitFaceMakeupOverrideTipTs
+		tipKey = "APPEARANCE_FACE_MAKEUP_OVERRIDE_TIP"
+	elseif applyFace then
+		prefKey = ClientConst.PrefKey.AppearanceOutfitFaceOverrideTipTs
+		tipKey = "APPEARANCE_FACE_OVERRIDE_TIP"
+	elseif applyMakeup then
+		prefKey = ClientConst.PrefKey.AppearanceOutfitMakeupOverrideTipTs
+		tipKey = "APPEARANCE_MAKEUP_OVERRIDE_TIP"
+	else
+		applyOutfit()
+
+		return
+	end
+
+	local hideTimestamp = pg.global.prefsCacheUtils:getInt(prefKey, 0, ClientConst.CACHE_TYPE_FLAG.USER)
+
+	if hideTimestamp + APPLY_OVERRIDE_CONFIRM_COOLDOWN > Time.secondCache then
+		applyOutfit()
+
+		return
+	end
+
+	local hideForOneDay = false
+
+	pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString(tipKey), function()
+		if hideForOneDay then
+			pg.global.prefsCacheUtils:setInt(prefKey, Time.secondCache, ClientConst.CACHE_TYPE_FLAG.USER)
+			pg.global.prefsCacheUtils:save()
+		end
+
+		applyOutfit()
+	end, nil, nil, nil, nil, {
+		hint = true,
+		hintDesc = string.format(pg.getGameString("DISABLE_HINT"), 1),
+		hintCb = function(isSelected)
+			hideForOneDay = isSelected
+		end
+	})
 end
 
 function AppearanceOutfitCtrl:snapShot(callback, targetEntityId)
@@ -380,6 +416,7 @@ function AppearanceOutfitCtrl:snapShot(callback, targetEntityId)
 end
 
 function AppearanceOutfitCtrl:onDestroy()
+	AppearanceOutfitPresetService.clearPendingAppliedOutfit()
 	UICtrl.onDestroy(self)
 	self:exitSwitchConfirmMode()
 
@@ -393,12 +430,16 @@ function AppearanceOutfitCtrl:onDestroy()
 
 	if entity then
 		entity.outfitPreviewAvatarConfig = nil
+		entity.outfitPreviewScene = nil
+		entity.outfitPreviewBoneModel = nil
 	end
 
 	local dummyEntity = self.avatarScene:getEntity(self.dummyEntityId)
 
 	if dummyEntity then
 		dummyEntity.outfitPreviewAvatarConfig = nil
+		dummyEntity.outfitPreviewScene = nil
+		dummyEntity.outfitPreviewBoneModel = nil
 		dummyEntity.outfitPreviewGeneration = (dummyEntity.outfitPreviewGeneration or 0) + 1
 	end
 
@@ -440,6 +481,26 @@ function AppearanceOutfitCtrl:onVisibleChange(visible)
 		})
 	else
 		self.avatarScene:unRegisterGesture(self.uid)
+	end
+end
+
+function AppearanceOutfitCtrl:onAppearanceOwnershipChanged()
+	if self:checkUIClosing() or not self.view or not self.model then
+		return
+	end
+
+	local entity = self.avatarScene and self.avatarScene:getEntity(self.entityId)
+
+	AppearanceExpiryUIService.repairEntity(entity)
+
+	local selected = self.view.outfitUList.selectedItem
+
+	if selected then
+		self.view.contentUList:SetList(self.model:getContentList(selected.slotId))
+	end
+
+	if self.opType then
+		self:refreshPreviousAndNextList(self.opType)
 	end
 end
 
@@ -507,7 +568,7 @@ function AppearanceOutfitCtrl:restoreOutfitPreview()
 	end
 
 	if slotItem.state == self.model.OUTFIT_TAB.NORMAL then
-		self.avatarScene:previewCustomShow(self.entityId, slotItem.slotId, self:getApplyMakeupState())
+		self.avatarScene:previewCustomShow(self.entityId, slotItem.slotId, self:getApplyMakeupState(), self:getApplyFaceState())
 	else
 		self.avatarScene:previewCustomShow(self.entityId, nil, false)
 	end
@@ -627,7 +688,7 @@ function AppearanceOutfitCtrl:refreshAvatar(opType)
 	local slotItem = self.view.outfitUList.selectedItem
 
 	if slotItem and slotItem.slotId then
-		self.avatarScene:previewCustomShow(self.entityId, slotItem.slotId, self:getApplyMakeupState())
+		self.avatarScene:previewCustomShow(self.entityId, slotItem.slotId, self:getApplyMakeupState(), self:getApplyFaceState())
 	end
 
 	if opType == self.model.OP_TYPE.SAVE_TO_OUTFIT then
@@ -649,12 +710,45 @@ function AppearanceOutfitCtrl:onConfirmCustom(slotId)
 		return
 	end
 
+	if not AppearanceOutfitPresetService.currentShowMatchesOutfit(slotId) then
+		AppearanceOutfitPresetService.notePendingAppliedOutfit(slotId)
+
+		return
+	end
+
+	self:onAppliedOutfitCurShowReady(slotId)
+end
+
+function AppearanceOutfitCtrl:onAppliedOutfitCurShowReady(slotId)
+	local entity = self.avatarScene and self.avatarScene:getEntity(self.entityId)
+
+	if not entity then
+		return
+	end
+
 	AppearanceOutfitPresetService.syncAppliedOutfitToEntity(entity, slotId)
-	self.avatarScene:previewCustomShow(self.entityId, slotId, self:getApplyMakeupState())
+
+	local selected = self.view and self.view.outfitUList and self.view.outfitUList.selectedItem
+
+	if selected and selected.state == self.model.OUTFIT_TAB.NORMAL and selected.slotId ~= slotId then
+		return
+	end
+
+	if selected and selected.state == self.model.OUTFIT_TAB.NORMAL then
+		self.avatarScene:previewCustomShow(self.entityId, slotId, self:getApplyMakeupState(), self:getApplyFaceState())
+
+		return
+	end
+
+	self.avatarScene:previewCustomShow(self.entityId, nil, false)
 end
 
 function AppearanceOutfitCtrl:getApplyMakeupState()
 	return AppearanceOutfitPresetService.getApplyMakeupState()
+end
+
+function AppearanceOutfitCtrl:getApplyFaceState()
+	return AppearanceOutfitPresetService.getApplyFaceState()
 end
 
 function AppearanceOutfitCtrl:isApplyMakeupVisible()
@@ -665,7 +759,15 @@ end
 
 function AppearanceOutfitCtrl:setApplyMakeupState(enabled)
 	AppearanceOutfitPresetService.setApplyMakeupState(enabled)
+	self:refreshApplySettingsPreview()
+end
 
+function AppearanceOutfitCtrl:setApplyFaceState(enabled)
+	AppearanceOutfitPresetService.setApplyFaceState(enabled)
+	self:refreshApplySettingsPreview()
+end
+
+function AppearanceOutfitCtrl:refreshApplySettingsPreview()
 	if self.opType then
 		self:refreshAvatar(self.opType)
 	else

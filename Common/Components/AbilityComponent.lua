@@ -58,9 +58,9 @@ function AbilityComponent:ctor()
 	self.rangeLevelCache = {}
 	self.frameFreezeMap = {}
 	self.combatTimelineRef = {
+		isNormalAttack = false,
 		cnt = 0,
-		abilityId = 0,
-		isNormalAttack = false
+		abilityId = 0
 	}
 	self.jumpingTimelineRefCnt = 0
 	self.abilityTimerMap = {}
@@ -97,7 +97,13 @@ function AbilityComponent:getCombatContext(id)
 end
 
 function AbilityComponent:genProjectileInstanceId()
-	return self:genCombatContextId()
+	local id = self:genCombatContextId()
+
+	if not id and LoggerManager.checkLogger(LoggerConst.ERROR) then
+		CombatLogger.error("genProjectileInstanceId failed within 50 attempts", pg.component, self.actorId, self.combatContextIdGen)
+	end
+
+	return id
 end
 
 function AbilityComponent:genCombatContextId()
@@ -2265,6 +2271,12 @@ end
 
 function AbilityComponent:addHitImpulse(impulseH, impulseV, dir, impulseId, airAttackLevel)
 	if not Utils.checkIsAuthorityMaster(self) then
+		return
+	end
+
+	local masterPlayer = Utils.getMasterPlayer(self)
+
+	if masterPlayer and masterPlayer.isControllingEgg and masterPlayer:isControllingEgg() then
 		return
 	end
 

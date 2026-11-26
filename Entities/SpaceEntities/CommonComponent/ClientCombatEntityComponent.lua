@@ -7,6 +7,7 @@ local class = require("Core.Framework.Class")
 local Bitset = require("Common.Bitset")
 local PetConfigData = require("Data.pet_config_data")
 local SysConfigData = require("Data.sys_config_data")
+local RacingConfigData = require("Data.racing_config_data")
 local Const = require("Common.Const.Const")
 local AbilityConst = require("Common.Const.AbilityConst")
 local AttributeConst = require("Common.Const.AttributeConst")
@@ -47,11 +48,19 @@ local pg = pg
 local ClientUtils = require("Utils.ClientUtils")
 local MapHelper = require("GameApp.Map.MapHelper")
 local SceneData = require("Data.scene_data")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local EffectShaderViewComponent = CS.FunPlus.WorldX.Effect.EffectShaderViewComponent
 local AirWallProgressDisengage = CS.FunPlus.WorldX.Physx.AirWallProgressDisengage
 local DEAD_CAMERA_UI_WHITE_LIST = {
 	[UIConst.UI_ID_DAMAGE_NUMBER] = true
 }
+local DEFAULT_HUGE_EGG_HIT_KNOCKBACK_DISTANCE = 0.25
+local DEFAULT_HUGE_EGG_HIT_KNOCKBACK_CD = 0.1
+local LAYER_EGG_UNDERPLACE_SCENE = 20
+local HUGE_EGG_HIT_KNOCKBACK_WALL_MASK = bit.bor(bit.lshift(1, ClientConst.LayerDefine.LAYER_WALL), bit.lshift(1, ClientConst.LayerDefine.LAYER_AIR_WALL), bit.lshift(1, ClientConst.LayerDefine.LAYER_NO_CLIMBING_SCENE), bit.lshift(1, ClientConst.LayerDefine.LAYER_NOCLIMB), bit.lshift(1, ClientConst.LayerDefine.LAYER_NOACROSS), bit.lshift(1, LAYER_EGG_UNDERPLACE_SCENE))
+local HUGE_EGG_HIT_KNOCKBACK_TERRAIN_MASK = CS.FunPlus.WorldX.Const.LayerDefine.STABLE_GROUND_LAYERS
+local HUGE_EGG_HIT_KNOCKBACK_RAY_SIDE_RATIO = 0.5
+local HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN = 0.01
 local ClientCombatEntityComponent = class.Component("ClientCombatEntityComponent")
 
 local function tryResetMaterialByRevive(ent)
@@ -328,6 +337,10 @@ function ClientCombatEntityComponent:calcAndRefreshModelScale(force)
 end
 
 function ClientCombatEntityComponent:calcModelScale()
+	if Utils.isPet(self) and self.space and Utils.isWorldRacingDungeonSpaceType(self.space.spaceType) and table.contains(RacingConfigData.RACE_PUPPET_SCALE, self.templateId) then
+		return 1
+	end
+
 	if self.overrideScale then
 		return self.overrideScale
 	end
@@ -1039,6 +1052,10 @@ function ClientCombatEntityComponent:onLifeDead()
 
 		if master then
 			master:postComponentMethod("EVENT_OnPetLifeDead", self.actorId)
+
+			if master == pg.me then
+				RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Pet_Die)
+			end
 		end
 	end
 
@@ -1107,6 +1124,7 @@ function ClientCombatEntityComponent:onLifeRevival(oldState)
 	if self == pg.me then
 		facade:SendMessageCommand(MessageName.ENTER_LIFE_ALIVE)
 		facade:SendMessageCommand(MessageName.PLAYER_HUB_LIFE_ALIVE)
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Revive)
 	end
 end
 
@@ -1714,6 +1732,108 @@ function ClientCombatEntityComponent:EVENT_OnHit(srcActorId, abilityId)
 	if isMyHit and pg.space and pg.space:isGrabEgg() then
 		facade:sendMsgToUI(MessageName.ON_HIT_WHEN_ROG_EGG)
 	end
+end
+
+function ClientCombatEntityComponent:tryHandleHugeEggHitKnockback(srcActorId, isFromThorns)
+	local player = Utils.isPet(self) and self:getMasterEntity() or self
+
+	if not player.isControllingEgg or not player:isControllingEgg() then
+		return
+	end
+
+	local eggEnt = player:getCurControllingEgg()
+
+	if not eggEnt or eggEnt.subType ~= Const.ROB_EGG_TYPE.SUPER_BIG then
+		return
+	end
+
+	if isFromThorns or player ~= pg.me then
+		return true
+	end
+
+	local now = player:getGameTime()
+	local knockbackCd = SysConfigData.ROB_HUGE_EGG_HIT_KNOCKBACK_CD or DEFAULT_HUGE_EGG_HIT_KNOCKBACK_CD
+
+	if player.lastHugeEggHitKnockbackTime and knockbackCd > now - player.lastHugeEggHitKnockbackTime then
+		return true
+	end
+
+	local thornsCd = AbilitySettingGlobalConstData.thornsCollisionCd or 0.1
+	local isThornsKnockback = player.lastThornsCollisionTime and thornsCd > now - player.lastThornsCollisionTime
+
+	if isThornsKnockback or player:THORNS_HIT_ST() or not eggEnt.eModel or not eggEnt:hasEModelComponent(Const.COMPONENT_IDX_PHYSX) then
+		return true
+	end
+
+	local sourceEntity = srcActorId and pg.getEntityByActorId(srcActorId)
+
+	if not sourceEntity or sourceEntity.space ~= player.space then
+		return true
+	end
+
+	local direction = eggEnt:getHitPosition() - sourceEntity:getPosition()
+
+	direction.y = 0
+
+	local distance = SysConfigData.ROB_HUGE_EGG_HIT_KNOCKBACK_DISTANCE or DEFAULT_HUGE_EGG_HIT_KNOCKBACK_DISTANCE
+
+	if distance <= 0 or direction:SqrMagnitude() <= 0.0001 then
+		return true
+	end
+
+	Vector3.SetNormalize(direction)
+
+	distance = self:getHugeEggHitKnockbackSafeDistance(eggEnt, direction, distance)
+
+	if distance <= 0 then
+		player.lastHugeEggHitKnockbackTime = now
+
+		return true
+	end
+
+	local fromPos = eggEnt:getPosition()
+	local toPos = fromPos + direction:Mul(distance)
+
+	player.lastHugeEggHitKnockbackTime = now
+
+	eggEnt:forceSetPosEx(toPos.x, toPos.y, toPos.z, false)
+
+	return true
+end
+
+function ClientCombatEntityComponent:getHugeEggHitKnockbackSafeDistance(eggEnt, direction, desiredDistance)
+	local radius, height = eggEnt:getEggPhysxData()
+
+	if not radius or not height then
+		return 0
+	end
+
+	local center = eggEnt:getHitPosition()
+	local rightX, rightZ = -direction.z, direction.x
+	local capsuleHalfSegment = math.max(height * 0.5 - radius, 0)
+	local capsuleAxis = eggEnt:getRotation():MulVec3(Vector3.constUp)
+	local frontRadius = radius + capsuleHalfSegment * math.abs(capsuleAxis.x * direction.x + capsuleAxis.z * direction.z)
+	local sideRadius = radius + capsuleHalfSegment * math.abs(capsuleAxis.x * rightX + capsuleAxis.z * rightZ)
+	local sideOffset = sideRadius * HUGE_EGG_HIT_KNOCKBACK_RAY_SIDE_RATIO
+	local safeDistance = desiredDistance
+
+	for lane = -1, 1 do
+		local laneSideOffset = sideOffset * lane
+		local centerOrigin = Vector3.New(center.x + rightX * laneSideOffset, center.y, center.z + rightZ * laneSideOffset)
+		local hitInfo, hit = PhysicsUtils.getRaycastInfo(centerOrigin, direction, desiredDistance + frontRadius + HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, HUGE_EGG_HIT_KNOCKBACK_WALL_MASK)
+
+		if hit then
+			safeDistance = math.min(safeDistance, math.max(hitInfo.distance - frontRadius - HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, 0))
+		end
+
+		hitInfo, hit = PhysicsUtils.getRaycastInfo(centerOrigin, direction, desiredDistance, HUGE_EGG_HIT_KNOCKBACK_TERRAIN_MASK)
+
+		if hit then
+			safeDistance = math.min(safeDistance, math.max(hitInfo.distance - HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, 0))
+		end
+	end
+
+	return safeDistance
 end
 
 function ClientCombatEntityComponent:onFallenAidEndTimeChange(old, new)

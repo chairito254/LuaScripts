@@ -12,7 +12,16 @@ local PetManagementUtils = require("Utils.PetManagementUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local LevelBreakthroughCtrl = Class.LightClass("LevelBreakthroughCtrl", UICtrl)
 
-LevelBreakthroughCtrl.messages = {}
+LevelBreakthroughCtrl.messages = {
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"onConsumeItemLockChanged",
+		true
+	},
+	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"onConsumeItemLockChanged",
+		true
+	}
+}
 
 function LevelBreakthroughCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -106,6 +115,12 @@ function LevelBreakthroughCtrl:refreshItemList()
 	end
 end
 
+function LevelBreakthroughCtrl:onConsumeItemLockChanged()
+	if self.petDetails and self.info then
+		self:refreshItemList()
+	end
+end
+
 function LevelBreakthroughCtrl:renderItem(button, index, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local iconUImage = objectReference:GetRefValue("itemIconUImage")
@@ -120,15 +135,9 @@ function LevelBreakthroughCtrl:renderItem(button, index, data)
 	end
 
 	function button.luaClick()
-		if pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_ITEM_TIP) then
-			pg.global.ui:close(UIConst.UI_ID_COMMON_ITEM_TIP)
-		else
-			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				id = data.id,
-				num = data.ownNum,
-				targetRect = button
-			})
-		end
+		LuaUIUtils.toggleConsumeItemTip(button, data.id, data.ownNum, function()
+			self:refreshItemList()
+		end)
 	end
 
 	function button.luaTooltipPopup(_, open)
@@ -142,6 +151,7 @@ function LevelBreakthroughCtrl:renderItem(button, index, data)
 	local preferredState = data.isReplace and UIConst.ITEM_STATE.EXCHANGE or UIConst.ITEM_STATE.FULL
 
 	LuaUIUtils.renderConsumeText(txtNumUText, data.ownNum, data.requiredNum, preferredState)
+	LuaUIUtils.refreshConsumeItemLock(button, data.id, data.requiredNum, data.ownNum)
 end
 
 function LevelBreakthroughCtrl:onClickEnsure()

@@ -91,7 +91,9 @@ function PhotographyStudioImportSaveUtils.prepare(content, sections, previewPlay
 		local preset = getPreset(player, target, target.slotId)
 
 		if target.category == "photo" then
-			if target.slotId > player.photographyUnlockCount then
+			local unlockCount = player.photographyUnlockCount + PhotographyStudioUtils.getExtraSlotCount(player)
+
+			if unlockCount < target.slotId then
 				return nil
 			end
 		elseif not preset then
@@ -124,7 +126,7 @@ function PhotographyStudioImportSaveUtils.prepare(content, sections, previewPlay
 				return nil
 			end
 
-			addCosts(costs, Utils.calculateWsStainConsume(target.payload, true, appearance.designList))
+			addCosts(costs, Utils.calculateWsStainConsume(target.payload, true, appearance.designList, target.configId))
 
 			target.photoId = Utils.getAppearanceClothesPhotoId(player.uid, target.configId, target.slotId)
 		elseif target.category == "hair" then

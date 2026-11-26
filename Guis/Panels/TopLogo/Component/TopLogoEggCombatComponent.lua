@@ -3,6 +3,7 @@
 local Class = require("Core.Framework.Class")
 local EventConst = require("Const.EventConst")
 local UIConst = require("Const.UIConst")
+local Utils = require("Common.Utils.Utils")
 local TopLogoCombatComponent = require("Guis.Panels.TopLogo.Component.TopLogoCombatComponent")
 local TopLogoEggCombatComponent = Class.LightClass("TopLogoEggCombatComponent", TopLogoCombatComponent)
 
@@ -28,7 +29,23 @@ function TopLogoEggCombatComponent:getCombatInfoState()
 		self:markDirty(EventConst.TOPLOGO_HEALTH_POINT)
 	end
 
-	return maxHp and maxHp > 0 and UIConst.HEALTH_STATE.NAME_BLOOD or UIConst.HEALTH_STATE.NAME
+	if not maxHp or not (maxHp > 0) then
+		return UIConst.HEALTH_STATE.NAME
+	end
+
+	if Utils.isEnemy(pg.pawn, self.entity) then
+		return curHp < maxHp and UIConst.HEALTH_STATE.NAME_BLOOD or UIConst.HEALTH_STATE.NAME
+	elseif self.entity._isMainPlayerMaster then
+		local inCombat = self.entity.isInCombat and self.entity:isInCombat()
+
+		if inCombat then
+			return UIConst.HEALTH_STATE.NAME_BLOOD
+		else
+			return UIConst.HEALTH_STATE.NAME
+		end
+	else
+		return UIConst.HEALTH_STATE.NAME_BLOOD
+	end
 end
 
 function TopLogoEggCombatComponent:realRefreshHealthPoint()

@@ -580,8 +580,10 @@ function StudioPlacePetUIComponent:selectEntityAtScreenPosition(screenPosition)
 		self:selectEntity(entity)
 	end
 
-	if NotNil(self.resObj) then
-		self.resObj.transform:SetAsLastSibling()
+	local menu = self.ctrl.funcMenu
+
+	if menu then
+		menu:setPlacePetUIInFront(true)
 	end
 
 	return true
@@ -1180,18 +1182,22 @@ function StudioPlacePetUIComponent:onDragStart(screenPos)
 	self.isDragging = true
 
 	local x, y, z = self.curSelectedEntity.eModel:GetPositionAgentPosEx()
-	local unitScreen = UIUtils.GetPositionScreenPoint(Vector3(x, y, z))
 
-	self.dragPositionDiff = screenPos - Vector2(unitScreen.x, unitScreen.y)
 	self.dragPlaneY = y
 
 	local root = self.ctrl.getStudioEntityRoot and self.ctrl:getStudioEntityRoot()
 
 	if NotNil(root) then
+		self.dragPlaneY = root.position.y
+
 		local localStart = root:InverseTransformPoint(Vector3(x, y, z))
 
 		self.dragLocalY = localStart.y
 	end
+
+	local unitScreen = UIUtils.GetPositionScreenPoint(Vector3(x, self.dragPlaneY, z))
+
+	self.dragPositionDiff = screenPos - Vector2(unitScreen.x, unitScreen.y)
 
 	return true
 end
@@ -1202,8 +1208,14 @@ function StudioPlacePetUIComponent:onDragUpdate(screenPos)
 	end
 
 	local target = screenPos - self.dragPositionDiff
+	local moved, clamped = self:moveSelectedEntityToScreenPos(target, self.dragPlaneY, self.dragLocalY)
 
-	self:moveSelectedEntityToScreenPos(target, self.dragPlaneY, self.dragLocalY)
+	if not moved or clamped then
+		local x, _, z = self.curSelectedEntity.eModel:GetPositionAgentPosEx()
+		local unitScreen = UIUtils.GetPositionScreenPoint(Vector3(x, self.dragPlaneY, z))
+
+		self.dragPositionDiff = screenPos - Vector2(unitScreen.x, unitScreen.y)
+	end
 end
 
 function StudioPlacePetUIComponent:getPlaneTargetLocal(screenPos, planeY)
@@ -1254,7 +1266,7 @@ function StudioPlacePetUIComponent:moveSelectedEntityToScreenPos(screenPos, plan
 
 	self.curSelectedEntity:setPositionAgentLocalPos(lx, localY or targetLocalPos.y, lz)
 
-	return true
+	return true, distSq > r * r
 end
 
 function StudioPlacePetUIComponent:onDragEnd(_)

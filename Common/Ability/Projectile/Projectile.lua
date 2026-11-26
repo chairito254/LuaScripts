@@ -62,6 +62,8 @@ function Projectile:init(projectileParams, callCtor)
 	self.castingCombatContextId = projectileParams.castingCombatContextId
 	self.soundId = projectileParams.soundId
 	self.hitTargetSet = {}
+	self.isHandlingProjectileHit = false
+	self.destroyAfterProjectileHit = false
 	self.accumulateTime = 0
 	self.tickInterval = 0
 	self.nextTickTime = 0
@@ -1102,6 +1104,20 @@ function Projectile:getTargetEntity()
 	return pg.getEntityByActorId(self.targetActorId)
 end
 
+function Projectile:requestDestroyAfterProjectileHit()
+	if self.isDestroyed then
+		return
+	end
+
+	if self.isHandlingProjectileHit then
+		self.destroyAfterProjectileHit = true
+
+		return
+	end
+
+	self:destroy()
+end
+
 function Projectile:onHitTarget(combatHitResult, nextReboundActorId)
 	if not self:checkCanHitTarget(combatHitResult.hitActorId) then
 		return
@@ -1140,6 +1156,7 @@ function Projectile:onHitTarget(combatHitResult, nextReboundActorId)
 	end
 
 	local srcAbility = self:getSrcAbility()
+	local combatContext = self.combatContext
 
 	self.lastHitActorId = combatHitResult.hitActorId
 	self.lastHitActorPartIdx = combatHitResult.hitActorPartIdx
@@ -1152,12 +1169,22 @@ function Projectile:onHitTarget(combatHitResult, nextReboundActorId)
 		self:onProjectileHit(srcAbility, combatHitResult, self.curHitIdx)
 	end
 
+	if self.isDestroyed or self.combatContext ~= combatContext then
+		return
+	end
+
 	if self.projectileType == ProjectileConst.PROJECTILE_TYPE_TRACKING and ToBool(nextReboundActorId) then
 		self.targetActorId = nextReboundActorId
 	end
 end
 
 function Projectile:onProjectileHit(ability, combatHitResult, hitNum)
+	local combatContext = self.combatContext
+
+	if not combatContext then
+		return false
+	end
+
 	local triggerActions = self.projectileTemplate[AbilityConst.TRIGGER_ON_PROJECT_HIT]
 
 	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
@@ -1168,25 +1195,38 @@ function Projectile:onProjectileHit(ability, combatHitResult, hitNum)
 		return false
 	end
 
-	local rawInfo = self.combatContext.runtimeTargetInfo
+	self.isHandlingProjectileHit = true
+
+	local rawInfo = combatContext.runtimeTargetInfo
 	local runtimeTargetInfo = pg.global.abilityMgr.runtimeTargetInfoPool:get(true)
+	local extraHitActionIds = self.extraHitActionIds
 
-	self.combatContext.runtimeTargetInfo = runtimeTargetInfo
+	combatContext.runtimeTargetInfo = runtimeTargetInfo
 
-	self.combatContext.runtimeTargetInfo:initTarget(combatHitResult.hitActorId, combatHitResult.hitPos, hitNum, combatHitResult.hitActorPartIdx)
+	runtimeTargetInfo:initTarget(combatHitResult.hitActorId, combatHitResult.hitPos, hitNum, combatHitResult.hitActorPartIdx)
 
-	self.combatContext.triggerType = AbilityConst.TRIGGER_ON_PROJECT_HIT
+	combatContext.triggerType = AbilityConst.TRIGGER_ON_PROJECT_HIT
 
-	pg.global.abilityMgr.combatAction:doActionIds(triggerActions, self.combatContext)
+	pg.global.abilityMgr.combatAction:doActionIds(triggerActions, combatContext)
 
-	if self.extraHitActionIds then
-		pg.global.abilityMgr.combatAction:doActionIds(self.extraHitActionIds, self.combatContext)
+	if extraHitActionIds then
+		pg.global.abilityMgr.combatAction:doActionIds(extraHitActionIds, combatContext)
 	end
 
-	pg.global.abilityMgr.runtimeTargetInfoPool:returnObject(self.combatContext.runtimeTargetInfo)
+	pg.global.abilityMgr.runtimeTargetInfoPool:returnObject(runtimeTargetInfo)
 
-	self.combatContext.runtimeTargetInfo = rawInfo
-	self.combatContext.triggerType = nil
+	combatContext.runtimeTargetInfo = rawInfo
+	combatContext.triggerType = nil
+
+	if self.combatContext == combatContext then
+		self.isHandlingProjectileHit = false
+
+		if self.destroyAfterProjectileHit then
+			self.destroyAfterProjectileHit = false
+
+			self:destroy()
+		end
+	end
 
 	return true
 end

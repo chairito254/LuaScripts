@@ -107,6 +107,52 @@ function M:checkExitControllingPet(dialogueId, index, targetNpcEntity)
 	return exitMerge1 and exitMerge2 and exitMerge3
 end
 
+function M:isInDialogue()
+	return self.curChatType ~= DialogueConst.ChatType.NONE
+end
+
+function M:isInNormalDialogue()
+	return self.curChatType == DialogueConst.ChatType.DIALOGUE
+end
+
+function M:canAutoPlay()
+	local playType = DialogueConst.ChatTypeToPlayTypeMap[self.curChatType]
+
+	return playType == DialogueConst.PlayType.AUTO or playType == DialogueConst.PlayType.AUTO_UNBREAKABLE
+end
+
+function M:isDialogueUnbreakable()
+	local playType = DialogueConst.ChatTypeToPlayTypeMap[self.curChatType]
+
+	return playType == DialogueConst.PlayType.AUTO_UNBREAKABLE
+end
+
+function M:getEnableTypewriter()
+	if self.srcPriority == DialogueConst.SrcType.COMBAT then
+		return false
+	end
+
+	return true
+end
+
+function M:getEnableStopUI()
+	if self.srcPriority == DialogueConst.SrcType.COMBAT then
+		return false
+	end
+
+	local curTime = pg.me:getGameTime()
+
+	if self.forbidClickTime > 0 and curTime <= self.curDialogueStartTime + self.forbidClickTime then
+		return false
+	end
+
+	return true
+end
+
+function M:getForbidClickTime()
+	return self.forbidClickTime or 0
+end
+
 function M:getNpcHeadIconUrl(templateId)
 	local pData = PuppetData[templateId]
 	local iconUrl = pData ~= nil and pData.iconName

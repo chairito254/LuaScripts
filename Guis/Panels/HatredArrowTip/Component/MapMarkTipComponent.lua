@@ -52,12 +52,12 @@ local DUEL_TYPE = Const.MAP_CONST.TYPE.DUEL
 local BATTLE_ROOM_COMP = UIConst.TOPLOGO_COMPONENT.BATTLE_ROOM
 local ENABLE_DUEL_MARK_DEBUG = false
 local duelMarkDebug = {
-	battleRoomPushEvents = 0,
-	suppressReads = 0,
-	suppressFlips = 0,
 	projectionCalls = 0,
 	targetPosCalls = 0,
-	count = 0
+	count = 0,
+	battleRoomPushEvents = 0,
+	suppressReads = 0,
+	suppressFlips = 0
 }
 
 MapMarkTipComponent.PRELOAD_MAP_MARK_TIP_COUNT = 5
@@ -69,8 +69,8 @@ MapMarkTipComponent.INVALID_SHOW_DIST = {
 MapMarkTipComponent.relatedScreenWidth = 3840
 MapMarkTipComponent.relatedScreenHeight = 2160
 MapMarkTipComponent.POSITION_TYPE = {
-	ENTITY_POS = 2,
-	FIXED_POS = 1
+	FIXED_POS = 1,
+	ENTITY_POS = 2
 }
 
 local function setUrl(obj, lastUrl, newUrl)
@@ -1709,17 +1709,13 @@ function MapMarkTipComponent:updateData(mapMarkArrow, instanceId, data)
 			mapMarkArrow.rootCmp:TryChangePage("HintType", 1)
 			mapMarkArrow.icon.gameObject:SetActiveEx(false)
 
-			local ent = pg.getEntity(instanceId)
+			local order = pg.me:getTeamOrderByEntityId(instanceId)
 
-			if ent then
-				if ent.uid and pg.me:getCurTeamInfo().sortList then
-					local contain, idx = LuaUIUtils.tableContains(pg.me:getCurTeamInfo().sortList, ent.uid)
+			if order then
+				mapMarkArrow.teammateUComponent:TryChangePage("Teammate", order - 1)
+			end
 
-					if contain then
-						mapMarkArrow.teammateUComponent:TryChangePage("Teammate", idx - 1)
-					end
-				end
-
+			if pg.getEntity(instanceId) then
 				self:setPlayerMarkState(instanceId, mapMarkArrow)
 			end
 		end
@@ -2696,7 +2692,7 @@ function MapMarkTipComponent:initAllyData()
 	local memberInfo = player:getCurTeamInfo().membersInfo or {}
 
 	for _, info in pairs(memberInfo) do
-		if info.entityId ~= player.id then
+		if info.entityId ~= player.id and info.online ~= false then
 			self:onAllyChanged({
 				entryAdd = true,
 				refEntityId = info.entityId
@@ -2752,28 +2748,28 @@ function MapMarkTipComponent:onTeamMarkTrackChange()
 		self:changeTipArray(data)
 	end
 
-	local teamInfo = pg.me:getCurTeamInfo()
+	local teamInfo = pg.me and pg.me:getCurTeamInfo()
+	local memberInfo = teamInfo and teamInfo.membersInfo
 	local sortList = teamInfo and teamInfo.sortList
 
-	for spawnerId, mapMarkArrow in pairs(self.mapMarkTipPools) do
-		if not mapMarkArrow.taskId then
-			if mapMarkArrow.markConfigId == Const.MAP_MARK_ALLY then
-				local tipData = self.allyMarkTipData[spawnerId]
+	for entityId, data in pairs(self.allyMarkTipData) do
+		if memberInfo and sortList and not MapHelper.IsPlayerDotStyle(data.relationStyle) then
+			local order = pg.me:getTeamOrderByEntityId(entityId)
+			local tip = self.mapMarkTipPools[entityId]
 
-				if not tipData or not MapHelper.IsPlayerDotStyle(tipData.relationStyle) then
-					local ent = pg.getEntity(spawnerId)
+			if not order or memberInfo[sortList[order]].online == false then
+				self.allyMarkTipData[entityId] = nil
 
-					if ent and ent.uid and sortList then
-						local contain, idx = LuaUIUtils.tableContains(sortList, ent.uid)
-
-						if contain then
-							mapMarkArrow.teammateUComponent:TryChangePage("Teammate", idx - 1)
-						end
-					end
-				end
-			else
-				self:renderTeamTrackBadge(spawnerId, mapMarkArrow)
+				self:removeMapMarkTip(entityId)
+			elseif tip and not tip.taskId then
+				tip.teammateUComponent:TryChangePage("Teammate", order - 1)
 			end
+		end
+	end
+
+	for spawnerId, mapMarkArrow in pairs(self.mapMarkTipPools) do
+		if not mapMarkArrow.taskId and mapMarkArrow.markConfigId ~= Const.MAP_MARK_ALLY then
+			self:renderTeamTrackBadge(spawnerId, mapMarkArrow)
 		end
 	end
 

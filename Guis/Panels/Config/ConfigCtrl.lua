@@ -644,17 +644,21 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 	end
 end
 
-function ConfigCtrl:checkSearch(labelValue, filterString)
+function ConfigCtrl:checkSearch(labelValue, filterString, searchKeywords)
 	local start = string.find(labelValue, "<localizationidtag")
 
 	if start and start > 0 then
 		labelValue = string.sub(labelValue, 1, start - 1)
 	end
 
+	if searchKeywords then
+		labelValue = labelValue .. " " .. string.lower(searchKeywords)
+	end
+
 	local filterTable = string.split(filterString, " ")
 
 	for _, filter in ipairs(filterTable) do
-		if not string.find(labelValue, filter) then
+		if not string.find(labelValue, filter, 1, true) then
 			return false
 		end
 	end
@@ -709,7 +713,7 @@ function ConfigCtrl:GetFuncListItemData()
 					labelValue = labelValue .. " - " .. info.cmdName
 				end
 
-				if self:checkGmFuncShow(info) and (info.subSearch or filterString == nil or filterString == "" or self:checkSearch(string.lower(labelValue), filterString)) then
+				if self:checkGmFuncShow(info) and (info.subSearch or filterString == nil or filterString == "" or self:checkSearch(string.lower(labelValue), filterString, info.searchKeywords)) then
 					curStyle = info.style
 
 					local item = {}

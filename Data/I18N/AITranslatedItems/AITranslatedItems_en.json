@@ -64,6 +64,10 @@
     "workflow_state": "no_translation"
   },
   {
+    "id": 279469002,
+    "workflow_state": "no_translation"
+  },
+  {
     "id": 280139506,
     "workflow_state": "no_translation"
   },
@@ -77,6 +81,10 @@
   },
   {
     "id": 285437484,
+    "workflow_state": "no_translation"
+  },
+  {
+    "id": 286049690,
     "workflow_state": "no_translation"
   },
   {
@@ -97,6 +105,10 @@
   },
   {
     "id": 293867861,
+    "workflow_state": "no_translation"
+  },
+  {
+    "id": 294779459,
     "workflow_state": "no_translation"
   },
   {
@@ -161,6 +173,10 @@
   },
   {
     "id": 326363813,
+    "workflow_state": "no_translation"
+  },
+  {
+    "id": 327187174,
     "workflow_state": "no_translation"
   },
   {
@@ -288,6 +304,10 @@
     "workflow_state": "no_translation"
   },
   {
+    "id": 387248499,
+    "workflow_state": "no_translation"
+  },
+  {
     "id": 388134314,
     "workflow_state": "no_translation"
   },
@@ -328,6 +348,10 @@
     "workflow_state": "no_translation"
   },
   {
+    "id": 410345610,
+    "workflow_state": "no_translation"
+  },
+  {
     "id": 412708320,
     "workflow_state": "no_translation"
   },
@@ -344,6 +368,10 @@
     "workflow_state": "no_translation"
   },
   {
+    "id": 414233023,
+    "workflow_state": "no_translation"
+  },
+  {
     "id": 415308756,
     "workflow_state": "no_translation"
   },
@@ -357,7 +385,7 @@
   },
   {
     "id": 417295549,
-    "workflow_state": "sent_translation"
+    "workflow_state": "no_translation"
   },
   {
     "id": 417384188,
@@ -464,6 +492,10 @@
     "workflow_state": "no_translation"
   },
   {
+    "id": 484610752,
+    "workflow_state": "no_translation"
+  },
+  {
     "id": 486921389,
     "workflow_state": "no_translation"
   },
@@ -529,6 +561,10 @@
   },
   {
     "id": 516785937,
+    "workflow_state": "no_translation"
+  },
+  {
+    "id": 518570109,
     "workflow_state": "no_translation"
   },
   {
@@ -644,10 +680,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1076017910,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1076133097,
     "workflow_state": "no_translation"
   },
@@ -670,10 +702,6 @@
   {
     "id": 1077078267,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1077078970,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1077435533,
@@ -794,10 +822,6 @@
   {
     "id": 1079690169,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1079800150,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1079995343,
@@ -1169,10 +1193,6 @@
   },
   {
     "id": 1089762443,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1089880537,
     "workflow_state": "no_translation"
   },
   {
@@ -1588,10 +1608,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1100571878,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1100609489,
     "workflow_state": "no_translation"
   },
@@ -1710,10 +1726,6 @@
   {
     "id": 1102869332,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1102911661,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1103134305,
@@ -1876,10 +1888,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1107080945,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1107158944,
     "workflow_state": "no_translation"
   },
@@ -1938,10 +1946,6 @@
   {
     "id": 1108277246,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1108288568,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1108332817,
@@ -2168,10 +2172,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1113886154,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1113905531,
     "workflow_state": "no_translation"
   },
@@ -2286,10 +2286,6 @@
   {
     "id": 1116868915,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1117094924,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1117120616,
@@ -2440,10 +2436,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1120669308,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1120963397,
     "workflow_state": "no_translation"
   },
@@ -2530,14 +2522,6 @@
   {
     "id": 1123179435,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1123319350,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1123400976,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1123406339,
@@ -3012,10 +2996,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1133553129,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1133849560,
     "workflow_state": "no_translation"
   },
@@ -3188,10 +3168,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1138201519,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1138272693,
     "workflow_state": "no_translation"
   },
@@ -3324,10 +3300,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1141050564,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1141051729,
     "workflow_state": "no_translation"
   },
@@ -3362,10 +3334,6 @@
   {
     "id": 1142218579,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1142284402,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1142294906,
@@ -3544,10 +3512,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1146865615,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1146906420,
     "workflow_state": "no_translation"
   },
@@ -3582,10 +3546,6 @@
   {
     "id": 1148281339,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1148338485,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1148450536,
@@ -3726,10 +3686,6 @@
   {
     "id": 1151717076,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1151803213,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1151818152,
@@ -3892,10 +3848,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1156485404,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1156569599,
     "workflow_state": "no_translation"
   },
@@ -3946,10 +3898,6 @@
   {
     "id": 1157766323,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1157820553,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1157949113,
@@ -4122,10 +4070,6 @@
   {
     "id": 1162517472,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1162526074,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1162535224,
@@ -4492,10 +4436,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1170209246,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1170210515,
     "workflow_state": "no_translation"
   },
@@ -4581,10 +4521,6 @@
   },
   {
     "id": 1173000732,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1173004902,
     "workflow_state": "no_translation"
   },
   {
@@ -4980,10 +4916,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1182604886,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1182691494,
     "workflow_state": "no_translation"
   },
@@ -5002,10 +4934,6 @@
   {
     "id": 1183137686,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1183307556,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1183337688,
@@ -5165,10 +5093,6 @@
   },
   {
     "id": 1187823917,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1188035820,
     "workflow_state": "no_translation"
   },
   {
@@ -5736,10 +5660,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1202980311,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1203011215,
     "workflow_state": "no_translation"
   },
@@ -5780,10 +5700,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1203899472,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1203991085,
     "workflow_state": "no_translation"
   },
@@ -5810,10 +5726,6 @@
   {
     "id": 1204418551,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1204515079,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1204664481,
@@ -5926,10 +5838,6 @@
   {
     "id": 1208091418,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1208123727,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1208126061,
@@ -6124,10 +6032,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1213907597,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1213969306,
     "workflow_state": "no_translation"
   },
@@ -6212,10 +6116,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1215953449,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1215970955,
     "workflow_state": "no_translation"
   },
@@ -6244,10 +6144,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1216865877,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1217131895,
     "workflow_state": "no_translation"
   },
@@ -6258,10 +6154,6 @@
   {
     "id": 1217342213,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1217433483,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1217450815,
@@ -6756,14 +6648,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1228795924,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1228880131,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1229002402,
     "workflow_state": "no_translation"
   },
@@ -6940,10 +6824,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1234060295,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1234126699,
     "workflow_state": "no_translation"
   },
@@ -6998,10 +6878,6 @@
   {
     "id": 1235085833,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1235096065,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1235201914,
@@ -7086,6 +6962,10 @@
   {
     "id": 1237045569,
     "workflow_state": "no_translation"
+  },
+  {
+    "id": 1237249152,
+    "workflow_state": "source_draft"
   },
   {
     "id": 1237341127,
@@ -7336,20 +7216,12 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1243259989,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1243283918,
     "workflow_state": "no_translation"
   },
   {
     "id": 1243373042,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1243453680,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1243469278,
@@ -7528,10 +7400,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1248252661,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1248332370,
     "workflow_state": "no_translation"
   },
@@ -7680,10 +7548,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1251897597,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1251925632,
     "workflow_state": "no_translation"
   },
@@ -7706,10 +7570,6 @@
   {
     "id": 1252390617,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1252409519,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1252497616,
@@ -7834,10 +7694,6 @@
   {
     "id": 1256097518,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1256099397,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1256120191,
@@ -8160,20 +8016,12 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1263126581,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1263134249,
     "workflow_state": "no_translation"
   },
   {
     "id": 1263148642,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1263158011,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1263432217,
@@ -8286,14 +8134,6 @@
   {
     "id": 1265714473,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1265726215,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1265837719,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1266188685,
@@ -8696,10 +8536,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1275402760,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1275510585,
     "workflow_state": "no_translation"
   },
@@ -9004,10 +8840,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1281942268,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1282355083,
     "workflow_state": "no_translation"
   },
@@ -9161,10 +8993,6 @@
   },
   {
     "id": 1286341095,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1286352503,
     "workflow_state": "no_translation"
   },
   {
@@ -9556,14 +9384,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1296112015,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1296292818,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1296453622,
     "workflow_state": "no_translation"
   },
@@ -9920,10 +9740,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1304549905,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1305465392,
     "workflow_state": "no_translation"
   },
@@ -10049,10 +9865,6 @@
   },
   {
     "id": 1308441783,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1308572140,
     "workflow_state": "no_translation"
   },
   {
@@ -11508,10 +11320,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1340890088,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1341026738,
     "workflow_state": "no_translation"
   },
@@ -11934,10 +11742,6 @@
   {
     "id": 1350295676,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1350307330,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1350431998,
@@ -12416,10 +12220,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1361303424,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1361391634,
     "workflow_state": "no_translation"
   },
@@ -12876,20 +12676,12 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1373438221,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1373474538,
     "workflow_state": "no_translation"
   },
   {
     "id": 1373567083,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1373653526,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1373659751,
@@ -13788,10 +13580,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1395032462,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1395360288,
     "workflow_state": "no_translation"
   },
@@ -13948,10 +13736,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1399025221,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1399061553,
     "workflow_state": "no_translation"
   },
@@ -14100,10 +13884,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1403230833,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1403246375,
     "workflow_state": "no_translation"
   },
@@ -14134,10 +13914,6 @@
   {
     "id": 1403895727,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1404348842,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1404365822,
@@ -14356,10 +14132,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1411147044,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1411387544,
     "workflow_state": "no_translation"
   },
@@ -14398,10 +14170,6 @@
   {
     "id": 1411742309,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1411746993,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1411879953,
@@ -14680,10 +14448,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1418609243,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1418786389,
     "workflow_state": "no_translation"
   },
@@ -14722,10 +14486,6 @@
   {
     "id": 1419749051,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1419805589,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1419953082,
@@ -15008,8 +14768,8 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1429326055,
-    "workflow_state": "sent_translation"
+    "id": 1429242952,
+    "workflow_state": "no_translation"
   },
   {
     "id": 1429401986,
@@ -15106,10 +14866,6 @@
   {
     "id": 1431863108,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1431936341,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1431941944,
@@ -15262,10 +15018,6 @@
   {
     "id": 1434950686,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1435145180,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1435163244,
@@ -15520,19 +15272,11 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1440882937,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1441044300,
     "workflow_state": "no_translation"
   },
   {
     "id": 1441094202,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1441243068,
     "workflow_state": "no_translation"
   },
   {
@@ -15625,10 +15369,6 @@
   },
   {
     "id": 1443062052,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1443100873,
     "workflow_state": "no_translation"
   },
   {
@@ -16324,10 +16064,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1458915741,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1458977361,
     "workflow_state": "no_translation"
   },
@@ -16376,10 +16112,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1460053272,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1460259118,
     "workflow_state": "no_translation"
   },
@@ -16402,10 +16134,6 @@
   {
     "id": 1460698312,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1460930481,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1460939997,
@@ -16860,10 +16588,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1470623302,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1470788918,
     "workflow_state": "no_translation"
   },
@@ -17012,10 +16736,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1474477144,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1474584361,
     "workflow_state": "no_translation"
   },
@@ -17033,10 +16753,6 @@
   },
   {
     "id": 1474780949,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1474925757,
     "workflow_state": "no_translation"
   },
   {
@@ -17086,10 +16802,6 @@
   {
     "id": 1476340756,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1476378467,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1476588358,
@@ -17150,10 +16862,6 @@
   {
     "id": 1478448830,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1478511267,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1478653875,
@@ -17394,10 +17102,6 @@
   {
     "id": 1483827247,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1483952768,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1483987434,
@@ -17732,10 +17436,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1491213234,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1491326462,
     "workflow_state": "no_translation"
   },
@@ -17750,10 +17450,6 @@
   {
     "id": 1491570274,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1491587863,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1491588905,
@@ -17944,14 +17640,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1495488082,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1495591887,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1495644806,
     "workflow_state": "no_translation"
   },
@@ -18108,10 +17796,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1500039595,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1500292196,
     "workflow_state": "no_translation"
   },
@@ -18134,10 +17818,6 @@
   {
     "id": 1500555885,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1500614688,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1500946390,
@@ -18229,10 +17909,6 @@
   },
   {
     "id": 1503113410,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1503163748,
     "workflow_state": "no_translation"
   },
   {
@@ -18486,10 +18162,6 @@
   {
     "id": 1508372331,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1508386221,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1508453450,
@@ -18816,10 +18488,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1516801543,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1516845810,
     "workflow_state": "no_translation"
   },
@@ -18850,10 +18518,6 @@
   {
     "id": 1517470248,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1517479613,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1517481520,
@@ -19076,10 +18740,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1522659938,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1522690370,
     "workflow_state": "no_translation"
   },
@@ -19222,10 +18882,6 @@
   {
     "id": 1525534110,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1525538697,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1525871740,
@@ -19388,10 +19044,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1529810350,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1530209548,
     "workflow_state": "no_translation"
   },
@@ -19516,10 +19168,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1533938413,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1533948048,
     "workflow_state": "no_translation"
   },
@@ -19574,10 +19222,6 @@
   {
     "id": 1535183811,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1535233990,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1535239528,
@@ -19706,10 +19350,6 @@
   {
     "id": 1537913447,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1538045829,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1538107725,
@@ -19876,10 +19516,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1542845982,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1543045993,
     "workflow_state": "no_translation"
   },
@@ -19974,10 +19610,6 @@
   {
     "id": 1545615498,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1545748838,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1545827436,
@@ -20190,10 +19822,6 @@
   {
     "id": 1551516194,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1551563167,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1551615355,
@@ -20432,10 +20060,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1556369641,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1556456152,
     "workflow_state": "no_translation"
   },
@@ -20466,10 +20090,6 @@
   {
     "id": 1556928942,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1557020529,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1557134127,
@@ -20552,10 +20172,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1558748271,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1558749149,
     "workflow_state": "no_translation"
   },
@@ -20582,10 +20198,6 @@
   {
     "id": 1559395967,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1559397175,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1559555919,
@@ -20644,10 +20256,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1560911461,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1560979275,
     "workflow_state": "no_translation"
   },
@@ -20664,8 +20272,8 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1561589103,
-    "workflow_state": "sent_translation"
+    "id": 1561567674,
+    "workflow_state": "source_draft"
   },
   {
     "id": 1561679570,
@@ -20745,10 +20353,6 @@
   },
   {
     "id": 1563363695,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1563767539,
     "workflow_state": "no_translation"
   },
   {
@@ -21064,10 +20668,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1572077396,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1572160751,
     "workflow_state": "no_translation"
   },
@@ -21150,10 +20750,6 @@
   {
     "id": 1573970154,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1574052604,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1574449897,
@@ -21258,10 +20854,6 @@
   {
     "id": 1576561120,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1576624882,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1576663754,
@@ -21504,10 +21096,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1582113132,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1582217829,
     "workflow_state": "no_translation"
   },
@@ -21586,14 +21174,6 @@
   {
     "id": 1584178453,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1584433822,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1584447836,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1584471202,
@@ -21860,10 +21440,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1590375874,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1590415993,
     "workflow_state": "no_translation"
   },
@@ -21990,10 +21566,6 @@
   {
     "id": 1593172973,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1593209471,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1593403030,
@@ -22202,10 +21774,6 @@
   {
     "id": 1597470004,
     "workflow_state": "revised"
-  },
-  {
-    "id": 1597948935,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1598208369,
@@ -22448,10 +22016,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1603615358,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1603744353,
     "workflow_state": "no_translation"
   },
@@ -22652,10 +22216,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1608262448,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1608408655,
     "workflow_state": "no_translation"
   },
@@ -22666,10 +22226,6 @@
   {
     "id": 1608612862,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1608644452,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1608682397,
@@ -23032,10 +22588,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1616141505,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1616349656,
     "workflow_state": "no_translation"
   },
@@ -23260,10 +22812,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1622101776,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1622181720,
     "workflow_state": "no_translation"
   },
@@ -23368,16 +22916,8 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1625286649,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1625324877,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1625397276,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1625429186,
@@ -23528,10 +23068,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1629136257,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1629231288,
     "workflow_state": "no_translation"
   },
@@ -23646,10 +23182,6 @@
   {
     "id": 1632358889,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1632442482,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1632541782,
@@ -23964,10 +23496,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1640610936,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1640863514,
     "workflow_state": "no_translation"
   },
@@ -24048,10 +23576,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1642721065,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1643351334,
     "workflow_state": "no_translation"
   },
@@ -24066,10 +23590,6 @@
   {
     "id": 1643633127,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1643662673,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1643909314,
@@ -24282,10 +23802,6 @@
   {
     "id": 1649910769,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1649974018,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1650215418,
@@ -24532,10 +24048,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1657388688,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1657402098,
     "workflow_state": "no_translation"
   },
@@ -24756,10 +24268,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1662523298,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1662646476,
     "workflow_state": "no_translation"
   },
@@ -24868,10 +24376,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1665809828,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1665857260,
     "workflow_state": "no_translation"
   },
@@ -24933,10 +24437,6 @@
   },
   {
     "id": 1666714946,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1666922862,
     "workflow_state": "no_translation"
   },
   {
@@ -25098,10 +24598,6 @@
   {
     "id": 1670087288,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1670133670,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1670359158,
@@ -25384,10 +24880,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1680277722,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1680373915,
     "workflow_state": "no_translation"
   },
@@ -25574,10 +25066,6 @@
   {
     "id": 1684647595,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1684720352,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1684979934,
@@ -25940,10 +25428,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1696837642,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1696985491,
     "workflow_state": "no_translation"
   },
@@ -26016,10 +25500,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1699384773,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1699409526,
     "workflow_state": "no_translation"
   },
@@ -26080,10 +25560,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1701962950,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1701997049,
     "workflow_state": "no_translation"
   },
@@ -26122,10 +25598,6 @@
   {
     "id": 1702969097,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1702981512,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1703000178,
@@ -26224,10 +25696,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1705505666,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1705507788,
     "workflow_state": "no_translation"
   },
@@ -26237,10 +25705,6 @@
   },
   {
     "id": 1705579329,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1705683921,
     "workflow_state": "no_translation"
   },
   {
@@ -26380,10 +25844,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1710236361,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1710430453,
     "workflow_state": "no_translation"
   },
@@ -26454,10 +25914,6 @@
   {
     "id": 1711548903,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1711619507,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1711732453,
@@ -26598,10 +26054,6 @@
   {
     "id": 1715276023,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1715319743,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1715325680,
@@ -26904,10 +26356,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1722978908,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1723090043,
     "workflow_state": "no_translation"
   },
@@ -26965,10 +26413,6 @@
   },
   {
     "id": 1724361141,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1724562090,
     "workflow_state": "no_translation"
   },
   {
@@ -27436,18 +26880,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1736300995,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1736423415,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1736441592,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1736504344,
     "workflow_state": "no_translation"
   },
@@ -27720,10 +27152,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1743033891,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1743223199,
     "workflow_state": "no_translation"
   },
@@ -27882,10 +27310,6 @@
   {
     "id": 1746028261,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1746041677,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1746282245,
@@ -28232,10 +27656,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1753475684,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1753551700,
     "workflow_state": "no_translation"
   },
@@ -28532,10 +27952,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1760451631,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1760656410,
     "workflow_state": "no_translation"
   },
@@ -28788,10 +28204,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1765457034,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1765589106,
     "workflow_state": "no_translation"
   },
@@ -28890,10 +28302,6 @@
   {
     "id": 1767150409,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1767153827,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1767171213,
@@ -29045,10 +28453,6 @@
   },
   {
     "id": 1770524332,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1770880286,
     "workflow_state": "no_translation"
   },
   {
@@ -29660,10 +29064,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1787557501,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1787700494,
     "workflow_state": "no_translation"
   },
@@ -30072,10 +29472,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1796738396,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1796926430,
     "workflow_state": "no_translation"
   },
@@ -30124,10 +29520,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1798574830,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1798713694,
     "workflow_state": "no_translation"
   },
@@ -30160,10 +29552,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1799668722,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1799715335,
     "workflow_state": "no_translation"
   },
@@ -30186,10 +29574,6 @@
   {
     "id": 1800139648,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1800185294,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1800264167,
@@ -30432,10 +29816,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1805858287,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1806295568,
     "workflow_state": "no_translation"
   },
@@ -30578,10 +29958,6 @@
   {
     "id": 1809629586,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1809687564,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1809750096,
@@ -30816,10 +30192,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1815433492,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1815475822,
     "workflow_state": "no_translation"
   },
@@ -30954,10 +30326,6 @@
   {
     "id": 1819516888,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1819547085,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1819602368,
@@ -31448,10 +30816,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1831503473,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1831663877,
     "workflow_state": "no_translation"
   },
@@ -31672,10 +31036,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1836994656,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1837055332,
     "workflow_state": "no_translation"
   },
@@ -31754,10 +31114,6 @@
   {
     "id": 1838742866,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1838878505,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1838885397,
@@ -31952,10 +31308,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1843081380,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1843176376,
     "workflow_state": "no_translation"
   },
@@ -32068,10 +31420,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1846584177,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1846606761,
     "workflow_state": "no_translation"
   },
@@ -32106,10 +31454,6 @@
   {
     "id": 1847706216,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1847757424,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1847768998,
@@ -32193,10 +31537,6 @@
   },
   {
     "id": 1849841618,
-    "workflow_state": "no_translation"
-  },
-  {
-    "id": 1849922858,
     "workflow_state": "no_translation"
   },
   {
@@ -32284,10 +31624,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1852198736,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1852466478,
     "workflow_state": "no_translation"
   },
@@ -32370,10 +31706,6 @@
   {
     "id": 1854097369,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1854132588,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1854360876,
@@ -32740,10 +32072,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1863145757,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1863376387,
     "workflow_state": "no_translation"
   },
@@ -32840,10 +32168,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1865803507,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1865841973,
     "workflow_state": "no_translation"
   },
@@ -32916,10 +32240,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1868732536,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1868823004,
     "workflow_state": "no_translation"
   },
@@ -32966,10 +32286,6 @@
   {
     "id": 1870034379,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1870307436,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1870330333,
@@ -33056,10 +32372,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1872090255,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1872230580,
     "workflow_state": "no_translation"
   },
@@ -33118,10 +32430,6 @@
   {
     "id": 1873584710,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1873798437,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1873922529,
@@ -33564,14 +32872,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1884669145,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1884866459,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1884920507,
     "workflow_state": "no_translation"
   },
@@ -33756,10 +33056,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1888942509,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1889281588,
     "workflow_state": "no_translation"
   },
@@ -33850,10 +33146,6 @@
   {
     "id": 1892147169,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1892302019,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1892306059,
@@ -34260,10 +33552,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1902234519,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1902327211,
     "workflow_state": "no_translation"
   },
@@ -34546,10 +33834,6 @@
   {
     "id": 1909964431,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1910115408,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1910152951,
@@ -34910,10 +34194,6 @@
   {
     "id": 1918140439,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1918235127,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1918380281,
@@ -35444,14 +34724,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1931018196,
-    "workflow_state": "sent_translation"
-  },
-  {
-    "id": 1931094405,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1931345841,
     "workflow_state": "no_translation"
   },
@@ -35572,10 +34844,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1933966101,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1934237185,
     "workflow_state": "no_translation"
   },
@@ -35664,10 +34932,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1936144503,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1936212769,
     "workflow_state": "no_translation"
   },
@@ -35686,10 +34950,6 @@
   {
     "id": 1936508770,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1936603348,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1936645123,
@@ -35848,10 +35108,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1939744300,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1939779753,
     "workflow_state": "no_translation"
   },
@@ -35906,10 +35162,6 @@
   {
     "id": 1941247022,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1941260491,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1941320622,
@@ -36116,10 +35368,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1947862808,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1948125826,
     "workflow_state": "no_translation"
   },
@@ -36190,10 +35438,6 @@
   {
     "id": 1949616864,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1949651772,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1949663746,
@@ -36408,10 +35652,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1955479060,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 1955668977,
     "workflow_state": "no_translation"
   },
@@ -36472,10 +35712,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1956966826,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1957142908,
     "workflow_state": "no_translation"
   },
@@ -36486,10 +35722,6 @@
   {
     "id": 1957361762,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1957380902,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1957434163,
@@ -36714,10 +35946,6 @@
   {
     "id": 1962569089,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1962581764,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1962808788,
@@ -37052,10 +36280,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1972537391,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1972658485,
     "workflow_state": "no_translation"
   },
@@ -37190,10 +36414,6 @@
   {
     "id": 1975374346,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1975483052,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1975517046,
@@ -37462,10 +36682,6 @@
   {
     "id": 1981856960,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1981957548,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1982183629,
@@ -37888,10 +37104,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1990556505,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1990637528,
     "workflow_state": "no_translation"
   },
@@ -37910,10 +37122,6 @@
   {
     "id": 1990765104,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1990776776,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1990795132,
@@ -38092,10 +37300,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1994948275,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1995014532,
     "workflow_state": "no_translation"
   },
@@ -38212,10 +37416,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 1997711648,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 1997884840,
     "workflow_state": "no_translation"
   },
@@ -38234,10 +37434,6 @@
   {
     "id": 1998086754,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 1998108356,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 1998139950,
@@ -38476,10 +37672,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2002156465,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2002217280,
     "workflow_state": "no_translation"
   },
@@ -38498,10 +37690,6 @@
   {
     "id": 2002310391,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2002322981,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2002445770,
@@ -38726,10 +37914,6 @@
   {
     "id": 2006761595,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2006815677,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2006902330,
@@ -39060,10 +38244,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2015121818,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2015232734,
     "workflow_state": "no_translation"
   },
@@ -39202,10 +38382,6 @@
   {
     "id": 2019161762,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2019176490,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2019308168,
@@ -39402,10 +38578,6 @@
   {
     "id": 2024583244,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2024991095,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2025179850,
@@ -39732,10 +38904,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2034968907,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2035044062,
     "workflow_state": "no_translation"
   },
@@ -39848,10 +39016,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2037916893,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2037934177,
     "workflow_state": "no_translation"
   },
@@ -39876,10 +39040,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2038717319,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2038748458,
     "workflow_state": "no_translation"
   },
@@ -39902,10 +39062,6 @@
   {
     "id": 2039742067,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2039821835,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2039845645,
@@ -40124,10 +39280,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2045229215,
-    "workflow_state": "no_translation"
-  },
-  {
     "id": 2045286498,
     "workflow_state": "no_translation"
   },
@@ -40192,10 +39344,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2046752514,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2046793137,
     "workflow_state": "no_translation"
   },
@@ -40218,10 +39366,6 @@
   {
     "id": 2047147213,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2047269168,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2047289268,
@@ -40614,10 +39758,6 @@
   {
     "id": 2056890351,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2056908962,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2057148119,
@@ -41148,10 +40288,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2069046956,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2069165110,
     "workflow_state": "no_translation"
   },
@@ -41392,10 +40528,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2075044852,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2075113957,
     "workflow_state": "no_translation"
   },
@@ -41438,10 +40570,6 @@
   {
     "id": 2076702429,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2076861232,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2076917829,
@@ -41868,10 +40996,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2087313317,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2087406768,
     "workflow_state": "no_translation"
   },
@@ -41882,10 +41006,6 @@
   {
     "id": 2087521786,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2087688347,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2087770392,
@@ -42010,10 +41130,6 @@
   {
     "id": 2089779619,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2090072932,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2090392235,
@@ -42638,10 +41754,6 @@
   {
     "id": 2105713346,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2105754296,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2105808227,
@@ -43362,10 +42474,6 @@
   {
     "id": 2122159657,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2122304833,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2122512331,
@@ -44260,10 +43368,6 @@
     "workflow_state": "no_translation"
   },
   {
-    "id": 2142734168,
-    "workflow_state": "sent_translation"
-  },
-  {
     "id": 2143266543,
     "workflow_state": "no_translation"
   },
@@ -44378,10 +43482,6 @@
   {
     "id": 2146653783,
     "workflow_state": "no_translation"
-  },
-  {
-    "id": 2146657117,
-    "workflow_state": "sent_translation"
   },
   {
     "id": 2146658348,

@@ -115,6 +115,20 @@ function MonthCardUtils.getDailyRewardState()
 	return MonthCardConst.DAILY_REWARD_STATE.AVAILABLE
 end
 
+function MonthCardUtils.isDailyRewardPopupBlockedScene(sceneId)
+	if sceneId == nil then
+		return false
+	end
+
+	for _, blockedSceneId in ipairs(SysConfigData.monthly_pass_blocked_sections or {}) do
+		if sceneId == blockedSceneId then
+			return true
+		end
+	end
+
+	return false
+end
+
 local MONTH_ABBR = {
 	"MONTH_CARD_FACIAL_MONTH_01",
 	"MONTH_CARD_FACIAL_MONTH_02",

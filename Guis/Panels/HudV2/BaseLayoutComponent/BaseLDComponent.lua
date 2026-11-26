@@ -332,7 +332,7 @@ function BaseLDComponent:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKe
 
 				self:tryOpenChatByHotKey(openChatByHotKey)
 				progress:ProgressToValue(0, nil, 0)
-			end, self.view.gameObject, progress, function()
+			end, self.btnChat.gameObject, progress, function()
 				progress:ProgressToValue(0, nil, 0)
 
 				if not longPressTriggered and not releasedAfterLongPressStart then
@@ -342,8 +342,8 @@ function BaseLDComponent:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKe
 				longPressTriggered = false
 				releasedAfterLongPressStart = false
 			end, {
-				priority = 1,
 				passThrough = true,
+				priority = 1,
 				startTriggerPressTime = longPressStartTime
 			})
 			local progressTrigger = hotKeyBind.luaTrigger
@@ -642,9 +642,13 @@ function BaseLDComponent:refreshInteractGestureBtnState()
 		show = false
 	end
 
-	if pg.space and pg.space.isRacingDungeon and pg.space:isRacingDungeon() then
+	local isRacingDungeon = pg.space and pg.space.isRacingDungeon and pg.space:isRacingDungeon() or false
+
+	if isRacingDungeon then
 		show = false
 	end
+
+	self.btnEmoticonUButton.ignoreLayout = isRacingDungeon
 
 	self:showEmotionBtn(show)
 end

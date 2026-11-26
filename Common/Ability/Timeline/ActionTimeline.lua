@@ -396,6 +396,11 @@ end
 
 function ActionTimeline:doEnterTimelineEvents()
 	local entity = self.owner
+
+	if pg.component == "client" and entity == pg.pawn and self.timelineParams.timelineKind == AbilityConst.TIMELINE_HIT and entity.sendRazerEventOnHit then
+		entity:sendRazerEventOnHit(self.timelineId)
+	end
+
 	local ability = self:getAbility()
 
 	if pg.component == "client" and not entity.deformData and ability and ability:isStolenAbility() then

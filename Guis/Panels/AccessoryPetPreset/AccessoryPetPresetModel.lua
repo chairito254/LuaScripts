@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetPreset\\AccessoryPetPresetModel.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("AccessoryPetPresetModel")
@@ -23,10 +24,10 @@ local TimerManager = require("Core.Timer.TimerManager")
 
 AccessoryPetPresetModel.OUTFIT_TAB = {
 	PREVIEW = "Preview",
-	NORMAL = "Normal",
-	EMPTY = "Empty",
 	NOW = "Now",
-	LOCKED = "Locked"
+	LOCKED = "Locked",
+	NORMAL = "Normal",
+	EMPTY = "Empty"
 }
 AccessoryPetPresetModel.CONTENT_TAB = {
 	HAVE = "Have",
@@ -199,7 +200,7 @@ function AccessoryPetPresetModel:getCurrentEquipAccess()
 				slot = slot,
 				accessoryId = accesses.customPresets[slot] or 0
 			}
-			item.state = self.CONTENT_TAB.HAVE
+			item.state = AppearanceOwnershipUtils.isOwned(pg.me, item.accessoryId) and self.CONTENT_TAB.HAVE or self.CONTENT_TAB.LOCKED
 
 			self:accessoryBaseInfo(item)
 		else
@@ -282,7 +283,7 @@ function AccessoryPetPresetModel:refreshAccessData(data)
 
 	if accessoryId and accessoryId ~= 0 then
 		data.accessoryId = accessoryId
-		data.state = self.CONTENT_TAB.HAVE
+		data.state = AppearanceOwnershipUtils.isOwned(pg.me, accessoryId) and self.CONTENT_TAB.HAVE or self.CONTENT_TAB.LOCKED
 		data.empty = false
 
 		self:accessoryBaseInfo(data)

@@ -172,12 +172,15 @@ function PetManagementReleaseReviewConfirmCtrl:onDestroy()
 end
 
 function PetManagementReleaseReviewConfirmCtrl:renderPetList(button, index, data)
+	button.dataFromUList = data
+
+	LuaUIUtils.renderPetHead(button, data)
+
 	button.enabledTooltip = false
 	button.draggable = false
 	button.interactable = false
 	button.visualInteractable = false
 
-	LuaUIUtils.renderPetHead(button, data)
 	button:TryChangePage("isBoss", 0)
 
 	local objectReference = button:GetComponent("ObjectReference")

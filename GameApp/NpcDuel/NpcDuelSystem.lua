@@ -209,6 +209,10 @@ function NpcDuelSystem:tryPlayExitDialogue()
 		return
 	end
 
+	if pg.global.ui:checkUIShow(pg.global.scene.curLoadingPanelId or UIConst.UI_ID_LOADING) then
+		return
+	end
+
 	local dialogueInfo = self.exitDialogueInfo
 	local npcEntity = self:getExitDialogueNpcEntity(dialogueInfo)
 
@@ -391,15 +395,15 @@ function NpcDuelSystem:npcDuelMaskFadeOut()
 end
 
 local dialogEnum = {
-	ATTRI_CHANGE = 8,
-	N_BOT_PET_DIE = 9,
-	DUEL_TIME = 7,
-	BOT_PET_ABILITY = 6,
 	PLAYER_PET_BUFF = 5,
 	BOT_PET_BUFF = 4,
 	PLAYER_PET_DIE = 3,
 	BOT_PET_DIE = 2,
-	BOT_PET_IN = 1
+	BOT_PET_IN = 1,
+	N_BOT_PET_DIE = 9,
+	ATTRI_CHANGE = 8,
+	DUEL_TIME = 7,
+	BOT_PET_ABILITY = 6
 }
 
 function NpcDuelSystem:onControlNewPet(info)
@@ -465,8 +469,8 @@ function NpcDuelSystem:onDeulPassSecond(time)
 end
 
 local attrType = {
-	hp = 1,
-	bp = 2
+	bp = 2,
+	hp = 1
 }
 
 function NpcDuelSystem:onCurBotPetBPChange(info)

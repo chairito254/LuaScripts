@@ -5,6 +5,7 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("ShopBuyComponent")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local NoticeDef = require("Common.NoticeDef")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
@@ -32,14 +33,14 @@ local GRAB_EGG_SHOP_ITEM_TYPES = {
 }
 
 ShopBuyComponent.SHOP_BUY_STATE = {
-	SBS_SELL_OUT = 3,
-	SBS_NOT_ENOUGH_BAG = 2,
-	SBS_NOT_ENOUGH_COUNT = 1,
 	SBS_NORMAL = 0,
 	SBS_LIMIT_NUM = 7,
 	SBS_FREE = 6,
 	SBS_NOT_ENOUGH_COIN = 5,
-	SBS_LOCKED = 4
+	SBS_LOCKED = 4,
+	SBS_SELL_OUT = 3,
+	SBS_NOT_ENOUGH_BAG = 2,
+	SBS_NOT_ENOUGH_COUNT = 1
 }
 
 function ShopBuyComponent:ctor(ctrl, param)
@@ -656,6 +657,14 @@ function ShopBuyComponent:refreshBuyItemCost(propComs, shopItemConfig, shopItemI
 	return false
 end
 
+function ShopBuyComponent:refreshItemLimitInfo(button, itemComs, shopItemConfig, shopItemId)
+	local hasLimit, limitTitle, limitHadBuyCount, limitTotalCount = self.model:getShopItemLimitInfo(shopItemConfig, shopItemId)
+	local limitLeft = math.max(0, (limitTotalCount or 0) - (limitHadBuyCount or 0))
+	local limitText = ClientCashShopUtils.refreshItemLimit(button, itemComs.limitTextUSDFText, hasLimit, limitTitle, limitLeft, limitTotalCount)
+
+	return hasLimit, limitLeft, limitText
+end
+
 function ShopBuyComponent:onRefreshItemInfo(button, index, data)
 	local shopItemConfig = self.model:getShopItemConfig(data.id)
 	local itemId = LuaUIUtils.getConditionConvertedItemId(shopItemConfig.itemId)
@@ -675,15 +684,7 @@ function ShopBuyComponent:onRefreshItemInfo(button, index, data)
 
 	propComs.icon.url = LuaUIUtils.getIconByIconId(itemConfig.icon)
 
-	if shopItemConfig.itemNum > 1 then
-		local name = pg.getLocalizationText(itemConfig.itemName)
-		local num = string.format("×%d", shopItemConfig.itemNum)
-
-		ClientTextUtils.setText(propComs.txtName, string.format("%s %s", name, num))
-	else
-		ClientTextUtils.setText(propComs.txtName, pg.getLocalizationText(itemConfig.itemName))
-	end
-
+	ClientCashShopUtils.refreshItemName(propComs.txtName, pg.getLocalizationText(itemConfig.itemName), shopItemConfig.itemNum)
 	button:TryChangePage("Quality", itemConfig.quality)
 	button:TryChangePage("ItemType", itemConfig.qualityType or 0)
 	button:TryChangePage("Discount", shopItemConfig.tagType ~= nil and shopItemConfig.tagType or 0)
@@ -706,11 +707,9 @@ function ShopBuyComponent:onRefreshItemInfo(button, index, data)
 		end
 	end
 
-	local hasLimit, _, limitHadBuyCount, limitTotalCount = self.model:getShopItemLimitInfo(shopItemConfig, data.id)
+	local hasLimit, leftNum = self:refreshItemLimitInfo(button, propComs, shopItemConfig, data.id)
 
 	if hasLimit then
-		local leftNum = limitTotalCount - limitHadBuyCount
-
 		ClientTextUtils.setText(propComs.txtInfo, string.format("%s:%d", pg.getGameString("SHOP_LEFT_PROP_NUM"), leftNum))
 	else
 		ClientTextUtils.setText(propComs.txtInfo, "")
@@ -803,12 +802,17 @@ function ShopBuyComponent:onRefreshItemInfo(button, index, data)
 
 	local curGameId = pg.me:getCatchRogueCurGameId()
 	local gameBallItemIds = curGameId and CatchRoguePhaseData[curGameId] and CatchRoguePhaseData[curGameId].gameBallType or nil
+	local showExclusive = gameBallItemIds ~= nil and table.contains(gameBallItemIds, itemId)
+	local showTagRight = showExclusive or isNew or (shopItemConfig.tagType or 0) > 0
+	local exclusiveContainer = propComs.exclusiveUContainer
 
-	if gameBallItemIds and table.contains(gameBallItemIds, itemId) then
-		propComs.exclusiveUContainer:SetActive(true)
-		propComs.exclusiveUContainer:LoadDefaultUrlManually()
-	else
-		propComs.exclusiveUContainer:SetActive(false)
+	if exclusiveContainer then
+		exclusiveContainer.transform.parent.gameObject:SetActiveEx(showTagRight)
+		exclusiveContainer:SetActive(showExclusive)
+
+		if showExclusive then
+			exclusiveContainer:LoadDefaultUrlManually()
+		end
 	end
 
 	function button.luaClick(btn, subData)
@@ -867,11 +871,12 @@ function ShopBuyComponent:onShowBuyShopItemDetail(shopItemId, keepBuyCount)
 	local selectedShopItemId = shopItemId
 
 	LuaUIUtils.renderShopItemInfo(self:getItemInfoContainer(), {
-		skipFoldHotkey = true,
 		fromParamCount = true,
 		skipConditionConvert = true,
+		skipFoldHotkey = true,
 		itemId = itemId,
 		itemCount = ownNum,
+		shopItemNum = shopItemConfig.itemNum,
 		inheritSellPrice = self.ctrl.isHomelandShop,
 		uiStyle = UIConst.ITEM_INFO_STATE.SHOP,
 		hideSource = self.param and self.param.hideSource == true,
@@ -888,18 +893,22 @@ function ShopBuyComponent:onShowBuyShopItemDetail(shopItemId, keepBuyCount)
 		return self:getPurchaseModuleData()
 	end)
 
-	if self.model:setCheckedNewProp(shopItemId) and self.curBuyList then
-		local allButtons = self.curBuyList:GetAllButtons()
+	if self.model:setCheckedNewProp(shopItemId) then
+		if self.curBuyList then
+			local allButtons = self.curBuyList:GetAllButtons()
 
-		for i = 0, allButtons.Length - 1 do
-			local itemButton = allButtons[i]
+			for i = 0, allButtons.Length - 1 do
+				local itemButton = allButtons[i]
 
-			if itemButton.name == tostring(shopItemId) then
-				itemButton:TryChangePage("isNew", 0)
+				if itemButton.name == tostring(shopItemId) then
+					itemButton:TryChangePage("isNew", 0)
 
-				break
+					break
+				end
 			end
 		end
+
+		ClientActivityUtils.refreshWorldRaceShopNewRedDotState(shopItemId)
 	end
 
 	if self.ctrl.trySleepEnd then
@@ -1214,6 +1223,10 @@ function ShopBuyComponent:performBuyCommodity(shopClassifyId, shopItemId, buyCou
 		return
 	end
 
+	if self.ctrl and self.ctrl.checkBuyCommodityAvailable and not self.ctrl:checkBuyCommodityAvailable() then
+		return
+	end
+
 	self.model:buyCommodity(shopClassifyId, shopItemId, buyCount)
 end
 
@@ -1230,6 +1243,10 @@ function ShopBuyComponent:requestBuyCommodity(shopClassifyId, shopItemId, buyCou
 end
 
 function ShopBuyComponent:onConfirmToBuy()
+	if self.ctrl and self.ctrl.checkBuyCommodityAvailable and not self.ctrl:checkBuyCommodityAvailable() then
+		return
+	end
+
 	if self.curBuyState == ShopBuyComponent.SHOP_BUY_STATE.SBS_NOT_ENOUGH_COIN then
 		local ret, items, hasLockedItem = self.model:isCurrencyEnough(self.curShopItemId, self.buyCount)
 
@@ -1288,8 +1305,8 @@ function ShopBuyComponent:openBoundCashExchangeConfirm(exchangeNum, confirmCb)
 	local shopItemConfig = self.model:getShopItemConfig(self.curShopItemId)
 
 	pg.global.ui.commonUseConfirm:open({
-		type = 1,
 		muteCheckEnough = true,
+		type = 1,
 		title = self.model:getGameString("SHOP_BUY_READY"),
 		tipTop = changeDesc,
 		data = {
@@ -1302,6 +1319,7 @@ function ShopBuyComponent:openBoundCashExchangeConfirm(exchangeNum, confirmCb)
 		},
 		costId = ItemConst.ITEM_SPECIAL_MONEY_COIN_BOUND,
 		exchangeCostId = ItemConst.ITEM_SPECIAL_MONEY_CASH_BOUND,
+		shopBuyOwner = self.ctrl,
 		confirmCb = confirmCb
 	})
 end

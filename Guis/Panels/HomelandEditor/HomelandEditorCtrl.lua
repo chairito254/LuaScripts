@@ -7,6 +7,7 @@ local logger = require("Core.Log.LoggerManager").getLogger("HomelandEditorCtrl")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local ItemData = require("Data.item_data")
+local ItemSourceData = require("Data.item_source_data")
 local PetResearchContentData = require("Data.pet_research_content_data")
 local Time = require("Core.Common.Time")
 local Utils = require("Common.Utils.Utils")
@@ -595,9 +596,15 @@ function HomelandEditorCtrl:onSelectItem(itemId, keepComposeRequest)
 		end
 	end
 
+	local itemChanged = self.curItemId ~= itemId
+
 	self.curItemId = itemId
 
 	self:refreshDetailWindow()
+
+	if itemId and itemChanged then
+		self.view.itemDescScroll:GoToPos(Vector2.zero, true)
+	end
 end
 
 function HomelandEditorCtrl:selectItem(itemId)
@@ -793,7 +800,7 @@ function HomelandEditorCtrl:refreshPreviewPrefab()
 		self.curPreviewComposeData = targetComposeData
 
 		if targetItemId then
-			self.editor:createPreviewObject(targetItemId)
+			self.editor:createPreviewObject(targetItemId, nil, screenPos)
 		elseif targetComposeData then
 			self.editor:createBlueprintPreviewObject(targetComposeData)
 		else
@@ -1231,7 +1238,7 @@ function HomelandEditorCtrl:refreshDetailWindow()
 	local placeType = objectReference:GetRefValue("placeType")
 	local artTitle = objectReference:GetRefValue("artTitle")
 	local artNum = objectReference:GetRefValue("artNum")
-	local descScroll = objectReference:GetRefValue("descScroll")
+	local descScroll = self.view.itemDescScroll
 	local txtSpaceTipsUSDFText = objectReference:GetRefValue("txtSpaceTipsUSDFText")
 	local textSpaceUSDFText = objectReference:GetRefValue("textSpaceUSDFText")
 	local objectInfo = HomeObjectData[templateId] or {}
@@ -1796,6 +1803,8 @@ function HomelandEditorCtrl:onInputDeviceChanged(deviceType)
 end
 
 function HomelandEditorCtrl:onExpandChange(isExpand, expandChanged)
+	self.view.itemDescScroll:SetRightStickScrollForceDisabled(not isExpand or not pg.game.input:isUsingGamepad())
+
 	if expandChanged and pg.global.ui.uiMgr:CheckIsMobileInteract() then
 		self.view.mobileUWidget:InvokeCallback(isExpand and CS.XGUI.EInvokeTime.Custom1 or CS.XGUI.EInvokeTime.Custom2)
 	end
@@ -1848,10 +1857,23 @@ function HomelandEditorCtrl:onInfoButtonClick()
 	})
 end
 
-function HomelandEditorCtrl:shopButtonClick()
+function HomelandEditorCtrl:shopButtonClick(useItemSource)
 	self.itemListComponent.uWidget:TryChangePage("FoldList", 0)
 
 	local curItemId = self.curItemId
+	local itemConfig = useItemSource and ItemData[curItemId]
+	local sourceId = itemConfig and itemConfig.source and itemConfig.source[1]
+
+	if sourceId then
+		local sourceData = {
+			clueSeekID = sourceId
+		}
+
+		table.merge(sourceData, ItemSourceData[sourceId])
+		LuaUIUtils.clueSeek(sourceData, nil, self.globalEditingComponent.btnShopUButton, sourceId)
+
+		return
+	end
 
 	if curItemId and ClientHomelandUtils.isFurnitureHiddenInStore(curItemId) then
 		curItemId = nil
@@ -1865,6 +1887,7 @@ function HomelandEditorCtrl:shopButtonClick()
 end
 
 function HomelandEditorCtrl:initConsoleKeys()
+	self.view.itemDescScroll:SetRightStickScrollConsoleBar("CONSOLE_BAR_SCROLL", 0)
 	self.view.btnBack:SetGamepadLongPress(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonEast, self.view.btnQuitHotKey.gameObject, 0)
 	self.view.btnBack:SetHotkeyBanRay(true)
 

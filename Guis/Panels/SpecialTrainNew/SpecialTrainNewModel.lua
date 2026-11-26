@@ -678,6 +678,38 @@ function SpecialTrainNewModel:getCanGetRewardSpecialTrainQuestIds(questId)
 	return #self:collectCanGetRewardQuestIds(questId, true) > 0
 end
 
+function SpecialTrainNewModel:getBlockMainTaskProgress(blockId)
+	local finished, total = 0, 0
+	local blockConfig = SpecialTrainBlockData[blockId]
+
+	for _, chapterId in ipairs(blockConfig and blockConfig.chapterIdList or {}) do
+		local chapterConfig = SpecialTrainChapterData[chapterId]
+		local chapterData = pg.me.specialTrainMapMap[chapterId]
+
+		if chapterConfig and chapterData then
+			local function countTasks(taskIds)
+				for _, taskId in ipairs(taskIds or {}) do
+					local taskData = chapterData[taskId]
+					local stages = SpecialTrainEntryData[taskId]
+
+					if taskData and stages and #stages > 0 then
+						total = total + 1
+
+						if getBit(taskData.rewardFlags, #stages) or self:isCanGetReward(stages[#stages].questId) then
+							finished = finished + 1
+						end
+					end
+				end
+			end
+
+			countTasks(chapterConfig.mainTaskId)
+			countTasks(chapterConfig.challengeMainTaskId)
+		end
+	end
+
+	return finished, total
+end
+
 function SpecialTrainNewModel:getBlockTabList(curBlockId)
 	local tabList = {}
 

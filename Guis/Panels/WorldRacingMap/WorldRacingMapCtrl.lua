@@ -42,6 +42,7 @@ local RANKING_TEXT_KEY = "OPEN_WORLD_RACING_RANKING"
 local RANKING_IN_PROGRESS_TEXT_KEY = "OPEN_WORLD_RACING_RANKING_IN_PROGRESS"
 local BEST_SCORE_TEXT_KEY = "OPEN_WORLD_RACING_BEST_SCORE"
 local HIGHEST_RANK_TEXT_KEY = "OPEN_WORLD_RACING_HIGHEST_RANK"
+local RANK_FORMAT_TEXT_KEY = "OPEN_WORLD_RACING_RANK_FORMAT"
 local NO_RANK_TEXT_KEY = "OPEN_WORLD_RACING_NO_RANK"
 local PLAYER_COUNT_TEXT_KEY = "OPEN_WORLD_RACING_PLAYER_COUNT"
 local SPECIAL_EVENT_TEXT_KEY = "OPEN_WORLD_RACING_SPECIAL_EVENT"
@@ -61,6 +62,7 @@ local OTHER_MATCHING_TIP_TEXT_KEY = "OPEN_WORLD_RACING_OTHER_MATCHING_TIP"
 local MATCHING_TEXT_KEY = "MATCHING"
 local CANCEL_MATCHING_TEXT_KEY = "CANCEL_MATCHING"
 local SINGLE_RATING_NODE_PAGE = 4
+local MULTI_RANK_DEFAULT_PAGE = 3
 local MATCH_COUNT_DOWN_TOTAL_SECOND = 3600
 local MARK_SCALE_DURATION = 0.2
 local MAP_PAN_DURATION = 0.32
@@ -277,6 +279,8 @@ function WorldRacingMapCtrl:addListener()
 		})
 	end
 
+	self.view.chooseMapListUList:SetEnableCustomInterval(false)
+
 	self.view.chooseMapListUList.groupType = CS.XGUI.EGroupType.Radio
 
 	function self.view.chooseMapListUList.luaRenderItem(button, index, data)
@@ -419,6 +423,8 @@ function WorldRacingMapCtrl:refreshSingleInfo()
 		return
 	end
 
+	self.view.rankBarUComponent.gameObject:SetActiveEx(true)
+
 	local playerCountText = self.selectedTrackId and self:getTrackPlayerCountText(self.selectedTrackId)
 
 	ClientTextUtils.setText(self.view.textNumUBaseText, playerCountText and pg.getFormatText(pg.getGameString(PLAYER_COUNT_TEXT_KEY), playerCountText) or "")
@@ -453,10 +459,15 @@ function WorldRacingMapCtrl:refreshSingleInfo()
 		self.view.rankBarUComponent:TryChangePage("Rating", ratingPage)
 		ClientTextUtils.setText(self.view.rankTextUBaseText, bestTime > 0 and ClientActivityUtils.formatWorldRaceTime(bestTime) or pg.getGameString(NO_RANK_TEXT_KEY))
 	else
+		local bestRanks = pg.me and pg.me.racingMultiBestRanks
+		local bestRank = bestRanks and self.selectedTrackId and bestRanks[self.selectedTrackId] or 0
+		local hasRank = bestRank > 0
+		local ratingPage = hasRank and math.min(bestRank - 1, MULTI_RANK_DEFAULT_PAGE) or SINGLE_RATING_NODE_PAGE
+
 		self.view.rankBarUComponent:TryChangePage("State", 1)
-		self.view.rankBarUComponent:TryChangePage("Rating", SINGLE_RATING_NODE_PAGE)
+		self.view.rankBarUComponent:TryChangePage("Rating", ratingPage)
 		ClientTextUtils.setText(self.view.rankTopUBaseText, pg.getGameString(HIGHEST_RANK_TEXT_KEY))
-		ClientTextUtils.setText(self.view.rankTextUBaseText, pg.getGameString(NO_RANK_TEXT_KEY))
+		ClientTextUtils.setText(self.view.rankTextUBaseText, hasRank and pg.getFormatText(pg.getGameString(RANK_FORMAT_TEXT_KEY), bestRank) or pg.getGameString(NO_RANK_TEXT_KEY))
 	end
 
 	self:refreshSpecialEventInfo()

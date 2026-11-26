@@ -29,21 +29,25 @@ local json = require("json")
 local RECONNECT_TIMEOUT_COUNT = 60
 local RECONNECT_RETRY_DELAY = 2
 local HEARTBEAT_RECONNECT_TIMEOUT = 15
+
+NetHandler.SOUL_GATE_REBIND_TIMEOUT = HEARTBEAT_RECONNECT_TIMEOUT
+
 local SOUL_GAP_RECONNECT_WINDOW = 10
 local SOUL_GAP_RECONNECT_MAX = 5
 local BIND_SOUL_REASON_LOGIN_REBIND = 1
+local BIND_SOUL_REASON_PLAYER_ENTER_SPACE = 2
 local RECONNECT_DIAGNOSTICS_HISTORY_LIMIT = 8
 local SOUL_DISCONNECT_REASONS = {
+	HEARTBEAT_TIMEOUT = "heartbeat_timeout",
 	FORBIDDEN = "server_forbidden",
-	NORECONNECT = "server_no_reconnect",
+	HANDSHAKE_FAILED = "handshake_failed",
 	MAX_CONNECTIONS = "max_connections",
+	NORECONNECT = "server_no_reconnect",
 	NORESPONSE = "no_response",
 	NORMALBROKEN = "normal_broken",
 	RECONNECTREFUSED = "reconnect_refused",
 	CONNECTREFUSED = "connect_refused",
-	BUSY = "server_busy",
-	HEARTBEAT_TIMEOUT = "heartbeat_timeout",
-	HANDSHAKE_FAILED = "handshake_failed"
+	BUSY = "server_busy"
 }
 
 local function getSoulGateUrlKey(soulInfo)
@@ -139,6 +143,11 @@ function NetHandler:ctor(config)
 	self.tempSoulGates = {}
 	self._currentSoulGateUrlKey = nil
 	self.soulConnected = false
+	self._soulGateReusable = false
+	self._soulGateRebindPending = false
+	self._soulGateRebindTimer = nil
+	self._pendingSoulBindInfo = nil
+	self._pendingSoulBindTimer = nil
 	self.ip = nil
 	self.port = nil
 	self.clusterId = nil
@@ -323,6 +332,12 @@ function NetHandler:close()
 	self.tempSoulGates = {}
 	self._currentSoulGateUrlKey = nil
 	self.soulConnected = false
+	self._soulGateReusable = false
+	self._soulGateRebindPending = false
+	self._pendingSoulBindInfo = nil
+
+	self:_stopPendingSoulBindTimer()
+
 	self._clientRpcSeqId = 0
 	self._reconnectClientRpcSeqId = 0
 	self._loseConnectTestFullSync = false
@@ -340,6 +355,7 @@ function NetHandler:close()
 	self.rebindSoulCount = 0
 
 	self:_stopRebindSoulTimer()
+	self:_stopSoulGateRebindTimer()
 	self:_stopTTL()
 end
 
@@ -360,6 +376,84 @@ function NetHandler:unbindSoul()
 		self:_unbindSoul()
 	elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
 		self.logger:error("client unbind soul without valid soulInfo")
+	end
+end
+
+function NetHandler:handleSoulUnbind(source)
+	if self._soulGateRebindPending then
+		if CommonSwitch.ReuseSoulGateConnection == true and self.gateClientSoul ~= nil and self.gateClientSoul:canReuseSoulBinding() then
+			self.soulConnected = false
+			self._soulGateReusable = true
+
+			self.gateClientSoul:setGameBound(false)
+		end
+
+		return
+	end
+
+	self:_stopSoulGateRebindTimer()
+
+	self._soulGateRebindPending = false
+
+	if CommonSwitch.ReuseSoulGateConnection ~= true or self.gateClientSoul == nil or not self.gateClientSoul:canReuseSoulBinding() then
+		self:_unbindSoul()
+
+		return
+	end
+
+	if self._soulGateReusable then
+		return
+	end
+
+	self.soulConnected = false
+	self._soulGateReusable = true
+
+	self.gateClientSoul:setGameBound(false)
+	self:_clearSoulReplayReconnectState()
+
+	self._heartbeatReconnectTriggered = false
+	self._heartbeatExpiredCount = 0
+	self._lastHeartbeatRecvTime = Time.getTickSecond()
+
+	local pendingSoulInfo = self._pendingSoulBindInfo
+
+	if pendingSoulInfo ~= nil then
+		self._pendingSoulBindInfo = nil
+
+		self:_stopPendingSoulBindTimer()
+		self:_bindSoul(pendingSoulInfo)
+	end
+end
+
+function NetHandler:_stopPendingSoulBindTimer()
+	if self._pendingSoulBindTimer ~= nil then
+		TimerManager.removeTimer(self._pendingSoulBindTimer)
+
+		self._pendingSoulBindTimer = nil
+	end
+end
+
+function NetHandler:_queuePendingSoulBind(soulInfo)
+	self._pendingSoulBindInfo = soulInfo
+
+	self:_stopPendingSoulBindTimer()
+
+	self._pendingSoulBindTimer = TimerManager.addTimer(NetHandler.SOUL_GATE_REBIND_TIMEOUT, CallbackHandler(self, "_onPendingSoulBindTimeout"))
+end
+
+function NetHandler:_onPendingSoulBindTimeout()
+	self._pendingSoulBindTimer = nil
+
+	local pendingSoulInfo = self._pendingSoulBindInfo
+
+	self._pendingSoulBindInfo = nil
+
+	if pendingSoulInfo == nil then
+		return
+	end
+
+	if self.soulConnected then
+		self:_bindSoul(pendingSoulInfo)
 	end
 end
 
@@ -414,7 +508,64 @@ function NetHandler:_rememberConnectedSoulGate()
 	end
 end
 
+function NetHandler:_isSoulGateInInfo(soulInfo)
+	local soulClient = self.gateClientSoul
+
+	if soulClient == nil then
+		return false
+	end
+
+	for _, gate in ipairs(soulInfo and soulInfo.gates or EMPTY_TABLE) do
+		if isSameGate(gate, soulClient) then
+			return true
+		end
+	end
+
+	return false
+end
+
 function NetHandler:_bindSoul(soulInfo, rebindFlag)
+	local canReuse = CommonSwitch.ReuseSoulGateConnection == true and not self._soulGateRebindPending and self._soulGateReusable and self.gateClientSoul ~= nil and self.gateClientSoul:canReuseSoulBinding() and self:_isSoulGateInInfo(soulInfo)
+
+	if canReuse then
+		self.soulInfo = soulInfo
+
+		self:_resetTempSoulGates(soulInfo)
+
+		self._currentSoulGateUrlKey = getSoulGateUrlKey(soulInfo)
+
+		local bindInfo = {
+			auth = soulInfo.auth,
+			mb = soulInfo.soulMbBin
+		}
+		local reqType = rebindFlag and ProtobufConst.CONNECT_REQUEST_TYPE_REBIND_SOUL or ProtobufConst.CONNECT_REQUEST_TYPE_BIND_SOUL
+
+		self._soulGateRebindPending = true
+
+		if self.gateClientSoul:rebind(reqType, bindInfo) then
+			self.soulConnected = false
+
+			self:_startSoulGateRebindTimer()
+
+			return
+		end
+
+		self._soulGateRebindPending = false
+
+		if LoggerManager.checkLogger(LoggerConst.WARN) then
+			self.logger:warn("reuse soul gate connection failed, fallback to reconnect")
+		end
+	end
+
+	if rebindFlag then
+		self.soulInfo = soulInfo
+
+		self:_resetTempSoulGates(soulInfo)
+		self:_rebindSoulHandler()
+
+		return
+	end
+
 	self:_unbindSoul()
 
 	self.soulInfo = soulInfo
@@ -473,10 +624,20 @@ end
 function NetHandler:bindSoulFromMs(soulInfo, reason)
 	if ClientRepo.loginAgent then
 		ClientRepo.loginAgent:updateLoginDiagnostics("game_gate_bind_soul", {
-			is_queueing = false,
 			bind_soul_received = true,
+			is_queueing = false,
 			bind_soul_reason = reason
 		})
+	end
+
+	if reason == BIND_SOUL_REASON_PLAYER_ENTER_SPACE and self.soulConnected and CommonSwitch.ReuseSoulGateConnection == true and self.gateClientSoul ~= nil and self.gateClientSoul:canReuseSoulBinding() and self:_isSoulGateInInfo(soulInfo) then
+		self:_queuePendingSoulBind(soulInfo)
+
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			self.logger:info("bindSoulFromMs scene bind pending old soul unbind")
+		end
+
+		return
 	end
 
 	if CommonSwitch.ClientRpcReplayReconnect and self:_isSameSoul(soulInfo) then
@@ -500,14 +661,22 @@ function NetHandler:bindSoulFromMs(soulInfo, reason)
 			return
 		end
 
-		if not self.soulConnected and rpcSeqId > 0 then
-			if LoggerManager.checkLogger(LoggerConst.INFO) then
-				self.logger:info("bindSoulFromMs same soul disconnected, rebind with clientRpcSeqId=%s", tostring(rpcSeqId))
+		if not self.soulConnected then
+			local canReuseSoulGate = CommonSwitch.ReuseSoulGateConnection == true and self._soulGateReusable and self.gateClientSoul ~= nil and self.gateClientSoul:canReuseSoulBinding() and self:_isSoulGateInInfo(soulInfo)
+
+			if reason == BIND_SOUL_REASON_LOGIN_REBIND and rpcSeqId > 0 then
+				if LoggerManager.checkLogger(LoggerConst.INFO) then
+					self.logger:info("bindSoulFromMs same soul disconnected, rebind with clientRpcSeqId=%s", tostring(rpcSeqId))
+				end
+
+				if canReuseSoulGate then
+					self:_bindSoul(soulInfo, true)
+				else
+					self:_rebindSoulHandler()
+				end
+
+				return
 			end
-
-			self:_rebindSoulHandler()
-
-			return
 		end
 
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
@@ -520,6 +689,10 @@ end
 
 function NetHandler:_unbindSoul()
 	self:_stopTTL()
+
+	self._pendingSoulBindInfo = nil
+
+	self:_stopPendingSoulBindTimer()
 
 	if self.gateClientSoul ~= nil then
 		self.gateClientSoul:close()
@@ -537,6 +710,10 @@ function NetHandler:_unbindSoul()
 	self.tempSoulGates = {}
 	self._currentSoulGateUrlKey = nil
 	self.soulConnected = false
+	self._soulGateReusable = false
+	self._soulGateRebindPending = false
+
+	self:_stopSoulGateRebindTimer()
 end
 
 function NetHandler:_onConnect(connType, onlineInfo)
@@ -561,7 +738,7 @@ function NetHandler:_createGateClient(ip, port)
 	self.gateClient:regConnectCb(CallbackHandler(self, "_onConnect"))
 	self.gateClient:regDisconnectCb(CallbackHandler(self, "_onDisconnect"))
 	self.gateClient:regBindSoulHandler(CallbackHandler(self, "_bindSoul"))
-	self.gateClient:regUnbindSoulHandler(CallbackHandler(self, "_unbindSoul"))
+	self.gateClient:regUnbindSoulHandler(CallbackHandler(self, "handleSoulUnbind", "ms_gate"))
 end
 
 function NetHandler:_cancelReconnectFinalize()
@@ -612,6 +789,15 @@ function NetHandler:_onSoulConnect(connType)
 	self:_cancelReconnectFinalize()
 
 	self.soulConnected = true
+	self._soulGateReusable = false
+	self._soulGateRebindPending = false
+
+	self:_stopSoulGateRebindTimer()
+
+	if self.gateClientSoul ~= nil then
+		self.gateClientSoul:setGameBound(true)
+	end
+
 	self._heartbeatExpiredCount = 0
 	self._lastHeartbeatRecvTime = Time.getTickSecond()
 	self._heartbeatReconnectTriggered = false
@@ -655,8 +841,51 @@ function NetHandler:_stopRebindSoulTimer()
 	end
 end
 
+function NetHandler:_stopSoulGateRebindTimer()
+	if self._soulGateRebindTimer ~= nil then
+		TimerManager.removeTimer(self._soulGateRebindTimer)
+
+		self._soulGateRebindTimer = nil
+	end
+end
+
+function NetHandler:_failSoulGateRebind(reason)
+	if not self._soulGateRebindPending then
+		return
+	end
+
+	self:_stopSoulGateRebindTimer()
+
+	self._soulGateRebindPending = false
+	self._soulGateReusable = false
+
+	self.logger:warn("soul gate reuse bind failed (%s), fallback to reconnect", reason)
+
+	if self.gateClientSoul and self.gateClientSoul:canReuseSoulBinding() then
+		self.gateClientSoul.session:onDisconnect(ProtobufConst.CONNECT_RESPONSE_TYPE_NORMALBROKEN)
+	elseif self.soulInfo ~= nil then
+		self:_rebindSoulHandler()
+	end
+end
+
+function NetHandler:_onSoulGateRebindTimeout()
+	if not self.soulConnected then
+		self:_failSoulGateRebind("timeout")
+	end
+end
+
+function NetHandler:_startSoulGateRebindTimer()
+	self:_stopSoulGateRebindTimer()
+
+	self._soulGateRebindTimer = TimerManager.addTimer(NetHandler.SOUL_GATE_REBIND_TIMEOUT, CallbackHandler(self, "_onSoulGateRebindTimeout"))
+end
+
 function NetHandler:_rebindSoulHandler()
 	self:_stopRebindSoulTimer()
+
+	self._soulGateRebindPending = false
+
+	self:_stopSoulGateRebindTimer()
 	self:_createGateClientSoul()
 
 	if self.gateClientSoul ~= nil then
@@ -867,6 +1096,20 @@ function NetHandler:_onSoulDisconnect(connType)
 
 	self.soulConnected = false
 
+	local pendingSoulInfo = self._pendingSoulBindInfo
+
+	if pendingSoulInfo ~= nil then
+		self.soulInfo = pendingSoulInfo
+
+		self:_resetTempSoulGates(pendingSoulInfo)
+	end
+
+	self._soulGateReusable = false
+	self._soulGateRebindPending = false
+	self._pendingSoulBindInfo = nil
+
+	self:_stopPendingSoulBindTimer()
+	self:_stopSoulGateRebindTimer()
 	self:_clearSoulReplayReconnectState()
 
 	local recharge = pg.game and pg.game.recharge
@@ -951,6 +1194,8 @@ function NetHandler:_onSoulDisconnect(connType)
 end
 
 function NetHandler:_createGateClientSoul()
+	local useKcp = self.connBattleWithKcp or self.rebindSoulCount == 1
+
 	if self.gateClientSoul ~= nil then
 		self.gateClientSoul:close()
 
@@ -962,11 +1207,12 @@ function NetHandler:_createGateClientSoul()
 
 		self._currentSoulGateUrlKey = getSoulGateUrlKey(self.soulInfo)
 
-		local soulClient = GateClient(self, targetGate.ip, targetGate.port, self.deviceid, true, self.config, self.connBattleWithKcp)
+		local soulClient = GateClient(self, targetGate.ip, targetGate.port, self.deviceid, true, self.config, useKcp)
 
 		self.gateClientSoul = soulClient
 
 		soulClient:regConnectCb(CallbackHandler(self, "_onSoulConnect"))
+		soulClient:regUnbindSoulHandler(CallbackHandler(self, "handleSoulUnbind", "soul_gate"))
 		soulClient:regDisconnectCb(function(connType)
 			if self.gateClientSoul == soulClient then
 				self:_onSoulDisconnect(connType)
@@ -981,11 +1227,12 @@ function NetHandler:_createGateClientSoul()
 			self.logger:info("[2]bindSoul connect gate %s:%d", targetGate.ip, targetGate.port)
 		end
 
-		local soulClient = GateClient(self, targetGate.ip, targetGate.port, self.deviceid, true, self.config, self.connBattleWithKcp)
+		local soulClient = GateClient(self, targetGate.ip, targetGate.port, self.deviceid, true, self.config, useKcp)
 
 		self.gateClientSoul = soulClient
 
 		soulClient:regConnectCb(CallbackHandler(self, "_onSoulConnect"))
+		soulClient:regUnbindSoulHandler(CallbackHandler(self, "handleSoulUnbind", "soul_gate"))
 		soulClient:regDisconnectCb(function(connType)
 			if self.gateClientSoul == soulClient then
 				self:_onSoulDisconnect(connType)
@@ -1087,6 +1334,8 @@ function NetHandler:_onSendHeartbeat()
 
 	if not self.soulConnected then
 		self._lastHeartbeatRecvTime = now
+		self._heartbeatExpiredCount = 0
+		self._heartbeatReconnectTriggered = false
 	end
 
 	if heartbeatSent and self.soulConnected and self._lastHeartbeatRecvTime ~= nil and not self._heartbeatReconnectTriggered and lastTimerTickTime ~= nil and now - self._lastHeartbeatRecvTime > HEARTBEAT_RECONNECT_TIMEOUT and now - lastTimerTickTime > HEARTBEAT_RECONNECT_TIMEOUT then

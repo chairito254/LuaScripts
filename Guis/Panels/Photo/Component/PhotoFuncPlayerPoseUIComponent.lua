@@ -432,12 +432,14 @@ function PhotoFuncPlayerPoseUIComponent:refreshPoseTabs()
 	self.tabUWidget:SetActive(#poseTabs > 1)
 end
 
-function PhotoFuncPlayerPoseUIComponent:refreshUI()
-	if not self.haveRefreshed then
-		self:refreshPoseTabs()
+function PhotoFuncPlayerPoseUIComponent:refreshAssetUnlockState()
+	self:refreshPoseTabs()
+end
 
-		self.haveRefreshed = true
-	end
+function PhotoFuncPlayerPoseUIComponent:refreshUI()
+	self:refreshAssetUnlockState()
+
+	self.haveRefreshed = true
 
 	if self.preset and self.preset.playerPoseId and self.curPoseType then
 		self:refreshPoseFunc(self.curPoseType)
@@ -800,7 +802,7 @@ function PhotoFuncPlayerPoseUIComponent:getPhotoActionData(tableData, curId)
 	for id, value in pairs(tableData) do
 		local photoType = value.photo
 
-		if photoType and photoType > 0 and table.contains(value.body, self.bodyType) then
+		if photoType and photoType > 0 and table.contains(value.body, self.bodyType) and PhotographyAssetRedDotUtils.isAssetVisible(PhotographyAssetRedDotUtils.AssetType.PlayerPose, id) then
 			local dataList = actionData[photoType]
 
 			if not dataList then

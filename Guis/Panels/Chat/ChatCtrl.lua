@@ -42,9 +42,9 @@ local CommonSwitch = require("Common.CommonSwitch")
 local NoticeDef = require("Common.NoticeDef")
 local PlayerForbidConst = require("Common.Const.PlayerForbidConst")
 local CHAT_MESSAGE_ITEM_NAME_SET = {
-	["UI_Node_ChatPanel_Message(Clone)"] = true,
 	["UI_Node_Chat_Reply_Cell(Clone)"] = true,
-	["UI_Node_ChatPanel_Message_Me(Clone)"] = true
+	["UI_Node_ChatPanel_Message_Me(Clone)"] = true,
+	["UI_Node_ChatPanel_Message(Clone)"] = true
 }
 
 ChatCtrl.messages = {
@@ -335,8 +335,8 @@ function ChatCtrl:renderMemberItem(button, data)
 
 	local function renderPlayerAvatar(playerData)
 		LuaUIUtils.renderPlayerAvatarButton(button, {
-			showCaptain = true,
 			hideLevel = true,
+			showCaptain = true,
 			playerId = playerId,
 			playerInfo = playerData
 		})
@@ -1002,11 +1002,21 @@ function ChatCtrl:openTeamInvite()
 end
 
 function ChatCtrl:onNavFocusChange()
-	self:refreshConsoleBarState()
-
-	if not self.view or not self.view.messageListUList then
+	if self.navFocusRefreshFrameId or self.inClosing or not self.view or not self.view.messageListUList then
 		return
 	end
+
+	self.navFocusRefreshFrameId = TimerManager.addNextFrameCb(CallbackHandler(self, "refreshNavFocus"))
+end
+
+function ChatCtrl:refreshNavFocus()
+	self.navFocusRefreshFrameId = nil
+
+	if self.inClosing or not self.view or not self.view.messageListUList then
+		return
+	end
+
+	self:refreshConsoleBarState()
 
 	local btns = self.view.messageListUList:GetAllButtons()
 
@@ -1054,10 +1064,20 @@ function ChatCtrl:getFocusedChatListButton()
 end
 
 function ChatCtrl:getMessagePlayerElement(button, data)
+	if not button or not data then
+		return
+	end
+
 	local messageType = pg.game.chat.messageType
 
 	if data.tIndex == messageType.OtherPlayer or data.tIndex == messageType.SelfPlayer then
-		return button:GetChild("PlayerInfo"):GetComponent("UButton")
+		local playerInfo = button:GetChild("PlayerInfo")
+
+		if not playerInfo then
+			return
+		end
+
+		return playerInfo:GetComponent("UButton")
 	end
 
 	if data.tIndex ~= messageType.Interact then
@@ -1065,6 +1085,10 @@ function ChatCtrl:getMessagePlayerElement(button, data)
 	end
 
 	local objectReference = button:GetComponent("ObjectReference")
+
+	if not objectReference then
+		return
+	end
 
 	return objectReference:GetRefValue("avatarUButton")
 end
@@ -1492,6 +1516,19 @@ end
 
 function ChatCtrl:handlePlayerTooltip(playerEle, data, targetRect, shouldBindHotKey, shouldSuppressNav)
 	function playerEle.luaClick()
+		if shouldBindHotKey and pg.game.input:isUsingGamepad() then
+			if self.inClosing or not self.view or not data then
+				return
+			end
+
+			local listButton = self:getFocusedChatListButton()
+			local currentData = listButton and listButton.dataFromUList
+
+			if not currentData or currentData ~= data and currentData.messageData ~= data or self:getMessagePlayerElement(listButton, currentData) ~= playerEle then
+				return
+			end
+		end
+
 		local extraInfo = {
 			openType = data.playerId == pg.me.uid and ClientConst.PlayerInfoOpenType.Edit or ClientConst.PlayerInfoOpenType.Chat,
 			reportInfo = self:buildChatReportInfo(data),
@@ -1556,8 +1593,8 @@ function ChatCtrl:buildChatReportInfo(data)
 	local playerInfo = pg.game.chat:getPlayerInfo(data.playerId) or {}
 	local playerName = playerInfo.playerName or LuaUIUtils.getPlayerDisplayName(data.playerId)
 	local reportInfo = {
-		reportType = "chat",
 		detailType = "private_chat",
+		reportType = "chat",
 		uid = tostring(data.playerId or ""),
 		name = playerName or "",
 		content = data.textContent or playerName or "",
@@ -1690,6 +1727,12 @@ function ChatCtrl:createNewGroupChat(groupId)
 end
 
 function ChatCtrl:onDestroy()
+	if self.navFocusRefreshFrameId then
+		TimerManager.delFrameCb(self.navFocusRefreshFrameId)
+
+		self.navFocusRefreshFrameId = nil
+	end
+
 	self:invalidateChatContainerLoads()
 
 	self.chatContainerStates = nil

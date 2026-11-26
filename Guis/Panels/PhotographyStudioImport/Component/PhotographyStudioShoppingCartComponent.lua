@@ -10,6 +10,8 @@ local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
 local CashShopConst = require("Const.CashShopConst")
 local ItemConst = require("Common.Const.ItemConst")
 local ItemData = require("Data.item_data")
+local DiscountCouponData = require("Data.discount_coupon_data")
+local NoticeDef = require("Common.NoticeDef")
 local PhotoStudioImportUtils = require("Utils.PhotographyStudioImportUtils")
 local PhotographyStudioShoppingCartComponent = Class.LightClass("PhotographyStudioShoppingCartComponent", UIComponent)
 
@@ -26,6 +28,13 @@ end
 
 function PhotographyStudioShoppingCartComponent:onCtor(info)
 	self.openInfo = info
+	self.discountContextByRow = {}
+end
+
+function PhotographyStudioShoppingCartComponent:onDestroy()
+	for _, context in pairs(self.discountContextByRow) do
+		context._discountActive = false
+	end
 end
 
 function PhotographyStudioShoppingCartComponent:initView()
@@ -40,7 +49,9 @@ function PhotographyStudioShoppingCartComponent:initView()
 
 		icon.url = LuaUIUtils.getIconByItemId(data.itemId)
 
-		ClientTextUtils.setText(txtNum, data.totalPrice)
+		local ownNum = ClientUtils.getItemCountById(data.itemId)
+
+		ClientTextUtils.setText(txtNum, LuaUIUtils.formatStyledItemNum(nil, data.totalPrice, nil, ownNum < data.totalPrice, false))
 	end
 
 	function self.btnCloseUButton.luaClick()
@@ -84,10 +95,36 @@ function PhotographyStudioShoppingCartComponent:renderPartItem(button, _, data)
 	end
 end
 
+function PhotographyStudioShoppingCartComponent:isDiscountCouponType(commodityId)
+	local commodity = ClientCashShopUtils.getCommodityData(commodityId)
+
+	if not commodity then
+		return false
+	end
+
+	for _, couponData in pairs(DiscountCouponData) do
+		local groups, groupCount = ClientCashShopUtils.getDiscountCouponIdSet(couponData.typeld)
+		local goods, goodsCount = ClientCashShopUtils.getDiscountCouponIdSet(couponData.containedGoodsId)
+
+		if groups and goods and groupCount + goodsCount > 0 and (groupCount == 0 or groups[commodity.tabGroupId]) and (goodsCount == 0 or goods[commodityId]) then
+			return true
+		end
+	end
+
+	return false
+end
+
 function PhotographyStudioShoppingCartComponent:renderCartParts(button, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local partListUList = objectReference:GetRefValue("partListUList")
 	local btnArrawUButton = objectReference:GetRefValue("btnArrawUButton")
+	local discountBtnUButton = objectReference:GetRefValue("discountBtnUButton")
+
+	ClientCashShopUtils.refreshDiscountCoupon(discountBtnUButton, data.commodityId, function()
+		self:refreshPriceList()
+	end, self.discountContextByRow[data])
+	discountBtnUButton:SetActive(self:isDiscountCouponType(data.commodityId))
+
 	local colCount = partListUList.colCount
 	local canExpand = colCount < #data.partItems
 	local expanded = data.partsExpanded == true
@@ -179,13 +216,33 @@ function PhotographyStudioShoppingCartComponent:renderCartItem(button, data)
 	do
 		local iconUImage = mainPriceItemObjectReference:GetRefValue("iconUImage")
 		local countUText = mainPriceItemObjectReference:GetRefValue("countUText")
+		local txtOriPriceUSDFText = mainPriceItemObjectReference:GetRefValue("txtOriPriceUSDFText")
 
 		iconUImage:SetActive(data.main.state == PhotoStudioImportUtils.ItemState.MONEY or data.main.state == PhotoStudioImportUtils.ItemState.NOT_MONEY)
 		countUText:SetActive(data.main.state == PhotoStudioImportUtils.ItemState.MONEY or data.main.state == PhotoStudioImportUtils.ItemState.NOT_MONEY)
-		ClientTextUtils.setText(countUText, data.main.costNum)
 
-		if data.main.costItemId then
-			iconUImage.url = LuaUIUtils.getIconByItemId(data.main.costItemId)
+		local costItemId, costNum = data.main.costItemId, data.main.costNum
+		local originalPrice
+		local context = self.discountContextByRow[data]
+
+		if context._discountActive then
+			local coupon = context:getSelectedDiscountCoupon(data.commodityId)
+			local cost = ClientCashShopUtils.getCommodityDiscountPrice(data.commodityId, coupon, context.count)
+
+			if cost then
+				costItemId, costNum, originalPrice = cost[1], cost[2], cost[3]
+			end
+		end
+
+		ClientTextUtils.setText(countUText, costNum)
+		txtOriPriceUSDFText:SetActive(originalPrice ~= nil)
+
+		if originalPrice then
+			ClientTextUtils.setText(txtOriPriceUSDFText, originalPrice)
+		end
+
+		if costItemId then
+			iconUImage.url = LuaUIUtils.getIconByItemId(costItemId)
 		end
 	end
 
@@ -329,12 +386,14 @@ function PhotographyStudioShoppingCartComponent:getSelectedPurchases()
 				field = "mainPurchase",
 				commodityId = data.mainPurchase.commodityId,
 				count = data.mainPurchase.count,
-				data = data
+				data = data,
+				couponUniqueId = tostring(self.discountContextByRow[data].selectedGenId or 0)
 			}
 		end
 
 		if data.mainSelected ~= false and data.subSelected ~= false and data.subPurchase then
 			selected[#selected + 1] = {
+				couponUniqueId = "0",
 				field = "subPurchase",
 				commodityId = data.subPurchase.commodityId,
 				count = data.subPurchase.count,
@@ -347,13 +406,23 @@ function PhotographyStudioShoppingCartComponent:getSelectedPurchases()
 end
 
 function PhotographyStudioShoppingCartComponent:getPurchaseCostList(purchases)
-	local priceList, priceByItemId = {}, {}
+	local priceList, priceByItemId, usedCoupons = {}, {}, {}
 
 	for _, purchase in ipairs(purchases) do
 		local costs, errorCode = ClientCashShopUtils.getCommodityCostList(purchase.commodityId, purchase.count)
 
 		if not costs then
 			return nil, errorCode
+		end
+
+		local valid, coupon = ClientCashShopUtils.checkPurchaseDiscountCoupon(purchase.commodityId, purchase.count, purchase.couponUniqueId)
+
+		if not valid or coupon and usedCoupons[coupon.genId] then
+			return nil, NoticeDef.SHOPMALL_COMMODITY_CANT_BUY
+		end
+
+		if coupon then
+			usedCoupons[coupon.genId] = true
 		end
 
 		for _, cost in ipairs(costs) do
@@ -370,6 +439,12 @@ function PhotographyStudioShoppingCartComponent:getPurchaseCostList(purchases)
 
 			price.totalPrice = price.totalPrice + cost.totalPrice
 		end
+
+		if coupon then
+			local price = priceByItemId[coupon.currencyId]
+
+			price.totalPrice = price.totalPrice - coupon.reductionAmount
+		end
 	end
 
 	table.sort(priceList, function(a, b)
@@ -379,8 +454,117 @@ function PhotographyStudioShoppingCartComponent:getPurchaseCostList(purchases)
 	return priceList
 end
 
+function PhotographyStudioShoppingCartComponent:createDiscountContext(data)
+	local context = {
+		count = 1,
+		_discountActive = false,
+		_discountSession = 1
+	}
+
+	function context.getDiscountBuyCount()
+		return context.count
+	end
+
+	function context.getDiscountCouponList(_, commodityId)
+		local coupons = ClientCashShopUtils.getCommodityDiscountCouponList(commodityId, context.count)
+		local occupied = {}
+
+		for _, other in pairs(self.discountContextByRow) do
+			local genId = other.selectedGenId
+
+			if other ~= context and other._discountActive and genId and genId ~= 0 then
+				occupied[genId] = true
+			end
+		end
+
+		for _, coupon in ipairs(coupons) do
+			coupon.canUseForCommodity = context._discountActive and commodityId == data.commodityId and coupon.canUse
+			coupon.isOccupiedByOtherCommodity = occupied[coupon.genId] == true
+			coupon.isOccupied = coupon.isOccupied or coupon.isOccupiedByOtherCommodity
+			coupon.canUse = coupon.canUseForCommodity and not coupon.isOccupied
+		end
+
+		table.sort(coupons, ClientCashShopUtils.compareDiscountCoupons)
+
+		return coupons
+	end
+
+	function context.getSelectedDiscountCoupon(_, commodityId, coupons)
+		if not context._discountActive or commodityId ~= data.commodityId or not ClientCashShopUtils.isDiscountCouponEnabled() or not context.selectedGenId or context.selectedGenId == 0 then
+			return nil
+		end
+
+		for _, coupon in ipairs(coupons or context:getDiscountCouponList(commodityId)) do
+			if coupon.genId == context.selectedGenId and coupon.canUse then
+				return coupon
+			end
+		end
+	end
+
+	function context.setDiscountCoupon(_, commodityId, genId)
+		if not context._discountActive or commodityId ~= data.commodityId or not self.ctrl or self.ctrl.isDestroyed or self.isBuying or not ClientCashShopUtils.isDiscountCouponEnabled() then
+			return false
+		end
+
+		local selected
+
+		if genId ~= 0 then
+			for _, coupon in ipairs(context:getDiscountCouponList(commodityId)) do
+				if coupon.genId == genId and coupon.canUse then
+					selected = coupon
+
+					break
+				end
+			end
+
+			if not selected then
+				return false
+			end
+		end
+
+		context.selectedGenId = genId
+
+		return true, selected
+	end
+
+	return context
+end
+
+function PhotographyStudioShoppingCartComponent:refreshDiscountContexts(purchases)
+	for data, context in pairs(self.discountContextByRow) do
+		local purchase = data.mainSelected ~= false and data.mainPurchase
+		local id = data.commodityId
+
+		context._discountActive = not not purchase
+		context.count = purchase and purchase.count or 1
+
+		if id and (not purchase or not ClientCashShopUtils.checkPurchaseDiscountCoupon(id, context.count, context.selectedGenId)) then
+			context.selectedGenId = 0
+		end
+	end
+
+	for _, purchase in ipairs(purchases) do
+		if purchase.field == "mainPurchase" then
+			local context = self.discountContextByRow[purchase.data]
+			local id = purchase.commodityId
+
+			if context.selectedGenId == nil then
+				local coupons = context:getDiscountCouponList(id)
+
+				context.selectedGenId = coupons[1] and coupons[1].canUse and coupons[1].genId or 0
+			end
+
+			purchase.couponUniqueId = tostring(context.selectedGenId)
+		end
+	end
+end
+
 function PhotographyStudioShoppingCartComponent:refreshPriceList()
-	local priceList = self:getPurchaseCostList(self:getSelectedPurchases())
+	local purchases = self:getSelectedPurchases()
+
+	self:refreshDiscountContexts(purchases)
+
+	local priceList = self:getPurchaseCostList(purchases)
 
 	priceList = priceList or {}
 
@@ -409,10 +593,31 @@ function PhotographyStudioShoppingCartComponent:confirmPurchase(selected, confir
 		return
 	end
 
+	local current = self:getSelectedPurchases()
+	local unchanged = #current == #selected
+
+	for index, purchase in ipairs(selected) do
+		local latest = current[index]
+
+		if not latest or latest.data ~= purchase.data or latest.field ~= purchase.field or latest.commodityId ~= purchase.commodityId or latest.count ~= purchase.count or latest.couponUniqueId ~= purchase.couponUniqueId then
+			unchanged = false
+
+			break
+		end
+	end
+
+	if not unchanged then
+		ClientUtils.showBubbleMessage(NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+		self:refreshPriceList()
+
+		return
+	end
+
 	local costs, errorCode = self:getPurchaseCostList(selected)
 
 	if not costs then
 		ClientCashShopUtils.showCommodityPriceCalcError(errorCode)
+		self:refreshPriceList()
 
 		return
 	end
@@ -433,8 +638,8 @@ function PhotographyStudioShoppingCartComponent:confirmPurchase(selected, confir
 		local cartItems, player = self.cartItems, pg.me
 
 		RechargeUtils.openQuickPay({
-			itemId = 0,
 			itemNum = 0,
+			itemId = 0,
 			needCount = costIdNums[cashId],
 			currencyID = cashId,
 			categoryType = CashShopConst.CategoryType.ITEM,
@@ -443,7 +648,7 @@ function PhotographyStudioShoppingCartComponent:confirmPurchase(selected, confir
 					return
 				end
 
-				self:buySelectedItems()
+				self:confirmPurchase(selected, confirmedExchangeNum)
 			end
 		})
 
@@ -505,7 +710,7 @@ function PhotographyStudioShoppingCartComponent:buyNextItem(selected, index)
 			self.isBuying = false
 			self.btnConfirmUButton.interactable = true
 
-			self.listUList:SetList(self.cartItems)
+			self:refreshPriceList()
 
 			return
 		end
@@ -514,16 +719,24 @@ function PhotographyStudioShoppingCartComponent:buyNextItem(selected, index)
 
 		self:refreshPriceList()
 		self:buyNextItem(selected, index + 1)
-	end)
+	end, purchase.couponUniqueId)
 end
 
 function PhotographyStudioShoppingCartComponent:refresh(content, cartItems)
+	for _, context in pairs(self.discountContextByRow) do
+		context._discountActive = false
+	end
+
+	self.discountContextByRow = {}
 	self.cartItems = cartItems or PhotoStudioImportUtils.buildShoppingCart(content)
 
 	for _, data in ipairs(self.cartItems) do
 		data.mainSelected = data.selected
 		data.subSelected = data.selected
+		self.discountContextByRow[data] = self:createDiscountContext(data)
 	end
+
+	self:refreshDiscountContexts(self:getSelectedPurchases())
 
 	function self.listUList.luaFinishLayout(listUList)
 		local found, button = listUList:TryGetChildAt(0)

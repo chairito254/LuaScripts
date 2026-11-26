@@ -361,8 +361,9 @@ function SpecialTrainNewCtrl:setBlockTabInfo()
 
 		function uList.luaRenderItem(button, _, data)
 			local objectReference = button:GetComponent("ObjectReference")
+			local finished, total = self.model:getBlockMainTaskProgress(data.blockId)
 
-			ClientTextUtils.setText(objectReference:GetRefValue("txtUText"), data.label)
+			ClientTextUtils.setText(objectReference:GetRefValue("txtUText"), string.format("%s (%d/%d)", data.label, finished, total))
 			button:TryChangePage("SectionType", data.sectionType or 0)
 
 			local treePath = RedDotConst.RedDotPath.SPECIAL_TRAIN_TAB_TREE .. "block_" .. data.blockId
@@ -522,13 +523,15 @@ function SpecialTrainNewCtrl:switchBlock(blockId)
 end
 
 function SpecialTrainNewCtrl:switchChapter(offset)
-	self.curChapterIndex = self.curChapterIndex + offset
+	self:applyChapterIndex(self.curChapterIndex + offset)
+end
+
+function SpecialTrainNewCtrl:applyChapterIndex(chapterIndex)
+	self.curChapterIndex = chapterIndex
 	self.preChapterIndex = self.curChapterIndex
 	self.curChapterId = QuestUtils.getChapterIdByIndex(self.curChapterIndex, self.curBlockId)
 
 	QuestUtils.setLastSelectedChapterId(self.curBlockId, self.curChapterId)
-
-	local curChapterName = QuestUtils.getChapterNumber(self.curChapterId)
 
 	self.curSelectChapterId = self.curSelectChapterId > 0 and self.curChapterId or 0
 	self.curQuestId = 0
@@ -538,6 +541,34 @@ function SpecialTrainNewCtrl:switchChapter(offset)
 	self:setCenterInfo()
 	self:refreshRightDetail()
 	self:updateChapterNavRedDot()
+end
+
+function SpecialTrainNewCtrl:gotoChapterById(chapterId)
+	if not chapterId or chapterId == self.curChapterId then
+		return
+	end
+
+	local blockId = QuestUtils.getBlockIdByChapterId(chapterId)
+
+	if not blockId then
+		return
+	end
+
+	if blockId ~= self.curBlockId then
+		self:switchBlock(blockId)
+
+		if self.curBlockId ~= blockId then
+			return
+		end
+	end
+
+	local chapterIndex = QuestUtils.getChapterIndexById(chapterId, blockId)
+
+	if chapterIndex <= 0 then
+		return
+	end
+
+	self:applyChapterIndex(chapterIndex)
 end
 
 function SpecialTrainNewCtrl:setTopChapterInfo()
@@ -780,7 +811,7 @@ function SpecialTrainNewCtrl:setChapterItemInfo()
 		if pg.game.setting:getShowDebugId() then
 			ClientTextUtils.setText(chapterItemsComs.chapterTitle, string.format("%d-%s-%s", self.curChapterId, pg.getLocalizationText(chapterConfig.chapterName), pg.getLocalizationText(chapterConfig.chapterTitleDes)))
 		else
-			ClientTextUtils.setText(chapterItemsComs.chapterTitle, pg.getLocalizationText(chapterConfig.chapterTitleDes) or "")
+			ClientTextUtils.setText(chapterItemsComs.chapterTitle, string.format("<style=Hint_BgL>%s:</style>%s", QuestUtils.getChapterNumber(self.curChapterId), pg.getLocalizationText(chapterConfig.chapterTitleDes) or ""))
 		end
 
 		local desc = ClientTextUtils.getLocalizationText(chapterConfig.chapterTitleDes)
@@ -1006,12 +1037,28 @@ function SpecialTrainNewCtrl:setChapterUpTitleInfo()
 	local isVersionCapChapter = QuestUtils.isVersionCapChapter(self.curChapterId)
 	local titleState = 0
 
+	if not QuestUtils.isChapterTitleEnough(self.curChapterId) then
+		self.view.rightCardUComponent:TryChangePage("PlayerTitle", QuestConst.TRAIN_DETAIL_INFO_COMPULSORY_TYPE.PROMOTE_GUIDE)
+		self:setCommonChapterImageInfo("chapterDes", true)
+		self:setPromoteGuideInfo()
+
+		return
+	end
+
+	if not isFinishCond and QuestUtils.isInterludeChapter(self.curChapterId) then
+		self.view.rightCardUComponent:TryChangePage("PlayerTitle", QuestConst.TRAIN_DETAIL_INFO_COMPULSORY_TYPE.INTERLUDE)
+		self:setCommonChapterImageInfo("chapterDes", true)
+		self:setInterludeInfo(questId)
+
+		return
+	end
+
 	if isFinishCond then
 		if QuestUtils.isVersionCapChapterFinished(self.curChapterId) then
 			titleState = QuestConst.TRAIN_DETAIL_INFO_COMPULSORY_TYPE.VERSION_CAPPED
 		elseif isVersionCapChapter then
 			titleState = QuestConst.TRAIN_DETAIL_INFO_COMPULSORY_TYPE.FINAL_ASSESSMENT
-		elseif not isUpTitleFinishCond then
+		elseif not isUpTitleFinishCond and not QuestUtils.isInterludeChapter(self.curChapterId) then
 			titleState = QuestConst.TRAIN_DETAIL_INFO_COMPULSORY_TYPE.UP_TITLE
 		elseif QuestUtils.isBlockVersionCapChapterFinished(self.curChapterId) then
 			titleState = QuestConst.TRAIN_DETAIL_INFO_COMPULSORY_TYPE.VERSION_CAPPED
@@ -1063,14 +1110,63 @@ function SpecialTrainNewCtrl:setChapterUpTitleInfo()
 	end
 end
 
-function SpecialTrainNewCtrl:setGotoTitleInfo(questId, star)
+function SpecialTrainNewCtrl:setPromoteGuideInfo()
+	local chapterConfig = QuestUtils.getChapterConfig(self.curChapterId)
+
+	if not chapterConfig then
+		return
+	end
+
+	local acceptTitleId = chapterConfig.curreQuiredTitleId or 0
+	local playerStar = LuaUIUtils.getPlayerStar()
+	local targetChapterId = QuestUtils.getPromoteBackChapterId()
+
+	self.view.bgUImage.url = LuaUIUtils.getStarIcon(acceptTitleId)
+
+	ClientTextUtils.setText(self.view.numUSDFText, LuaUIUtils.getStarTitleNameForIcon(acceptTitleId))
+	ClientTextUtils.setText(self.view.textNameUSDFText, string.format(pg.getGameString("SPECIAL_TRAIN_CURRENT_TITLE"), string.format("<style=Hint_BgL>%s</style>", LuaUIUtils.getStarTitleName(playerStar, true))))
+
+	local targetChapterText = ""
+
+	if targetChapterId then
+		targetChapterText = string.format("<style=Hint_BgL>%s%s</style>", self.model:getBlockName(QuestUtils.getBlockIdByChapterId(targetChapterId)), QuestUtils.getChapterNumber(targetChapterId))
+	end
+
+	ClientTextUtils.setText(self.view.guideBackText, string.format(pg.getGameString("SPECIAL_TRAIN_NEED_PROMOTE_TO_CONTINUE"), targetChapterText, LuaUIUtils.getStarTitleName(acceptTitleId, true)))
+	self:setPromoteGuideBackButton(targetChapterId)
+end
+
+function SpecialTrainNewCtrl:setPromoteGuideBackButton(targetChapterId)
+	local backBtn = self.view.guideBackButton
+
+	backBtn:SetActive(targetChapterId ~= nil)
+
+	local coms = self.view:getBtnComs(backBtn)
+
+	if coms then
+		ClientTextUtils.setText(coms.nameText, pg.getGameString("SPECIAL_TRAIN_RETURN_TO_PROMOTE_TITLE"))
+	end
+
+	function backBtn.luaClick()
+		self:gotoChapterById(targetChapterId)
+	end
+end
+
+function SpecialTrainNewCtrl:setUpgradeQuestList(questId)
 	function self.view.listUList.luaRenderItem(button, index, data)
 		self:renderUpgradeQuestItem(button, index, data)
 	end
 
-	local objectives, firstUnfinishedIndex = QuestUtils.getReceivedQuestObjectives(questId, true)
+	self.view.listUList:SetList(QuestUtils.getReceivedQuestObjectives(questId, true))
+end
 
-	self.view.listUList:SetList(objectives)
+function SpecialTrainNewCtrl:setInterludeInfo(questId)
+	ClientTextUtils.setText(self.view.textNameUSDFText, pg.getGameString("SPECIAL_TRAIN_CHAPTER_GOAL"))
+	self:setUpgradeQuestList(questId)
+end
+
+function SpecialTrainNewCtrl:setGotoTitleInfo(questId, star)
+	self:setUpgradeQuestList(questId)
 
 	local coms = self.view:getBtnComs(self.view.btnExamineUButton)
 

@@ -19,16 +19,17 @@ function ClientMonthCardComponent:RPC_SC_NotifyOpenMonthCardSuccess(type)
 	pg.game.monthCard:tryShowDailyRewardPopup()
 end
 
-function ClientMonthCardComponent:monthCardReceiveDailyAward()
-	self:serverMsg("RPC_CS_MonthCardReceiveDailyAward", CallbackHandler(self, "onReceiveDailyAwardCallback"))
+function ClientMonthCardComponent:monthCardReceiveDailyAward(request)
+	return self:serverMsg("RPC_CS_MonthCardReceiveDailyAward", CallbackHandler(self, "onReceiveDailyAwardCallback", request))
 end
 
-function ClientMonthCardComponent:onReceiveDailyAwardCallback(code)
+function ClientMonthCardComponent:onReceiveDailyAwardCallback(request, code)
+	pg.game.monthCard:onDailyRewardClaimed(request, code)
+
 	if code ~= 0 then
 		return
 	end
 
-	pg.game.monthCard:onDailyRewardClaimed()
 	facade:sendMsgToUI(MessageName.CASH_SHOP_REWARD_CHANGED)
 end
 

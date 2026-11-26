@@ -13,21 +13,30 @@ local ItemSourceData = require("Data.item_source_data")
 local RedDotConst = require("Const.RedDotConst")
 local QuestMainComponent = Class.LightClass("QuestMainComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
+
+local function setLocationText(text, location)
+	if location.gameString then
+		ClientTextUtils.setText(text, pg.getGameString(location.gameString))
+	else
+		ClientTextUtils.setTextWithId(text, location.areaName)
+	end
+end
+
 local ANIName = {
-	ANI_SECTION_NORMAL_IN = "VX_Node_Story_Chapter_PreviousLine_In",
 	ANI_SECTION_LEFT_OUT = "VX_Node_Story_Chapter_LeftOut",
-	ANI_ATB_IN = "VX_Pb_Quest_HandBook_In",
-	ANI_SECTION_RIGHT_IN = "VX_Node_Story_Chapter_RightIn",
 	ANI_PANEL_IN = "VX_Pb_Quest_In",
-	ANI_SECTION_RIGHT_OUT = "VX_Node_Story_Chapter_RightOut",
+	ANI_SECTION_RIGHT_IN = "VX_Node_Story_Chapter_RightIn",
 	ANI_SECTION_LEFT_IN = "VX_Node_Story_Chapter_LeftIn",
-	ANI_SECTION_NORMAL_LOOP = "VX_Node_Story_Chapter_Loop"
+	ANI_SECTION_RIGHT_OUT = "VX_Node_Story_Chapter_RightOut",
+	ANI_SECTION_NORMAL_IN = "VX_Node_Story_Chapter_PreviousLine_In",
+	ANI_SECTION_NORMAL_LOOP = "VX_Node_Story_Chapter_Loop",
+	ANI_ATB_IN = "VX_Pb_Quest_HandBook_In"
 }
 local DETAIL_TYPE = {
+	CHAPTER = 1,
 	CLUE_TIP = 4,
 	CLUE = 3,
-	SECTION = 2,
-	CHAPTER = 1
+	SECTION = 2
 }
 
 QuestMainComponent.BG_NORAML_EMPTY = "$UI_Img_Quest_BgImage.png"
@@ -91,7 +100,10 @@ function QuestMainComponent:addListener()
 
 	function self.view.btnAlreadyTrackingUButton.luaClick()
 		self:traceQuestByType(true, true)
-		self.ctrl:dismiss()
+
+		if self.ctrl then
+			self.ctrl:dismiss()
+		end
 	end
 
 	function self.view.adventureGotoClueBtn.luaClick()
@@ -390,7 +402,7 @@ function QuestMainComponent:onRenderSectionItem(btn, index, data)
 
 	if location ~= nil then
 		if not isUnReceive then
-			ClientTextUtils.setTextWithId(itemComs.locationTxt, location.areaName)
+			setLocationText(itemComs.locationTxt, location)
 		else
 			ClientTextUtils.setText(itemComs.locationTxt, "")
 			btn:TryChangePage("Clue", 1)
@@ -487,7 +499,7 @@ function QuestMainComponent:onRenderClueItem(btn, index, data)
 	btn:TryChangePage("Clue", location ~= nil and 0 or 1)
 
 	if location ~= nil then
-		ClientTextUtils.setTextWithId(itemComs.locationTxt, location.areaName)
+		setLocationText(itemComs.locationTxt, location)
 	else
 		ClientTextUtils.setTextWithId(itemComs.clueTxt, questConfig.name)
 	end
@@ -656,7 +668,7 @@ function QuestMainComponent:onClickSectionItem(data)
 	self.view.mainPanel:TryChangePage("Clue", location ~= nil and 0 or 1)
 
 	if location ~= nil then
-		ClientTextUtils.setTextWithId(self.view.questLocationTxt, location.areaName)
+		setLocationText(self.view.questLocationTxt, location)
 	end
 
 	ClientTextUtils.setText(self.view.questDescTxt, pg.getLocalizationText(sectionConfig.startDesc))
@@ -727,7 +739,7 @@ function QuestMainComponent:onClickSectionItem(data)
 		self.curSubQuestId = firstObjcv and firstObjcv.questId or nil
 		self.curSourceId = nil
 
-		local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(firstObjcv)
+		local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(firstObjcv, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 
 		isShowSourceBtn = isShowSourceBtn and not isUnReceive
 		isShowSourceBtn = QuestUtils.filterSourceType(isShowSourceBtn, sourceId)
@@ -770,7 +782,7 @@ function QuestMainComponent:refreshAdventureGotoClueBtn(data, ojectives)
 		local objcvData = QuestUtils.getFirstObjectiveData(questId, ojectives)
 
 		if objcvData and objcvData.questId then
-			isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(objcvData.questId)
+			isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(objcvData.questId, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 
 			if isShowSourceBtn then
 				local sourceConfig = ItemSourceData[sourceId]
@@ -867,7 +879,7 @@ function QuestMainComponent:onClueTipPanel(hindBtn, gotoClueQuestId)
 	self.view.mainPanel:TryChangePage("Clue", location ~= nil and 0 or 1)
 
 	if location ~= nil then
-		ClientTextUtils.setTextWithId(self.view.clueLocationInfoText, location.areaName)
+		setLocationText(self.view.clueLocationInfoText, location)
 	end
 
 	ClientTextUtils.setTextWithId(self.view.clueTaskText, questConfig.fullDesc)
@@ -929,7 +941,7 @@ function QuestMainComponent:onClueTipPanel(hindBtn, gotoClueQuestId)
 			local objcvData = ojectives[i]
 
 			if objcvData and objcvData.questId then
-				local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(objcvData)
+				local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(objcvData, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 				local isShowPathFlag = QuestUtils.canQuestObjShowArrowFlag(objcvData.questId)
 
 				if isShowSourceBtn then
@@ -986,7 +998,7 @@ function QuestMainComponent:onRefreshCluePanel(index, data)
 	self.view.mainPanel:TryChangePage("Clue", location ~= nil and 0 or 1)
 
 	if location ~= nil then
-		ClientTextUtils.setTextWithId(self.view.questLocationTxt, location.areaName)
+		setLocationText(self.view.questLocationTxt, location)
 	end
 
 	ClientTextUtils.setTextWithId(self.view.questDescTxt, questConfig.fullDesc)
@@ -1046,7 +1058,7 @@ function QuestMainComponent:onRefreshCluePanel(index, data)
 		self.curSubQuestId = firstObjcv and firstObjcv.questId or nil
 		self.curSourceId = nil
 
-		local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(firstObjcv)
+		local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(firstObjcv, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 
 		self.view.mainPanel:TryChangePage("SourceState", isShowSourceBtn and 1 or 0)
 
@@ -1119,7 +1131,7 @@ function QuestMainComponent:refreshSourceBtn()
 			local objcvData = ojectives[i]
 
 			if objcvData and objcvData.questId then
-				isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(objcvData)
+				isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(objcvData, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 
 				if isShowSourceBtn then
 					self.curSubQuestId = objcvData.questId
@@ -1133,7 +1145,7 @@ function QuestMainComponent:refreshSourceBtn()
 		local firstObjcv = #ojectives > 0 and ojectives[1] or nil
 
 		self.curSubQuestId = firstObjcv and firstObjcv.questId or nil
-		isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(firstObjcv)
+		isShowSourceBtn, sourceId = QuestUtils.canTraceItemSourceForObjcv(firstObjcv, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 
 		if self.curDetailType == DETAIL_TYPE.SECTION then
 			isShowSourceBtn = QuestUtils.filterSourceType(isShowSourceBtn, sourceId)
@@ -1490,7 +1502,7 @@ function QuestMainComponent:onclickTraceBtn(retracing)
 		QuestUtils.switchHudPageType(QuestUtils.getPageType(self.curQuestId), true)
 	end
 
-	local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(self.curQuestId)
+	local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(self.curQuestId, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 
 	if not isTracing then
 		QuestUtils.addQuestPathingNavEffect(self:getPathfindingQuestId())
@@ -1521,7 +1533,7 @@ function QuestMainComponent:onclickSourceBtn()
 		sourceId = self.curSourceId
 		isShowSourceBtn = true
 	else
-		isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(self.curSubQuestId)
+		isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(self.curSubQuestId, QuestConst.RUNCOND_HOME_SOURCE_ID.HANDBOOK)
 	end
 
 	if isShowSourceBtn then
@@ -1537,7 +1549,9 @@ function QuestMainComponent:onclickSourceBtn()
 
 		table.merge(data, ItemSourceData[sourceId])
 		LuaUIUtils.clueSeek(data, function()
-			self.ctrl:dismiss()
+			if self.ctrl then
+				self.ctrl:dismiss()
+			end
 		end, self.view.sourceBtn)
 	end
 end
@@ -1744,7 +1758,7 @@ function QuestMainComponent:onChapterProgressRewardClaimed()
 	local savedChapterId = self.curChapterData and self.curChapterData.chapterId
 
 	self:refreshChapterProgressReward(savedChapterId)
-	pg.global.refreshRedDotState(RedDotConst.RedDotPath.QUEST_CHAPTER_REWARD_ITEM)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU_QUEST)
 end
 
 function QuestMainComponent:onClickGetChapterProgressReward(configId, rewardIndex)

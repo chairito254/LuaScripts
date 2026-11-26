@@ -25,6 +25,7 @@ local Const = require("Common.Const.Const")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local Utils = require("Common.Utils.Utils")
 local AddressDataConst = require("Const.AddressDataConst")
+local SysNoticeData = require("Data.sys_notice_data")
 local PetWarehouseComponent = Class.LightClass("PetWarehouseComponent", UIComponent)
 
 PetWarehouseComponent.PET_INFO_TIP_SCENE_POSITION_Y = 8000
@@ -494,6 +495,7 @@ function PetWarehouseComponent:showWarehouseSortLabel(btn, data, isValid)
 
 		if data.hasRareFeature == 1 then
 			if NotNil(petRareUContainer) then
+				petRareUContainer:SetActive(true)
 				petRareUContainer:LoadDefaultUrlManually()
 			end
 
@@ -506,6 +508,7 @@ function PetWarehouseComponent:showWarehouseSortLabel(btn, data, isValid)
 			end
 
 			if NotNil(petRareNmlUContainer) then
+				petRareNmlUContainer:SetActive(true)
 				petRareNmlUContainer:LoadDefaultUrlManually()
 			end
 		end
@@ -534,7 +537,19 @@ function PetWarehouseComponent:refreshWarehouseHeadExtras(button, data)
 	local iconFav = refs:GetRefValue("iconFavUContainer")
 
 	if NotNil(iconFav) and NotNil(iconFav.content) then
-		iconFav.content.gameObject:SetActiveEx(data and data.isFavorite == true)
+		local favoriteType = data and data.favoriteType or 0
+
+		iconFav.content.gameObject:SetActiveEx(favoriteType > 0)
+
+		if favoriteType > 0 then
+			iconFav.content:InvokeCallback(CS.XGUI.EInvokeTime.User3)
+
+			local icon = iconFav.content:GetComponent("ObjectReference"):GetRefValue("iconUImage")
+
+			if icon then
+				icon.url = PetManagementUtils.getPetFavoriteIconUrl(favoriteType)
+			end
+		end
 	end
 end
 
@@ -860,7 +875,7 @@ function PetWarehouseComponent:openTidyUp()
 		return
 	end
 
-	if box.needUnlock or box.tempLocked then
+	if box.needUnlock then
 		return
 	end
 
@@ -2456,6 +2471,42 @@ function PetWarehouseComponent:raiseWarehouseLockAboveRowRaycast(button)
 	rayBox:SetAsFirstSibling()
 end
 
+function PetWarehouseComponent:applyWarehouseExpiredFrame(currentBox)
+	local panel = self.uWidget
+
+	if IsNil(panel) or not panel.TryChangePage then
+		return
+	end
+
+	local expired = currentBox ~= nil and currentBox.tempLocked == true
+
+	panel:TryChangePage("ExpiredFrame", expired and 1 or 0)
+end
+
+function PetWarehouseComponent:applyWarehousePetExpiredBadge(button, data, currentBox)
+	if IsNil(button) or not button.TryChangePage then
+		return
+	end
+
+	local expired = false
+
+	if data and data.isEmpty ~= true then
+		local record
+
+		if data.boxId and data.sourceDomain and self.manager and self.manager.getBox then
+			record = self.manager:getBox(data.sourceDomain, data.boxId)
+		end
+
+		if record then
+			expired = record.tempLocked == true
+		elseif currentBox then
+			expired = currentBox.tempLocked == true
+		end
+	end
+
+	button:TryChangePage("Expired", expired and 1 or 0)
+end
+
 function PetWarehouseComponent:refreshBoxSelector(boxes, currentBox)
 	if self.lockUButton then
 		self.lockUButton.interactable = currentBox ~= nil
@@ -2464,6 +2515,8 @@ function PetWarehouseComponent:refreshBoxSelector(boxes, currentBox)
 
 		self.lockUButton:TryChangePage("Lock", showLocked and 1 or 0)
 	end
+
+	self:applyWarehouseExpiredFrame(currentBox)
 
 	if not self.listSelectorUSelector then
 		return
@@ -2543,7 +2596,17 @@ function PetWarehouseComponent:refreshBoxSelector(boxes, currentBox)
 
 				if lockButton then
 					self:raiseWarehouseLockAboveRowRaycast(button)
-					lockButton:TryChangePage("Lock", (data.locked or data.tempLocked) and 1 or 0)
+
+					local rowLockPage = 0
+
+					if data.tempLocked then
+						rowLockPage = 2
+					elseif data.locked then
+						rowLockPage = 1
+					end
+
+					lockButton:TryChangePage("Lock", rowLockPage)
+					button:TryChangePage("ExpiredSub", data.tempLocked and 1 or 0)
 
 					if data.tempLocked == true then
 						function lockButton.luaClick()
@@ -2939,9 +3002,9 @@ function PetWarehouseComponent:refreshWarehouse()
 
 			for slot = #listData + 1, slotCount do
 				listData[slot] = {
-					tIndex = 1,
 					isEmpty = true,
 					_warehouseSlot = true,
+					tIndex = 1,
 					slot = slot
 				}
 			end
@@ -2958,9 +3021,9 @@ function PetWarehouseComponent:refreshWarehouse()
 					listData[#listData + 1] = self:decorateWarehouseHeadData(summary)
 				else
 					listData[#listData + 1] = {
-						tIndex = 1,
 						isEmpty = true,
 						_warehouseSlot = true,
+						tIndex = 1,
 						slot = slot
 					}
 				end
@@ -2983,6 +3046,7 @@ function PetWarehouseComponent:refreshWarehouse()
 				self.petInfoTipPresenter:unbind(button)
 				self:applyWarehouseManageVisual(button, data)
 				self:applyWarehousePetSelectedVisual(button, data)
+				self:applyWarehousePetExpiredBadge(button, data, box)
 
 				if button.RemoveLuaGamepadHotkey then
 					button:RemoveLuaGamepadHotkey()
@@ -3000,6 +3064,7 @@ function PetWarehouseComponent:refreshWarehouse()
 				petInfo = self.manager:getPetInfo(data.id),
 				crownState = data.crownState
 			})
+			self:applyWarehousePetExpiredBadge(button, data, box)
 			self:refreshWarehouseHeadExtras(button, data)
 			self:showWarehouseSortLabel(button, data)
 
@@ -3066,6 +3131,7 @@ function PetWarehouseComponent:refreshWarehouse()
 					if itemData then
 						self:applyWarehouseManageVisual(itemButton, itemData)
 						self:applyWarehousePetSelectedVisual(itemButton, itemData)
+						self:applyWarehousePetExpiredBadge(itemButton, itemData, box)
 					end
 				end
 			end
@@ -3076,6 +3142,10 @@ function PetWarehouseComponent:refreshWarehouse()
 end
 
 function PetWarehouseComponent:canDragWarehousePet()
+	if self._warehouseBatchSlotMove then
+		return false
+	end
+
 	if self._destroyed or not self._visible or not self._loaded or not self.ctrl then
 		return false
 	end
@@ -3414,7 +3484,33 @@ function PetWarehouseComponent.resolveWarehouseDragHint(isDragging, isEmpty, dra
 	return "none"
 end
 
+function PetWarehouseComponent:getDragPreviewBox(button)
+	if self._destroyed or not self._visible or not self._loaded or not self.manager then
+		return nil
+	end
+
+	if self.filter and self.filter.active then
+		local data = NotNil(button) and button.dataFromUList
+
+		if Utils.isTable(data) and data.id and data.sourceDomain and data.boxId then
+			return self.manager:getBox(data.sourceDomain, data.boxId)
+		end
+
+		return nil
+	end
+
+	local boxes = self.manager:getWarehouseBoxes()
+
+	return boxes[self.currentBoxIndex]
+end
+
 function PetWarehouseComponent:onWarehousePetHover(button)
+	if not self.ctrl then
+		return
+	end
+
+	self.ctrl:recordHoveredButton(self, button)
+
 	if self.ctrl and self.ctrl.CONSOLE_BAR_STATE and self.ctrl.setConsoleBarState then
 		local STATE = self.ctrl.CONSOLE_BAR_STATE
 		local data
@@ -3444,6 +3540,12 @@ function PetWarehouseComponent:onWarehousePetHover(button)
 end
 
 function PetWarehouseComponent:onWarehousePetUnHover(button)
+	if IsNil(self.ctrl) then
+		return
+	end
+
+	self.ctrl:clearHoveredButton(self, button)
+
 	if self.ctrl and self.ctrl.CONSOLE_BAR_STATE and self.ctrl.setConsoleBarState then
 		local STATE = self.ctrl.CONSOLE_BAR_STATE
 
@@ -3587,7 +3689,7 @@ function PetWarehouseComponent:setupWarehouseDragBatchReplica(button, data, drag
 
 	self:clearWarehouseDragReplica(button)
 
-	local petIds = self:getDragPetIds(draggingPetId)
+	local petIds = self._warehouseDragPetIds or self:getDragPetIds(draggingPetId)
 	local batchCount = #petIds
 	local objectReference = button.replicaWidget:GetComponent("ObjectReference")
 
@@ -3706,6 +3808,7 @@ end
 
 function PetWarehouseComponent:beginDrag(button, data)
 	self._draggingData = nil
+	self._warehouseDragPetIds = nil
 	self._filterBatchDragRejected = false
 
 	if self.ctrl.onMoveDisplay or self.ctrl.isDragging then
@@ -3720,6 +3823,7 @@ function PetWarehouseComponent:beginDrag(button, data)
 	self:clearPetSelection()
 
 	self._draggingPetId = data.id
+	self._warehouseDragPetIds = self:getDragPetIds(data.id)
 	self._draggingData = data
 	self._draggingButton = button
 
@@ -3769,6 +3873,9 @@ end
 
 function PetWarehouseComponent:endDrag(button, dropWidget, rayBox, data)
 	local petId = self._draggingPetId or data and data.id
+	local dragPetIds = self._warehouseDragPetIds or self:getDragPetIds(petId)
+
+	self._warehouseDragPetIds = nil
 
 	self:clearWarehouseDragReplica(button)
 
@@ -3816,7 +3923,7 @@ function PetWarehouseComponent:endDrag(button, dropWidget, rayBox, data)
 	local warehouseSlot = petId and self:getWarehouseDropSlot(dropWidget)
 
 	if warehouseSlot then
-		self:handleWarehouseSlotDrop(petId, warehouseSlot)
+		self:handleWarehouseSlotDrop(petId, warehouseSlot, dragPetIds)
 	end
 
 	self._draggingData = nil
@@ -3929,7 +4036,290 @@ function PetWarehouseComponent:consumeWarehouseSlotMove(info)
 	return true
 end
 
-function PetWarehouseComponent:handleWarehouseSlotDrop(petId, target)
+function PetWarehouseComponent:refreshWarehouseBatchSlotMove(allowPartial)
+	local pending = self._warehouseBatchSlotMove
+
+	if not pending then
+		return
+	end
+
+	local snapshot = self.manager:getSnapshot() or {}
+
+	if pending.waitForAll and not allowPartial then
+		for petId, move in pairs(pending.moves) do
+			local location = snapshot.locations and snapshot.locations[petId]
+
+			if not location or location.domain ~= PetWarehouseConst.DOMAIN.WAREHOUSE or location.boxId ~= move.boxId or location.slot ~= move.slot then
+				return
+			end
+		end
+	end
+
+	for petId, move in pairs(pending.moves) do
+		local location = snapshot.locations and snapshot.locations[petId]
+
+		if location and location.domain == PetWarehouseConst.DOMAIN.WAREHOUSE and location.boxId == move.boxId and location.slot == move.slot then
+			pending.moves[petId] = nil
+
+			if self.batch.selected == pending.selection then
+				self.batch.selected[petId] = nil
+			end
+		end
+	end
+
+	if next(pending.moves) == nil then
+		self._warehouseBatchSlotMove = nil
+	end
+end
+
+function PetWarehouseComponent:startWarehouseBatchSlotMove(moves, requests, waitForAll)
+	if #requests == 0 then
+		return
+	end
+
+	local player = self.manager:getPlayer()
+	local pending = {
+		moves = moves,
+		selection = self.batch.selected,
+		waitForAll = waitForAll
+	}
+
+	self._warehouseBatchSlotMove = pending
+
+	for _, request in ipairs(requests) do
+		self:trackWarehouseSlotMove(request.preBoxIndex, request.preSlotIndex, request.boxId, request.slot)
+	end
+
+	self.batch:refreshUI()
+	self:startTimer(function()
+		if self._warehouseBatchSlotMove ~= pending then
+			return
+		end
+
+		self:refreshWarehouseBatchSlotMove(true)
+
+		if self._warehouseBatchSlotMove == pending then
+			self._warehouseBatchSlotMove = nil
+
+			pg.global.showBubbleMessageById(NoticeDef.ERROR_CALLBACK_TIMEOUT)
+		end
+
+		self.batch:refreshUI()
+	end, 3)
+
+	for _, request in ipairs(requests) do
+		player:serverMsg("RPC_CS_PetBoxMovePet", request.petId, request.boxId, request.slot, PetWarehouseConst.BOX_TYPE_BY_DOMAIN[PetWarehouseConst.DOMAIN.WAREHOUSE])
+	end
+end
+
+function PetWarehouseComponent:requestWarehouseSameBoxSlotMove(petIds, target)
+	local player = self.manager:getPlayer()
+	local box = player.warehousePetBoxMap[target.boxId]
+	local slotCount = box and tonumber(box.slotCount) or 0
+	local startSlot = tonumber(target.slot)
+
+	if not startSlot or startSlot < 1 or slotCount < startSlot then
+		return
+	end
+
+	local selected = {}
+
+	for _, petId in ipairs(petIds) do
+		selected[petId] = true
+	end
+
+	local layout = {}
+	local positions = {}
+
+	for slot = 1, slotCount do
+		local petId = box[slot]
+
+		layout[slot] = petId
+
+		if petId then
+			positions[petId] = slot
+		end
+	end
+
+	local slots = {}
+
+	for offset = 0, slotCount - 1 do
+		local slot = (startSlot + offset - 1) % slotCount + 1
+		local petId = layout[slot]
+
+		if slot == startSlot or not petId or selected[petId] then
+			slots[#slots + 1] = slot
+		end
+	end
+
+	if #slots < #petIds then
+		PetManagementUtils.notifyMoveTargetAreaNotEnough()
+
+		return
+	end
+
+	local moves = {}
+	local requests = {}
+
+	for i, petId in ipairs(petIds) do
+		if not positions[petId] then
+			return
+		end
+
+		moves[petId] = {
+			boxId = target.boxId,
+			slot = slots[i]
+		}
+	end
+
+	for _, petId in ipairs(petIds) do
+		local fromSlot = positions[petId]
+		local toSlot = moves[petId].slot
+
+		if fromSlot ~= toSlot then
+			requests[#requests + 1] = {
+				petId = petId,
+				preBoxIndex = target.boxId,
+				preSlotIndex = fromSlot,
+				boxId = target.boxId,
+				slot = toSlot
+			}
+
+			local swappedPetId = layout[toSlot]
+
+			layout[fromSlot] = swappedPetId
+
+			if swappedPetId then
+				positions[swappedPetId] = fromSlot
+			end
+
+			layout[toSlot] = petId
+			positions[petId] = toSlot
+		end
+	end
+
+	self:startWarehouseBatchSlotMove(moves, requests, true)
+end
+
+function PetWarehouseComponent:requestWarehouseBatchSlotMove(petIds, target)
+	if self._warehouseBatchSlotMove then
+		return true
+	end
+
+	local player = self.manager:getPlayer()
+
+	if not player or player.destroyed or not player.warehousePetBoxMap then
+		return true
+	end
+
+	local box = self.manager:getBox(PetWarehouseConst.DOMAIN.WAREHOUSE, target.boxId)
+	local incoming = {}
+	local snapshot = self.manager:getSnapshot() or {}
+
+	for _, petId in ipairs(petIds) do
+		local location = snapshot.locations and snapshot.locations[petId]
+
+		if location and location.domain == PetWarehouseConst.DOMAIN.WAREHOUSE and location.boxId ~= target.boxId then
+			incoming[#incoming + 1] = petId
+		end
+	end
+
+	if #incoming == 0 then
+		self:requestWarehouseSameBoxSlotMove(petIds, target)
+
+		return true
+	end
+
+	local map = player.warehousePetBoxMap
+	local plan = PetManagementUtils.buildMoveOverflowPlan(#incoming, self:getWritableBoxEmpty(box), PetWarehouseDataAdapter:getManualWritableEmptySlot(map), true)
+	local session = self._dragReleaseSession
+	local selection = self.batch.selected
+
+	local function applyMove(count, allowOverflow)
+		if self._destroyed or not self._visible or self._dragReleaseSession ~= session or self.manager:getPlayer() ~= player or player.destroyed or self.batch.selected ~= selection or self._warehouseBatchSlotMove then
+			return
+		end
+
+		local destBox = self.manager:getBox(PetWarehouseConst.DOMAIN.WAREHOUSE, target.boxId)
+
+		if destBox and destBox.tempLocked == true then
+			self:showWarehouseTempLockedNotice()
+
+			return
+		end
+
+		if not destBox or destBox.needUnlock == true then
+			self:showOperationFailure(PetWarehouseConst.ACTION.MOVE_IN, PetWarehouseConst.REASON.BOX_LOCKED)
+
+			return
+		end
+
+		local currentSnapshot = self.manager:getSnapshot() or {}
+		local fitted = {}
+
+		for _, petId in ipairs(incoming) do
+			local location = currentSnapshot.locations and currentSnapshot.locations[petId]
+
+			if location and location.domain == PetWarehouseConst.DOMAIN.WAREHOUSE and location.boxId ~= target.boxId and count > #fitted then
+				fitted[#fitted + 1] = petId
+			end
+		end
+
+		local slots = PetManagementUtils.collectManualWritableSlots(map, target.boxId, target.slot, #fitted, allowOverflow)
+
+		if #slots < #fitted or #slots == 0 then
+			PetManagementUtils.notifyMoveTargetAreaNotEnough()
+
+			return
+		end
+
+		local moves = {}
+		local requests = {}
+
+		for i, petId in ipairs(fitted) do
+			local location = currentSnapshot.locations[petId]
+			local slot = slots[i]
+
+			moves[petId] = slot
+			requests[#requests + 1] = {
+				petId = petId,
+				preBoxIndex = location.boxId,
+				preSlotIndex = location.slot,
+				boxId = slot.boxId,
+				slot = slot.slot
+			}
+		end
+
+		self:startWarehouseBatchSlotMove(moves, requests, false)
+	end
+
+	if not plan.needConfirm then
+		applyMove(plan.fitCount, plan.allowOverflow == true)
+
+		return true
+	end
+
+	PetManagementUtils.showMoveOverflowConfirm(plan, {
+		onTargetOnly = function()
+			local count = PetManagementUtils.takeMoveOverflowFit(plan, true)
+
+			if count then
+				applyMove(count, false)
+			end
+		end,
+		onOverflow = function()
+			local count = PetManagementUtils.takeMoveOverflowFit(plan, false)
+
+			if count then
+				applyMove(count, true)
+			end
+		end
+	})
+
+	return true
+end
+
+function PetWarehouseComponent:handleWarehouseSlotDrop(petId, target, dragPetIds)
 	if petId == nil or not target or not self.manager then
 		return
 	end
@@ -3938,6 +4328,32 @@ function PetWarehouseComponent:handleWarehouseSlotDrop(petId, target)
 	local location = snapshot.locations and snapshot.locations[petId]
 
 	if not location or location.domain ~= PetWarehouseConst.DOMAIN.WAREHOUSE then
+		return
+	end
+
+	local petIds = dragPetIds or self:getDragPetIds(petId)
+
+	if #petIds > 1 then
+		local destBox = self.manager:getBox(PetWarehouseConst.DOMAIN.WAREHOUSE, target.boxId)
+
+		if destBox and destBox.tempLocked == true then
+			self:showWarehouseTempLockedNotice()
+
+			return
+		end
+
+		if destBox and destBox.needUnlock == true then
+			self:showOperationFailure(PetWarehouseConst.ACTION.MOVE_IN, PetWarehouseConst.REASON.BOX_LOCKED)
+
+			return
+		end
+
+		if self:requestWarehouseBatchSlotMove(petIds, target) then
+			return
+		end
+	end
+
+	if self._warehouseBatchSlotMove then
 		return
 	end
 
@@ -4565,7 +4981,11 @@ function PetWarehouseComponent:paintBagFilterList(list, listData)
 		return false
 	end
 
-	list:SetList(listData)
+	if self.ctrl.boxPets and list == self.ctrl.boxPets.boxPetFilterList then
+		self.ctrl.boxPets:setFilterListData(listData)
+	else
+		list:SetList(listData)
+	end
 
 	return true
 end
@@ -4660,6 +5080,7 @@ function PetWarehouseComponent:onTransferOperationVisual(operation)
 end
 
 function PetWarehouseComponent:onWarehouseSnapshot()
+	self:refreshWarehouseBatchSlotMove()
 	self:followMoveInDestination()
 	self:followMoveOutDestination()
 
@@ -4718,36 +5139,68 @@ function PetWarehouseComponent:refreshBagAfterWarehouseChange()
 end
 
 function PetWarehouseComponent:trackMoveInBagFocus(petIds)
-	local fromSlot
 	local boxPets = self.ctrl and self.ctrl.boxPets
-	local navMgr = pg and pg.global and pg.global.navMgr
 
-	if boxPets and boxPets.getBoxPetSlotIndexByButton and navMgr and navMgr.CurrentFocusedGroupName == "ComPetList" then
-		fromSlot = boxPets:getBoxPetSlotIndexByButton(navMgr.CurrentFocusedUContent)
+	if not boxPets or not Utils.isTable(petIds) then
+		self._moveInBagFocus = nil
+
+		return
 	end
 
-	if fromSlot == nil and boxPets and Utils.isTable(boxPets.petInfos) and Utils.isTable(petIds) then
+	local moved = {}
+
+	for i = 1, #petIds do
+		local petId = petIds[i]
+
+		if petId ~= nil then
+			moved[petId] = true
+		end
+	end
+
+	local fromSlot
+
+	if Utils.isTable(boxPets.petInfos) then
 		for i = 1, #boxPets.petInfos do
 			local petInfo = boxPets.petInfos[i]
 
-			if petInfo and petInfo.id then
-				for j = 1, #petIds do
-					if petIds[j] == petInfo.id then
-						fromSlot = i - 1
+			if petInfo and petInfo.id and moved[petInfo.id] then
+				fromSlot = i - 1
 
-						break
-					end
-				end
-			end
-
-			if fromSlot ~= nil then
 				break
 			end
 		end
 	end
 
+	if fromSlot == nil and boxPets.draggingSourcePetId and moved[boxPets.draggingSourcePetId] then
+		local dragSlot = tonumber(boxPets.draggingSourceSlotIndex)
+
+		if dragSlot and dragSlot > 0 then
+			fromSlot = dragSlot - 1
+		end
+	end
+
+	if fromSlot == nil and boxPets.getBoxPetSlotIndexByButton then
+		local navMgr = pg and pg.global and pg.global.navMgr
+		local focused = navMgr and navMgr.CurrentFocusedUContent
+		local data
+
+		if NotNil(focused) then
+			data = focused.dataFromUList
+		end
+
+		if navMgr and navMgr.CurrentFocusedGroupName == "ComPetList" and data and data.id and moved[data.id] then
+			fromSlot = boxPets:getBoxPetSlotIndexByButton(focused)
+		end
+	end
+
+	if fromSlot == nil then
+		self._moveInBagFocus = nil
+
+		return
+	end
+
 	self._moveInBagFocus = {
-		fromSlot = fromSlot or 0
+		fromSlot = fromSlot
 	}
 end
 
@@ -5169,6 +5622,12 @@ function PetWarehouseComponent:requestMoveOut(petIds, options)
 
 	if hasTargetBox then
 		local destBox = player.petBoxMap[targetBoxId]
+
+		if PetWarehouseDataAdapter:isTempLocked(destBox) then
+			self:showBagTempLockedNotice()
+
+			return false
+		end
 
 		if destBox and destBox.canManualMove and not destBox:canManualMove() then
 			hasTargetBox = false
@@ -6487,6 +6946,12 @@ function PetWarehouseComponent:showWarehouseTempLockedNotice()
 	pg.global.showBubbleMessageById(PetWarehouseConst.PetWarehouseNotice.BOX_EXPIRED)
 end
 
+function PetWarehouseComponent:showBagTempLockedNotice()
+	local noticeId = PetWarehouseConst.PetWarehouseNotice.BAG_BOX_EXPIRED
+
+	pg.global.showBubbleMessageById(noticeId)
+end
+
 function PetWarehouseComponent:showRecycleStartFailure(reason)
 	if reason == "petPending" or reason == "busy" then
 		reason = PetWarehouseConst.REASON.BUSY
@@ -6496,6 +6961,12 @@ function PetWarehouseComponent:showRecycleStartFailure(reason)
 end
 
 function PetWarehouseComponent:showOperationFailure(action, reason)
+	if reason == PetWarehouseConst.REASON.IN_DISPATCH then
+		pg.global.ui.tips:showTextTip(pg.getGameString(PetWarehouseConst.PetWarehouseText.DISPATCH_FORBIDDEN))
+
+		return
+	end
+
 	if reason == PetWarehouseConst.REASON.IN_FORMATION then
 		pg.global.showBubbleMessageRaw(pg.getGameString(PetWarehouseConst.PetWarehouseText.FORMATION_FORBIDDEN))
 
@@ -6741,6 +7212,9 @@ function PetWarehouseComponent:onHide()
 end
 
 function PetWarehouseComponent:hideWarehouse()
+	self._warehouseDragPetIds = nil
+	self._warehouseBatchSlotMove = nil
+
 	self:cancelDetailWaitNotice()
 
 	self._releaseDetailRequest = nil
@@ -6780,6 +7254,9 @@ function PetWarehouseComponent:hideWarehouse()
 end
 
 function PetWarehouseComponent:onDestroy()
+	self._warehouseDragPetIds = nil
+	self._warehouseBatchSlotMove = nil
+
 	self:cancelDetailWaitNotice()
 
 	self._releaseDetailRequest = nil

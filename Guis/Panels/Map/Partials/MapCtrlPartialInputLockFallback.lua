@@ -4,6 +4,12 @@ local MAP_INPUT_FALLBACK_SECONDS = 7
 
 return function(MapCtrl)
 	function MapCtrl:_beginMapInputLock()
+		if self.touchStart2Fingers then
+			self:finishMapPinch(false)
+		else
+			self:stopMapZoom(false)
+		end
+
 		self.view.mapScroll.zoomTool.muteZoom = true
 
 		self.view.blockRayboxUWidget.gameObject:SetActiveEx(true)

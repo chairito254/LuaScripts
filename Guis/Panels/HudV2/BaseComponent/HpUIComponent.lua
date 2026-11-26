@@ -23,6 +23,7 @@ local HpUIComponent = Class.LightClass("HpUIComponent", HudBaseComponent)
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local BuffUIUtils = require("Utils.BuffUIUtils")
 local NewbieBuffUIUtils = require("Utils.NewbieBuffUIUtils")
+local ReturnBuffUIUtils = require("Utils.ReturnBuffUIUtils")
 local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 local pg = pg
 local ClientUtils = require("Utils.ClientUtils")
@@ -184,10 +185,10 @@ HpUIComponent.messages = {
 }
 
 local QuickLinkState = {
+	RUNNING = 3,
 	WAIT = 2,
 	NONE = 1,
-	BAN_LINK = 4,
-	RUNNING = 3
+	BAN_LINK = 4
 }
 
 function HpUIComponent:onPossessedChange()
@@ -843,8 +844,8 @@ function HpUIComponent:refreshEpBallData(epBallList, curEp, maxEp, resultList, d
 	while ballCount <= maxBallCount do
 		if epBallList[ballCount] == nil then
 			epBallList[ballCount] = {
-				tIndex = 0,
-				state = 0
+				state = 0,
+				tIndex = 0
 			}
 		end
 
@@ -885,12 +886,14 @@ function HpUIComponent:refreshBuff(pawn)
 	self.curBuffPawn = pawn
 
 	NewbieBuffUIUtils.watch(self)
+	ReturnBuffUIUtils.watch(self)
 	HomeSeasonBuffUIUtils.watch(self)
 
 	local maxCount = SysConfigData.selfStatusBuffCount or 6
 	local buffList = BuffUIUtils.getUIBuffList(pawn, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
+	ReturnBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
 	HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, pg.me)
 	self.buffUList:SetList(buffList)
 
@@ -909,12 +912,14 @@ function HpUIComponent:refreshEcsBuff()
 	self.curBuffPawn = me
 
 	NewbieBuffUIUtils.watch(self)
+	ReturnBuffUIUtils.watch(self)
 	HomeSeasonBuffUIUtils.watch(self)
 
 	local maxCount = SysConfigData.selfStatusBuffCount or 6
 	local buffList = BuffUIUtils.getUIBuffList(me, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(buffList, maxCount, me)
+	ReturnBuffUIUtils.appendBuff(buffList, maxCount, me)
 	HomeSeasonBuffUIUtils.appendBuff(buffList, maxCount, me)
 	LuaUIUtils.setUIVisible(self.buffUList, true)
 	self.buffUList:SetList(buffList)
@@ -1315,6 +1320,12 @@ end
 function HpUIComponent:refreshEntityBp(data)
 	if data.entity.id == pg.pawn.id then
 		self:refreshBp(data)
+	elseif pg.me:isControllingEgg() then
+		local mainCombatPet = pg.me.petPrepareList[1]
+
+		if data.entity.id == mainCombatPet then
+			self:refreshBp(data)
+		end
 	end
 end
 
@@ -1415,6 +1426,7 @@ function HpUIComponent:m_tryBackfillBuff(maxCount)
 	local latestBuffList = BuffUIUtils.getUIBuffList(pawn, maxCount)
 
 	NewbieBuffUIUtils.appendBuff(latestBuffList, maxCount, pg.me)
+	ReturnBuffUIUtils.appendBuff(latestBuffList, maxCount, pg.me)
 	HomeSeasonBuffUIUtils.appendBuff(latestBuffList, maxCount, pg.me)
 
 	for _, buffInfo in ipairs(latestBuffList) do

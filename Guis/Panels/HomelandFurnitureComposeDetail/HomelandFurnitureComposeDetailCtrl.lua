@@ -266,14 +266,6 @@ function HomelandFurnitureComposeDetailCtrl:addListener()
 				_button.luaClick = nil
 			else
 				function _button.luaClick()
-					local releaseState = ClientHomelandUtils.getFurnitureReleaseState(homeId)
-
-					if releaseState.isReleaseTimeOffShelf then
-						pg.global.showBubbleMessage(NoticeDef.HOME_FURNITURE_OFF_SHELF)
-
-						return
-					end
-
 					pg.global.ui:open(UIConst.UI_ID_HOMELAND_FURNITURE_STORE, {
 						curItemId = homeId,
 						carGroup = self.carGroup

@@ -5,6 +5,7 @@ local PetData = require("Data.pet_data")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local PetResearchContentData = require("Data.pet_research_content_data")
+local PetShinyStyleData = require("Data.pet_shiny_style_data")
 local PetConfigData = require("Data.pet_config_data")
 local HotkeyConst = require("Const.HotkeyConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -75,6 +76,7 @@ function PetEvolvePetShowCtrl:onOpen(info)
 	self.resultAnimationPlayed = false
 
 	self.view.petInfoUWidget:SetActiveFastest(self.presentationContext == nil)
+	self.view.labelShinyUWidget:SetActiveFastest(false)
 	self:_initCloseBtnClick(info)
 
 	local pData = PetData[self.templateId]
@@ -148,6 +150,17 @@ function PetEvolvePetShowCtrl:refreshPresentation()
 		self.resultAnimationPlayed = true
 
 		self.view.petInfoUWidget:SetActiveFastest(true)
+
+		local styleId = context.resultShinyStyleId
+		local style = styleId ~= nil and PetShinyStyleData[styleId]
+
+		if style then
+			self.view.iconShinyUImage.url = style.iconPetManage or style.iconResearchBook
+
+			ClientTextUtils.setText(self.view.txtLevelShinyUSDFText, pg.getLocalizationText(style.name))
+			self.view.labelShinyUWidget:SetActiveFastest(true)
+		end
+
 		self.view.uIPbManualEvolvePetShowNewAnimation:Play()
 	end
 

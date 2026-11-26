@@ -66,6 +66,10 @@ SchoolGuideCtrl.messages = {
 		"onDayUpdate",
 		true
 	},
+	[MessageName.ROGUE_SEASON_CHANGE] = {
+		"refreshUI",
+		true
+	},
 	[MessageName.EVENT_TASK_STATE_CHANGE] = {
 		"onRefreshRedDot",
 		true
@@ -144,27 +148,7 @@ function SchoolGuideCtrl:onOpen(info)
 	self.isProgrammaticFirstTabSelect = true
 
 	local ok, err = pcall(function()
-		if not clickType then
-			local result, firstTab = self.view.firstLevelTabUList:TryGetChildAt(0)
-
-			if result then
-				firstTab:OnClickSimulate()
-			end
-		else
-			local allData = self.view.firstLevelTabUList.itemData
-
-			for idx, data in pairs(allData) do
-				if data.tabType == clickType then
-					local result, firstTab = self.view.firstLevelTabUList:TryGetChildAt(idx)
-
-					if result then
-						firstTab:OnClickSimulate()
-					end
-
-					break
-				end
-			end
-		end
+		self:_selectFirstTab(clickType)
 	end)
 
 	self.isProgrammaticFirstTabSelect = false
@@ -172,6 +156,30 @@ function SchoolGuideCtrl:onOpen(info)
 
 	if not ok then
 		error(err)
+	end
+end
+
+function SchoolGuideCtrl:_selectFirstTab(tabType)
+	if tabType then
+		for index, data in pairs(self.view.firstLevelTabUList.itemData) do
+			if data.tabType == tabType then
+				local result, button = self.view.firstLevelTabUList:TryGetChildAt(index)
+
+				if result then
+					button:OnClickSimulate()
+
+					return
+				end
+			end
+		end
+
+		self._pendingGroupIndex = nil
+	end
+
+	local result, button = self.view.firstLevelTabUList:TryGetChildAt(0)
+
+	if result then
+		button:OnClickSimulate()
 	end
 end
 
@@ -204,7 +212,24 @@ function SchoolGuideCtrl:refreshUI()
 	local firstTabData = self.model:getFirstTabList()
 
 	self:_addComponentsByExConfig(firstTabData)
+
+	self.curTabIndex = nil
+
+	for index, data in ipairs(firstTabData) do
+		if data.tabType == self.curTabType then
+			self.curTabIndex = index - 1
+
+			break
+		end
+	end
+
 	self.view.firstLevelTabUList:SetList(firstTabData)
+
+	if self.curTabIndex ~= nil then
+		self.view.firstLevelTabUList:SelectItem(self.curTabIndex, false)
+	elseif self.curTabType then
+		self:_selectFirstTab()
+	end
 end
 
 function SchoolGuideCtrl:_setFirstTabInteractableState(index, interactable)
@@ -332,7 +357,7 @@ function SchoolGuideCtrl:_addComponentsByExConfig(firstTabData)
 	for _, v in pairs(firstTabData) do
 		local info = SchoolGuideCtrl.EXConfigTypeInfo[v.cfgId]
 
-		if info then
+		if info and not self[info.container] then
 			self[info.container] = info.cls.new(self, self.view[info.container], v.cfgId)
 		end
 	end

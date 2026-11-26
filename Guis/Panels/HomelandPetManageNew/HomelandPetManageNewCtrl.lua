@@ -21,14 +21,14 @@ local RogueUtils = require("Utils.RogueUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 
 HomelandPetManageNewCtrl.MAIN_TAB = {
-	PET = 0,
-	FOOD = 1
+	FOOD = 1,
+	PET = 0
 }
 HomelandPetManageNewCtrl.NAV_GROUP = {
+	PET_LIST = "ComPetList",
 	FOOD_LIST = "FoodListPetHome",
 	HOME_BOX = "RightInfoHomePet",
-	FOOD_PANEL = "PanelBtnFood",
-	PET_LIST = "ComPetList"
+	FOOD_PANEL = "PanelBtnFood"
 }
 HomelandPetManageNewCtrl.messages = {
 	[MessageName.HOMELAND_PETS_CHANGE] = {
@@ -58,6 +58,10 @@ HomelandPetManageNewCtrl.messages = {
 	[MessageName.PET_INTIMACY_CHANGED] = {
 		"onPetIntimacyChanged",
 		true
+	},
+	[MessageName.PET_BOX_MAP_UPDATE] = {
+		"onPetBoxMapUpdate",
+		true
 	}
 }
 
@@ -74,12 +78,21 @@ function HomelandPetManageNewCtrl:onCreate(info)
 	self.petTabRedDotButton = nil
 	self.foodTabRedDotButton = nil
 
-	PetManagementUtils.setIsHidePetBoxEditorLockIcon(true)
 	UICtrl.onCreate(self, info)
 end
 
 function HomelandPetManageNewCtrl:onPetIntimacyChanged(info)
 	PetManagementUtils.onPetIntimacyChanged(info)
+end
+
+function HomelandPetManageNewCtrl:onPetBoxMapUpdate()
+	local homePetBox = self.homePetBox
+
+	if not homePetBox or not PetManagementUtils.isContextOwner(homePetBox) then
+		return
+	end
+
+	PetManagementUtils._refreshBoxSelector()
 end
 
 function HomelandPetManageNewCtrl:initMainTab()

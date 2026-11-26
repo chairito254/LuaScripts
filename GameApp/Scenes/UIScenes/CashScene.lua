@@ -2,6 +2,7 @@
 
 local ClientUtils = require("Utils.ClientUtils")
 local ClientModelUtils = require("Utils.ClientModelUtils")
+local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
 local Class = require("Core.Framework.Class")
 local AvatarScene = require("GameApp.Scenes.UIScenes.AvatarScene")
 local AvatarPresetData = require("Data.avatar_preset_data")
@@ -76,17 +77,17 @@ function CashScene:_nextBgSwitchToken()
 end
 
 CashScene.LIGHT_TYPE = {
-	BOY = "boy",
 	PET = "pet",
+	BOY = "boy",
 	GIRL = "girl"
 }
 CashScene.SCENE_IMAGE_PATH = "Assets/Res_BranchSync/Environment/UIscene/"
 CashScene.SCENE_IMAGE_BASE_MATERIAL = "MI_LVUIMall_BackGround_Tanglang_B379FB01"
 CashScene.SCENE_IMAGE_TOP_MATERIAL = "MI_LVUIMall_BackGround_Tanglang_Transparent_2B0C1510"
 CashScene.PREVIEW_MIRROR_TYPE = {
+	PLAYER = "player",
 	PET = "pet",
-	FURNITURE = "furniture",
-	PLAYER = "player"
+	FURNITURE = "furniture"
 }
 CashScene.DEFAULT_PET_SELECTION_POSITION = {
 	-0.49,
@@ -598,8 +599,8 @@ end
 
 function CashScene:_createPetPreviewMirror(sourceEntity)
 	local initInfo = {
-		syncLoad = true,
 		isIgnoreEffectLod = true,
+		syncLoad = true,
 		modelNeedBones = true,
 		templateId = sourceEntity.templateId,
 		configData = sourceEntity.configData or PetData[sourceEntity.templateId],
@@ -697,6 +698,7 @@ function CashScene:_refreshPreviewMirrorAppearance()
 	mirrorEntity._cashShopStainPreviewSource = sourceEntity._cashShopStainPreview and sourceEntity
 
 	mirrorModelView.modelInfo:CopyFrom(sourceModelView.modelInfo)
+	AppearanceEffectUtils.copyAppearanceInfo(mirrorEntity, sourceEntity)
 
 	if mirrorModelView.modelInfo.physiqueModelInfo then
 		mirrorModelView.modelInfo.physiqueModelInfo.isAlwaysAnimate = true
@@ -827,8 +829,8 @@ function CashScene:showSuitPowerInteractionMirrors(playerEntity, petEntity)
 	self.entityRootMirrorTransform.gameObject:SetActiveEx(true)
 
 	local initInfo = {
-		syncLoad = true,
 		isIgnoreEffectLod = true,
+		syncLoad = true,
 		modelNeedBones = true,
 		templateId = petEntity.templateId,
 		configData = petEntity.configData or PetData[petEntity.templateId],

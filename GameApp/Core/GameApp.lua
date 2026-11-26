@@ -76,17 +76,20 @@ local CommonWaitingSystem = require("GameApp.BatchRequest.CommonWaitingSystem")
 local CmdSocketSystem = require("GameApp.CmdSocket.CmdSocketSystem")
 local PlatformSystem = require("GameApp.Platform.PlatformSystem")
 local SandboxSystem = require("GameApp.Sandbox.SandboxSystem")
+local DouyinSystem = require("GameApp.Douyin.DouyinSystem")
 local PlatformPremiumFeatureService = require("SDK.Platform.PlatformPremiumFeatureService")
 local ClientUtils = require("Utils.ClientUtils")
 local NetworkClient = require("Network.Client")
 local FeedAvatar = require("GameApp.Feed.FeedAvatar")
 local FeedWebView = require("GameApp.Feed.FeedWebView")
+local FeedRevisit = require("GameApp.Feed.FeedRevisit")
 local Utils = require("Common.Utils.Utils")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local TriggerConst = require("Common.Const.TriggerConst")
 local ChatSystem = require("GameApp.Chat.ChatSystem")
 local GlobalData = require("Core.Client.GlobalData")
 local YiDunUtils = require("SDK.YiDunUtils")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local FEED_SCENE_ID = 3007
 local FEED_REPORT_SCENE = 7001
 local FEED_OFFLINE_REPORT_TIMEOUT = 30
@@ -209,6 +212,8 @@ function GameApp:onGameStart()
 	if pg.global.localHostMode > 0 then
 		GlobalData.BlockBindSoulClientNotMatch = true
 	end
+
+	RazerWyvrnUtils.init()
 end
 
 function GameApp:tryEnterFeedScene(source)
@@ -611,6 +616,10 @@ function GameApp:ctorAllSystem2()
 	self.sandbox = SandboxSystem("sandbox")
 
 	self:addSystem(self.sandbox)
+
+	self.douyin = DouyinSystem("douyin")
+
+	self:addSystem(self.douyin)
 end
 
 function GameApp:ctorAllSystem()
@@ -814,6 +823,7 @@ function GameApp:onGameEnd()
 	self.systemRefs = {}
 
 	pg.global.prefsCacheUtils:save()
+	RazerWyvrnUtils.UnInit()
 end
 
 function GameApp:onClear()
@@ -846,6 +856,7 @@ function GameApp:onBackToLogin()
 	end
 
 	PetJewelryOssCache.reset()
+	FeedRevisit.clear()
 	self:onClear()
 end
 
@@ -974,6 +985,8 @@ function GameApp:onSceneLoaded(sceneId, sceneName)
 	if pg.me then
 		pg.me:tryClientTriggerAll(TriggerConst.TRIGGER_IN_TIME_WEATHER_BLOCK)
 	end
+
+	FeedRevisit.tryOpen()
 end
 
 function GameApp:notifyServerSceneLoaded(sceneId)

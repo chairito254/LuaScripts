@@ -2,33 +2,36 @@
 
 local ALLOWED_CALLBACKS = {
 	platform = {
+		pay = true,
+		getProductsInfo = true,
+		requestFeedSubscribe = true,
+		checkFeedSubscribeStatus = true,
+		onFeedStatusChange = true,
+		feedStatusChange = true,
+		getLaunchOptionsSync = true,
+		focusInCallback = true,
+		funtapCheckUser = true,
+		refreshSocial = true,
+		qrcodeLogin = true,
 		getSocialInfo = true,
 		unbind = true,
 		bind = true,
 		logout = true,
 		createRole = true,
 		enterGame = true,
-		reconcilePayments = true,
-		pay = true,
-		getProductsInfo = true,
-		feedStatusChange = true,
-		getLaunchOptionsSync = true,
-		focusInCallback = true,
-		funtapCheckUser = true,
-		refreshSocial = true,
-		qrcodeLogin = true
+		reconcilePayments = true
 	},
 	common = {
-		login = true,
-		initFunStore = true,
-		reportAchievement = true,
 		showAchievements = true,
+		reportAchievement = true,
+		login = true,
 		webViewClosed = true,
-		openFunStore = true
+		openFunStore = true,
+		initFunStore = true
 	},
 	tools = {
-		getClientIPInfo = true,
-		loginGameCenter = true
+		loginGameCenter = true,
+		getClientIPInfo = true
 	},
 	privacy = {
 		open = true

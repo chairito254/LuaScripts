@@ -112,6 +112,10 @@ function EventPopContainerComponent:showEventInternal(title, desc, okCb, closeCb
 	end
 
 	self:show()
+
+	if extraInfo and extraInfo.shownCb then
+		extraInfo.shownCb()
+	end
 end
 
 function EventPopContainerComponent:onHide()

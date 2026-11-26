@@ -504,6 +504,10 @@ function ClientEventComponent:event_openUI(eventParam, eventContext)
 		end
 	end
 
+	if uiName == UIConst.UI_ID_LOTTERY and eventContext then
+		openInfo.commercialPopSource = eventContext.commercialPopSource
+	end
+
 	local checkRet = self:customCheckCanOpen(uiName, openInfo)
 
 	if not checkRet then
@@ -3236,6 +3240,25 @@ function ClientEventComponent:event_openRechargeRebate()
 		local sep = string.find(url, "?", 1, true) and "&" or string.sub(url, -1) == "/" and "?" or "/?"
 
 		url = url .. sep .. "session_key=" .. StringEx.urlencode(sessionKey) .. "&uid=" .. StringEx.urlencode(pg.me.uid)
+	end
+
+	pg.global.sdkManager:openUrl("ClientEventComponent", "SysConfigData." .. configKey, url)
+end
+
+function ClientEventComponent:event_openOfficialWebsite()
+	local isOverseas = Utils.isOverseas()
+	local configKey = isOverseas and "Official_Website_Link_Oversea" or "Official_Website_Link_CN"
+	local url = SysConfigData[configKey]
+
+	if not url or url == "" then
+		return
+	end
+
+	if isOverseas then
+		local languageMap = pg.global.sdkManager.LANGUAGE_TYPE_MAP
+		local language = languageMap[pg.languageType or 0] or languageMap[ClientConst.LANGUAGE_TYPE_MAP.en]
+
+		url = pg.getFormatText(url, language)
 	end
 
 	pg.global.sdkManager:openUrl("ClientEventComponent", "SysConfigData." .. configKey, url)

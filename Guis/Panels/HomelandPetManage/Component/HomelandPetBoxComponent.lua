@@ -1840,15 +1840,22 @@ function HomelandPetBoxComponent:dragHomePetEnd(petInfo, dropWidget)
 						slotId = -1
 					end
 				elseif targetData.isEmpty then
-					local remainSlots = pg.me.petBoxMap:getValidEmptySlot() or 0
-
-					if remainSlots < 1 then
-						pg.global.showBubbleMessage(NoticeDef.PET_BAG_FULL)
-					else
-						boxId = -1
-						slotId = -1
-					end
+					boxId = -1
+					slotId = -1
 				else
+					return
+				end
+			end
+
+			local targetBox = boxId and boxId > 0 and pg.me.petBoxMap and pg.me.petBoxMap[boxId]
+			local isReplace = targetBox and slotId and slotId > 0 and targetBox[slotId]
+
+			if not isReplace then
+				local remainSlots = pg.me.petBoxMap and pg.me.petBoxMap:getValidEmptySlot() or 0
+
+				if remainSlots < 1 then
+					pg.global.showBubbleMessage(NoticeDef.PET_BAG_FULL)
+
 					return
 				end
 			end
@@ -1957,14 +1964,14 @@ function HomelandPetBoxComponent:getHomePetsBoxInfo()
 		if not pet then
 			if not self.filtering then
 				homePets[idx] = {
-					isEmpty = true,
 					tIndex = 1,
+					isEmpty = true,
 					slotIdx = idx
 				}
 			else
 				emptySlots[#emptySlots + 1] = {
-					isEmpty = true,
 					tIndex = 1,
+					isEmpty = true,
 					slotIdx = idx
 				}
 			end
@@ -1987,8 +1994,8 @@ function HomelandPetBoxComponent:getHomePetsBoxInfo()
 
 				if petInfo.isEmpty then
 					local emptyPetInfo = {
-						isEmpty = true,
 						tIndex = 1,
+						isEmpty = true,
 						slotIdx = idx
 					}
 

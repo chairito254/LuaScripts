@@ -38,12 +38,12 @@ local UIModel = require("Guis.UIModel")
 local SchoolGuideModel = Class.LightClass("SchoolGuideModel", UIModel)
 
 SchoolGuideModel.IMO_LIST_ITEM_TINDEX = {
-	MOCK_DIFF = 1,
-	IMO = 0
+	IMO = 0,
+	MOCK_DIFF = 1
 }
 SchoolGuideModel.ITEM_CRAFT_TITLE = {
-	Item1 = 1,
-	Item2 = 2
+	Item2 = 2,
+	Item1 = 1
 }
 
 function SchoolGuideModel:getFirstTabList()
@@ -58,6 +58,8 @@ function SchoolGuideModel:getFirstTabList()
 
 				if k == SchoolGuideConst.EventType.ItemCraft then
 					unlock = pg.me:isFunctionAndSwitchEnable(FunctionEnum.HOMELAND)
+				elseif k == SchoolGuideConst.EventType.BattleChallenge then
+					unlock = RogueUtils.checkInReason()
 				end
 
 				if unlock and (self._checkConfigCondition(v.conditions) == true or v.alwaysShow == true) then
@@ -694,20 +696,20 @@ function SchoolGuideModel:getItemSynthesizeList()
 	local list = {
 		{
 			materialNeedCount = 1,
+			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_MAGIC_CUBE",
+			unlockCarLevel = 0,
+			icon = "",
 			materialItemId = 0,
 			resultItemId = 0,
-			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_MAGIC_CUBE",
-			icon = "",
-			unlockCarLevel = 0,
 			synthesizeType = SchoolGuideConst.SynthesizeType.MagicCube
 		},
 		{
 			materialNeedCount = 1,
+			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_EXP_GEM",
+			unlockCarLevel = 0,
+			icon = "",
 			materialItemId = 0,
 			resultItemId = 0,
-			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_EXP_GEM",
-			icon = "",
-			unlockCarLevel = 0,
 			synthesizeType = SchoolGuideConst.SynthesizeType.ExpGem
 		}
 	}

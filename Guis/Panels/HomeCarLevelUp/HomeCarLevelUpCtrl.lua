@@ -687,7 +687,7 @@ function HomeCarLevelUpCtrl:closePanel()
 		pg.global.ui:close(UIConst.UI_ID_CLUE_SEEK_TIP)
 	end
 
-	self.view.btnBackUButton:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.Custom1, function()
+	self.view.widget:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.Custom1, function()
 		self:close()
 	end)
 end

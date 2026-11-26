@@ -28,6 +28,9 @@ function PetEvolvePetShowView:findObjects()
 	self.btnTipsUSDFText = self.objectReference:GetRefValue("btnTipsUSDFText")
 	self.uIPbManualEvolvePetShowNewAnimation = self.objectReference:GetRefValue("uIPbManualEvolvePetShowNewAnimation")
 	self.keyListConsoleBar = self.objectReference:GetRefValue("keyListConsoleBar")
+	self.labelShinyUWidget = self.objectReference:GetRefValue("labelShinyUWidget")
+	self.iconShinyUImage = self.objectReference:GetRefValue("iconShinyUImage")
+	self.txtLevelShinyUSDFText = self.objectReference:GetRefValue("txtLevelShinyUSDFText")
 end
 
 function PetEvolvePetShowView:registerObjects()

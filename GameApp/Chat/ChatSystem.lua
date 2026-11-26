@@ -45,38 +45,39 @@ local PLAYER_DYNAMIC_STATE_FIELDS = {
 	"matchStatus",
 	"teamDungeonSceneId"
 }
+local DUNGEON_INVITE_PLAYER_STATE_HOLD_TIME = 30
 
 ChatSystem.settingType = {
-	MessageInform = 5,
-	BulletSetSize = 4,
 	BulletSetSpeed = 3,
 	Bullet = 2,
 	Word = 1,
 	Mute = 99,
-	AudioPlay = 6
+	AudioPlay = 6,
+	MessageInform = 5,
+	BulletSetSize = 4
 }
 ChatSystem.tabType = {
-	Friend = 5,
-	Notice = 4,
 	Public = 3,
 	Team = 2,
 	Chat = 1,
-	Mail = 6
+	Mail = 6,
+	Friend = 5,
+	Notice = 4
 }
 ChatSystem.subTabType = {
 	Team = 2
 }
 ChatSystem.channelType = {
-	Near = "2",
-	Friend = "7",
-	World = "1",
-	Interact = "6",
 	Player = "0",
+	Team = "3",
+	Interact = "6",
 	Vehicle = "13",
 	Group = "12",
+	Near = "2",
 	Home = "9",
-	Team = "3",
-	System = "4"
+	World = "1",
+	System = "4",
+	Friend = "7"
 }
 ChatSystem.chatMessageKeepCountMap = {
 	[ChatSystem.channelType.Player] = SysConfigData.CHAT_FRIENDS_STORAGE_MAX,
@@ -91,8 +92,8 @@ ChatSystem.chatMessageKeepCountMap = {
 }
 ChatSystem.channelTypeInfo = {
 	[ChatSystem.channelType.Player] = {
-		str = "Player",
 		widgetTxt = 46,
+		str = "Player",
 		cate = ChatSystem.tabType.Chat,
 		settings = {}
 	},
@@ -113,14 +114,14 @@ ChatSystem.channelTypeInfo = {
 		settings = {}
 	},
 	[ChatSystem.channelType.Near] = {
-		str = "Near",
 		widgetTxt = 37,
+		str = "Near",
 		cate = ChatSystem.tabType.Notice,
 		settings = {}
 	},
 	[ChatSystem.channelType.Team] = {
-		str = "Team",
 		widgetTxt = 40,
+		str = "Team",
 		cate = ChatSystem.tabType.Notice,
 		settings = {}
 	},
@@ -130,26 +131,26 @@ ChatSystem.channelTypeInfo = {
 		settings = {}
 	},
 	[ChatSystem.channelType.Friend] = {
-		str = "Friend",
 		widgetTxt = 39,
+		str = "Friend",
 		cate = ChatSystem.tabType.Notice,
 		settings = {}
 	},
 	[ChatSystem.channelType.Home] = {
-		str = "Home",
 		widgetTxt = 38,
+		str = "Home",
 		cate = ChatSystem.tabType.Notice,
 		settings = {}
 	},
 	[ChatSystem.channelType.Group] = {
-		str = "Group",
 		widgetTxt = 41,
+		str = "Group",
 		cate = ChatSystem.tabType.Chat,
 		settings = {}
 	},
 	[ChatSystem.channelType.Vehicle] = {
-		str = "Vehicle",
 		widgetTxt = 37,
+		str = "Vehicle",
 		cate = ChatSystem.tabType.Public,
 		settings = {}
 	},
@@ -159,32 +160,37 @@ ChatSystem.channelTypeInfo = {
 		settings = {}
 	}
 }
+
+function ChatSystem:isChatLikeDisabledChannel(channelType)
+	return channelType == self.channelType.Near or channelType == self.channelType.Team or channelType == self.channelType.Home
+end
+
 ChatSystem.messageType = {
+	OtherPlayer = 0,
+	Interact = 7,
+	Marquee = 6,
 	BlankItem = 5,
 	Tips = 4,
 	SystemNotice = 3,
 	TimeStamp = 2,
-	SelfPlayer = 1,
-	OtherPlayer = 0,
-	Interact = 7,
-	Marquee = 6
+	SelfPlayer = 1
 }
 ChatSystem.subMessageType = {
-	Gift = 25,
-	HomeSeasonCelebrationInvite = 24,
-	HomeSeasonMutationGift = 23,
-	PhotographyStudioInvite = 22,
-	JumpShared = 21,
 	FriendCard = 20,
-	Picture = 19,
+	Team = 17,
 	HomeCampInvite = 18,
 	EnterWorld = 16,
 	PVPInvite = 15,
 	DungeonInvite = 14,
-	Team = 17,
+	Emoji = 13,
 	Audio = 12,
 	Text = 11,
-	Emoji = 13
+	Picture = 19,
+	Gift = 25,
+	HomeSeasonCelebrationInvite = 24,
+	HomeSeasonMutationGift = 23,
+	PhotographyStudioInvite = 22,
+	JumpShared = 21
 }
 ChatSystem.jumpType = {
 	ShareHome = 1
@@ -193,22 +199,22 @@ ChatSystem.giftType = {
 	Lottery = 1
 }
 ChatSystem.handleMassageType = {
-	Copy = 2,
-	Reply = 1,
 	Translate = 5,
 	Report = 4,
-	Follow = 3
+	Follow = 3,
+	Copy = 2,
+	Reply = 1
 }
 ChatSystem.queryPlayerInfoType = {
-	RequestList = 4,
-	FriendList = 3,
-	ChatRecord = 2,
-	FriendAddSearch = 1,
 	ShowVisitorInfo = 9,
 	ApplyTeam = 8,
 	RecvTeamInvite = 7,
 	ShowPlayerInfo = 6,
-	FriendApply = 5
+	FriendApply = 5,
+	RequestList = 4,
+	FriendList = 3,
+	ChatRecord = 2,
+	FriendAddSearch = 1
 }
 
 function ChatSystem:onCtor()
@@ -303,77 +309,77 @@ function ChatSystem:resetData()
 	self.friendshipPermissions = {}
 	self.worldChannelListData = {
 		{
-			label = "CHAT_CHANNEL_WORLD",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_WORLD_SHORT",
+			label = "CHAT_CHANNEL_WORLD",
+			tIndex = 0,
 			type = ChatSystem.channelType.World,
 			channelId = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_WORLD.group_base
 		},
 		{
-			label = "CHAT_CHANNEL_CLASS_FORMAT",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_CLASS_FORMAT_SHORT",
+			label = "CHAT_CHANNEL_CLASS_FORMAT",
+			tIndex = 0,
 			type = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_CLASS.group_base
 		},
 		{
-			label = "CHAT_CHANNEL_COUNTRY_FORMAT",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_COUNTRY_FORMAT_SHORT",
+			label = "CHAT_CHANNEL_COUNTRY_FORMAT",
+			tIndex = 0,
 			type = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_LANGUAGE.group_base
 		},
 		{
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_TEAM_SHORT",
+			groupId = "",
 			label = "CHAT_CHANNEL_TEAM",
 			tIndex = 0,
-			state = 1,
-			groupId = "",
-			shortLabel = "CHAT_CHANNEL_TEAM_SHORT",
 			type = ChatSystem.channelType.Team,
 			channelId = ChatSystem.channelType.Team
 		},
 		{
-			label = "CHAT_CHANNEL_HOME",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_HOME_SHORT",
+			label = "CHAT_CHANNEL_HOME",
+			tIndex = 0,
 			type = ChatSystem.channelType.Home
 		},
 		{
-			label = "CHAT_CHANNEL_NEAR",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_NEAR_SHORT",
+			label = "CHAT_CHANNEL_NEAR",
+			tIndex = 0,
 			type = ChatSystem.channelType.Near,
 			channelId = ChatSystem.channelType.Near
 		},
 		{
-			label = "CHAT_CHANNEL_FRIEND",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_FRIEND_SHORT",
+			label = "CHAT_CHANNEL_FRIEND",
+			tIndex = 0,
 			type = ChatSystem.channelType.Friend,
 			channelId = ChatSystem.channelType.Friend
 		}
 	}
 	self.systemChannelListData = {
 		{
-			label = "CHAT_CHANNEL_SYSTEM",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_SYSTEM_SHORT",
+			label = "CHAT_CHANNEL_SYSTEM",
+			tIndex = 0,
 			type = ChatSystem.channelType.System,
 			channelId = ChatSystem.channelType.System
 		},
 		{
-			label = "CHAT_CHANNEL_INTERACT",
-			tIndex = 0,
 			state = 1,
 			shortLabel = "CHAT_CHANNEL_INTERACT_SHORT",
+			label = "CHAT_CHANNEL_INTERACT",
+			tIndex = 0,
 			type = ChatSystem.channelType.Interact,
 			channelId = ChatSystem.channelType.Interact
 		}
@@ -390,8 +396,8 @@ function ChatSystem:resetData()
 	self.platformVisibleChatMessageListData = nil
 	self.friendList = {
 		{
-			label = "",
-			tIndex = 0
+			tIndex = 0,
+			label = ""
 		},
 		{
 			state = 0,
@@ -524,14 +530,15 @@ function ChatSystem:initPlayerData(force)
 	self.curUid = me.uid
 
 	local playerData = {
-		playerTitle = "",
 		online = true,
+		playerTitle = "",
 		uid = me.uid,
 		headIcon = me.headIcon,
 		headFrame = me.headFrame,
 		playerName = me.playerName,
 		level = me.level,
-		newbieBuffLastTriggerTime = me.newbieBuffLastTriggerTime
+		newbieBuffLastTriggerTime = me.newbieBuffLastTriggerTime,
+		returnBuffActivityId = Utils.isReturnBuffSelfEnabled(me) and me.activityReturn.activityBase.activityId or 0
 	}
 	local _h = ChatSystem._platformHooks
 
@@ -666,7 +673,8 @@ function ChatSystem:refreshSelfPlayerData()
 		headFrame = me.headFrame,
 		playerName = me.playerName,
 		level = me.level,
-		newbieBuffLastTriggerTime = me.newbieBuffLastTriggerTime
+		newbieBuffLastTriggerTime = me.newbieBuffLastTriggerTime,
+		returnBuffActivityId = Utils.isReturnBuffSelfEnabled(me) and me.activityReturn.activityBase.activityId or 0
 	}
 	local cachedPlayerData = self:setPlayerData(me.uid, playerData)
 
@@ -733,6 +741,27 @@ function ChatSystem:setDungeonInvitePlayerState(uid, playerData)
 	end
 
 	return cachedPlayerData
+end
+
+function ChatSystem:markDungeonInvitePlayerStateSnapshot(uid)
+	if string.isNilOrEmpty(uid) then
+		return
+	end
+
+	local cachedPlayerData = self.playerDatas[uid]
+
+	if not cachedPlayerData then
+		return
+	end
+
+	cachedPlayerData.teamSnapshotTime = Time.secondCache
+end
+
+function ChatSystem:isDungeonInvitePlayerStateSnapshotFresh(uid)
+	local cachedPlayerData = self.playerDatas[uid]
+	local teamSnapshotTime = cachedPlayerData and cachedPlayerData.teamSnapshotTime
+
+	return teamSnapshotTime ~= nil and teamSnapshotTime + DUNGEON_INVITE_PLAYER_STATE_HOLD_TIME > Time.secondCache
 end
 
 function ChatSystem:checkChatSettingState(channelType, settingType, channelId)
@@ -1689,7 +1718,7 @@ end
 function ChatSystem:setChannelReadMsgMark(channelId)
 	local key = channelId .. ClientConst.PrefKey.ChatMessageReadMark
 
-	pg.me:setRedDotRecord(Const.CLIENT_KEY.CHAT_RED_DOT, key, os.time())
+	pg.me:setRedDotRecord(Const.CLIENT_KEY.CHAT_RED_DOT, key, Time.secondCache)
 end
 
 function ChatSystem:redDot_GetFriendState()
@@ -2410,9 +2439,9 @@ end
 
 function ChatSystem:getCurSimpleChatChannelInfo()
 	local TabIndex = {
+		Team = 2,
 		Near = 4,
-		Home = 3,
-		Team = 2
+		Home = 3
 	}
 
 	if pg.me == nil or pg.me.space == nil then
@@ -2539,8 +2568,8 @@ function ChatSystem:setTeamMiniChatWidget(chatWidget)
 			initChannelType = self.channelType.Team
 		}
 		local options = {
-			ignoreDisableMainCamera = true,
-			openAdditive = true
+			openAdditive = true,
+			ignoreDisableMainCamera = true
 		}
 
 		pg.global.ui:open(UIConst.UI_ID_CHAT, openParam, nil, nil, options)

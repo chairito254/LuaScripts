@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\Component\\WorkShopHairDesignComponent.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
@@ -45,6 +46,10 @@ function WorkShopHairDesignComponent:onClickHairCut()
 end
 
 function WorkShopHairDesignComponent:onOpenHairPanel(designType)
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, self.selectedHairId) then
+		return
+	end
+
 	if self.selectedHairId == nil then
 		pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_HAIR_WARN"), 3)
 
@@ -71,6 +76,10 @@ end
 function WorkShopHairDesignComponent:onEnterPage()
 	self.view.rootComponent:TryChangePage("Design", "Hair")
 	self:refreshHairList()
+
+	if not self.model.avatarScene:applyAppearanceCamera(AppearancePointEnum.Body) then
+		self.model.avatarScene:setAvatarCameraModeCloseHead()
+	end
 end
 
 function WorkShopHairDesignComponent:onOptionSelectedChanged(data)
@@ -90,6 +99,10 @@ function WorkShopHairDesignComponent:onOptionClicked(slotData, oldData, data)
 
 	AvatarUtils.equipHairSuit(self.ctrl.presetKey, data.id, not data.claimed, function(params)
 		self:changeHair(params)
+
+		if not self.model.avatarScene:applyAppearanceCamera(AppearancePointEnum.Body) then
+			self.model.avatarScene:setAvatarCameraModeCloseHead()
+		end
 	end)
 
 	if data.claimed then

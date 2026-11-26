@@ -49,8 +49,8 @@ local FILTER_TYPE_NON_BREAK = 5
 local ITEM_OBTAIN_ADVANCE_TIME = 1
 
 ItemBatchComponent.BatchType = {
-	Add = 1,
-	Sub = 2
+	Sub = 2,
+	Add = 1
 }
 
 function ItemBatchComponent:findObjects()
@@ -832,6 +832,14 @@ function ItemBatchComponent:handleFullScreenItemBatch(notifyList, itemType, batc
 
 		if halloweenCtrl then
 			notifyList = halloweenCtrl:filterCandyHouseRewards(notifyList, function(rewards)
+				self:handleFullScreenItemBatch(rewards, itemType, batchType, true)
+			end)
+		end
+
+		local returnCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_EVENT_RETURN)
+
+		if returnCtrl then
+			notifyList = returnCtrl:filterTaskRewardPopups(notifyList, function(rewards)
 				self:handleFullScreenItemBatch(rewards, itemType, batchType, true)
 			end)
 		end

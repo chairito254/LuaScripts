@@ -21,6 +21,7 @@ local ClientUtils = require("Utils.ClientUtils")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
 local HomeObjectData = require("Data.home_object_data")
 local HomeEditorOutline = require("GameApp.Home.HomeEditorOutline")
+local LinkHelper = require("Common.Homeland.OrnamentBuild.LinkHelper")
 local EntityEditorBase = Class.LiteClass("EntityEditorBase")
 
 EntityEditorBase.GRID_ADSORPTION_EPSILON = 0.0001
@@ -534,13 +535,15 @@ function EntityEditorBase:getScreenCastPosition(screenPosition, yBase, raycastSc
 	if self.useRaycastDrag and raycastScreenPos then
 		local valid, resultPosition = self:getRaycastSurfacePosition(raycastScreenPos)
 
-		if valid then
-			if self.rayCastRootOffset then
-				resultPosition = resultPosition - self.rayCastRootOffset
-			end
-
-			return true, resultPosition
+		if not valid then
+			valid, resultPosition = HomeEditorUtils.GetRaycastPlacePosition(raycastScreenPos, self:getBaseY() or 0)
 		end
+
+		if valid and self.rayCastRootOffset then
+			resultPosition = resultPosition - self.rayCastRootOffset
+		end
+
+		return valid, resultPosition
 	end
 
 	local valid, resultPosition = HomeEditorUtils.GetRaycastPlacePosition(screenPosition, y)
@@ -548,7 +551,7 @@ function EntityEditorBase:getScreenCastPosition(screenPosition, yBase, raycastSc
 	return valid, resultPosition
 end
 
-function EntityEditorBase:getRaycastSurfacePosition(screenPosition)
+function EntityEditorBase:getRaycastSurfacePosition(screenPosition, buildType)
 	local hitEntities = self.tempRaycastHitEntities
 	local hitPoints = self.tempRaycastHitPoints
 
@@ -558,7 +561,11 @@ function EntityEditorBase:getRaycastSurfacePosition(screenPosition)
 
 	for i, ent in ipairs(hitEntities) do
 		if self:isValidRaycastSurfaceEntity(ent) then
-			return true, hitPoints[i]
+			local linkData = buildType and LinkHelper.getLinkData(ent.homeTemplateId)
+
+			if not buildType or linkData and linkData.buildType == buildType then
+				return true, hitPoints[i]
+			end
 		end
 	end
 

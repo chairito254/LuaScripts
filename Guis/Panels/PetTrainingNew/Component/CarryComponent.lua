@@ -1890,7 +1890,7 @@ function CarryComponent:onBtnStrength()
 				return
 			end
 
-			self.rootComponent:TryChangePage("JewelCompare", 0)
+			self:m_closeCompareView()
 			self:onOptionSelected()
 		end,
 		strengthCarry = sData

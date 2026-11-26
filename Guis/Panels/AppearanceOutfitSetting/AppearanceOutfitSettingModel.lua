@@ -9,10 +9,19 @@ function AppearanceOutfitSettingModel:getSettings()
 	local t = {}
 
 	t[1] = {
+		changedCallback = "applyMakeupChanged",
 		name = pg.getGameString("APPLY_MAKEUP"),
 		switchStatus = AppearanceOutfitPresetService.getApplyMakeupState(),
 		func = function(switchStatus)
 			AppearanceOutfitPresetService.setApplyMakeupState(switchStatus)
+		end
+	}
+	t[2] = {
+		changedCallback = "applyFaceChanged",
+		name = pg.getGameString("APPLY_FACE"),
+		switchStatus = AppearanceOutfitPresetService.getApplyFaceState(),
+		func = function(switchStatus)
+			AppearanceOutfitPresetService.setApplyFaceState(switchStatus)
 		end
 	}
 

@@ -54,11 +54,7 @@ function M:showTopLogoBubble(dialogueId, index, npcEntityId, extraInfo)
 	end or nil
 
 	self:bubbleCallback(dialogueId, index, npcEntityId, extraInfo, callback)
-	self:playBubbleVoice(dialogueId, index, entity)
-	entity.eventEmitter:emit(EventConst.TOPLOGO_DIALOGUE, true, dialogueId, nil, nil, forceShowInCombat)
-end
 
-function M:playBubbleVoice(dialogueId, index, entity)
 	local voiceName = self.overrideDialogVoice
 
 	self.overrideDialogVoice = nil
@@ -67,15 +63,8 @@ function M:playBubbleVoice(dialogueId, index, entity)
 		voiceName = DialogueUtils.getAudioName(dialogueId, index)
 	end
 
-	if voiceName ~= nil and voiceName == self.curDialogVoice then
-		return
-	end
-
-	self:stopDialogVoice()
-
-	local emitter = entity and entity.eModel and entity.eModel.audioEmitter
-
-	self:playDialogVoice(voiceName, false, emitter)
+	self:playBubbleVoice(voiceName, entity, extraInfo)
+	entity.eventEmitter:emit(EventConst.TOPLOGO_DIALOGUE, true, dialogueId, nil, nil, forceShowInCombat)
 end
 
 function M:bubbleCallback(dialogueId, index, npcEntityId, extraInfo, callback)

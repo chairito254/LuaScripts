@@ -3857,7 +3857,12 @@ function MapSystem:resolveDynamicMarkPosition(markData)
 		return
 	end
 
-	local targetMainSceneId = markData.realSceneId and self:convertSceneId(markData.realSceneId)
+	if dynamicTrack.sourceSceneId ~= markData.realSceneId then
+		dynamicTrack.sourceSceneId = markData.realSceneId
+		dynamicTrack.targetMainSceneId = markData.realSceneId and self:convertSceneId(markData.realSceneId)
+	end
+
+	local targetMainSceneId = dynamicTrack.targetMainSceneId
 
 	if targetMainSceneId and targetMainSceneId ~= self.mainSceneId then
 		return
@@ -3894,7 +3899,7 @@ function MapSystem:resolveDynamicMarkPosition(markData)
 		end
 	end
 
-	dynamicTrack.cachedPosition = entity and MapHelper.GetEntityPos(dynamicTrack.runtimeEntityId) or nil
+	dynamicTrack.cachedPosition = entity and MapHelper.GetEntityPos(dynamicTrack.runtimeEntityId, entity) or nil
 
 	return dynamicTrack.cachedPosition
 end
@@ -3905,8 +3910,9 @@ function MapSystem:isMarkTrackDynamic(markId)
 	return markData ~= nil and markData.trackType == Const.MAP_MARK_TRACK_TYPE.DYNAMIC
 end
 
-function MapSystem:getEffectiveMarkPos(markId, fallbackPos)
-	local markData = self:getMarkInfo(markId)
+function MapSystem:getEffectiveMarkPos(markId, fallbackPos, markData)
+	markData = markData or self:getMarkInfo(markId)
+
 	local pos = self:resolveDynamicMarkPosition(markData)
 
 	if pos then
@@ -3922,6 +3928,37 @@ function MapSystem:getEffectiveMarkPos(markId, fallbackPos)
 	return markData and markData.markPosition or fallbackPos
 end
 
+function MapSystem:getDynamicTempMarkMapPos(markId, sceneId, fallbackPos, markData)
+	local pos = self:getEffectiveMarkPos(markId, fallbackPos, markData)
+
+	if not pos then
+		return
+	end
+
+	markData = markData or self.tempMarkPointData[markId]
+
+	local dynamicTrack = markData and markData.dynamicTrack
+	local worldX, worldZ = pos[1], pos[3]
+
+	if not dynamicTrack then
+		return self:convertPos(worldX, worldZ, sceneId, true)
+	end
+
+	if dynamicTrack.mapPosWorldX == worldX and dynamicTrack.mapPosWorldZ == worldZ and dynamicTrack.mapPosSceneId == sceneId then
+		return dynamicTrack.mapPosX, dynamicTrack.mapPosY
+	end
+
+	local x, y = self:convertPos(worldX, worldZ, sceneId, true)
+
+	dynamicTrack.mapPosWorldX = worldX
+	dynamicTrack.mapPosWorldZ = worldZ
+	dynamicTrack.mapPosSceneId = sceneId
+	dynamicTrack.mapPosX = x
+	dynamicTrack.mapPosY = y
+
+	return x, y
+end
+
 function MapSystem:dynamicTempMarkForeach(func, that)
 	local markIds = self.dynamicTempMarkIds
 
@@ -3930,7 +3967,7 @@ function MapSystem:dynamicTempMarkForeach(func, that)
 	end
 
 	for markId in pairs(markIds) do
-		func(that, markId, self:getEffectiveMarkPos(markId))
+		func(that, markId)
 	end
 end
 

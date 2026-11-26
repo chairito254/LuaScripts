@@ -15,6 +15,7 @@ local NoticeDef = require("Common.NoticeDef")
 local Bitset = require("Common.Bitset")
 local ClientFKeyInteractBase = require("Entities.SpaceEntities.CommonComponent.ClientFKeyInteractBase")
 local ClientPlayerInteractComponent = Class.Component("ClientPlayerInteractComponent", ClientFKeyInteractBase)
+local FuncIdConfigData = require("Data.func_index_config_data")
 
 function ClientPlayerInteractComponent:start()
 	self.actionStateInteractions = {}
@@ -107,6 +108,12 @@ function ClientPlayerInteractComponent:onEnterInteractTrigger()
 		actionPrototypeId = InteractionConst.STYLE_CONST.FRIEND_INTERACT,
 		dist = InteractData[InteractionConst.STYLE_CONST.FRIEND_INTERACT].interactiveDist,
 		interactFunc = function()
+			if not pg.me:checkFunctionUnlock(Const.FUNCTION_NAME.CHAT) then
+				pg.global.ui.tips:showTextTip(pg.getLocalizationText(FuncIdConfigData[Const.FUNCTION_NAME.CHAT].unlockDesc))
+
+				return
+			end
+
 			local param = {
 				openType = openType,
 				playerId = playerId,

@@ -121,6 +121,10 @@ TipsCtrl.messages = {
 		"onSceneLoaded",
 		true
 	},
+	[MessageName.CDN_POP_CONFIG_UPDATED] = {
+		"onCdnPopConfigUpdated",
+		true
+	},
 	[MessageName.SCENE_UNLOAD] = {
 		"onSceneUnload",
 		true
@@ -432,6 +436,7 @@ function TipsCtrl:onCreate(info)
 	self.inputField = InputFieldUIComponent.new(self, self.view.inputField)
 	self.event = EventPopContainerComponent.new(self, self.view.eventRoot)
 	self.dispatcher = ActivityPopDispatcher.new()
+	self._cdnPopSceneReady = false
 	self.popupTip = PopupTipComponent.new(self)
 	self.challenge = LimitChallengeComponent.new(self, self.view.challengeHud, {
 		priority = UIConst.UITipPriority.Edge_Challenge
@@ -499,8 +504,8 @@ end
 
 function TipsCtrl:showRainbowPetAppear(templateId, duration)
 	self:pushAreaManagerData({
-		itemKey = "NormalText",
 		tIndex = 2,
+		itemKey = "NormalText",
 		areaType = TipAreaConst.AREAS.A3,
 		templateId = templateId,
 		duration = duration or 2
@@ -1130,8 +1135,8 @@ end
 
 function TipsCtrl:showWorldRaceTextTip(text, duration)
 	return self:pushAreaManagerData({
-		itemKey = "NormalText",
 		worldRaceTip = true,
+		itemKey = "NormalText",
 		areaType = TipAreaConst.AREAS.A3,
 		desc = text,
 		duration = duration or 3
@@ -1340,8 +1345,8 @@ end
 
 function TipsCtrl:showIconTextTip(text, duration, state, extractionTimePage)
 	local args = {
-		itemKey = "NormalText",
 		iconText = true,
+		itemKey = "NormalText",
 		areaType = TipAreaConst.AREAS.A3,
 		desc = text,
 		duration = duration,
@@ -2185,6 +2190,18 @@ end
 
 function TipsCtrl:onLanguageChanged()
 	self:resetQuestState()
+
+	if self._cdnPopSceneReady and self.dispatcher then
+		self.dispatcher:syncCdnConfig()
+	end
+end
+
+function TipsCtrl:onCdnPopConfigUpdated(player)
+	if player ~= pg.me or not self._cdnPopSceneReady or not self.dispatcher then
+		return
+	end
+
+	self.dispatcher:syncCdnConfig()
 end
 
 function TipsCtrl:onSceneLoaded()
@@ -2199,6 +2216,9 @@ function TipsCtrl:onSceneLoaded()
 	self:resetChallengeState()
 	self:refreshCarnCompletionPrompt()
 	self:refreshShortCutKey(true)
+
+	self._cdnPopSceneReady = true
+
 	self.dispatcher:start()
 
 	local pendingNoticeIds = self.pendingSceneLoadedBubbleMessageIds
@@ -2227,6 +2247,7 @@ function TipsCtrl:onSceneLoaded()
 end
 
 function TipsCtrl:onSceneUnload()
+	self._cdnPopSceneReady = false
 	self._pvpTeamRankSceneUnloaded = true
 
 	self:refreshPvpTeamRank()
@@ -2236,6 +2257,7 @@ function TipsCtrl:onSceneUnload()
 end
 
 function TipsCtrl:onPlayerDestroyed()
+	self._cdnPopSceneReady = false
 	self._pvpTeamRankSceneUnloaded = true
 
 	self:refreshPvpTeamRank()

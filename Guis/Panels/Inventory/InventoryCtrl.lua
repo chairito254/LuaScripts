@@ -14,6 +14,7 @@ local Utils = require("Common.Utils.Utils")
 local HotkeyConst = require("Const.HotkeyConst")
 local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
+local Time = require("Core.Common.Time")
 local PropListComponent = require("Guis.Panels.Inventory.Component.PropListComponent")
 local PropDetailComponent = require("Guis.Panels.Inventory.Component.PropDetailComponent")
 local DecomposeComponent = require("Guis.Panels.Inventory.Component.DecomposeComponent")
@@ -83,6 +84,10 @@ InventoryCtrl.messages = {
 	[MessageName.CAPTURE_LOGIN_ITEM_CHANGE] = {
 		"event_RefreshInvPropList",
 		true
+	},
+	[MessageName.ITEM_USE_TIME_CHANGE] = {
+		"event_ItemCdChanged",
+		true
 	}
 }
 
@@ -93,6 +98,9 @@ function InventoryCtrl:onCreate(info)
 	self.pendingPropGenRefresh = {}
 	self.pendingPropGenRefreshScheduled = false
 	self.pendingPropGenFullRefresh = false
+
+	self:resetItemCdState()
+
 	self.decompose = DecomposeComponent.new(self, self.view.recyclePanel)
 	self.propDetail = PropDetailComponent.new(self, self.view.propInfoUContainer)
 	self.propInventory = PropListComponent.new(self, self.view.listProp)
@@ -115,6 +123,7 @@ function InventoryCtrl:onDestroy()
 	end
 
 	UICtrl.onDestroy(self)
+	self:resetItemCdState()
 
 	self.decompose = nil
 	self.propDetail = nil
@@ -579,6 +588,332 @@ function InventoryCtrl:onClickLockBtn(sData)
 
 	if sDataTab.funcType == 3 and self.model:getSelectPropLockStatus() ~= true then
 		self.catchBallSlot:delCatchBall(sData)
+	end
+end
+
+function InventoryCtrl:resetItemCdState()
+	local playing = self.playingByContainer
+
+	if playing then
+		for container in pairs(playing) do
+			if NotNil(container) then
+				local countDown = self:getItemCdCountDown(container)
+
+				if countDown then
+					countDown.luaFinished = nil
+
+					countDown:Stop()
+				end
+			end
+		end
+	end
+
+	self.cdEndByItemId = {}
+	self.cdTotalByItemId = {}
+	self.playingByContainer = {}
+	self.loadingContainer = {}
+	self.pendingItemId = {}
+	self.glowingByContainer = {}
+end
+
+function InventoryCtrl:asItemCdNumber(value)
+	if value == nil then
+		return nil
+	end
+
+	return tonumber(value)
+end
+
+function InventoryCtrl:getItemCdCountDown(container)
+	local content = container.content
+
+	if IsNil(content) then
+		return nil
+	end
+
+	local countDown = content:GetComponent("UCountDown")
+
+	if IsNil(countDown) then
+		return nil
+	end
+
+	return countDown
+end
+
+function InventoryCtrl:getItemCdGlowAnimation(root)
+	if IsNil(root) then
+		return nil
+	end
+
+	local objectReference = root:GetComponent("ObjectReference")
+
+	if IsNil(objectReference) then
+		return nil
+	end
+
+	local animation = objectReference:GetRefValue("glowAnimation")
+
+	if IsNil(animation) then
+		return nil
+	end
+
+	return animation
+end
+
+function InventoryCtrl:hideItemCd(container)
+	self.playingByContainer[container] = nil
+	self.loadingContainer[container] = nil
+	self.pendingItemId[container] = nil
+	self.glowingByContainer[container] = nil
+
+	local countDown = self:getItemCdCountDown(container)
+
+	if countDown then
+		countDown.luaFinished = nil
+
+		countDown:Stop()
+	end
+
+	local animation = self:getItemCdGlowAnimation(container.content)
+
+	if animation then
+		animation.gameObject:SetActiveEx(false)
+	end
+
+	container:SetActive(false)
+end
+
+function InventoryCtrl:playItemCdEndGlow(container)
+	local animation = self:getItemCdGlowAnimation(container.content)
+
+	if not animation then
+		container:SetActive(false)
+
+		return
+	end
+
+	self.glowingByContainer[container] = true
+
+	animation.gameObject:SetActiveEx(true)
+	animation:Play("VX_Node_ItemProp_Inventory_CD_Glow")
+	self:startTimer(function()
+		if self._destroyed or IsNil(container) then
+			return
+		end
+
+		self.glowingByContainer[container] = nil
+
+		if self.playingByContainer[container] then
+			return
+		end
+
+		if NotNil(animation) then
+			animation.gameObject:SetActiveEx(false)
+		end
+
+		container:SetActive(false)
+	end, 0.5)
+end
+
+function InventoryCtrl:playItemCd(container, remain, total, endTs)
+	local countDown = self:getItemCdCountDown(container)
+
+	if not countDown then
+		return
+	end
+
+	local playing = self.playingByContainer[container]
+
+	if playing and math.abs(playing.endTs - endTs) < 1 and math.abs(playing.total - total) < 0.25 and container.gameObject.activeSelf then
+		return
+	end
+
+	self.glowingByContainer[container] = nil
+
+	local animation = self:getItemCdGlowAnimation(countDown)
+
+	if animation then
+		animation.gameObject:SetActiveEx(false)
+	end
+
+	self.playingByContainer[container] = {
+		endTs = endTs,
+		total = total
+	}
+
+	countDown:Play(remain, total)
+
+	function countDown.luaFinished()
+		self.playingByContainer[container] = nil
+
+		if IsNil(container) then
+			return
+		end
+
+		self:playItemCdEndGlow(container)
+	end
+end
+
+function InventoryCtrl:syncItemCd(container, itemId)
+	local remain, total = self:getItemCdRemain(itemId)
+
+	if remain <= 0 then
+		if self.glowingByContainer[container] then
+			return
+		end
+
+		if self.playingByContainer[container] or self.loadingContainer[container] or container.gameObject.activeSelf then
+			self:hideItemCd(container)
+		end
+
+		return
+	end
+
+	local endTs = Time.secondCache + remain
+
+	self.pendingItemId[container] = itemId
+
+	container:SetActive(true)
+
+	if container:CheckURLLoaded() then
+		self:playItemCd(container, remain, total, endTs)
+
+		return
+	end
+
+	if self.loadingContainer[container] then
+		return
+	end
+
+	self.loadingContainer[container] = true
+
+	container:LoadDefaultUrlManually(function()
+		self.loadingContainer[container] = nil
+
+		if IsNil(container) then
+			return
+		end
+
+		local latestItemId = self.pendingItemId[container]
+
+		if not latestItemId then
+			return
+		end
+
+		self:syncItemCd(container, latestItemId)
+	end)
+end
+
+function InventoryCtrl:noteItemCdEndTs(itemId, nextTs)
+	itemId = self:asItemCdNumber(itemId)
+
+	if not itemId then
+		return
+	end
+
+	local ts = self:asItemCdNumber(nextTs)
+
+	if not ts or ts <= 0 then
+		self.cdEndByItemId[itemId] = nil
+		self.cdTotalByItemId[itemId] = nil
+
+		return
+	end
+
+	if self.cdEndByItemId[itemId] ~= ts then
+		local remain = ts - Time.secondCache
+
+		if remain > 0 then
+			self.cdTotalByItemId[itemId] = remain
+		end
+	end
+
+	self.cdEndByItemId[itemId] = ts
+end
+
+function InventoryCtrl:getItemCdEndTs(itemId)
+	itemId = self:asItemCdNumber(itemId)
+
+	if not itemId then
+		return nil
+	end
+
+	local propTs
+	local me = pg.me
+	local cdMap = me and me.itemCanUseTime
+
+	if cdMap then
+		propTs = self:asItemCdNumber(cdMap[itemId])
+	end
+
+	local cached = self.cdEndByItemId[itemId]
+
+	if propTs and propTs > 0 and (not cached or cached <= propTs) then
+		return propTs
+	end
+
+	return cached
+end
+
+function InventoryCtrl:getItemCdRemain(itemId)
+	local endTs = self:getItemCdEndTs(itemId)
+
+	if not endTs then
+		return 0, 0
+	end
+
+	local remain = endTs - Time.secondCache
+
+	if remain <= 0 then
+		return 0, 0
+	end
+
+	local total = self.cdTotalByItemId[itemId]
+
+	if not total or total < remain then
+		total = remain
+	end
+
+	return remain, total
+end
+
+function InventoryCtrl:isItemCooling(itemId)
+	return self:getItemCdRemain(itemId) > 0
+end
+
+function InventoryCtrl:getItemCdToastText()
+	return pg.getGameString("ITEM_STILL_IN_COOLDOWN")
+end
+
+function InventoryCtrl:applyItemCd(objectReference, itemId)
+	if objectReference == nil then
+		return
+	end
+
+	local container = objectReference:GetRefValue("itemCdUContainer")
+
+	if IsNil(container) then
+		return
+	end
+
+	self:syncItemCd(container, itemId)
+end
+
+function InventoryCtrl:event_ItemCdChanged(info)
+	if self._destroyed then
+		return
+	end
+
+	local itemId = info and info.itemId
+
+	self:noteItemCdEndTs(itemId, info and info.nextTs)
+
+	if self.propInventory then
+		self.propInventory:refreshItemCd(itemId)
+	end
+
+	if self.propDetail then
+		self.propDetail:refreshUseButtonCd()
 	end
 end
 

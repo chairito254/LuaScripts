@@ -481,7 +481,7 @@ function AvatarPreviewCtrl:refreshSuitAccessoriesAndKit(entity)
 	local modelView = entity.eModel.modelModelView
 
 	ClientModelUtils.initAttachModelInfo(entity)
-	modelView:RefreshModels()
+	ClientModelUtils.refreshModels(entity, modelView)
 end
 
 function AvatarPreviewCtrl:playAnimation(state)

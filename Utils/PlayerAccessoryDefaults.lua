@@ -2,6 +2,9 @@
 
 local json = require("json")
 local AvatarPresetData = require("Data.avatar_preset_data")
+local AvatarPresetDetailData = require("Data.Avatar.avatar_preset_detail_data")
+local AvatarPresetUtils = require("Common.Utils.AvatarPresetUtils")
+local Utils = require("Common.Utils.Utils")
 local Bridge = CS.FunPlus.WorldX.Avatar.PlayerAccessoryDefaults
 local PlayerAccessoryDefaults = {}
 local initialized = false
@@ -14,11 +17,24 @@ local function initialize()
 	local presets = {}
 
 	for presetKey, preset in pairs(AvatarPresetData) do
-		if type(presetKey) == "number" and type(preset) == "table" and preset.body then
+		if type(presetKey) == "number" and Utils.isTable(preset) and preset.body then
 			presets[#presets + 1] = {
 				presetKey = presetKey,
 				bodyType = preset.body
 			}
+		end
+	end
+
+	for presetKey in pairs(AvatarPresetDetailData) do
+		if not AvatarPresetData[presetKey] then
+			local _, body = AvatarPresetUtils.getIdentity(presetKey)
+
+			if body then
+				presets[#presets + 1] = {
+					presetKey = presetKey,
+					bodyType = body
+				}
+			end
 		end
 	end
 

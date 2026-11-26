@@ -6,6 +6,7 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
 local ClientPlayer = require("Entities.SpaceEntities.ClientPlayer")
 local ClientCache = require("Entities.SpaceEntities.ClientCache")
+local QuestManualAreaUtils = require("Utils.QuestManualAreaUtils")
 local ClientConst = require("Const.ClientConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local GlobalData = require("Core.Client.GlobalData")
@@ -43,6 +44,7 @@ local ClientRepo = require("Core.Client.ClientRepo")
 local TimerManager = require("Core.Timer.TimerManager")
 local PlatformHomeCampEntryFilterService = require("SDK.Platform.PlatformHomeCampEntryFilterService")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local BLOCKED_HOMELAND_ENTRY_WAIT_INTERVAL = 0.5
 local BLOCKED_HOMELAND_ENTRY_WAIT_MAX_COUNT = 10
 local LAST_HOTFIX_CONTENT_KEY = "lastClientHotfixContent"
@@ -1015,6 +1017,10 @@ function ClientMainPlayer:onEnterScene(extraInfo)
 	pg.game:onPlayerEnterScene()
 	facade:SendMessageCommand(MessageName.ON_PLAYER_ENTER_SCENE)
 	self:tryRepairAreaFirstInData()
+
+	if self.questManualSceneCacheReady then
+		QuestManualAreaUtils.recordSceneVisit(self)
+	end
 end
 
 function ClientMainPlayer:onLeaveScene(extraInfo)
@@ -1130,7 +1136,7 @@ function ClientMainPlayer:playTeleportAnim()
 
 	pg.game.forceBanPlayerReviveAnim = nil
 
-	if pg.me.portalTeleportId then
+	if pg.me.portalTeleportId and pg.me.space then
 		local entPoint = pg.me.space:getEntityByStaticId(pg.me.portalTeleportId)
 
 		if entPoint then
@@ -1253,14 +1259,14 @@ function ClientMainPlayer:_dealWithHeartbeat(servertime, clienttime, gametime, g
 		local serverDelta, rtt = self.space:estimateServerTimeDelta(servertime, clienttime, now)
 
 		serverDelta = self.space:smoothServerTimeDelta(serverDelta)
-		self._rtt = rtt * (1 - Const.NETWORK_SMOOTH_RTT_ALPHA) + Const.NETWORK_SMOOTH_RTT_ALPHA * (self._rtt or 0)
+		self._rtt = rtt
 
 		self:_setTimeDelta(serverDelta)
 		self.space:syncGameTime(servertime, clienttime, gametime, gameTimeScale)
 	else
 		local rtt = type(clienttime) == "number" and math.max(now - clienttime, 0) or 0
 
-		self._rtt = rtt * (1 - Const.NETWORK_SMOOTH_RTT_ALPHA) + Const.NETWORK_SMOOTH_RTT_ALPHA * (self._rtt or 0)
+		self._rtt = rtt
 
 		self:_setTimeDelta(servertime - now)
 	end
@@ -1410,6 +1416,12 @@ function ClientMainPlayer:resetCommonSwitch(switch)
 		end
 	end
 
+	local customization = self.appearanceCustomization
+
+	if switch and switch.APPEARANCE_SUIT_FORM_SWITCH and customization and customization.persistence and not customization.disposed and not self.appearanceCustomizationDisposed then
+		customization.persistence:onSwitchChanged()
+	end
+
 	if needRebuildAppearanceItemCardHide then
 		require("Utils.AppearanceItemCardVisibilityOverride").rebuildFromCommonSwitch()
 	end
@@ -1534,6 +1546,10 @@ function ClientMainPlayer:onPetInfoAliveChange(ov, nv, idx)
 		self.logger:info("onPetInfoAliveChange", idx, ov, nv)
 	end
 
+	if nv == false then
+		self:sendRazerEventOnAllPetDie()
+	end
+
 	facade:SendMessageCommand(MessageName.PET_ALIVE_CHANGE, idx)
 end
 
@@ -1555,33 +1571,6 @@ end
 
 function ClientMainPlayer:onPvp2RevealByTargetDelete(actorId, expireTime)
 	self:_notifyPvp2RevealMapChanged(actorId)
-end
-
-function ClientMainPlayer:onPvp2RevealByPetMasterAdd(masterActorId, expireTime)
-	self:_notifyPvp2PetMasterRevealChanged(masterActorId)
-end
-
-function ClientMainPlayer:onPvp2RevealByPetMasterChange(oldExpireTime, newExpireTime, masterActorId)
-	self:_notifyPvp2PetMasterRevealChanged(masterActorId)
-end
-
-function ClientMainPlayer:onPvp2RevealByPetMasterDelete(masterActorId, expireTime)
-	self:_notifyPvp2PetMasterRevealChanged(masterActorId)
-end
-
-function ClientMainPlayer:_notifyPvp2PetMasterRevealChanged(masterActorId)
-	local master = pg.getEntityByActorId(masterActorId)
-	local pet = master and master.getCurPetEntity and master:getCurPetEntity()
-
-	if pet and pet._updatePvp2RevealState then
-		pet:_updatePvp2RevealState()
-	end
-
-	local egg = master and master.getCurControllingEgg and master:getCurControllingEgg()
-
-	if egg and egg._updatePvp2RevealState then
-		egg:_updatePvp2RevealState()
-	end
 end
 
 function ClientMainPlayer:_notifyPvp2RevealMapChanged(actorId)
@@ -2022,6 +2011,12 @@ function ClientMainPlayer:tryRepairAreaFirstInData()
 end
 
 function ClientMainPlayer:onClientCacheReady()
+	self.questManualSceneCacheReady = true
+
+	if self.isInScene then
+		QuestManualAreaUtils.recordSceneVisit(self)
+	end
+
 	self.areaFirstInRepairPending = true
 
 	self:tryRepairAreaFirstInData()
@@ -2435,6 +2430,31 @@ function ClientMainPlayer:isPetWaterStorageSessionReady()
 	local session = self._petWaterStorageSession
 
 	return session ~= nil and session.writer ~= nil and session.writer == self._petWaterStorageWriter and session.uid == self.uid
+end
+
+function ClientMainPlayer:sendRazerEventOnAllPetDie()
+	local partnerList = self.partnerList
+	local petCount = self.petPrepareList and #self.petPrepareList or 0
+
+	if not partnerList or petCount == 0 then
+		return
+	end
+
+	local battleMode = self.space and self.space.battleMode or 0
+
+	if battleMode > 0 then
+		petCount = math.min(petCount, battleMode)
+	end
+
+	for i = 1, petCount do
+		local info = partnerList[i]
+
+		if not info or info.isAlive ~= false then
+			return
+		end
+	end
+
+	RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Team_Die)
 end
 
 return ClientMainPlayer

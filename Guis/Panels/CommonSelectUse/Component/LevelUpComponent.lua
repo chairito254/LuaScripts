@@ -90,19 +90,31 @@ function LevelUpComponent:overrideOnShow()
 
 	local recordAdd, recordCurExp, recordMaxExp = ItemUseChecker.parseConsumeInfo(self.ctrl.iData.petId, self.itemMap, self.petExpAddRatio)
 	local recordExpRatio
+	local warnText = ""
 
-	if state == "canUpgrade" then
-		ClientTextUtils.setText(self.view.txtWarning, "")
-	elseif state == "notEnough" then
-		ClientTextUtils.setText(self.view.txtWarning, pg.getGameString("EXP_PROP_NOT_ENOUGH"))
+	if state == "notEnough" then
+		warnText = pg.getGameString("EXP_PROP_NOT_ENOUGH")
+
+		local _, lockedState = ItemUseChecker.checkUsePropMaxLevel(self.ctrl.iData.petId, self.ctrl.iData.selectList, nil, true)
+
+		if lockedState == "canUpgrade" then
+			warnText = pg.getGameString("CONSUME_ITEM_LOCKED")
+		end
 
 		recordExpRatio = LuaUIUtils.safeDiv(recordCurExp, recordMaxExp)
 	elseif state == "fullLv" then
-		ClientTextUtils.setText(self.view.txtWarning, pg.getGameString("FULL_LEVELED"))
+		warnText = pg.getGameString("FULL_LEVELED")
 	elseif state == "maxUpLv" then
-		ClientTextUtils.setText(self.view.txtWarning, pg.getGameString("INCREASE_TITLE_INC_MAX_LEVEL"))
+		warnText = pg.getGameString("INCREASE_TITLE_INC_MAX_LEVEL")
 	elseif state == "canBreak" then
-		ClientTextUtils.setText(self.view.txtWarning, pg.getGameString("NEED_LEVEL_BREAKTHROUGH"))
+		warnText = pg.getGameString("NEED_LEVEL_BREAKTHROUGH")
+	end
+
+	if warnText ~= "" then
+		self.view.txtWarning.gameObject:SetActiveEx(true)
+		ClientTextUtils.setText(self.view.txtWarning, warnText)
+	else
+		self.view.txtWarning.gameObject:SetActiveEx(false)
 	end
 
 	self.view.imgPetUImage.url = LuaUIUtils.getPetIcon(self.ctrl.iData.iconName, LuaUIUtils.PET_ICON, self.ctrl.iData.label)
@@ -192,11 +204,9 @@ function LevelUpComponent:instantiateItem(item, data)
 		if pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_ITEM_TIP) then
 			pg.global.ui:close(UIConst.UI_ID_COMMON_ITEM_TIP)
 		else
-			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				id = data.id,
-				num = data.ownNum,
-				targetRect = item
-			})
+			LuaUIUtils.openConsumeItemTip(item, data.id, data.ownNum, function()
+				self:overrideOnShow()
+			end)
 
 			select = true
 		end
@@ -222,8 +232,12 @@ function LevelUpComponent:instantiateItem(item, data)
 	local useNum = self.itemMap[data.id] or 0
 
 	LuaUIUtils.renderConsumeText(txtNumUText, data.ownNum, useNum, 1)
-	item:SetSelected(false)
 	item:TryChangePage("Added", useNum > 0 and 1 or 0)
+
+	local lockNeed = useNum > 0 and useNum or 1
+
+	LuaUIUtils.refreshConsumeItemLock(item, data.id, lockNeed, data.ownNum)
+	item:SetSelected(false)
 end
 
 function LevelUpComponent:onConfirm()

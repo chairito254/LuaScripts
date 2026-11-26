@@ -12,6 +12,7 @@ local FuncIdConfigData = require("Data.func_index_config_data")
 local Utils = require("Common.Utils.Utils")
 local Time = require("Core.Common.Time")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local LotteryUtils = require("Utils.LotteryUtils")
 local Const = require("Common.Const.Const")
 local MonthCardUtils = require("GameApp.MonthCard.MonthCardUtils")
 local ClientConst = require("Const.ClientConst")
@@ -20,6 +21,10 @@ local SURVEY_FUNC_ID = 184
 function FuncMenuModel:isFuncSwitchOpen(funcName)
 	if funcName == nil then
 		return true
+	end
+
+	if funcName == "LOTTERY" then
+		return LotteryUtils.isEnabled()
 	end
 
 	if funcName == "CASHSHOP" then

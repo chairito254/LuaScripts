@@ -99,6 +99,7 @@ end
 
 function TeamRoomCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+	self:refreshTeamRoomTitle()
 
 	self.bossRushRoom = pg.space:isBossRushEnv() and not BossRushUtils.isInBossRushBattleLevel()
 	self.view.widget.visibility = CS.XGUI.EVisibility.Visible
@@ -244,10 +245,50 @@ function TeamRoomCtrl:initCommonComponent()
 	})
 end
 
-function TeamRoomCtrl:initTeamRoomFrameComponents()
-	local frameContainer = self.view.teamRoomFrameUContainer
+function TeamRoomCtrl:initTeamRoomFrameComponents(isRetry)
+	local view = self.view
+	local frameContainer = view.teamRoomFrameUContainer
+	local needsAsyncLoad = IsNil(frameContainer.content)
+
+	if needsAsyncLoad then
+		frameContainer.forceSyncLoad = false
+	end
+
+	view.retryTeamRoomFrame = nil
 
 	frameContainer:LoadDefaultUrlManually(function(content)
+		if self.view ~= view or self:checkUIClosing() then
+			return
+		end
+
+		if IsNil(content) then
+			logger:warn("TeamRoom frame load returned no content")
+
+			if isRetry then
+				view.retryTeamRoomFrame = true
+			else
+				self:startTimer(function()
+					if self.view ~= view or self:checkUIClosing() then
+						return
+					end
+
+					if self:checkUIVisible() then
+						self:initTeamRoomFrameComponents(true)
+					else
+						view.retryTeamRoomFrame = true
+					end
+				end, 0.2)
+			end
+
+			return
+		end
+
+		if needsAsyncLoad and not self:checkUIVisible() then
+			view.retryTeamRoomFrame = true
+
+			return
+		end
+
 		local objectReference = content:GetComponent("ObjectReference")
 
 		self.view.teamRoomTargetUContainer = objectReference:GetRefValue("targetUContainer")
@@ -409,7 +450,9 @@ end
 function TeamRoomCtrl:refreshTeamRoomFrameState()
 	local inTeamDungeonRoom = self:isInTeamDungeonRoom()
 
-	self.view.teamRoomTargetUContainer:SetActive(not self:isBossRushRoom())
+	if self.view.teamRoomTargetUContainer then
+		self.view.teamRoomTargetUContainer:SetActive(not self:isBossRushRoom())
+	end
 
 	if self.view.teamRoomSelectUContainer then
 		self.view.teamRoomSelectUContainer:SetActive(not inTeamDungeonRoom)
@@ -497,7 +540,6 @@ function TeamRoomCtrl:initView()
 	end
 
 	self:refreshTeamInfo()
-	self:refreshTeamRoomTitle()
 end
 
 function TeamRoomCtrl:isRobEggPvpWarehouseSpaceInsufficient()
@@ -614,9 +656,9 @@ function TeamRoomCtrl:openFocusedPreEquip()
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
-		isDelayShowBlur = true,
 		onePlusThreeMode = true,
 		tab = 1,
+		isDelayShowBlur = true,
 		isPvp = Utils.getPvpMatchMode() == Const.PvpMatchMode.Double,
 		closeAction = function()
 			return
@@ -1042,6 +1084,11 @@ function TeamRoomCtrl:refreshTeamInfo()
 	local matching = self:isTeamMatching()
 	local isPrepareRoom = self:isPrepareRoom()
 
+	if pg.me:isInTeam() then
+		self.dungeonId = nil
+		self.difficultLv = nil
+	end
+
 	self.dungeonSceneId = nil
 	self.dungeonConfig = nil
 
@@ -1138,9 +1185,9 @@ function TeamRoomCtrl:renderPreEquipPlayer(button, idx, data)
 
 	function data.switchPetsFunc()
 		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
-			isDelayShowBlur = true,
 			onePlusThreeMode = true,
 			tab = 1,
+			isDelayShowBlur = true,
 			isPvp = Utils.getPvpMatchMode() == Const.PvpMatchMode.Double,
 			closeAction = function()
 				return
@@ -1268,6 +1315,10 @@ end
 
 function TeamRoomCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+
+	if self.view.retryTeamRoomFrame and self:checkUIVisible() then
+		self:initTeamRoomFrameComponents(true)
+	end
 end
 
 function TeamRoomCtrl:onShow()
@@ -1279,6 +1330,10 @@ function TeamRoomCtrl:onHide()
 end
 
 function TeamRoomCtrl:onVisibleChange(visible)
+	if visible and self.view.retryTeamRoomFrame then
+		self:initTeamRoomFrameComponents(true)
+	end
+
 	if self.uiScene then
 		self.uiScene:setAllModelVisible(visible)
 

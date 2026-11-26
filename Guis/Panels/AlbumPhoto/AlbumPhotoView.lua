@@ -42,6 +42,11 @@ function AlbumPhotoView:registerObjects()
 end
 
 function AlbumPhotoView:initView()
+	self.photoMaskRectTransform = self.adaptationBoxUXAdaptionRect.rectTransform.parent
+	self.photoFrameRectTransform = self.photoMaskRectTransform.parent
+	self.photoFrameSizeDelta = self.photoFrameRectTransform.sizeDelta
+	self.photoFrameAnchorSpan = self.photoFrameRectTransform.anchorMax - self.photoFrameRectTransform.anchorMin
+
 	if pg.global.platform:isPS() then
 		self.btnFolderUButton.gameObject:SetActiveEx(false)
 		self.btnScaleUButton.gameObject:SetActiveEx(false)

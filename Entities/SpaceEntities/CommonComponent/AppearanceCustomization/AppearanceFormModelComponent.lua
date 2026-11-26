@@ -338,7 +338,7 @@ function AppearanceFormModelComponent:apply(itemId, index, appearanceData, suitD
 	return true
 end
 
-function AppearanceFormModelComponent:getFullSuitFormCount(suitId, appearanceData, suitData)
+function AppearanceFormModelComponent:getFullSuitFormCount(suitId, appearanceData, suitData, includeSkill)
 	if not self.owner or not self.owner.curShow or not suitId or suitId <= 0 then
 		return 0
 	end
@@ -382,13 +382,17 @@ function AppearanceFormModelComponent:getFullSuitFormCount(suitId, appearanceDat
 	if suit.form ~= nil then
 		local forms = self.context.suitFormComponent:getConfig(suitId, appearanceData, suitData)
 
-		return forms and #forms or 0
+		count = forms and #forms or 0
+	end
+
+	if includeSkill and #suit.appearanceList > 0 and type(suit.skillId) == "number" and suit.skillId > 0 then
+		return math.max(count, 1)
 	end
 
 	return count
 end
 
-function AppearanceFormModelComponent:getWornFormSuitId(appearanceData, suitData)
+function AppearanceFormModelComponent:getWornFormSuitId(appearanceData, suitData, includeSkill)
 	local show = self.owner and self.owner.curShow
 
 	if not show then
@@ -422,7 +426,7 @@ function AppearanceFormModelComponent:getWornFormSuitId(appearanceData, suitData
 	local selected = 0
 
 	for suitId in pairs(candidates) do
-		if self:getFullSuitFormCount(suitId, appearanceData, suitData) > 0 and (selected == 0 or suitId < selected) then
+		if self:getFullSuitFormCount(suitId, appearanceData, suitData, includeSkill) > 0 and (selected == 0 or suitId < selected) then
 			selected = suitId
 		end
 	end

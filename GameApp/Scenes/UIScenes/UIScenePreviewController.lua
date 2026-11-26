@@ -14,18 +14,45 @@ local fingerGestures = fingerGestures
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 
 UIScenePreviewController.AREA = {
-	TOP = -20,
 	BOTTOM = 20,
-	MID = 0
+	MID = 0,
+	TOP = -20
 }
 UIScenePreviewController.GAMEPAD_PRESS = {
-	CAMERA_ZOOM = 1,
-	SWIPE_MODEL = 0
+	SWIPE_MODEL = 0,
+	CAMERA_ZOOM = 1
 }
 UIScenePreviewController.SCROLL_DURATION = 0.1
 
 function UIScenePreviewController:ctor(scene)
 	self.scene = scene
+end
+
+function UIScenePreviewController:cancelCameraMotion(clearSelection)
+	local scene = self.scene
+
+	if scene.cancelAppearanceCameraTransition then
+		scene:cancelAppearanceCameraTransition(clearSelection)
+	end
+
+	local camera = self:getPreviewCamera()
+
+	if not camera or IsNil(camera) then
+		return
+	end
+
+	for _, id in ipairs({
+		ID_ARM_LEN,
+		ID_CAMERA_AREA,
+		"avatarVerticalTween",
+		"cameraMove"
+	}) do
+		DoTweenAnimMgr.Kill(camera.gameObject, LuaUIUtils.TweenId(id))
+	end
+
+	if clearSelection then
+		DoTweenAnimMgr.Kill(camera.gameObject, LuaUIUtils.TweenId("avatarRotationTween"))
+	end
 end
 
 function UIScenePreviewController:ensureRuntimeData()
@@ -218,18 +245,24 @@ function UIScenePreviewController:initCameraModes()
 		local initVerticalOffset = self:getInitVerticalOffset()
 
 		if initVerticalOffset ~= nil then
-			scene.curCameraMode:moveCameraInVertical(initVerticalOffset)
+			scene.curCameraMode:setPivotOffsetY(initVerticalOffset)
 		end
 	end
 end
 
-function UIScenePreviewController:enableCameraMode(modeName)
+function UIScenePreviewController:enableCameraMode(modeName, blendTime)
 	self:ensureRuntimeData()
+	self:cancelCameraMotion(true)
 
 	local scene = self.scene
+	local previousMode = scene.curCameraMode
 
 	for name, cameraMode in pairs(scene.cameraModes) do
 		if name == modeName then
+			if previousMode ~= cameraMode and type(blendTime) == "number" and blendTime >= 0 and blendTime < math.huge then
+				cameraMode.nextCameraBlendTime = blendTime
+			end
+
 			scene.curCameraMode = cameraMode
 
 			cameraMode:setActive(true)
@@ -247,6 +280,8 @@ function UIScenePreviewController:enableCameraMode(modeName)
 end
 
 function UIScenePreviewController:disableAllCameras()
+	self:cancelCameraMotion(true)
+
 	local scene = self.scene
 
 	if not scene.cameraModes then
@@ -530,6 +565,8 @@ function UIScenePreviewController:cameraZoomIn(delta, area)
 		return
 	end
 
+	self:cancelCameraMotion(false)
+
 	area = area or self.AREA.MID
 
 	local from = scene.curCameraMode:getSpringArmLen()
@@ -569,6 +606,8 @@ function UIScenePreviewController:swipeModel(moveVector2)
 		return
 	end
 
+	self:cancelCameraMotion(false)
+
 	if math.abs(moveVector2.y) > math.abs(moveVector2.x) then
 		if scene.curCameraMode then
 			local verticalMoveScale = scene.curCameraMode.getVerticalMoveScale and scene.curCameraMode:getVerticalMoveScale() or 1
@@ -604,6 +643,10 @@ function UIScenePreviewController:setPivotOffsetX(offsetX)
 	end
 
 	scene.curCameraMode:setPivotOffsetX(offsetX)
+
+	if scene.onPreviewPivotOffsetXChanged then
+		scene:onPreviewPivotOffsetXChanged(offsetX)
+	end
 end
 
 function UIScenePreviewController:onDestroy()

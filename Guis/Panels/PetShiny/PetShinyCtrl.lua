@@ -27,6 +27,10 @@ PetShinyCtrl.REQUEST_TIMEOUT = 30
 PetShinyCtrl.OPERATION_CHECK_INTERVAL = 0.1
 PetShinyCtrl.GAMEPAD_ROTATE_SPEED = 120
 PetShinyCtrl.messages = {
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"onItemCountMapChanged",
+		true
+	},
 	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
 		"onItemCountMapChanged",
 		true
@@ -81,6 +85,8 @@ function PetShinyCtrl:addListener()
 	end
 
 	function self.view.consumeItemUList.luaRenderItem(button, index, data)
+		data.consumeLock = true
+
 		LuaUIUtils.renderItemWithCountCheck(button, data, nil, true)
 	end
 
@@ -93,19 +99,36 @@ function PetShinyCtrl:addListener()
 	end
 
 	function self.view.btnRefreshUButton.luaTryChangePage(controllerName, pageIndex)
-		if controllerName ~= "button" or pageIndex ~= 4 or self.curMode ~= 0 or self.model.tabId ~= self.model.TAB_ID.SWITCH or not self:checkUIShow() then
+		if controllerName ~= "button" or pageIndex ~= 4 or self.curMode ~= 0 or not self:checkUIShow() then
 			return
 		end
 
-		local isCurrent = self.model:getShinyStyleState(self.model.petId, self.model.selectedStyleId)
+		local petId, tabId = self.model.petId, self.model.tabId
+		local useSpecialDisabledPage
 
-		if isCurrent then
+		if tabId == self.model.TAB_ID.SWITCH then
+			useSpecialDisabledPage = self.model:getShinyStyleState(petId, self.model.selectedStyleId)
+		elseif tabId == self.model.TAB_ID.REROLL then
+			local _, _, allUnlocked = self.model:checkRefreshPet(petId, tabId)
+
+			useSpecialDisabledPage = allUnlocked
+		end
+
+		if useSpecialDisabledPage then
 			self.view.btnRefreshUButton:TryChangePage("button", 5, true)
 		end
 	end
 
 	function self.view.btnConfirmUButton.luaClick()
 		self.selectComponent:confirmSelection()
+	end
+
+	function self.view.btnStateUButton.luaClick()
+		self:onClickRerollCost(self.model.REROLL_COST_ID.RANDOM)
+	end
+
+	function self.view.btnStateNewUButton.luaClick()
+		self:onClickRerollCost(self.model.REROLL_COST_ID.NEW_STYLE)
 	end
 
 	self.view.showListUList.groupType = CS.XGUI.EGroupType.Radio
@@ -220,12 +243,29 @@ function PetShinyCtrl:onGamepadRotateInput(inputInfo)
 		return true
 	end
 
+	local stick = inputInfo.valueVec2
+	local isReroll = self.curMode == 0 and self.model.tabId == self.model.TAB_ID.REROLL
+
+	if isReroll and math.abs(stick.y) >= math.abs(stick.x) then
+		if inputInfo.phase == "Performed" then
+			self:stopGamepadRotation()
+		end
+
+		return true
+	end
+
 	if inputInfo.phase == "Performed" then
-		self.gamepadRotateX = inputInfo.valueVec2.x
+		self.gamepadRotateX = stick.x
 
 		if self.gamepadRotateX == 0 then
 			self:stopGamepadRotation()
 		elseif self.gamepadRotateTimer == nil then
+			if isReroll then
+				self.rotationBlockedScrollRect = self.view.txtCommonUScrollRect
+
+				self.rotationBlockedScrollRect:SetRightStickScrollForceDisabled(true)
+			end
+
 			self.gamepadRotateTimer = self:startTimer(function()
 				if not self:canGamepadRotate() then
 					self:stopGamepadRotation()
@@ -249,6 +289,12 @@ function PetShinyCtrl:stopGamepadRotation()
 	end
 
 	self.gamepadRotateX = nil
+
+	if self.rotationBlockedScrollRect then
+		self.rotationBlockedScrollRect:SetRightStickScrollForceDisabled(false)
+
+		self.rotationBlockedScrollRect = nil
+	end
 end
 
 function PetShinyCtrl:checkCanOpen(showNotice, info)
@@ -277,6 +323,7 @@ function PetShinyCtrl:onOpen(info)
 	self.model:reset()
 
 	self.model.itemId = info.itemId
+	self.model.selectedRerollCostId = self.model.getRerollCostIdByItemId(info.itemId) or self.model.REROLL_COST_ID.RANDOM
 	self.selectReturnMode = nil
 
 	self.selectComponent:hide()
@@ -301,12 +348,13 @@ end
 function PetShinyCtrl:initView()
 	ClientTextUtils.setText(self.view.tMPUSDFText, pg.getGameString("PET_SHINY_TITLE"))
 	ClientTextUtils.setText(self.view.replaceTitleUSDFText, pg.getGameString("PET_SHINY_TITLE2"))
-	ClientTextUtils.setText(self.view.reRollTitleUSDFText, pg.getGameString("PET_SHINY_SUB_TITLE"))
 	ClientTextUtils.setText(self.view.txtReplaceUSDFText, pg.getGameString("PET_SHINY_TITLE2"))
 	ClientTextUtils.setText(self.view.consumeTitleUSDFText, pg.getGameString("CONSUME_LABEL") .. ":")
 	ClientTextUtils.setText(self.view.txtCubeUSDFText, pg.getGameString("PET_SHINY_USE_LEGEND_CUBE"))
 	ClientTextUtils.setText(self.view.selectTitleUSDFText, pg.getGameString("TITLE_SELECT_PET"))
-	ClientTextUtils.setText(self.view.btnCurrentNameUSDFText, pg.getGameString("BTN_CURRENT_SHINY_STYLE"))
+	ClientTextUtils.setText(self.view.reRollTitleUSDFText, pg.getGameString("PET_SHINY_SUB_TITLE"))
+	ClientTextUtils.setText(self.view.txtLeftUSDFText, pg.getGameString("PET_LABEL_NORMAL"))
+	ClientTextUtils.setText(self.view.txtRightUSDFText, pg.getGameString("INVENTORY_PETPROP_RANDOM_SHINY"))
 	LuaUIUtils.setTopCurrencyItemList(self.view.listCurrencyUList, nil, self.model:getAllStyleCostItemIds())
 end
 
@@ -317,12 +365,14 @@ end
 function PetShinyCtrl:refreshConsoleBarState()
 	local isShinyMode = self.curMode == 0
 	local isLegendMode = self.curMode == 1
+	local _, rightState = self.view.rightPnlUComponent:TryGetCurrentPage("RightState")
 	local consoleBar = CS.XGUI.Navigation.ConsoleBar
 
 	consoleBar.SetStateForAll("rotate", isShinyMode or isLegendMode)
 	consoleBar.SetStateForAll("openGuide", isShinyMode)
 	consoleBar.SetStateForAll("openDetail", isLegendMode)
 	consoleBar.SetStateForAll("select", isShinyMode and self.model.tabId == self.model.TAB_ID.SWITCH)
+	consoleBar.SetStateForAll("textScroll", isShinyMode and self.model.tabId == self.model.TAB_ID.REROLL and rightState == 0)
 end
 
 function PetShinyCtrl:onHide()
@@ -571,6 +621,40 @@ function PetShinyCtrl:refreshConsumeView()
 	end
 
 	self:refreshActionButton()
+	self:refreshConsumeHint(consumeData, showConsume and not isCurrencyOnly)
+end
+
+function PetShinyCtrl:refreshConsumeHint(consumeData, showHint)
+	local kind
+
+	if showHint then
+		for _, data in ipairs(consumeData or {}) do
+			if data and data.id and not ItemUtils.isCommonMoney(data.id) and kind ~= "locked" then
+				local ownNum = ClientUtils.getItemCountById(data.id)
+				local nextKind = ClientUtils.getConsumeShortageKind(data.id, data.num, ownNum)
+
+				if nextKind == "locked" or nextKind == "lack" then
+					kind = nextKind
+				end
+			end
+		end
+	end
+
+	local warnText
+
+	if kind == "locked" then
+		warnText = pg.getGameString("CONSUME_ITEM_LOCKED")
+	elseif kind == "lack" then
+		warnText = pg.getGameString("ITEM_NUM_LESS")
+	end
+
+	if NotNil(self.view.txtNumberNowUSDFText) and warnText then
+		ClientTextUtils.setText(self.view.txtNumberNowUSDFText, warnText)
+	end
+
+	if NotNil(self.view.widget) then
+		self.view.widget:TryChangePage("TxtState", warnText and 1 or 0)
+	end
 end
 
 function PetShinyCtrl:renderCurrencyConsumeItem(button, data)
@@ -595,6 +679,20 @@ function PetShinyCtrl:renderCurrencyConsumeItem(button, data)
 	end
 end
 
+function PetShinyCtrl:checkRefreshButtonCost()
+	local itemId, needNum = self.model:getRefreshCostShortage()
+
+	if not itemId then
+		return true
+	end
+
+	if not ItemUtils.isCommonMoney(itemId) and not ClientUtils.isItemLockedForConsume(itemId, needNum) then
+		return false, itemId
+	end
+
+	return false
+end
+
 function PetShinyCtrl:refreshActionButton()
 	if self.curMode == 2 then
 		self.view.btnRefreshUButton:SetActiveFastest(false)
@@ -610,7 +708,7 @@ function PetShinyCtrl:refreshActionButton()
 	local pending = self.shinyOperation ~= nil
 	local petId, tabId = self.model.petId, self.model.tabId
 	local canSubmit
-	local isCurrentStyle = false
+	local useSpecialDisabledPage = false
 
 	if self.curMode == 1 then
 		local canUse = self.model:checkLegendCube(petId, self.model.selectedCubeItemId)
@@ -619,11 +717,26 @@ function PetShinyCtrl:refreshActionButton()
 
 		canSubmit = not pending and canUse
 	elseif tabId == self.model.TAB_ID.GRANT or tabId == self.model.TAB_ID.REROLL then
-		local canUse = self.model:checkRefreshPet(petId, tabId)
+		local canUse, desc, allUnlocked = self.model:checkRefreshPet(petId, tabId)
 
-		self.view.btnRefreshUButton:SetActiveFastest(canUse)
+		self.view.btnRefreshUButton:SetActiveFastest(canUse or allUnlocked == true)
 
 		canSubmit = not pending and canUse
+
+		if tabId == self.model.TAB_ID.REROLL then
+			local text = allUnlocked and desc and pg.getLocalizationText(desc) or pg.getGameString("PET_SHINY_TAB2")
+
+			ClientTextUtils.setText(self.view.btnRefreshNameUText, text)
+
+			if allUnlocked then
+				ClientTextUtils.setText(self.view.btnCurrentNameUSDFText, text)
+
+				useSpecialDisabledPage = true
+			end
+
+			self.view.btnStateUButton.interactable = not pending
+			self.view.btnStateNewUButton.interactable = not pending
+		end
 	else
 		local petInfo = self.model.petInfo
 		local isShiny = petInfo and Utils.isLabelShiny(petInfo.label) or false
@@ -635,28 +748,29 @@ function PetShinyCtrl:refreshActionButton()
 		if tabId == self.model.TAB_ID.SWITCH then
 			canSubmit = canSubmit and self.canSwitchStyle
 
-			local isUnlocked
+			local isCurrentStyle = self.model:getShinyStyleState(petId, self.model.selectedStyleId)
+			local text = pg.getGameString(isCurrentStyle and "BTN_CURRENT_SHINY_STYLE" or "BTN_SWITCH_SHINY_STYLE")
 
-			isCurrentStyle, isUnlocked = self.model:getShinyStyleState(petId, self.model.selectedStyleId)
-
-			local textKey = "BTN_SWITCH_SHINY_STYLE"
+			ClientTextUtils.setText(self.view.btnRefreshNameUText, text)
 
 			if isCurrentStyle then
-				textKey = "BTN_CURRENT_SHINY_STYLE"
-			end
+				ClientTextUtils.setText(self.view.btnCurrentNameUSDFText, text)
 
-			ClientTextUtils.setText(self.view.btnRefreshNameUText, pg.getGameString(textKey))
+				useSpecialDisabledPage = true
+			end
 		end
 	end
 
+	local shortageItemId
+
 	if canSubmit and self.curMode == 0 then
-		canSubmit = self.model:getRefreshCostShortage(tabId, self.model.selectedStyleId) == nil
+		canSubmit, shortageItemId = self:checkRefreshButtonCost()
 	end
 
-	self.view.btnRefreshUButton.interactable = canSubmit
+	self.view.btnRefreshUButton.interactable = canSubmit or shortageItemId ~= nil
 	self.view.btnRefreshUButton.visualInteractable = canSubmit
 
-	self.view.btnRefreshUButton:TryChangePage("button", isCurrentStyle and 5 or canSubmit and 0 or 4)
+	self.view.btnRefreshUButton:TryChangePage("button", useSpecialDisabledPage and 5 or canSubmit and 0 or 4)
 
 	for _, tab in ipairs(self.tabList) do
 		tab.tabBtn.interactable = not pending
@@ -674,13 +788,14 @@ function PetShinyCtrl:refreshActionButton()
 	end
 end
 
-function PetShinyCtrl:checkRefreshOperation(petId, tabId, shinyStyle, cubeItemId)
+function PetShinyCtrl:checkRefreshOperation(operation)
+	local petId, cubeItemId = operation.petId, operation.cubeItemId
 	local isOK, desc
 
 	if cubeItemId ~= nil then
 		isOK, desc = self.model:checkLegendCubePet(petId, cubeItemId)
 	else
-		isOK, desc = self.model:checkRefreshPet(petId, tabId, shinyStyle)
+		isOK, desc = self.model:checkRefreshPet(petId, operation.tabId, operation.shinyStyle, operation.rerollCostId)
 	end
 
 	if isOK == false then
@@ -695,7 +810,7 @@ function PetShinyCtrl:checkRefreshOperation(petId, tabId, shinyStyle, cubeItemId
 		return false
 	end
 
-	local lackItemId, needNum = self.model:getRefreshCostShortage(tabId, shinyStyle, cubeItemId)
+	local lackItemId, needNum = self.model:getRefreshCostShortage(operation.tabId, operation.shinyStyle, cubeItemId, operation.rerollCostId)
 
 	if lackItemId then
 		if ClientUtils.isItemLockedForConsume(lackItemId, needNum) then
@@ -731,26 +846,38 @@ function PetShinyCtrl:onClickRefresh()
 	end
 
 	local isSwitch = tabId == self.model.TAB_ID.SWITCH
+	local isReroll = tabId == self.model.TAB_ID.REROLL
 	local shinyStyle = isSwitch and self.model.selectedStyleId or nil
+	local rerollCostId = isReroll and self.model.selectedRerollCostId or nil
 
-	if not self.model:checkRefreshPet(petId, tabId, shinyStyle) then
+	if not self.model:checkRefreshPet(petId, tabId, shinyStyle, rerollCostId) then
+		return
+	end
+
+	local canAfford, shortageItemId = self:checkRefreshButtonCost()
+
+	if not canAfford then
+		if shortageItemId then
+			LuaUIUtils.showItemNotEnough(shortageItemId, true)
+		end
+
 		return
 	end
 
 	local operation = {
 		petId = petId,
 		tabId = tabId,
-		shinyStyle = shinyStyle
+		shinyStyle = shinyStyle,
+		rerollCostId = rerollCostId
 	}
 
 	self.shinyOperation = operation
 
 	self:refreshActionButton()
 
-	local isReroll = tabId == self.model.TAB_ID.REROLL
 	local isBlackWhiteReroll = isReroll and (petInfo.shinyStyle == Const.PET_SHINY_STYLE.WHITE or petInfo.shinyStyle == Const.PET_SHINY_STYLE.BLACK)
 	local rerollDescKey = isBlackWhiteReroll and "PET_SHINY_REROLL_OPT_DESC2" or "PET_SHINY_REROLL_OPT_DESC"
-	local consumeData = self.model:getConsumeData(tabId, shinyStyle)
+	local consumeData = self.model:getConsumeData(tabId, shinyStyle, rerollCostId)
 	local switchDescKey = #consumeData == 0 and "PET_SHINY_SWITCH_OPT_DESC2" or "PET_SHINY_SWITCH_OPT_DESC"
 
 	self:showShinyOperationConfirm(operation, {
@@ -856,7 +983,7 @@ function PetShinyCtrl:sendRefreshRequest(operation)
 		end
 	end
 
-	if not self:checkRefreshOperation(operation.petId, operation.tabId, operation.shinyStyle, operation.cubeItemId) then
+	if not self:checkRefreshOperation(operation) then
 		self:finishShinyOperation(operation)
 
 		return
@@ -879,6 +1006,8 @@ function PetShinyCtrl:sendRefreshRequest(operation)
 		requestId = pg.me:serverMsg(self.model.LEGEND_RPC, operation.petId, operation.cubeItemId, callback)
 	elseif operation.tabId == self.model.TAB_ID.SWITCH then
 		requestId = pg.me:serverMsg(rpcName, operation.petId, operation.shinyStyle, callback)
+	elseif operation.tabId == self.model.TAB_ID.REROLL then
+		requestId = pg.me:serverMsg(rpcName, operation.petId, operation.rerollCostId, callback)
 	else
 		requestId = pg.me:serverMsg(rpcName, operation.petId, callback)
 	end
@@ -939,7 +1068,9 @@ function PetShinyCtrl:onRefreshResult(operation, result)
 		self.uiScene:setPetRootActive(false)
 	end
 
-	pg.game.evolution:startPresentation(operation.oldPetInfo, newPetInfo:getRawTable(), operation.closeCallback)
+	local resultShinyStyleId = operation.cubeItemId == nil and result.shinyStyle or nil
+
+	pg.game.evolution:startPresentation(operation.oldPetInfo, newPetInfo:getRawTable(), operation.closeCallback, resultShinyStyleId)
 end
 
 function PetShinyCtrl:clearShinyOperation()
@@ -1128,11 +1259,19 @@ function PetShinyCtrl:clickGrantTab()
 end
 
 function PetShinyCtrl:refreshGrantShinyPanel()
-	ClientTextUtils.setText(self.view.txtStateUSDFText, pg.getGameString("PET_LABEL_NORMAL"))
+	self.view.rightPnlUComponent:TryChangePage("TabBgState", 0)
+	self.view.rightPnlUComponent:TryChangePage("IconState", 0)
+
+	self.view.btnStateUButton.isSelected = false
+	self.view.btnStateNewUButton.isSelected = false
+
+	local normalText = pg.getGameString("PET_LABEL_NORMAL")
+
+	ClientTextUtils.setText(self.view.txtStateUSDFText, normalText)
+	ClientTextUtils.setText(self.view.currentStyleUSDFText, normalText)
 	ClientTextUtils.setText(self.view.txtStateNewUSDFText, pg.getGameString("INVENTORY_PETPROP_RANDOM_SHINY"))
 
 	self.view.iconUImage.url = AddressDataConst.UI_PET_SHINY_STATE_ICON.NORMAL
-	self.view.randomIconUImage.url = AddressDataConst.UI_PET_SHINY_STATE_ICON.RANDOM
 
 	self:refreshConsumeView()
 end
@@ -1141,17 +1280,24 @@ function PetShinyCtrl:clickReRollTab()
 	self.view.widget:TryChangePage("BtnPnlState", 2)
 	self.view.btnHistoryUButton:SetActiveFastest(true)
 
-	local canReroll = self.model:checkRefreshPet(self.model.petId, self.model.TAB_ID.REROLL)
+	local canReroll, desc, allUnlocked = self.model:checkRefreshPet(self.model.petId, self.model.TAB_ID.REROLL)
 
-	self.view.rightPnlUComponent:TryChangePage("RightState", canReroll and 0 or 1)
-	ClientTextUtils.setText(self.view.btnRefreshNameUText, pg.getGameString("PET_SHINY_TAB2"))
-	ClientTextUtils.setText(self.view.txtStateNewUSDFText, pg.getGameString("INVENTORY_PETPROP_RANDOM_SHINY"))
-	ClientTextUtils.setText(self.view.txtNullUSDFText, pg.getLocalizationText(self.model:getTabUnusableDesc(self.model.TAB_ID.REROLL)))
-
-	self.view.randomIconUImage.url = AddressDataConst.UI_PET_SHINY_STATE_ICON.RANDOM
-
+	self.view.rightPnlUComponent:TryChangePage("RightState", (canReroll or allUnlocked) and 0 or 1)
+	ClientTextUtils.setText(self.view.txtNullUSDFText, not allUnlocked and desc and pg.getLocalizationText(desc) or "")
+	ClientTextUtils.setText(self.view.txtStateUSDFText, pg.getGameString("PET_SHINY_REROLL_RANDOM_NAME"))
+	ClientTextUtils.setText(self.view.txtStateNewUSDFText, pg.getGameString("PET_SHINY_REROLL_UNLOCK_NAME"))
 	self:refreshReRollShinyPanel()
 	self:refreshCubeBtn()
+end
+
+function PetShinyCtrl:onClickRerollCost(costId)
+	if self.shinyOperation or self.curMode ~= 0 or self.model.tabId ~= self.model.TAB_ID.REROLL or self.model.selectedRerollCostId == costId or not self.model:getRerollCostData(costId) then
+		return
+	end
+
+	self.model.selectedRerollCostId = costId
+
+	self:refreshReRollShinyPanel()
 end
 
 function PetShinyCtrl:refreshReRollShinyPanel()
@@ -1167,7 +1313,20 @@ function PetShinyCtrl:refreshReRollShinyPanel()
 
 	self.view.iconUImage.url = icon
 
-	ClientTextUtils.setText(self.view.txtStateUSDFText, pg.getLocalizationText(self.model:getShinyStyleName(shinyStyle)))
+	ClientTextUtils.setText(self.view.currentStyleUSDFText, pg.getLocalizationText(self.model:getShinyStyleName(shinyStyle)))
+
+	local isNewStyle = self.model.selectedRerollCostId == self.model.REROLL_COST_ID.NEW_STYLE
+	local pageIndex = isNewStyle and 1 or 0
+
+	self.view.rightPnlUComponent:TryChangePage("TabBgState", pageIndex)
+	self.view.rightPnlUComponent:TryChangePage("IconState", pageIndex)
+
+	self.view.btnStateUButton.isSelected = not isNewStyle
+	self.view.btnStateNewUButton.isSelected = isNewStyle
+
+	local descKey = isNewStyle and "PET_SHINY_REROLL_UNLOCK_DESC" or "PET_SHINY_REROLL_RANDOM_DESC"
+
+	ClientTextUtils.setText(self.view.txtCommonUScrollRect.content, pg.getGameString(descKey))
 	self:refreshConsumeView()
 end
 

@@ -94,6 +94,9 @@ function ClientPlayerHomeSeasonComponent:RPC_SC_RefreshHomeSeasonConstructionOrd
 		})
 	else
 		pg.global.showBubbleMessage(NoticeDef.ERROR_INTERACT_EXEC_FAIL)
+		facade:sendMsgToUI(MessageName.HOME_SEASON_STATION_TASK_CHANGED, {
+			refreshFailed = true
+		})
 	end
 end
 
@@ -372,6 +375,7 @@ end
 
 function ClientPlayerHomeSeasonComponent:onHomeSeasonConstructionState_changed()
 	self:notifyHomeSeasonStationBuildChanged()
+	self:notifyHomeSeasonStationTaskChanged()
 end
 
 function ClientPlayerHomeSeasonComponent:onHomeSeasonMemberConstructionMap_changed()

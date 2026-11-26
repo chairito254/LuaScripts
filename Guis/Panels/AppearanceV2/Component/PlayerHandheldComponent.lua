@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerHandheldComponent.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -32,6 +33,16 @@ function PlayerHandheldComponent:initView()
 	self.previewPoints = {}
 end
 
+function PlayerHandheldComponent:focusAppearanceCamera(pointId, appearanceId)
+	if self.refreshingAppearanceCamera then
+		return
+	end
+
+	if not self.avatarScene:applyAppearanceCamera(pointId, appearanceId) then
+		self.avatarScene:setAvatarCameraModeFar()
+	end
+end
+
 function PlayerHandheldComponent:onEnterPage()
 	self.isActive = true
 	self.previewPoints = {}
@@ -59,7 +70,7 @@ function PlayerHandheldComponent:onEnterPage()
 		self.slotOptionComponent.optionUList:SetList({})
 	end
 
-	self.avatarScene:setAvatarCameraModeFar()
+	self:focusAppearanceCamera(self.activePointId)
 end
 
 function PlayerHandheldComponent:setFootprintEffectVisible(visible)
@@ -214,6 +225,80 @@ function PlayerHandheldComponent:initSlotList(selectedPointId, selectedEquippedI
 	return slots
 end
 
+function PlayerHandheldComponent:refreshPage(...)
+	local refreshing = self.refreshingAppearanceCamera
+
+	self.refreshingAppearanceCamera = true
+
+	self:refreshPageContent(...)
+
+	self.refreshingAppearanceCamera = refreshing
+end
+
+function PlayerHandheldComponent:refreshPageContent(ignoreSelectFirst, itemId)
+	if not self.slotOptionComponent then
+		return
+	end
+
+	local previous = self.currentOptionData
+	local preferredId = itemId or previous and (previous.handheldId or previous.itemId)
+	local footprintPoint = AppearancePointEnum.FootPrint
+	local previousSlot = self.slotOptionComponent.slotUList.selectedItem
+	local previousEquippedId = previousSlot and previousSlot.slotId == footprintPoint and previousSlot.appearanceId or previous and previous.equipped and (previous.handheldId or previous.itemId)
+	local expiredFootprint = false
+
+	if self.activePointId == footprintPoint and previousEquippedId and previousEquippedId > 0 and not AppearanceOwnershipUtils.isOwned(pg.me, previousEquippedId) and self:getEquippedId(footprintPoint, false) == 0 then
+		local previewId = self:getEquippedId(footprintPoint, true)
+		local cachedPreviewId = self.previewPoints and self.previewPoints[footprintPoint] or 0
+
+		expiredFootprint = (previewId == 0 or previewId == previousEquippedId) and (cachedPreviewId == 0 or cachedPreviewId == previousEquippedId)
+	end
+
+	if expiredFootprint then
+		preferredId = 0
+	end
+
+	local slots = self:initSlotList()
+	local selectedIndex
+
+	for index, slot in ipairs(slots) do
+		if slot.slotId == self.activePointId then
+			selectedIndex = index
+
+			break
+		end
+	end
+
+	selectedIndex = selectedIndex or #slots > 0 and 1 or nil
+
+	if selectedIndex then
+		self.activePointId = slots[selectedIndex].slotId
+
+		self.slotOptionComponent.slotUList:SelectItem(selectedIndex - 1, false)
+	else
+		self.activePointId = nil
+
+		self.slotOptionComponent.slotUList:DeselectAll()
+	end
+
+	self:initOptionList(self.filterFunc, preferredId, false)
+
+	if expiredFootprint then
+		self:stopPeripheralPreviewAnimation()
+		self:setFootprintEffectVisible(false)
+
+		local entity = self:getEntity()
+
+		if entity and entity.customShowPreview and entity.customShowPreview[footprintPoint] == previousEquippedId then
+			entity:cancelCustomShowPreview(footprintPoint, true)
+		end
+
+		if self.previewPoints and self.previewPoints[footprintPoint] == previousEquippedId then
+			self.previewPoints[footprintPoint] = nil
+		end
+	end
+end
+
 function PlayerHandheldComponent:onSlotSelectedChanged(data)
 	if not data then
 		return
@@ -233,6 +318,7 @@ function PlayerHandheldComponent:onSlotSelectedChanged(data)
 	local selected = self:initOptionList()
 
 	self:playPointPreview(self.activePointId, selected, false)
+	self:focusAppearanceCamera(self.activePointId)
 end
 
 function PlayerHandheldComponent:onSlotClicked(oldData, data)
@@ -286,14 +372,22 @@ function PlayerHandheldComponent:onSearchChanged(slotData, filterFunc)
 	self:refreshOptionListPreview(filterFunc)
 end
 
-function PlayerHandheldComponent:initOptionList(filterFunc)
+function PlayerHandheldComponent:initOptionList(filterFunc, preferredId, notifySelection)
 	filterFunc = filterFunc or self.filterFunc
 	self.currentOptionData = nil
 
 	local pointId = self.activePointId
+	local optionUList = self.slotOptionComponent.optionUList
 
 	if not pointId then
-		self.slotOptionComponent.optionUList:SetList({})
+		optionUList:SetList({})
+
+		if notifySelection == false then
+			optionUList:DeselectAll()
+			self:refreshPeripheralDetail({
+				isEmpty = true
+			})
+		end
 
 		return
 	end
@@ -301,40 +395,65 @@ function PlayerHandheldComponent:initOptionList(filterFunc)
 	local equippedId = self:getEquippedId(pointId, false)
 	local options = self.model:getPeripheralInfoList(pointId, self:getBodyType(), equippedId, filterFunc)
 
-	self.slotOptionComponent.optionUList:SetList(options)
+	optionUList:SetList(options)
 
-	for index, option in ipairs(options) do
-		if option.handheldId == equippedId then
-			self.slotOptionComponent.optionUList:SelectItem(index - 1)
-			self:refreshPeripheralDetail(option)
+	local selectedIndex
 
-			self.currentOptionData = option
+	if preferredId ~= nil then
+		for index, option in ipairs(options) do
+			if option.handheldId == preferredId or option.itemId == preferredId then
+				selectedIndex = index
 
-			return option
+				break
+			end
 		end
 	end
 
-	if #options > 0 then
-		local defaultIndex = 1
+	if not selectedIndex then
+		for index, option in ipairs(options) do
+			if option.handheldId == equippedId then
+				selectedIndex = index
+
+				break
+			end
+		end
+	end
+
+	if not selectedIndex and #options > 0 then
+		selectedIndex = 1
 
 		if pointId == AppearancePointEnum.HandHeld then
 			for index, option in ipairs(options) do
 				if option.claimed then
-					defaultIndex = index
+					selectedIndex = index
 
 					break
 				end
 			end
 		end
+	end
 
-		local defaultOption = options[defaultIndex]
+	if selectedIndex then
+		local selected = options[selectedIndex]
 
-		self.slotOptionComponent.optionUList:SelectItem(defaultIndex - 1)
-		self:refreshPeripheralDetail(defaultOption)
+		if notifySelection == false then
+			optionUList:SelectItem(selectedIndex - 1, false)
+		else
+			optionUList:SelectItem(selectedIndex - 1)
+		end
 
-		self.currentOptionData = defaultOption
+		self:refreshPeripheralDetail(selected)
 
-		return defaultOption
+		self.currentOptionData = selected
+
+		return selected
+	end
+
+	if notifySelection == false then
+		optionUList:DeselectAll()
+		self:refreshPeripheralDetail({
+			isEmpty = true
+		})
 	end
 
 	return nil
@@ -437,6 +556,12 @@ function PlayerHandheldComponent:onOptionClicked(slotData, oldData, data, button
 		self:initSlotList(pointId, selectedEquippedId)
 
 		previewData = self:initOptionList() or self.currentOptionData
+	end
+
+	if decision.action == "EQUIP" or decision.action == "PREVIEW" then
+		self:focusAppearanceCamera(pointId, data.handheldId)
+	elseif decision.action == "UNEQUIP" or decision.action == "CLEAR_PREVIEW" then
+		self:focusAppearanceCamera(pointId)
 	end
 
 	if decision.action == "UNEQUIP" then

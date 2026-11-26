@@ -9,12 +9,12 @@ AppearanceFacePresetUtils.MAX_JSON_BYTES = 1048576
 
 local LEGACY_DEFAULT_PRESETS = {
 	[3] = {
-		body = 11,
-		presetKey = 110001
+		presetKey = 110001,
+		body = 11
 	},
 	[4] = {
-		body = 21,
-		presetKey = 210001
+		presetKey = 210001,
+		body = 21
 	}
 }
 
@@ -66,17 +66,17 @@ local MAKEUP_FIELDS = {
 	}
 }
 local VECTOR_FIELDS = {
+	scale = true,
 	position = true,
-	euler = true,
-	scale = true
+	euler = true
 }
 local LEGACY_FIELDS = {
 	irisRotSpeed = "sliderIrisRotSpeed",
 	seqSpeed = "sliderSeqSpeed",
+	seqRotSpeed = "sliderSeqRotSpeed",
 	euler = "sliderEuler",
 	scale = "sliderScale",
 	position = "sliderPosition",
-	seqRotSpeed = "sliderSeqRotSpeed",
 	roughness = "sliderRoughness",
 	metallic = "sliderMetallic",
 	irisFocus = "sliderIrisFocus",
@@ -229,6 +229,10 @@ local function copyMakeup(config)
 				id = reaction.id
 			}
 
+			if reaction.useDefault == true then
+				entry.useDefault = true
+			end
+
 			for _, field in ipairs(fields) do
 				local value = reaction[field]
 
@@ -287,18 +291,11 @@ function AppearanceFacePresetUtils.buildMakeupSnapshot(avatarConfig)
 	return encodeConfig(makeup)
 end
 
-function AppearanceFacePresetUtils.buildFaceConfig(avatarConfig)
-	local config, err = AppearanceFacePresetUtils.decodeConfig(avatarConfig)
-
-	if not config then
-		return nil, err
-	end
-
-	local result, makeupErr = copyMakeup(config)
-
-	if not result then
-		return nil, makeupErr
-	end
+local function copyBones(config)
+	local result = {
+		templateId = config.templateId,
+		presetKey = config.presetKey
+	}
 
 	if not isInteger(config.templateId, 1) or not isInteger(config.presetKey, 1) or type(config.bodyCustomData) ~= "table" or type(config.faceCustomData) ~= "table" then
 		return nil, "invalid face identity or bone data"
@@ -406,7 +403,103 @@ function AppearanceFacePresetUtils.buildFaceConfig(avatarConfig)
 		end
 	end
 
+	return result
+end
+
+function AppearanceFacePresetUtils.buildBoneSnapshot(avatarConfig)
+	local config, err = AppearanceFacePresetUtils.decodeConfig(avatarConfig)
+
+	if not config then
+		return nil, err
+	end
+
+	local bones, boneErr = copyBones(config)
+
+	if not bones then
+		return nil, boneErr
+	end
+
+	return encodeConfig(bones)
+end
+
+function AppearanceFacePresetUtils.buildFaceConfig(avatarConfig)
+	local config, err = AppearanceFacePresetUtils.decodeConfig(avatarConfig)
+
+	if not config then
+		return nil, err
+	end
+
+	local result, makeupErr = copyMakeup(config)
+
+	if not result then
+		return nil, makeupErr
+	end
+
+	local bones, boneErr = copyBones(config)
+
+	if not bones then
+		return nil, boneErr
+	end
+
+	for field, value in pairs(bones) do
+		result[field] = value
+	end
+
 	return encodeConfig(result)
+end
+
+function AppearanceFacePresetUtils.mergeBoneConfig(avatarConfig, faceSnapshot)
+	local config, err = AppearanceFacePresetUtils.decodeConfig(avatarConfig)
+
+	if not config then
+		return nil, err
+	end
+
+	local source, snapshotErr = AppearanceFacePresetUtils.decodeConfig(faceSnapshot)
+
+	if not source then
+		return nil, snapshotErr
+	end
+
+	local bones, boneErr = copyBones(source)
+
+	if not bones then
+		return nil, boneErr
+	end
+
+	for _, field in ipairs({
+		"templateId",
+		"presetKey",
+		"bodyCustomData",
+		"faceCustomData",
+		"bodySize",
+		"basePresetKey"
+	}) do
+		config[field] = bones[field]
+	end
+
+	for _, field in ipairs({
+		"facePartAssetId",
+		"bodyPartAssetId"
+	}) do
+		config[field] = bones[field] or -1
+	end
+
+	local parts = {}
+
+	for _, part in ipairs(config.modelResParts or {}) do
+		if not FACE_MODEL_PARTS[part.partId] then
+			parts[#parts + 1] = part
+		end
+	end
+
+	for _, part in ipairs(bones.modelResParts) do
+		parts[#parts + 1] = part
+	end
+
+	config.modelResParts = parts
+
+	return encodeConfig(config)
 end
 
 function AppearanceFacePresetUtils.mergeMakeupConfig(avatarConfig, makeupSnapshot)

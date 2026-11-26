@@ -2,7 +2,7 @@
 
 local json = require("json")
 local AppearanceData = require("Data.appearance_data")
-local AvatarPresetData = require("Data.avatar_preset_data")
+local AvatarPresetUtils = require("Common.Utils.AvatarPresetUtils")
 local AppearancePointEnum = require("Data.appearance_point_enum")
 local ShopAvatarStainExport = {}
 
@@ -56,8 +56,7 @@ function ShopAvatarStainExport.buildPartData(model)
 		return nil, "当前模型服装与染色界面不一致，请重新打开染色界面"
 	end
 
-	local preset = AvatarPresetData[modelInfo:GetPresetKey()]
-	local bodyType = preset and preset.body
+	local _, bodyType = AvatarPresetUtils.getIdentity(modelInfo:GetPresetKey())
 	local matchesBody = false
 
 	for _, body in ipairs(config.body or {}) do

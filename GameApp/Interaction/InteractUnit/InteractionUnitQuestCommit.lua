@@ -8,8 +8,7 @@ local UIConst = require("Const.UIConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local TriggerConst = require("Common.Const.TriggerConst")
 local NoticeDef = require("Common.NoticeDef")
-local QuestBaseData = require("Data.Quest.quest_base")
-local QuestConst = require("Common.Const.QuestConst")
+local QuestUtils = require("GameApp.Quest.QuestUtils")
 local InteractionUnitQuestCommit = Class.LightClass("InteractionUnitQuestCommit", InteractionUnitQuestBase)
 
 InteractionUnitQuestCommit.COMMIT_TYPE_MAP = {
@@ -58,16 +57,59 @@ function InteractionUnitQuestCommit:interactive(idx)
 				end
 			end
 		else
-			pg.global.ui:open(UIConst.UI_ID_REPORT, {
-				data = conditionParams,
-				ids = commitPanelType,
-				questId = questId,
-				callback = function()
-					self:triggerDeliverDialog(questId, self.questCommitInfo[idx].successConversationId, self.questCommitInfo[idx].successPlotDialogueId)
-				end
-			})
+			self:openCommitPanel(idx)
 		end
 	end
+end
+
+function InteractionUnitQuestCommit:openCommitPanel(idx, uiOpenCb)
+	local questCommitInfo = self.questCommitInfo[idx]
+
+	if questCommitInfo == nil then
+		return
+	end
+
+	local questId = questCommitInfo.questId
+	local conditionParams = questCommitInfo.conditionParam
+	local commitType = conditionParams and conditionParams[1] and conditionParams[1].commitType
+	local commitPanelType = self.COMMIT_TYPE_MAP[commitType]
+
+	if not commitType then
+		return
+	end
+
+	local function openPanel()
+		pg.global.ui:open(UIConst.UI_ID_REPORT, {
+			data = conditionParams,
+			ids = commitPanelType,
+			questId = questId,
+			callback = function()
+				self:triggerDeliverDialog(questId, questCommitInfo.successConversationId, questCommitInfo.successPlotDialogueId)
+			end
+		}, uiOpenCb)
+	end
+
+	local linkDialogueGraphId = self:getLinkDialogueGraphId(conditionParams)
+
+	if linkDialogueGraphId > 0 then
+		pg.game.dialogue:playDialogueGraph(linkDialogueGraphId, function()
+			openPanel()
+		end)
+
+		return
+	end
+
+	openPanel()
+end
+
+function InteractionUnitQuestCommit:getLinkDialogueGraphId(conditionParams)
+	local conditionParam = conditionParams and conditionParams[1] and conditionParams[1].conditionParam
+
+	if conditionParam == nil or conditionParam[1] ~= TriggerConst.TRIGGER_REGTYPE_QUEST_OBJECTIVE then
+		return 0
+	end
+
+	return QuestUtils.getObjcvLinkDialogueGraphId(conditionParam[2], conditionParam[3])
 end
 
 function InteractionUnitQuestCommit:getInteractBtnStyle()

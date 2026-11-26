@@ -1,5 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceOptionComponent.lua
 
+local CommonSwitch = require("Common.CommonSwitch")
+local AppearanceSuitFormSwitchUtils = require("Common.Utils.AppearanceSuitFormSwitchUtils")
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -125,10 +128,14 @@ function AppearanceOptionComponent:getFormIcon(itemId, index, appearanceData, su
 	return forms[index] and forms[index].icon or nil
 end
 
+function AppearanceOptionComponent:isSuitFormSwitchEnabled(suitId)
+	return AppearanceSuitFormSwitchUtils.isEnabled(CommonSwitch.APPEARANCE_SUIT_FORM_SWITCH, suitId)
+end
+
 function AppearanceOptionComponent:buildForms(itemId, appearanceData, suitData, formData)
 	local suit = suitData and suitData[itemId]
 
-	if not suit then
+	if not suit or not self:isSuitFormSwitchEnabled(itemId) then
 		return nil
 	end
 
@@ -250,7 +257,7 @@ function AppearanceOptionComponent:isOptionAvailable(data)
 	if data.formId then
 		local player = pg.me
 
-		return data.initialClaim == 1 or player and player.appearanceInfo and player.appearanceInfo[data.formId] ~= nil or false
+		return data.initialClaim == 1 or AppearanceOwnershipUtils.isOwned(player, data.formId)
 	end
 
 	return AppearanceTailorConfig.isUnlocked(pg.me, data.itemId, data.index, AppearanceData)

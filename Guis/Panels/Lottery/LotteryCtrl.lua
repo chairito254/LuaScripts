@@ -13,6 +13,8 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local CashShopRedDotUtils = require("Utils.CashShopRedDotUtils")
 local LotteryUtils = require("Utils.LotteryUtils")
+local ActivityPopUtils = require("Utils.ActivityPopUtils")
+local ActivityPopConst = require("Const.ActivityPopConst")
 local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
 local Utils = require("Common.Utils.Utils")
 local PlayableConst = require("Common.Const.PlayableConst")
@@ -25,6 +27,8 @@ local ClientUtils = require("Utils.ClientUtils")
 local LotteryCtrl = Class.LightClass("LotteryCtrl", UICtrl)
 
 LotteryCtrl.modelClz = LotteryModel
+LotteryCtrl.SCENE_SWITCH_TIMEOUT = 10
+LotteryCtrl.ENTRANCE_VIDEO_LOAD_TIMEOUT = 10
 LotteryCtrl.messages = {
 	[MessageName.CURRENCY_CHANGE] = {
 		"onLotteryDataChanged",
@@ -36,6 +40,10 @@ LotteryCtrl.messages = {
 	},
 	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
 		"onLotteryDataChanged",
+		true
+	},
+	[MessageName.GACHA_SCHEDULE_CHANGED] = {
+		"onGachaScheduleChanged",
 		true
 	}
 }
@@ -162,6 +170,7 @@ function LotteryCtrl:setAllUIHidden(hidden)
 end
 
 function LotteryCtrl:showAllUI()
+	self:stopEntranceVideo()
 	self:setAllUIHidden(false)
 
 	if self.mainComponent then
@@ -182,12 +191,24 @@ function LotteryCtrl:setUIPreviewVisible(visible)
 end
 
 function LotteryCtrl:refreshBackButtonText()
-	local textKey = self._rewardShowVisible and "LOTTERY_BACK_GACHA" or self._uiPreviewVisible and "LOTTERY_SHOW_UI" or "LOTTERY_BACK"
+	local text
 
-	ClientTextUtils.setText(self.view.txtBack, pg.getGameString(textKey))
+	if self._rewardShowVisible then
+		text = pg.getGameString("LOTTERY_BACK_GACHA")
+	else
+		local poolName = self._entryConfig and self._entryConfig.name
+
+		text = poolName and poolName ~= 0 and pg.getLocalizationText(poolName) or pg.getGameString("LOTTERY_BACK")
+	end
+
+	ClientTextUtils.setText(self.view.txtBack, text)
 end
 
 function LotteryCtrl:onDestroy()
+	self._commercialPopSource = nil
+
+	self:finishSceneSwitch()
+	self:stopEntranceVideo()
 	self:setSceneBlackScreenVisible(false)
 	self:leaveRewardShowAppearancePreview(false)
 
@@ -235,7 +256,10 @@ function LotteryCtrl:onDestroy()
 end
 
 function LotteryCtrl:onOpen(info)
+	self._commercialPopSource = nil
+
 	UICtrl.onOpen(self, info)
+	self:stopEntranceVideo()
 	self:setAllUIHidden(false)
 
 	local drawId = Utils.isTable(info) and info.drawId or nil
@@ -248,6 +272,9 @@ function LotteryCtrl:onOpen(info)
 	end
 
 	self._drawId = tonumber(drawId)
+
+	self:bindCommercialPopSource(info)
+
 	self._entryConfig = entryConfig
 
 	self.view:setMaskColor(entryConfig.bannerMask)
@@ -271,7 +298,11 @@ function LotteryCtrl:onOpen(info)
 	self.adapter:refreshUIBgm()
 
 	if self.uiScene and self.uiScene.setEntranceTimeline then
-		self.uiScene:setEntranceTimeline(entryConfig.sceneTimeLine)
+		if self.model:getEntranceVideoUrl(entryConfig) then
+			self.uiScene:setEntranceTimeline(nil)
+		else
+			self.uiScene:setEntranceTimeline(entryConfig.sceneTimeLine, entryConfig.sceneTimeLineVideo)
+		end
 
 		if self.uiScene.setEntranceTimelinePlayedCallback then
 			self.uiScene:setEntranceTimelinePlayedCallback(function()
@@ -284,10 +315,9 @@ function LotteryCtrl:onOpen(info)
 				self:onEntranceTimelineEnd()
 			end)
 		end
-
-		self:playEntranceTimeline()
 	end
 
+	self:playEntranceTimeline()
 	self:setRewardShowVisible(false)
 
 	local hasDesc = entryConfig.desc ~= nil and entryConfig.desc ~= 0
@@ -364,6 +394,16 @@ end
 function LotteryCtrl:openRewardUI()
 	if not self._entryConfig then
 		return false
+	end
+
+	if self._rewardShowVisible then
+		return true
+	end
+
+	if self._sceneSwitchRequest then
+		self._sceneSwitchRequest.openRewardPreview = true
+
+		return true
 	end
 
 	local opened = self.view:openRewardContainer(self._mainContainerName, self._rewardContainerName)
@@ -755,21 +795,21 @@ function LotteryCtrl:refreshRewardShowComponent()
 	self.rewardShowComponent:setInfo(self.model:buildRewardShowViewData(self._drawId, self._entryConfig))
 end
 
-function LotteryCtrl:refreshMainComponent(refreshPreview)
+function LotteryCtrl:refreshMainComponent(refreshPreview, sceneSwitched)
 	if not self.mainComponent or not self._entryConfig or not self._drawId then
 		return
 	end
 
-	local viewData = self.model:buildMainViewData(self._drawId, self._entryConfig, self._openInfo)
+	local viewData = self.model:buildMainViewData(self._drawId, self._entryConfig, self._openInfo, self.uiScene and self.uiScene.resId)
 
 	self.mainComponent:setInfo(viewData)
 
 	if refreshPreview == true then
-		self:refreshSuitPreview(viewData.suitDisplayInfo)
+		self:refreshSuitPreview(viewData.suitDisplayInfo, sceneSwitched)
 	end
 end
 
-function LotteryCtrl:refreshSuitPreview(suitDisplayInfo)
+function LotteryCtrl:refreshSuitPreview(suitDisplayInfo, sceneSwitched)
 	if not self.avatarComponent or not self.uiScene then
 		return
 	end
@@ -789,6 +829,11 @@ function LotteryCtrl:refreshSuitPreview(suitDisplayInfo)
 	end
 
 	self._suitPreviewKey = previewKey
+
+	if sceneSwitched and self._suitPreviewLoaded and not self._rewardShowPreviewActive and not self._usePlayerMirror and not self._usePlayerMakeup and not self._interactionShowingPet and suitItemId and self.avatarComponent:tryEquipCurrentTemplateSuit(templatePresetKey, suitItemId, suitDisplayInfo.shopAction) then
+		return
+	end
+
 	self._usePlayerMirror = false
 	self._usePlayerMakeup = false
 	self._suitMakeupCustomData = nil
@@ -950,6 +995,30 @@ function LotteryCtrl:onLotteryDataChanged()
 	self:refreshMainComponent()
 end
 
+function LotteryCtrl:onGachaScheduleChanged()
+	if not self:checkUIOpen() or self:checkUIClosing() then
+		return
+	end
+
+	if self.mainComponent then
+		self.mainComponent:refreshSchedule(self._drawId)
+	end
+
+	if self.rewardShowComponent then
+		self.rewardShowComponent:refreshSchedule(self._drawId)
+	end
+end
+
+function LotteryCtrl:checkDrawScheduleOpen()
+	if LotteryUtils.isOpen(self._drawId) then
+		return true
+	end
+
+	ClientUtils.showBubbleMessage(NoticeDef.GACHA_NOT_OPEN)
+
+	return false
+end
+
 function LotteryCtrl:refreshCurrency()
 	if not self.view or not self.view.listCurrencyUList or not self._entryConfig then
 		return
@@ -983,10 +1052,28 @@ function LotteryCtrl:isSkipEntranceTimelineEnabled()
 	return self._skipEntranceTimeline == true
 end
 
+function LotteryCtrl:requestFreeDraw()
+	if not pg.me or not self._drawId or self._drawRequestPending or self._drawItemPurchasePending then
+		return
+	end
+
+	if not LotteryUtils.hasFreeDraw(self._drawId) then
+		self:refreshMainComponent()
+
+		return
+	end
+
+	self:sendDrawRequest(1)
+end
+
 function LotteryCtrl:requestDraw(drawCount, skipAnimation)
 	drawCount = tonumber(drawCount)
 
 	if not pg.me or not self._drawId or not drawCount or self._drawRequestPending or self._drawItemPurchasePending then
+		return
+	end
+
+	if not self:checkDrawScheduleOpen() then
 		return
 	end
 
@@ -1010,7 +1097,11 @@ function LotteryCtrl:requestDraw(drawCount, skipAnimation)
 end
 
 function LotteryCtrl:openMissingDrawItemBuyConfirm(drawCount, skipAnimation, costItemId, missingCount)
-	local commodityId = self.model:getDrawItemCommodityId()
+	if not self:checkDrawScheduleOpen() then
+		return
+	end
+
+	local commodityId = self.model:getDrawItemCommodityId(self._entryConfig)
 	local commodityConfig = commodityId and ClientCashShopUtils.getCommodityData(commodityId) or nil
 
 	missingCount = math.max(1, math.floor(tonumber(missingCount) or 1))
@@ -1048,6 +1139,10 @@ end
 
 function LotteryCtrl:confirmMissingDrawItemPurchase(commodityId, buyCount, drawCount, skipAnimation, costItemId)
 	if not pg.me or not self._drawId or self._drawItemPurchasePending or not self:checkUIOpen() or self:checkUIClosing() then
+		return
+	end
+
+	if not self:checkDrawScheduleOpen() then
 		return
 	end
 
@@ -1106,6 +1201,10 @@ function LotteryCtrl:purchaseMissingDrawItems(commodityId, buyCount, drawCount, 
 		return
 	end
 
+	if not self:checkDrawScheduleOpen() then
+		return
+	end
+
 	self._drawItemPurchaseToken = (self._drawItemPurchaseToken or 0) + 1
 
 	local purchaseToken = self._drawItemPurchaseToken
@@ -1136,11 +1235,43 @@ function LotteryCtrl:purchaseMissingDrawItems(commodityId, buyCount, drawCount, 
 	end)
 end
 
+function LotteryCtrl:bindCommercialPopSource(info)
+	self._commercialPopSource = nil
+
+	local source = Utils.isTable(info) and info.commercialPopSource or nil
+
+	if Utils.isTable(info) then
+		info.commercialPopSource = nil
+	end
+
+	if not Utils.isTable(source) or source.claimed or source.Type ~= 2 or not pg.me or source.playerUid ~= pg.me.uid or not self._drawId or tonumber(source.moduleId) ~= self._drawId then
+		return
+	end
+
+	source.claimed = true
+	self._commercialPopSource = source
+end
+
+function LotteryCtrl:reportCommercialPopDraw(source, drawId, drawCount)
+	if not source or source ~= self._commercialPopSource or not pg.me or source.playerUid ~= pg.me.uid or tonumber(source.moduleId) ~= drawId then
+		return
+	end
+
+	self._commercialPopSource = nil
+
+	ActivityPopUtils.reportCommercialPop(ActivityPopConst.CommercialLogEvent.JumpSuccess, source, drawId, drawCount)
+end
+
 function LotteryCtrl:sendDrawRequest(drawCount, skipAnimation)
+	if not self:checkDrawScheduleOpen() then
+		return
+	end
+
 	self._drawRequestToken = self._drawRequestToken + 1
 
 	local requestToken = self._drawRequestToken
 	local requestDrawId = self._drawId
+	local commercialPopSource = self._commercialPopSource
 
 	self._drawStartedDuringEntranceTimeline = self.uiScene and self.uiScene.isEntranceTimelinePlaying and self.uiScene:isEntranceTimelinePlaying() == true or false
 	self._drawReplacedSuitPreview = false
@@ -1169,6 +1300,7 @@ function LotteryCtrl:sendDrawRequest(drawCount, skipAnimation)
 			return
 		end
 
+		self:reportCommercialPopDraw(commercialPopSource, requestDrawId, drawCount)
 		self:onDrawResult(drawItems, skipAnimation, drawCount)
 	end)
 end
@@ -1245,8 +1377,91 @@ function LotteryCtrl:claimTimesReward(rewardIndex)
 	end)
 end
 
-function LotteryCtrl:playEntranceTimeline(ignoreSkipSetting)
-	if self._entranceTimelineWaitingForPlayer then
+function LotteryCtrl:toggleDisplayScene()
+	local entry = self._entryConfig
+	local scene = self.uiScene
+
+	if not entry or string.isNilOrEmpty(entry.changeScene) or not scene or not scene.enable or self._sceneSwitchRequest or self._rewardShowVisible or self._allUIHidden or self._drawFlowActive or self._entranceTimelineWaitingForPlayer or scene:isEntranceTimelinePlaying() then
+		return
+	end
+
+	local target = scene.resId == entry.changeScene and entry.scene or entry.changeScene
+
+	if string.isNilOrEmpty(target) or target == scene.resId then
+		return
+	end
+
+	local request = {}
+
+	self._sceneSwitchRequest = request
+
+	self:setSceneBlackScreenVisible(true, target)
+
+	request.timer = self:startTimer(function()
+		if self._sceneSwitchRequest == request then
+			request.timer = nil
+
+			logger:error("抽奖切换场景加载超时, res=%s", tostring(target))
+			self:completeDisplaySceneSwitch(request, false)
+		end
+	end, self.SCENE_SWITCH_TIMEOUT)
+
+	scene:switchSceneResource(target, request, function(success)
+		self:completeDisplaySceneSwitch(request, success)
+	end)
+end
+
+function LotteryCtrl:completeDisplaySceneSwitch(request, success)
+	if self._sceneSwitchRequest ~= request then
+		return
+	end
+
+	self:finishSceneSwitch()
+
+	if success and Utils.isPositiveInteger(self._entryConfig.changeSuit) then
+		self:refreshMainComponent(true, true)
+	end
+
+	if request.openRewardPreview then
+		self:openRewardUI()
+	end
+end
+
+function LotteryCtrl:finishSceneSwitch()
+	local request = self._sceneSwitchRequest
+
+	if not request then
+		return
+	end
+
+	self._sceneSwitchRequest = nil
+	request.cancelled = true
+
+	if request.timer then
+		self:killTimer(request.timer)
+	end
+
+	if request.loadId then
+		pg.global.resMgr:TryCancelGOLoadAsyncTask(request.loadId)
+	end
+
+	self:setSceneBlackScreenVisible(false)
+
+	if self.mainComponent then
+		self.mainComponent:refreshSceneSwitchButton()
+	end
+end
+
+function LotteryCtrl:playAvatarVideo()
+	local videoUrl = self.model:getAvatarVideoUrl(self._entryConfig)
+
+	if videoUrl then
+		self:playEntranceTimeline(true, videoUrl)
+	end
+end
+
+function LotteryCtrl:playEntranceTimeline(ignoreSkipSetting, overrideVideoUrl)
+	if self._entranceTimelineWaitingForPlayer or self._sceneSwitchRequest then
 		return
 	end
 
@@ -1262,7 +1477,7 @@ function LotteryCtrl:playEntranceTimeline(ignoreSkipSetting)
 
 			self._entranceTimelineWaitingForPlayer = false
 
-			self:playEntranceTimeline(ignoreSkipSetting)
+			self:playEntranceTimeline(ignoreSkipSetting, overrideVideoUrl)
 		end, true)
 
 		if restoreStarted then
@@ -1284,6 +1499,14 @@ function LotteryCtrl:playEntranceTimeline(ignoreSkipSetting)
 		self.uiScene:stopEntranceTimeline()
 	end
 
+	local videoUrl = overrideVideoUrl or self.model:getEntranceVideoUrl(self._entryConfig)
+
+	if videoUrl then
+		self:playEntranceVideo(videoUrl)
+
+		return
+	end
+
 	self:setSceneBlackScreenVisible(true)
 
 	local played = self.uiScene and self.uiScene.playEntranceTimeline and self.uiScene:playEntranceTimeline() == true
@@ -1300,7 +1523,159 @@ function LotteryCtrl:playEntranceTimeline(ignoreSkipSetting)
 	end
 end
 
+function LotteryCtrl:isCurrentEntranceVideoRequest(requestSerial)
+	return self.view ~= nil and self._activeEntranceVideoSerial == requestSerial
+end
+
+function LotteryCtrl:clearEntranceVideoLoadTimer()
+	if self._entranceVideoLoadTimer then
+		self:killTimer(self._entranceVideoLoadTimer)
+
+		self._entranceVideoLoadTimer = nil
+	end
+end
+
+function LotteryCtrl:stopEntranceVideo()
+	local wasPlaying = self._activeEntranceVideoSerial ~= nil
+
+	self._activeEntranceVideoSerial = nil
+
+	self:clearEntranceVideoLoadTimer()
+
+	if not self.view then
+		return
+	end
+
+	if NotNil(self.view.videoBtnClose) then
+		self.view.videoBtnClose.luaClick = nil
+	end
+
+	local videoPlayer = self.view.videoPlayerUVideoPlayerX
+
+	if NotNil(videoPlayer) then
+		videoPlayer.luaVideoPrepared = nil
+		videoPlayer.luaVideoFirstFrameReady = nil
+		videoPlayer.luaLoopEnd = nil
+
+		self.view:setEntranceVideoVisible(false)
+		videoPlayer:StopVideo()
+		videoPlayer:CloseVideo()
+	end
+
+	self.view:setEntranceVideoActive(false)
+
+	if wasPlaying then
+		self:setSceneBlackScreenVisible(false)
+		self:setAllUIHidden(false)
+	end
+end
+
+function LotteryCtrl:onEntranceVideoLoadFailed(requestSerial)
+	if not self:isCurrentEntranceVideoRequest(requestSerial) then
+		return
+	end
+
+	logger:error("抽奖入场视频加载失败, drawId=%s", tostring(self._drawId))
+	self:stopEntranceVideo()
+end
+
+function LotteryCtrl:playEntranceVideo(videoUrl)
+	self:stopEntranceVideo()
+
+	self._restoreUIAfterEntranceTimeline = false
+
+	local container = self.view.videoUContainer
+
+	if IsNil(container) then
+		logger:error("抽奖入场视频容器缺失, drawId=%s", tostring(self._drawId))
+		self:setSceneBlackScreenVisible(false)
+		self:setAllUIHidden(false)
+
+		return
+	end
+
+	self._entranceVideoSerial = (self._entranceVideoSerial or 0) + 1
+
+	local requestSerial = self._entranceVideoSerial
+
+	self._activeEntranceVideoSerial = requestSerial
+
+	self:setAllUIHidden(true)
+	self:setSceneBlackScreenVisible(true)
+	self.view:setEntranceVideoActive(true)
+
+	self._entranceVideoLoadTimer = self:startTimer(function()
+		if not self:isCurrentEntranceVideoRequest(requestSerial) then
+			return
+		end
+
+		self._entranceVideoLoadTimer = nil
+
+		self:onEntranceVideoLoadFailed(requestSerial)
+	end, self.ENTRANCE_VIDEO_LOAD_TIMEOUT)
+
+	container:LoadDefaultUrlManually(function(content)
+		if not self:isCurrentEntranceVideoRequest(requestSerial) then
+			return
+		end
+
+		if not self.view:bindEntranceVideoPlayer(content) then
+			self:onEntranceVideoLoadFailed(requestSerial)
+
+			return
+		end
+
+		if NotNil(self.view.videoBtnClose) then
+			function self.view.videoBtnClose.luaClick()
+				if self:isCurrentEntranceVideoRequest(requestSerial) then
+					self:stopEntranceVideo()
+				end
+			end
+		end
+
+		local videoPlayer = self.view.videoPlayerUVideoPlayerX
+
+		self.view:setEntranceVideoVisible(false)
+		videoPlayer.gameObject:SetActiveEx(true)
+
+		videoPlayer.autoPlay = false
+		videoPlayer.videoLoop = false
+
+		function videoPlayer.luaVideoPrepared()
+			if self:isCurrentEntranceVideoRequest(requestSerial) then
+				videoPlayer:PlayVideo()
+			end
+		end
+
+		function videoPlayer.luaVideoFirstFrameReady()
+			if not self:isCurrentEntranceVideoRequest(requestSerial) then
+				return
+			end
+
+			self:clearEntranceVideoLoadTimer()
+			self.view:setEntranceVideoVisible(true)
+			self:setSceneBlackScreenVisible(false)
+		end
+
+		function videoPlayer.luaLoopEnd()
+			if self:isCurrentEntranceVideoRequest(requestSerial) then
+				self:stopEntranceVideo()
+			end
+		end
+
+		if videoPlayer.url == videoUrl then
+			videoPlayer.url = ""
+		end
+
+		videoPlayer:SetVideoUrlWithCallback(videoUrl, nil, function()
+			self:onEntranceVideoLoadFailed(requestSerial)
+		end)
+	end)
+end
+
 function LotteryCtrl:skipEntranceTimeline()
+	self:stopEntranceVideo()
+
 	self._entranceTimelineWaitingForPlayer = false
 	self._restoreUIAfterEntranceTimeline = false
 
@@ -1328,7 +1703,7 @@ function LotteryCtrl:onEntranceTimelineEnd()
 	self:setAllUIHidden(false)
 end
 
-function LotteryCtrl:setSceneBlackScreenVisible(visible)
+function LotteryCtrl:setSceneBlackScreenVisible(visible, sceneRes)
 	visible = visible == true
 
 	if self._sceneBlackScreenVisible == visible then
@@ -1338,7 +1713,9 @@ function LotteryCtrl:setSceneBlackScreenVisible(visible)
 	self._sceneBlackScreenVisible = visible
 
 	if self.view and self.view.setSceneBlackScreenVisible then
-		self.view:setSceneBlackScreenVisible(visible)
+		local displaySceneRes = sceneRes or self.uiScene and self.uiScene.resId or self._entryConfig and self._entryConfig.scene
+
+		self.view:setSceneBlackScreenVisible(visible, self._entryConfig and self._entryConfig.loadingUI, displaySceneRes)
 	end
 end
 
@@ -1434,6 +1811,11 @@ function LotteryCtrl:onShow()
 end
 
 function LotteryCtrl:onHide()
+	self._commercialPopSource = nil
+
+	self:finishSceneSwitch()
+	self:stopEntranceVideo()
+
 	self._entranceTimelineWaitingForPlayer = false
 	self._drawRequestToken = self._drawRequestToken + 1
 	self._claimTimesRewardRequestToken = self._claimTimesRewardRequestToken + 1
@@ -1450,7 +1832,13 @@ end
 function LotteryCtrl:onVisibleChange(visible)
 	UICtrl.onVisibleChange(self, visible)
 
+	if not visible then
+		self:finishSceneSwitch()
+		self:stopEntranceVideo()
+	end
+
 	if visible and self.mainComponent and self._entryConfig then
+		self.mainComponent:refreshSceneSwitchButton()
 		self.mainComponent:refreshBannerList(self.model:getBannerList(self._entryConfig))
 	end
 

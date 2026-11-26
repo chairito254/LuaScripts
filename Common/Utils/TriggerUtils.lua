@@ -46,6 +46,8 @@ local AppearanceActionData = require("Data.appearance_action_data")
 local QuestMain = require("Data.quest_main")
 local PayProductData = require("Data.shopmall_recharge_data")
 local ElementNameToId = require("Data.element_name_to_id")
+local RogueDifficultyData = require("Data.rogue_difficulty_data")
+local LevelRewardLinkedData = require("Data.level_reward_linked_data")
 local getBit = Bitset.getBit
 local bit = bit
 local TriggerUtils = {}
@@ -1522,11 +1524,24 @@ function TriggerUtils._checkRobEggRankStar(playerEnt, arg, extraArg)
 		return 0
 	end
 
+	if type(extraArg) ~= "table" or extraArg[1] == nil or extraArg[2] == nil or extraArg[3] == nil then
+		return 0
+	end
+
 	local robEggLev = extraArg[1] or 0
 	local robEggSecLev = extraArg[2] or 0
+	local robEggSecStar = extraArg[3] or 0
 
-	if robEggLev <= playerEnt.eggLv and robEggSecLev <= playerEnt.secEggLv then
-		return playerEnt.eggStar
+	if robEggLev < playerEnt.eggLv then
+		return 1
+	end
+
+	if playerEnt.eggLv == robEggLev and robEggSecLev < playerEnt.secEggLv then
+		return 1
+	end
+
+	if playerEnt.eggLv == robEggLev and playerEnt.secEggLv == robEggSecLev and robEggSecStar <= playerEnt.eggStar then
+		return 1
 	end
 
 	return 0
@@ -2174,6 +2189,42 @@ function TriggerUtils._getSimulationTrainPass(playerEnt, arg, extraArg)
 	return totalCount
 end
 
+function TriggerUtils._getCombatSimDifficultyTotal(playerEnt, arg, extraArg)
+	local difficultyLabel = extraArg or 0
+	local totalCount = 0
+
+	for levelId, count in pairs(playerEnt.rogueLevelPassCnt) do
+		local levelData = RogueDifficultyData[levelId]
+
+		if levelData and levelData.difficultyLabel == difficultyLabel then
+			totalCount = totalCount + count
+		end
+	end
+
+	return totalCount
+end
+
+function TriggerUtils._getKilledWildBossTypeTotal(playerEnt, arg, extraArg)
+	local rewardedSandbox = playerEnt.rewardedSandbox
+
+	if not rewardedSandbox then
+		return 0
+	end
+
+	local totalCount = 0
+
+	for sandboxId, _ in pairs(rewardedSandbox) do
+		local levelData = LevelRewardLinkedData[sandboxId]
+		local firstTimeMark = levelData and levelData.firstTimeMark
+
+		if firstTimeMark == Const.FIRST_TIME_MARK.BOSS or firstTimeMark == Const.FIRST_TIME_MARK.ELITE then
+			totalCount = totalCount + 1
+		end
+	end
+
+	return totalCount
+end
+
 function TriggerUtils._getSimulationTrainPlay(playerEnt, arg, extraArg)
 	if extraArg == nil or not Utils.isTable(extraArg) then
 		return 0
@@ -2505,11 +2556,11 @@ function TriggerUtils._getSimulationTrainUnlockedMerits(playerEnt, arg, extraArg
 end
 
 local COLLECT_SET_FIELDS = {
+	appearanceList = true,
 	makeup = true,
 	kit = true,
 	jewelryList = true,
-	hair = true,
-	appearanceList = true
+	hair = true
 }
 
 function TriggerUtils._hasPermanentAppearance(playerEnt, configId)
@@ -3218,6 +3269,64 @@ function TriggerUtils._checkFirstCharge(playerEnt, arg, extraArg)
 	return 0
 end
 
+function TriggerUtils._checkActOpenDays(playerEnt, arg, extraArg)
+	local activityId = arg or 0
+	local actCfg = GameEventData[activityId]
+
+	if not playerEnt or not actCfg then
+		return 0
+	end
+
+	local activity = ActivityUtils.getActivityData(playerEnt, actCfg.eventType)
+	local activityBase = activity and activity.activityBase
+
+	if not activityBase or activityBase.activityId ~= activityId then
+		return 0
+	end
+
+	local activateTm = activityBase.activateTm or 0
+	local now = Time.secondCache
+
+	if activateTm <= 0 or now < activateTm then
+		return 0
+	end
+
+	return TimeUtils.getServerDayDiff(activateTm, now) + 1
+end
+
+function TriggerUtils._getCommonValueConsecutiveNotLoginDays(playerEnt)
+	local loginTime = playerEnt.loginTime or 0
+	local lastLogoutTime = playerEnt.lastLogoutTime or 0
+
+	if loginTime <= 0 or lastLogoutTime <= 0 or loginTime <= lastLogoutTime then
+		return 0
+	end
+
+	return math.max(0, TimeUtils.getServerDayDiff(lastLogoutTime, loginTime) - 1)
+end
+
+function TriggerUtils._getCommonValueLastReturnGapDays(playerEnt)
+	local activity = playerEnt.activityReturn
+
+	if not activity then
+		return 0
+	end
+
+	local lastOpenTm = activity.lastOpenTm or 0
+
+	if lastOpenTm <= 0 then
+		return Const.INT_MAX
+	end
+
+	local now = Time.secondCache
+
+	if now <= lastOpenTm then
+		return 0
+	end
+
+	return TimeUtils.getServerDayDiff(lastOpenTm, now)
+end
+
 function TriggerUtils._checkInAreaTime(playerEnt, arg, extraArg)
 	local areaNo = Utils.getServerArea()
 
@@ -3502,6 +3611,16 @@ function TriggerUtils._checkPhotoByPosAndObject(extraArg, triggerParams)
 	local subjectMask = math.max(tonumber(triggerParams[3]) or 0, 0)
 
 	return targetMask == 0 or bit.band(subjectMask, targetMask) == targetMask
+end
+
+function TriggerUtils._checkPhotoAssetOwned(playerEnt, assetId, assetType)
+	local simpleCheckType = Const.PHOTO_ASSET_SIMPLE_CHECK[tonumber(assetType)]
+
+	if simpleCheckType and playerEnt:hasSimpleAppearance(simpleCheckType, assetId) then
+		return 1
+	end
+
+	return playerEnt.photoStudioUnlockMap[assetId] and 1 or 0
 end
 
 function TriggerUtils._checkExtraArgBossRewardReceive(extraArg, triggerParams)
@@ -4272,6 +4391,14 @@ TriggerUtils.TRIGGER_CONDITION_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_ROBEGG_GET_EGG_COUNT] = TriggerUtils._getRobEggGetEggCount,
 	[TriggerConst.TRIGGER_TARGET_ROBEGG_MAINPET_ELEM] = TriggerUtils._getRobEggMainPuppetElem,
 	[TriggerConst.TRIGGER_TARGET_COLLECT_SET] = TriggerUtils._getCollectSet,
+	[TriggerConst.TRIGGER_TARGET_PKG_CHANNEL_ONLYQUERY_COND] = TriggerUtils._checkPlayerChannel,
+	[TriggerConst.TRIGGER_TARGET_NOT_PKG_CHANNELONLYQUERY_COND] = TriggerUtils._checkPlayerNotChannel,
+	[TriggerConst.TRIGGER_TARGET_CONSECUTIVE_NOT_LOGIN_DAYS] = TriggerUtils._getCommonValueConsecutiveNotLoginDays,
+	[TriggerConst.TRIGGER_TARGET_LAST_RETURN_GAP_DAYS] = TriggerUtils._getCommonValueLastReturnGapDays,
+	[TriggerConst.TRIGGER_TARGET_PHOTO_ASSETS] = TriggerUtils._checkPhotoAssetOwned,
+	[TriggerConst.TRIGGER_TARGET_ACTIVITY_OPEN_DAYS] = TriggerUtils._checkActOpenDays,
+	[TriggerConst.TRIGGER_TARGET_COMPLETE_COMBAT_SIM_DIFFICULTY_TOTAL] = TriggerUtils._getCombatSimDifficultyTotal,
+	[TriggerConst.TRIGGER_TARGET_KILL_PET_BOSS_TYPE_TOTAL] = TriggerUtils._getKilledWildBossTypeTotal,
 	[TriggerConst.PET_TRIGGER_TARGET_LEVEL] = function(petInfo)
 		return petInfo.level
 	end,
@@ -4545,6 +4672,10 @@ function TriggerUtils._checkTrackPetIdCompleteRace(extraArg, triggerParams)
 	return TriggerUtils._checkTrackPetCompleteRace(extraArg, triggerParams)
 end
 
+function TriggerUtils._checkTrackRating(extraArg, triggerParams)
+	return type(extraArg) == "number" and type(triggerParams) == "number" and triggerParams > 0 and triggerParams <= extraArg
+end
+
 function TriggerUtils._checkExtraArgInclude(extraArg, triggerParams)
 	if type(extraArg) ~= "table" or type(triggerParams) ~= "number" then
 		return false
@@ -4622,7 +4753,7 @@ TriggerUtils.COUNT_TRIGGER_EXTARG_COMP_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_ROBEGG_RAINBOW_ITEM_COUNT] = checkMatchOrZero,
 	[TriggerConst.TRIGGER_TARGET_PARTY_CLEAR_DUNGEON] = TriggerUtils._checkPartyClearDungeon,
 	[TriggerConst.TRIGGER_TARGET_CATCH_IN_POSITION] = TriggerUtils._checkCatchInPosition,
-	[TriggerConst.TRIGGER_TARGET_TRACK_RATING_COUNT] = checkMatchOrZero,
+	[TriggerConst.TRIGGER_TARGET_TRACK_RATING_COUNT] = TriggerUtils._checkTrackRating,
 	[TriggerConst.TRIGGER_TARGET_TRACK_TOP_RANK_COUNT] = TriggerUtils._checkTrackTopRank,
 	[TriggerConst.TRIGGER_TARGET_SCENE_CONTROL_PET_ADD_BUFF] = checkMatchOrZero,
 	[TriggerConst.TRIGGER_TARGET_CATCH_RAINBOW_PET_COUNT] = checkMatchOrZero,

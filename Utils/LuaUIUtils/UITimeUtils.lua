@@ -16,10 +16,12 @@ local AREA_DATE_TIME_PATTERN = "(%d+)/(%d+)/(%d+)/(%d+):(%d+):(%d+)"
 
 return function(LuaUIUtils)
 	function LuaUIUtils.getAreaTimeConfigTimestamp(areaTimeList)
-		local areaTimeConfig = areaTimeList and areaTimeList[1]
+		return LuaUIUtils.getAreaTimeTimestamp(areaTimeList and areaTimeList[1])
+	end
 
-		if type(areaTimeConfig) ~= "table" then
-			return 0
+	function LuaUIUtils.getAreaTimeTimestamp(areaTimeConfig)
+		if not Utils.isTable(areaTimeConfig) then
+			return tonumber(areaTimeConfig) or 0
 		end
 
 		local areaNo = Utils.getServerArea()

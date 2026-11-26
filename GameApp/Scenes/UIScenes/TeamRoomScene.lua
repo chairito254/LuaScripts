@@ -119,20 +119,19 @@ function TeamRoomScene:onStart()
 	end
 
 	self:setActive(true)
-	Vector3.enableCreateFromCache()
-
-	local pos = self.camera.transform.position
-	local rot = self.camera.transform.rotation
-	local fov = self.camera.fieldOfView
-
-	pg.game.camera:startTeamRoomCameraFix(pos, rot, fov)
-	Quaternion.removeTempQuaterion(rot)
-	Vector3.disableCreateFromCache(pos)
 	self:refreshModels()
 	self:refreshReadyEffect()
 end
 
 function TeamRoomScene:onActiveChanged(active)
+	if NotNil(self.camera) then
+		if active then
+			pg.global.cameraMgr:SetUISceneCamera(self.camera)
+		elseif pg.global.cameraMgr.uiSceneCameraInst == self.camera then
+			pg.global.cameraMgr:SetUISceneCamera(nil)
+		end
+	end
+
 	self.modelsVisible = active
 
 	for index, model in pairs(self.playerModels) do
@@ -412,9 +411,9 @@ function TeamRoomScene:createFollowSprite(index, uid, playerModel, equipShowInfo
 	local weaponConfig = weaponEquipId and ItemData[weaponEquipId]
 	local followSprite = ClientTeamRoomFollowSpriteVirtualEntity(VirtualEntUtils.getNewVirtualEntityId())
 	local initData = {
+		offsetHorizontal = -0.35,
 		offsetBack = 0.2,
 		offsetHeight = 1.05,
-		offsetHorizontal = -0.35,
 		masterActorId = playerModel.actorId,
 		ownerActorId = playerModel.actorId,
 		armorQuality = armorConfig and armorConfig.quality or 0,
@@ -1158,8 +1157,6 @@ function TeamRoomScene:onDestroy()
 
 	self.playerModels = {}
 	self.playerModelUids = {}
-
-	pg.game.camera:closeTeamRoomCamera()
 end
 
 return TeamRoomScene

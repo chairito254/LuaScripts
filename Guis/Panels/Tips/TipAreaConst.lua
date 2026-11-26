@@ -13,6 +13,9 @@ TipAreaConst.RECYCLE_REASON = {
 	NORMAL = "normal"
 }
 TipAreaConst.AREAS = {
+	BI = "BITipArea",
+	C = "CTipArea",
+	B = "BTipArea",
 	A3 = "A3TipArea",
 	PA2 = "PA2TipArea",
 	A2 = "A2TipArea",
@@ -22,31 +25,28 @@ TipAreaConst.AREAS = {
 	A1 = "A1TipArea",
 	CI = "CITipArea",
 	TOP = "TOPTipArea",
-	C = "CTipArea",
-	CF = "CFTipArea",
-	BI = "BITipArea",
-	B = "BTipArea"
+	CF = "CFTipArea"
 }
 TipAreaConst.UITipAreaFlag = {
-	AreaFlag_CustomAreaShow = "CustomAreaShow",
-	AreaFlag_Force = "Force",
-	AreaFlag_CIShow = "CIShow",
-	AreaFlag_Cutscene = "Cutscene",
-	AreaFlag_CShow = "CShow",
-	AreaFlag_WorldRaceDungeon = "WorldRaceDungeon",
-	AreaFlag_BIShow = "BIShow",
-	AreaFlag_A1IShow = "A1IShow",
-	AreaFlag_A3Show = "A3Show",
 	AreaFlag_A2Show = "A2Show",
+	AreaFlag_Force = "Force",
 	AreaFlag_A1Show = "A1Show",
+	AreaFlag_Cutscene = "Cutscene",
 	AreaFlag_SeasonOpenTip = "SeasonOpenTip",
+	AreaFlag_WorldRaceDungeon = "WorldRaceDungeon",
 	AreaFlag_PanelHide = "PanelHide",
 	AreaFlag_FullScreen = "FullScreen",
 	AreaFlag_PetFirstShow = "PetFirstShow",
 	AreaFlag_Level = "Level",
 	AreaFlag_DialogueGraph = "Dialogue",
 	AreaFlag_Quest = "Quest",
-	AreaFlag_Default = "Default"
+	AreaFlag_Default = "Default",
+	AreaFlag_CustomAreaShow = "CustomAreaShow",
+	AreaFlag_CIShow = "CIShow",
+	AreaFlag_CShow = "CShow",
+	AreaFlag_BIShow = "BIShow",
+	AreaFlag_A1IShow = "A1IShow",
+	AreaFlag_A3Show = "A3Show"
 }
 TipAreaConst.EDGE_AREAS = {
 	Target = "Edge_Target",
@@ -77,68 +77,68 @@ TipAreaConst.CUTSCENE_HIDE_AREA_C_ITEMS = {
 TipAreaConst.CUTSCENE_MAX_SUSPEND_TIME = 60
 TipAreaConst.AREAS_CONFIG = {
 	[TipAreaConst.AREAS.TOP] = {
+		priority = 1,
 		resKey = "topArea",
 		maxRunItemNum = 3,
-		priority = 1,
 		customAreaShow = {
 			TipAreaConst.UITipAreaFlag.AreaFlag_A1Show,
 			TipAreaConst.UITipAreaFlag.AreaFlag_A1IShow
 		}
 	},
 	[TipAreaConst.AREAS.A1] = {
-		priority = 9,
-		resKey = "a1Area"
+		resKey = "a1Area",
+		priority = 9
 	},
 	[TipAreaConst.AREAS.A1I] = {
-		priority = 10,
-		resKey = "a1IArea"
+		resKey = "a1IArea",
+		priority = 10
 	},
 	[TipAreaConst.AREAS.A2] = {
+		priority = 8,
 		resKey = "a2Area",
-		maxRunItemNum = 2,
-		priority = 8
+		maxRunItemNum = 2
 	},
 	[TipAreaConst.AREAS.A3] = {
-		priority = 1,
-		resKey = "a3Area"
+		resKey = "a3Area",
+		priority = 1
 	},
 	[TipAreaConst.AREAS.B] = {
-		priority = 1,
-		resKey = "bArea"
+		resKey = "bArea",
+		priority = 1
 	},
 	[TipAreaConst.AREAS.BI] = {
-		priority = 1,
-		resKey = "bIArea"
+		resKey = "bIArea",
+		priority = 1
 	},
 	[TipAreaConst.AREAS.CF] = {
-		priority = 1,
-		resKey = "cFArea"
+		resKey = "cFArea",
+		priority = 1
 	},
 	[TipAreaConst.AREAS.C] = {
-		resKey = "cArea",
 		priority = 1,
+		resKey = "cArea",
 		customAreaShow = {
 			TipAreaConst.UITipAreaFlag.AreaFlag_FullScreen
 		}
 	},
 	[TipAreaConst.AREAS.CI] = {
-		resKey = "cIArea",
 		priority = 3,
+		resKey = "cIArea",
 		customAreaShow = {
 			TipAreaConst.UITipAreaFlag.AreaFlag_FullScreen
 		}
 	},
 	[TipAreaConst.AREAS.M] = {
-		priority = 11,
-		resKey = "empty"
+		resKey = "empty",
+		priority = 11
 	},
 	[TipAreaConst.AREAS.MI] = {
-		priority = 12,
-		resKey = "empty"
+		resKey = "empty",
+		priority = 12
 	},
 	[TipAreaConst.AREAS.PA2] = {
-		priority = 1,
-		resKey = "pA2Area"
+		resKey = "pA2Area",
+		priority = 1
 	}
 }
 TipAreaConst.FULL_SCREEN_HIDE_AREA = {
@@ -159,22 +159,22 @@ TipAreaConst.FULL_SCREEN_HIDE_AREA = {
 TipAreaConst.AREA_ITEMS = {
 	[TipAreaConst.AREAS.TOP] = {
 		PvpInviteState = {
-			resKey = "pvpInvite",
 			priority = 30,
+			resKey = "pvpInvite",
 			testParam = {
 				mode = 1
 			}
 		},
 		PvpPreparation = {
-			resKey = "pvpPreparation",
 			priority = 31,
+			resKey = "pvpPreparation",
 			testParam = {
 				duration = 50
 			}
 		},
 		WorldRaceCountdown = {
-			resKey = "racingCountdown",
 			priority = 31,
+			resKey = "racingCountdown",
 			testParam = {
 				endTime = 0
 			},
@@ -184,20 +184,20 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		HomeName = {
-			resKey = "homeName",
-			fixed = true,
 			priority = 1,
+			fixed = true,
+			resKey = "homeName",
 			testParam = {
 				name = "测试Home"
 			}
 		},
 		CountDown = {
-			resKey = "countDown",
 			priority = 11,
+			resKey = "countDown",
 			testParam = {
-				useGameTime = true,
+				infoText = "测试倒计时",
 				duration = 5,
-				infoText = "测试倒计时"
+				useGameTime = true
 			},
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_A1Show,
@@ -205,12 +205,12 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		TimeViolent = {
-			resKey = "timeViolent",
 			priority = 12,
+			resKey = "timeViolent",
 			testParam = {
-				useGameTime = true,
+				infoText = "测试狂暴倒计时",
 				duration = 5,
-				infoText = "测试狂暴倒计时"
+				useGameTime = true
 			},
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_A1Show,
@@ -218,21 +218,21 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		BossTitle = {
-			resKey = "bossBlood",
-			fixed = true,
 			priority = 5,
+			fixed = true,
+			resKey = "bossBlood",
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_A1Show,
 				TipAreaConst.UITipAreaFlag.AreaFlag_A1IShow
 			}
 		},
 		GetEggLimitedTime = {
-			resKey = "getEggLimitedTime",
 			fixed = true,
 			priority = 8,
+			resKey = "getEggLimitedTime",
 			testParam = {
-				progress = 0.5,
-				title = "测试进度"
+				title = "测试进度",
+				progress = 0.5
 			},
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_A1Show,
@@ -240,9 +240,9 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		GrabEggWaitingInfo = {
-			resKey = "waitingInfo",
 			fixed = true,
 			priority = 8,
+			resKey = "waitingInfo",
 			testParam = {
 				tipsTextKey = "GRAB_EGG_LOADING_WAIT"
 			},
@@ -252,8 +252,8 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		TargetEntityInfo = {
-			resKey = "petSmallHp",
 			priority = 8,
+			resKey = "petSmallHp",
 			testParam = {
 				duration = 5
 			},
@@ -265,27 +265,27 @@ TipAreaConst.AREA_ITEMS = {
 	},
 	[TipAreaConst.AREAS.A1] = {
 		POIPop = {
-			priority = 1,
-			resKey = "pOINew"
+			resKey = "pOINew",
+			priority = 1
 		},
 		QuestComplete = {
-			resKey = "questComplete",
 			priority = 11,
+			resKey = "questComplete",
 			testParam = {
-				id = 1202075,
-				duration = 5
+				duration = 5,
+				id = 1202075
 			}
 		},
 		TowerResultWin = {
-			resKey = "towerResultWin",
 			priority = 21,
+			resKey = "towerResultWin",
 			testParam = {
 				duration = 3
 			}
 		},
 		TowerResultWave = {
-			resKey = "towerResultWave",
 			priority = 22,
+			resKey = "towerResultWave",
 			testParam = {
 				duration = 5,
 				params = {
@@ -295,125 +295,137 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		TowerResultStart = {
-			resKey = "towerResultStart",
 			priority = 23,
+			resKey = "towerResultStart",
 			testParam = {
 				duration = 4
 			}
 		},
 		MapAreaUnlockTip = {
-			resKey = "mapUnlock",
 			priority = 3,
+			resKey = "mapUnlock",
 			testParam = {
 				unlockName = "测试解锁"
 			}
 		},
 		ArchaicCharacter = {
-			resKey = "archaicCharacter",
 			priority = 5,
+			resKey = "archaicCharacter",
 			testParam = {
 				noticeKey = "测试1",
 				characters = {}
 			}
 		},
 		BossFirstKill = {
-			resKey = "bossFirstKill",
 			priority = 8,
+			resKey = "bossFirstKill",
 			testParam = {
 				title = "Dragon Lord"
 			}
 		},
 		GrabEggsIncubator = {
-			resKey = "grabEggsIncubator",
-			fixed = true,
 			priority = 0,
+			fixed = true,
+			resKey = "grabEggsIncubator",
 			testParam = {
-				duration = 3,
-				title = "测试Title"
+				title = "测试Title",
+				duration = 3
 			}
 		},
 		CountDownBeat = {
-			resKey = "countDownBeat",
 			priority = 30,
+			resKey = "countDownBeat",
 			testParam = {
 				endTime = 0
 			}
 		},
 		WorldRaceFinish = {
-			resKey = "racingFinish",
 			priority = 32,
+			resKey = "racingFinish",
 			testParam = {
 				duration = 2
 			}
 		},
 		WorldRaceFinishMore = {
-			resKey = "racingFinishMore",
 			priority = 32,
+			resKey = "racingFinishMore",
 			testParam = {
-				rank = 1,
-				duration = 2
+				duration = 2,
+				rank = 1
 			}
 		},
 		WorldRaceEnd = {
-			resKey = "racingEnd",
 			priority = 33,
+			resKey = "racingEnd",
 			testParam = {
 				duration = 2
 			}
 		},
 		TransferEgg = {
-			resKey = "transferEgg",
 			priority = 24,
+			resKey = "transferEgg",
 			testParam = {
 				endTime = 0
 			}
 		},
 		EventSeason = {
-			resKey = "eventSeasonUContainer",
 			priority = 101,
+			resKey = "eventSeasonUContainer",
 			testParam = {
 				endTime = 0
 			}
 		},
+		EventReturn = {
+			priority = 102,
+			resKey = "eventReturn",
+			testParam = {
+				eventId = 10000102
+			}
+		},
+		CommercialPop = {
+			priority = 103,
+			resKey = "eventTipsUContainer",
+			rootReference = true
+		},
 		ResultFail = {
-			resKey = "resultFail",
 			priority = 20,
+			resKey = "resultFail",
 			testParam = {
 				duration = 3
 			}
 		},
 		BossCatchWarning = {
-			resKey = "bossCatchWarning",
 			priority = 31,
+			resKey = "bossCatchWarning",
 			testNames = {
 				duration = 3
 			}
 		},
 		CountDownLimitedTime = {
-			resKey = "countDownLimitedTime",
 			priority = 26,
+			resKey = "countDownLimitedTime",
 			testParam = {
-				title = "测试限时",
-				duration = 5
+				duration = 5,
+				title = "测试限时"
 			}
 		},
 		HomeSeasonCelebration = {
-			resKey = "HomeSeasonCelebration",
 			priority = 100,
+			resKey = "HomeSeasonCelebration",
 			testParam = {
-				title = "庆典准备中",
-				duration = 600
+				duration = 600,
+				title = "庆典准备中"
 			}
 		}
 	},
 	[TipAreaConst.AREAS.A1I] = {
 		MapTips = {
-			priority = 100,
-			resKey = "mapTipsUContainer"
+			resKey = "mapTipsUContainer",
+			priority = 100
 		},
 		PlayerExpChanged = {
-			resKey = "playerExpChanged",
 			priority = 56,
+			resKey = "playerExpChanged",
 			hidAreas = {
 				TipAreaConst.AREAS.A2,
 				TipAreaConst.AREAS.A3
@@ -430,64 +442,64 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		ItemObtain = {
-			priority = 99,
-			resKey = "itemObtain"
+			resKey = "itemObtain",
+			priority = 99
 		}
 	},
 	[TipAreaConst.AREAS.A2] = {
 		OutCombatProgress = {
-			resKey = "outBattleProgress",
 			priority = 11,
+			resKey = "outBattleProgress",
 			testParam = {
 				progress = 45
 			}
 		},
 		BossMechanismTips = {
-			resKey = "bossMechanismTips",
 			priority = 12,
+			resKey = "bossMechanismTips",
 			testParam = {
 				text = "测试"
 			}
 		},
 		WorldRankingTips = {
-			resKey = "worldRankingTips",
 			priority = 17,
+			resKey = "worldRankingTips",
 			testParam = {
 				colorPage = 0,
 				text = "测试竞速提示"
 			}
 		},
 		BossMechanismProgress = {
-			resKey = "bossMechanismProgress",
 			priority = 13,
+			resKey = "bossMechanismProgress",
 			testParam = {
 				countDownDuration = 5,
 				text = "测试"
 			}
 		},
 		BattleRoomMechanismTips = {
-			resKey = "battleRoomMechanismTips",
 			priority = 15,
+			resKey = "battleRoomMechanismTips",
 			testParam = {
 				duration = 3,
 				text = "测试道馆机制提示"
 			}
 		},
 		DungeonTips = {
-			resKey = "dungeonTips",
 			priority = 14,
+			resKey = "dungeonTips",
 			testParam = {
 				countDownDuration = 5,
 				text = "测试"
 			}
 		},
 		POIPopArea = {
-			priority = 1,
-			resKey = "poiAreaTips"
+			resKey = "poiAreaTips",
+			priority = 1
 		},
 		BossCatchTips = {
-			resKey = "bossCatchTips",
 			priority = 16,
+			resKey = "bossCatchTips",
 			testParam = {
 				text = "与鸢尾交互，缔结契约"
 			}
@@ -503,47 +515,47 @@ TipAreaConst.AREA_ITEMS = {
 	},
 	[TipAreaConst.AREAS.B] = {
 		ItemRepeatObtain = {
-			resKey = "itemRepeatObtain",
 			priority = 99,
+			resKey = "itemRepeatObtain",
 			testParam = {
 				num = 87,
-				piecesId = 551000,
-				id = 552000
+				id = 552000,
+				piecesId = 551000
 			}
 		},
 		HelpTips = {
-			resKey = "helpTips",
 			priority = 10,
+			resKey = "helpTips",
 			testParam = {
 				helpId = 100
 			}
 		},
 		UnderTips = {
-			priority = 1,
-			resKey = "underTips"
+			resKey = "underTips",
+			priority = 1
 		},
 		WorldRaceExit = {
-			resKey = "racingExit",
 			priority = 21,
+			resKey = "racingExit",
 			testParam = {
 				endTime = 0
 			}
 		},
 		CompletionPrompt = {
-			resKey = "completionPrompt",
 			priority = 20,
+			resKey = "completionPrompt",
 			testParam = {
 				templateId = 1001100,
 				pointNum = 100
 			}
 		},
 		badgeRepeatObtain = {
-			priority = 101,
-			resKey = "badgeRepeatObtain"
+			resKey = "badgeRepeatObtain",
+			priority = 101
 		},
 		GainCrop = {
-			resKey = "gainCrop",
 			priority = 5,
+			resKey = "gainCrop",
 			testParam = {
 				itemId = 1
 			}
@@ -551,58 +563,58 @@ TipAreaConst.AREA_ITEMS = {
 	},
 	[TipAreaConst.AREAS.BI] = {
 		AIHelperTips = {
-			resKey = "aiHelperTips",
 			priority = 1,
+			resKey = "aiHelperTips",
 			testParam = {
 				id = 1004103
 			}
 		},
 		NewClueTips = {
-			resKey = "newClueTips",
 			priority = 2,
+			resKey = "newClueTips",
 			testParam = {
 				questId = 3705043
 			}
 		},
 		ControlPanel = {
-			resKey = "controlPanel",
 			priority = 3,
+			resKey = "controlPanel",
 			testParam = {
 				text = "测试"
 			}
 		},
 		PetConjunctionTips = {
-			priority = 4,
-			resKey = "petConjunctionTips"
+			resKey = "petConjunctionTips",
+			priority = 4
 		}
 	},
 	[TipAreaConst.AREAS.CF] = {
 		ShortCutKey = {
-			resKey = "shortCutKey",
+			priority = 1,
 			fixed = true,
-			priority = 1
+			resKey = "shortCutKey"
 		}
 	},
 	[TipAreaConst.AREAS.C] = {
 		PropObtain = {
-			resKey = "propObtain",
 			priority = 10,
+			resKey = "propObtain",
 			testParam = {
-				num = 10,
-				id = 1000
+				id = 1000,
+				num = 10
 			}
 		},
 		QuickUse = {
-			priority = 11,
-			resKey = "quickUse"
+			resKey = "quickUse",
+			priority = 11
 		},
 		FriendOnLine = {
-			priority = 12,
-			resKey = "friendOnLine"
+			resKey = "friendOnLine",
+			priority = 12
 		},
 		HomeBookUnlock = {
-			resKey = "homeBookUnlock",
 			priority = 12,
+			resKey = "homeBookUnlock",
 			testParam = {
 				itemId = 4001000,
 				duration = 5
@@ -612,36 +624,32 @@ TipAreaConst.AREA_ITEMS = {
 			}
 		},
 		PetObtain = {
-			priority = 54,
-			resKey = "petObtain"
+			resKey = "petObtain",
+			priority = 54
 		},
 		MultiPetObtains = {
-			priority = 53,
-			resKey = "petObtains"
+			resKey = "petObtains",
+			priority = 53
 		},
 		PetEvolve = {
 			resKey = "petEvolve",
-			priority = 20,
-			testParam = {
-				templateId = 1002200,
-				canStageUp = true
-			}
+			priority = 20
 		},
 		PetResearch = {
-			priority = 51,
-			resKey = "petResearch"
+			resKey = "petResearch",
+			priority = 51
 		},
 		ExplorePetReplace = {
-			priority = 52,
-			resKey = "petAbility"
+			resKey = "petAbility",
+			priority = 52
 		},
 		GiftTips = {
-			priority = 25,
-			resKey = "giftTips"
+			resKey = "giftTips",
+			priority = 25
 		},
 		ScreenCaptureShare = {
-			resKey = "screenCaptureShareUContainer",
 			priority = 32,
+			resKey = "screenCaptureShareUContainer",
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_FullScreen
 			}
@@ -649,75 +657,75 @@ TipAreaConst.AREA_ITEMS = {
 	},
 	[TipAreaConst.AREAS.CI] = {
 		TeamInvite = {
-			resKey = "friendInvite",
 			priority = 60,
+			resKey = "friendInvite",
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_FullScreen
 			}
 		},
 		PvpInvite = {
-			resKey = "pvpInvite",
 			priority = 61,
+			resKey = "pvpInvite",
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_FullScreen
 			}
 		},
 		NpcCall = {
-			resKey = "npcCall",
 			priority = 1,
+			resKey = "npcCall",
 			customAreaShow = {
 				TipAreaConst.UITipAreaFlag.AreaFlag_FullScreen
 			}
 		},
 		LuckyPropObtain = {
-			priority = 10,
-			resKey = "luckyPropGet"
+			resKey = "luckyPropGet",
+			priority = 10
 		}
 	},
 	[TipAreaConst.AREAS.M] = {
 		PreciousProp = {
-			priority = 10,
-			resKey = "preciousProp"
+			resKey = "preciousProp",
+			priority = 10
 		},
 		QuestChapter = {
-			priority = 11,
-			resKey = "questChapter"
+			resKey = "questChapter",
+			priority = 11
 		},
 		PetFirstShow = {
-			priority = 12,
-			resKey = "petFirstShow"
+			resKey = "petFirstShow",
+			priority = 12
 		}
 	},
 	[TipAreaConst.AREAS.MI] = {
 		PropsObtain = {
-			priority = 10,
-			resKey = "propsObtain"
+			resKey = "propsObtain",
+			priority = 10
 		}
 	},
 	[TipAreaConst.AREAS.PA2] = {
 		DropHint = {
-			resKey = "dropHint",
 			priority = 20,
+			resKey = "dropHint",
 			testParam = {
-				str = "You got a rare item!",
-				progressDuration = 5
+				progressDuration = 5,
+				str = "You got a rare item!"
 			}
 		}
 	}
 }
 TipAreaConst.TipItemFlag = {
+	ItemFlag_HideFixed = 1,
 	ItemFlag_Default = 0,
 	ItemFlag_BigWhiteBall = 102,
 	ItemFlag_SkillFreeAim = 101,
 	ItemFlag_NoHUD = 100,
-	ItemFlag_Mobile = 99,
-	ItemFlag_HideFixed = 1
+	ItemFlag_Mobile = 99
 }
 TipAreaConst.ITEM_RUN_STATE = {
-	RUN_QUEUE = 3,
 	WAITING = 2,
 	RUN_FIXED = 1,
-	EMPTY = 0
+	EMPTY = 0,
+	RUN_QUEUE = 3
 }
 TipAreaConst.GMKeyMaps = {
 	"TOPTipArea_PvpInviteState",
@@ -743,6 +751,7 @@ TipAreaConst.GMKeyMaps = {
 	"A1TipArea_CountDownLimitedTime",
 	"A1TipArea_HomeSeasonCelebration",
 	"A1TipArea_EventSeason",
+	"A1TipArea_EventReturn",
 	"A1ITipArea_PlayerExpChanged",
 	"A1ITipArea_ItemObtain",
 	"A2TipArea_OutCombatProgress",

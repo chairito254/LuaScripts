@@ -157,27 +157,14 @@ function SceneAdapter:prepareSceneUIResources(sceneId)
 		return
 	end
 
-	local paths = {}
+	local resMgr = pg.global.resMgr
 
-	for _, uiId in ipairs(config.uiIds or EMPTY_TABLE) do
-		local uiConfig = assert(UIConst.UI_CONFIGS[uiId], "Missing UI preload configuration: " .. tostring(uiId))
-
-		paths[#paths + 1] = assert(uiConfig.resID, "Missing UI preload resource: " .. tostring(uiId))
-
-		if uiConfig.uiSceneResId then
-			paths[#paths + 1] = uiConfig.uiSceneResId
-		end
+	if not resMgr.BeginPrefabPreloadScope or not resMgr.EndPrefabPreloadScope then
+		return
 	end
 
-	for _, path in ipairs(config.prefabs or EMPTY_TABLE) do
-		paths[#paths + 1] = path
-	end
-
-	for index, path in ipairs(paths) do
-		assert(type(path) == "string" and path ~= "", "Invalid UI preload resource for scene " .. tostring(sceneId) .. " at index " .. tostring(index))
-	end
-
-	local token = pg.global.resMgr:BeginPrefabPreloadScope(paths, config.module)
+	local paths = SceneUIPreloadConst.getPrefabPaths(config)
+	local token = resMgr:BeginPrefabPreloadScope(paths, config.module)
 
 	if token ~= 0 then
 		self.sceneUIPreloadToken = token
@@ -193,7 +180,7 @@ function SceneAdapter:releaseSceneUIResources()
 	self.sceneUIPreloadConfig = nil
 	self.sceneUIPreloadSpace = nil
 
-	if token then
+	if token and pg.global.resMgr.EndPrefabPreloadScope then
 		pg.global.resMgr:EndPrefabPreloadScope(token)
 	end
 end

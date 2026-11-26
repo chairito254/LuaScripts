@@ -236,15 +236,17 @@ function TowerSelectPetCtrl:initUI()
 			end
 
 			if battleNum == -1 then
-				if battleNumUContainer:CheckURLLoaded() then
-					battleNumUContainer:DestroyContent()
-				end
-			elseif battleNumUContainer:CheckURLLoaded() then
-				battleNumUContainer.content:TryChangePage("number", battleNum)
+				battleNumUContainer:SetActive(false)
 			else
-				battleNumUContainer:LoadDefaultUrlManually(function(widget)
-					widget:TryChangePage("number", battleNum)
-				end)
+				battleNumUContainer:SetActive(true)
+
+				if battleNumUContainer:CheckURLLoaded() then
+					battleNumUContainer.content:TryChangePage("number", battleNum)
+				else
+					battleNumUContainer:LoadDefaultUrlManually(function(widget)
+						widget:TryChangePage("number", battleNum)
+					end)
+				end
 			end
 		end,
 		luaBeginDrag = function(button, index, data)
@@ -389,43 +391,43 @@ function TowerSelectPetCtrl:getPetListData()
 	if self.fromType == UIConst.ROGUE_FROM_TYPE.CATCH_ROGUE or self.fromType == UIConst.ROGUE_FROM_TYPE.BOSS_RUSH then
 		data = {
 			{
-				index = 1,
-				isEmpty = true
+				isEmpty = true,
+				index = 1
 			},
 			{
-				index = 2,
-				isEmpty = true
+				isEmpty = true,
+				index = 2
 			},
 			{
-				index = 3,
-				isEmpty = true
+				isEmpty = true,
+				index = 3
 			},
 			{
-				index = 4,
-				isEmpty = true
+				isEmpty = true,
+				index = 4
 			}
 		}
 	else
 		data = {
 			{
-				index = 1,
-				isEmpty = true
-			},
-			{
-				index = 2,
-				isEmpty = true
-			},
-			{
-				index = 3,
-				isEmpty = true
-			},
-			{
-				index = 4,
-				isEmpty = true
-			},
-			{
-				index = 5,
 				isEmpty = true,
+				index = 1
+			},
+			{
+				isEmpty = true,
+				index = 2
+			},
+			{
+				isEmpty = true,
+				index = 3
+			},
+			{
+				isEmpty = true,
+				index = 4
+			},
+			{
+				isEmpty = true,
+				index = 5,
 				isLock = not RogueTalentUtils.func(pg.me, "rogueExtraSlot")
 			}
 		}

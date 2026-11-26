@@ -8,69 +8,15 @@ local AudioConst = require("Const.AudioConst")
 local EventConst = require("Const.EventConst")
 local MessageName = require("Const.MessageName")
 local M = {}
+local bubbleEntityVoiceInfo = {}
+local bubbleEntityVoiceTokens = {}
 
-function M:isInDialogue()
-	return self.curChatType ~= DialogueConst.ChatType.NONE
+function M:getBubbleEntityVoiceInfo()
+	return bubbleEntityVoiceInfo
 end
 
-function M:isInNormalDialogue()
-	return self.curChatType == DialogueConst.ChatType.DIALOGUE
-end
-
-function M:canAutoPlay()
-	local playType = DialogueConst.ChatTypeToPlayTypeMap[self.curChatType]
-
-	return playType == DialogueConst.PlayType.AUTO or playType == DialogueConst.PlayType.AUTO_UNBREAKABLE
-end
-
-function M:isDialogueUnbreakable()
-	local playType = DialogueConst.ChatTypeToPlayTypeMap[self.curChatType]
-
-	return playType == DialogueConst.PlayType.AUTO_UNBREAKABLE
-end
-
-function M:stopCombatDialogue(dialogId)
-	if self.srcPriority ~= DialogueConst.SrcType.COMBAT then
-		return
-	end
-
-	if dialogId ~= self.curDialogueId then
-		return
-	end
-
-	self:finishNpcDialog()
-end
-
-function M:onDialogueGraphStart()
-	if self.curChatType ~= DialogueConst.ChatType.NONE and not self.isInDialogueGraphControl then
-		self:finishNpcDialog()
-	end
-end
-
-function M:getEnableTypewriter()
-	if self.srcPriority == DialogueConst.SrcType.COMBAT then
-		return false
-	end
-
-	return true
-end
-
-function M:getEnableStopUI()
-	if self.srcPriority == DialogueConst.SrcType.COMBAT then
-		return false
-	end
-
-	local curTime = pg.me:getGameTime()
-
-	if self.forbidClickTime > 0 and curTime <= self.curDialogueStartTime + self.forbidClickTime then
-		return false
-	end
-
-	return true
-end
-
-function M:getForbidClickTime()
-	return self.forbidClickTime or 0
+function M:getBubbleEntityVoiceTokens()
+	return bubbleEntityVoiceTokens
 end
 
 function M:onDialoguePlayVoice(isMyAudio)
@@ -82,6 +28,7 @@ function M:onDialoguePlayVoice(isMyAudio)
 		curVoiceName = DialogueUtils.getAudioName(self.curDialogueId, self.curDialogueIndex)
 	end
 
+	self:stopAllBubbleVoice()
 	self:stopDialogVoice()
 
 	if curVoiceName ~= nil then
@@ -91,6 +38,8 @@ end
 
 function M:playDialogVoice(voice, isMyAudio, emitter)
 	if voice ~= nil then
+		self:stopAllBubbleVoice()
+
 		local shouldSkip = false
 
 		if isMyAudio then
@@ -123,6 +72,85 @@ function M:stopDialogVoice(fadeTime)
 		pg.game.audio:stopEvent(self.curDialogVoice, nil, fadeTime)
 
 		self.curDialogVoice = nil
+	end
+end
+
+function M:playBubbleVoice(voice, entity, extraInfo)
+	if entity == nil or voice == nil or self.curDialogVoice ~= nil then
+		return
+	end
+
+	if (extraInfo == nil or not extraInfo.isDialogueGraph) and self:isInNormalDialogue() == true then
+		return
+	end
+
+	if bubbleEntityVoiceInfo == nil then
+		bubbleEntityVoiceInfo = {}
+	end
+
+	local entityId = entity.id
+	local playingVoice = bubbleEntityVoiceInfo[entityId]
+
+	if playingVoice == voice then
+		return
+	end
+
+	self:stopBubbleVoice(entity, 0)
+
+	local playToken = {}
+
+	bubbleEntityVoiceTokens[entityId] = playToken
+	bubbleEntityVoiceInfo[entityId] = voice
+
+	local emitter = entity and entity.eModel and entity.eModel.audioEmitter
+
+	pg.game.audio:playEvent(voice, emitter, AudioConst.AkCallbackType.AK_EndOfEvent, function()
+		if bubbleEntityVoiceTokens[entityId] == playToken then
+			bubbleEntityVoiceTokens[entityId] = nil
+			bubbleEntityVoiceInfo[entityId] = nil
+		end
+	end)
+end
+
+function M:stopAllBubbleVoice(fadeTime)
+	if bubbleEntityVoiceInfo == nil then
+		return
+	end
+
+	local _pg = pg
+	local getEntity = _pg.getEntity
+
+	fadeTime = fadeTime or 0.2
+
+	for id, voice in pairs(bubbleEntityVoiceInfo) do
+		bubbleEntityVoiceTokens[id] = nil
+		bubbleEntityVoiceInfo[id] = nil
+
+		local entity = getEntity(id)
+
+		if entity then
+			local emitter = entity and entity.eModel and entity.eModel.audioEmitter
+
+			_pg.game.audio:stopEvent(voice, emitter, fadeTime or 0.2)
+		end
+	end
+end
+
+function M:stopBubbleVoice(entity, fadeTime)
+	if bubbleEntityVoiceInfo == nil or entity == nil then
+		return
+	end
+
+	local voice = bubbleEntityVoiceInfo[entity.id]
+
+	if voice then
+		bubbleEntityVoiceTokens[entity.id] = nil
+		bubbleEntityVoiceInfo[entity.id] = nil
+		fadeTime = fadeTime or 0.2
+
+		local emitter = entity and entity.eModel and entity.eModel.audioEmitter
+
+		pg.game.audio:stopEvent(voice, emitter, fadeTime or 0.2)
 	end
 end
 

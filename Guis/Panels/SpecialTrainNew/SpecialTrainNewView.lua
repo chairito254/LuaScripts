@@ -105,6 +105,8 @@ function SpecialTrainNewView:findObjects()
 	self.bLayoutBoxUWidget = objectReference:GetRefValue("bLayoutBoxUWidget")
 	self.allTextUSDFText = objectReference:GetRefValue("allTextUSDFText")
 	self.allTextTitleUSDFText = objectReference:GetRefValue("allTextTitleUSDFText")
+	self.guideBackText = objectReference:GetRefValue("guideBackText")
+	self.guideBackButton = objectReference:GetRefValue("guideBackButton")
 end
 
 local leftTabComs = {}

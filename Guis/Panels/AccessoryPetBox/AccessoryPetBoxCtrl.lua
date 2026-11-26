@@ -26,6 +26,7 @@ function AccessoryPetBoxCtrl:onCreate(info)
 	self.sceneType = info.sceneType or UISceneConst.AVATAR_SCENE
 	self.avatarScene = pg.game.uiScene:getScene(self.sceneType)
 	self.selectCallback = info.selectCallback
+	self.showHomePets = info.showHomePets == true
 	self.disableScenePreview = info.disableScenePreview
 	self.browseCallback = info.browseCallback
 	self.oldPetId = info.curPetId
@@ -60,10 +61,6 @@ function AccessoryPetBoxCtrl:addListener()
 		self:onRenderAccessItem(button, data)
 	end
 
-	function self.view.element.luaRenderItem(button, _, data)
-		LuaUIUtils.setElementButtonNew(button, data.element)
-	end
-
 	if self.view.btnElementUButton then
 		function self.view.btnElementUButton.luaClick()
 			if not self.selectPetFirstElement then
@@ -85,6 +82,24 @@ end
 
 function AccessoryPetBoxCtrl:afterInit()
 	PetManagementUtils.initMsg(self)
+
+	self.onPetCustomNameChanged = AccessoryPetBoxCtrl.onSelectedPetNameChanged
+end
+
+function AccessoryPetBoxCtrl:onSelectedPetNameChanged(info)
+	if info.petId ~= self.selectPetId then
+		return
+	end
+
+	local name = pg.getLocalizationText(self.model:getPetName(info.petId))
+
+	if pg.game.setting:getShowDebugId() then
+		name = name .. tostring(self.selectedPetTemplateId)
+	end
+
+	ClientTextUtils.setText(self.view.petName, name)
+	ClientTextUtils.setText(self.view.nameNormal, name)
+	ClientTextUtils.setText(self.view.nameShine, name)
 end
 
 function AccessoryPetBoxCtrl:onDestroy()
@@ -102,6 +117,7 @@ function AccessoryPetBoxCtrl:onOpen(info)
 	self.sceneType = info.sceneType or self.sceneType or UISceneConst.AVATAR_SCENE
 	self.avatarScene = pg.game.uiScene:getScene(self.sceneType)
 	self.selectCallback = info.selectCallback
+	self.showHomePets = info.showHomePets == true
 	self.disableScenePreview = info.disableScenePreview
 	self.browseCallback = info.browseCallback
 	self.oldPetId = info.curPetId
@@ -156,7 +172,8 @@ function AccessoryPetBoxCtrl:initUI()
 		end
 	})
 	PetManagementUtils.initSimpleMidTemplate(self.view.petList, {
-		selectPetId = self.oldPetId
+		selectPetId = self.oldPetId,
+		showHomePets = self.showHomePets
 	})
 end
 
@@ -205,6 +222,10 @@ end
 
 function AccessoryPetBoxCtrl:onSelectedChanged(data)
 	if string.isNilOrEmpty(data.id) then
+		self.view.titleUComponent.gameObject:SetActiveEx(false)
+
+		self.selectPetId = nil
+
 		self.view.rootComponent:TryChangePage("Switch", 2)
 
 		return
@@ -225,44 +246,28 @@ function AccessoryPetBoxCtrl:onSelectedChanged(data)
 
 	local accessories = self.model:getAccessDataList(data.id)
 
-	if #accessories == 0 then
-		return
-	end
-
 	self.view.listAccessories:SetList(accessories)
 end
 
 function AccessoryPetBoxCtrl:refreshPetInfoView(data)
-	local petNameStr = pg.getLocalizationText(self.model:getPetName(data.id))
+	self.selectedPetTemplateId = data.templateId
+
+	local displayData = {}
+
+	for key, value in pairs(data) do
+		displayData[key] = value
+	end
+
+	displayData.name = pg.getLocalizationText(self.model:getPetName(data.id))
 
 	if pg.game.setting:getShowDebugId() then
-		petNameStr = petNameStr .. tostring(data.templateId)
+		displayData.name = displayData.name .. tostring(data.templateId)
 	end
 
-	ClientTextUtils.setText(self.view.petName, petNameStr)
-	self.view.element:SetList(data.elementNames)
+	displayData.isCatchReporting = data.isCatchReportingStatus or data.isCatchReporting
 
-	if data.isCatchReportingStatus then
-		ClientTextUtils.setText(self.view.numCP, "CP ???")
-	else
-		ClientTextUtils.setText(self.view.numCP, "CP ", data.cp)
-	end
-
-	ClientTextUtils.setText(self.view.numLevel, data.level)
-
-	local maxExp = PetLevelData[data.level + 1] ~= nil and PetLevelData[data.level + 1].needExp or 0
-
-	self.view.expSlider.value = maxExp == 0 and 1 or data.exp / maxExp
-
-	if data.gender == Const.GENDER_TYPE_MALE then
-		self.view.titleUComponent:TryChangePage("Gender", 0)
-	elseif data.gender == Const.GENDER_TYPE_FEMALE then
-		self.view.titleUComponent:TryChangePage("Gender", 1)
-	else
-		self.view.titleUComponent:TryChangePage("Gender", 2)
-	end
-
-	self.view.titleUComponent:TryChangePage("isFlash", data.isShiny and 1 or 0)
+	LuaUIUtils.renderOtherPetPanelAbilityTitle(self.view.titleUComponent, displayData, false, true)
+	self.view.titleUComponent.gameObject:SetActiveEx(true)
 end
 
 function AccessoryPetBoxCtrl:onRenderAccessItem(button, data)

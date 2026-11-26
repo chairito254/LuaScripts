@@ -21,17 +21,20 @@ local RechargeConst = require("GameApp.Recharge.RechargeConst")
 local CashShopConst = require("Const.CashShopConst")
 local Const = require("Common.Const.Const")
 local Time = require("Core.Common.Time")
+local TimerManager = require("Core.Timer.TimerManager")
 local TriggerUtils = require("Common.Utils.TriggerUtils")
 local CommonSwitch = require("Common.CommonSwitch")
+local LotteryUtils = require("Utils.LotteryUtils")
 local ItemPropUIUtils = require("Utils.ItemPropUIUtils")
 local UnityColor = CS.UnityEngine.Color
+local UIUtils = CS.FunPlus.WorldX.Utils.UIUtils
 local COMMODITY_STATE = {
-	FREE = 5,
-	NOTENOUGH = 4,
 	SOLDOUT = 3,
 	LOCKED = 2,
 	POSSESS = 1,
-	NORMAL = 0
+	NORMAL = 0,
+	FREE = 5,
+	NOTENOUGH = 4
 }
 local COMMODITY_STATE_TEXT_KEY = {
 	[COMMODITY_STATE.POSSESS] = "COMMODITY_STATE_POSSESS",
@@ -51,8 +54,10 @@ local AppearanceSuitData = require("Data.appearance_suit_data")
 local AvatarHairSuitData = require("Data.avatar_hair_suit_data")
 local AppearanceMakeupPresetData = require("Data.appearance_makeup_preset_data")
 local GachaEntryData = require("Data.gacha_entry_data")
+local GachaBaseData = require("Data.gacha_base_data")
 local ShopConstantData = require("Data.shopmall_constant_data")
 local ItemTypeShowData = require("Data.item_type_show_data")
+local ShopmallTabData = require("Data.shopmall_tab_data")
 local ShopmallTabGroupData = require("Data.shopmall_tab_group_data")
 local ShopMallAppearance = require("Data.shopmall_appearance")
 local ShopMallPetAppearance = require("Data.shopmall_pet_appearance")
@@ -68,6 +73,8 @@ local RechargeData = require("Data.shopmall_recharge_data")
 local AvatarPresetData = require("Data.avatar_preset_data")
 local ShopMallCommodityTabData = require("Data.shopmall_commodity_tab_data")
 local ItemUtils = require("Common.Utils.ItemUtils")
+local ItemTTLUtils = require("Common.Utils.ItemTTLUtils")
+local DiscountCouponData = require("Data.discount_coupon_data")
 local ShopCommonHelper = require("Utils.ShopCommonHelper")
 local CONDITION_FEMALE = 7
 local CONDITION_MALE = 6
@@ -77,6 +84,75 @@ local RANDOM_SHOP_TIME_PATTERN = "(%d+)/(%d+)/(%d+)/(%d+):(%d+):(%d+)"
 local GIFT_PACK_TAB_ID = 3
 local RECOMMENDATION_TIME_CONFIG_PATTERN = "^%{%s*(%d+)%s*,%s*\"([^\"]+)\"%s*%}$"
 local ClientCashShopUtils = {}
+
+function ClientCashShopUtils.getBuyPropItemComs(btn)
+	local itemComs = {}
+	local objectReference = btn.transform:GetComponent("ObjectReference")
+
+	itemComs.icon = objectReference:GetRefValue("itemIcon")
+	itemComs.txtName = objectReference:GetRefValue("nameTxt")
+	itemComs.txtInfo = objectReference:GetRefValue("infoTxt")
+	itemComs.limitTextUSDFText = objectReference:GetRefValue("limitTextUSDFText")
+	itemComs.txtCoinNumber_1 = objectReference:GetRefValue("coinNumberTxt_1")
+	itemComs.imgCoinIcon_1 = objectReference:GetRefValue("coinIcon_1")
+	itemComs.txtCoinNumber_2 = objectReference:GetRefValue("coinNumberTxt_2")
+	itemComs.imgCoinIcon_2 = objectReference:GetRefValue("coinIcon_2")
+	itemComs.numCoinUSDFText = objectReference:GetRefValue("numCoinUSDFText")
+	itemComs.imgLockTxtName = objectReference:GetRefValue("lockTxt")
+	itemComs.imgRedTxtName = objectReference:GetRefValue("redTxt")
+	itemComs.imgYellowTxtName = objectReference:GetRefValue("yellowTxt")
+	itemComs.imgGreenTxtName = objectReference:GetRefValue("greenTxt")
+	itemComs.imgSellOut = objectReference:GetRefValue("sellOutImg")
+	itemComs.imgLock = objectReference:GetRefValue("lockImg")
+	itemComs.txtLock = objectReference:GetRefValue("lockNameTxt")
+	itemComs.originalPriceTxt = objectReference:GetRefValue("originalPriceTxt")
+	itemComs.countDown = objectReference:GetRefValue("cdCountDown")
+	itemComs.cDTxtName = objectReference:GetRefValue("cdNameTxt")
+	itemComs.buffIconUImage = objectReference:GetRefValue("buffIconUImage")
+	itemComs.buffTagIconUImage = objectReference:GetRefValue("buffTagIconUImage")
+	itemComs.buffTagIconUWidget = objectReference:GetRefValue("buffTagIconUWidget")
+	itemComs.itemLevelUWidget = objectReference:GetRefValue("itemLevelUWidget")
+	itemComs.exclusiveUContainer = objectReference:GetRefValue("exclusiveUContainer")
+	itemComs.seasonTagUWidget = objectReference:GetRefValue("seasonTagUWidget")
+
+	if itemComs.seasonTagUWidget then
+		local seasonTagObjectReference = itemComs.seasonTagUWidget.transform:GetComponent("ObjectReference")
+
+		itemComs.seasonTagUImage = seasonTagObjectReference:GetRefValue("seasonTagUImage")
+		itemComs.seasonTagTitleUSDFText = seasonTagObjectReference:GetRefValue("titleUSDFText")
+	end
+
+	itemComs.itemLevelSubItems = {}
+	itemComs.itemLevelSubItems[1] = objectReference:GetRefValue("lv1UWidget")
+	itemComs.itemLevelSubItems[2] = objectReference:GetRefValue("lv2UWidget")
+	itemComs.itemLevelSubItems[3] = objectReference:GetRefValue("lv3UWidget")
+	itemComs.txtNew = objectReference:GetRefValue("txtNew")
+	itemComs.iconRecommendUImage = objectReference:GetRefValue("iconRecommendUImage")
+	itemComs.textDiscountUSDFText = objectReference:GetRefValue("textDiscountUSDFText")
+	itemComs.guideUnlockUWidget = objectReference:GetRefValue("guideUnlockUWidget")
+
+	return itemComs
+end
+
+function ClientCashShopUtils.refreshItemName(textComponent, itemName, itemNum)
+	LuaUIUtils.refreshItemName(textComponent, itemName, itemNum)
+end
+
+function ClientCashShopUtils.getItemLimitText(limitTitle, limitLeft, limitTotal)
+	local countText = string.format("%d/%d", limitLeft or 0, limitTotal or 0)
+
+	return LuaUIUtils.formatShopLimitText(limitTitle, countText)
+end
+
+function ClientCashShopUtils.refreshItemLimit(button, limitTextUSDFText, hasLimit, limitTitle, limitLeft, limitTotal)
+	button:TryChangePage("HaveLimit", hasLimit and 1 or 0)
+
+	local limitText = hasLimit and ClientCashShopUtils.getItemLimitText(limitTitle, limitLeft, limitTotal) or ""
+
+	ClientTextUtils.setText(limitTextUSDFText, limitText)
+
+	return limitText
+end
 
 function ClientCashShopUtils.setImageColorByHex(image, colorValue)
 	colorValue = tostring(colorValue or ""):match("^#?(%x%x%x%x%x%x)$") or "000000"
@@ -88,11 +164,237 @@ function ClientCashShopUtils.setImageColorByHex(image, colorValue)
 	image.color = UnityColor(red, green, blue, 1)
 end
 
+function ClientCashShopUtils.setLotteryLoadingVisible(view, visible, loadingUI, onHidden, sceneRes, onShown)
+	local container = view.loadingUContainer
+
+	if not visible then
+		local request = view._lotteryLoadingRequest
+
+		if request then
+			request.hideRequested = true
+			request.onHidden = onHidden
+
+			ClientCashShopUtils.tryCloseLotteryLoading(view, request)
+		else
+			if NotNil(container) then
+				container.gameObject:SetActiveEx(false)
+			end
+
+			if onHidden then
+				onHidden()
+			end
+		end
+
+		return
+	end
+
+	ClientCashShopUtils.clearLotteryLoading(view)
+
+	if IsNil(container) then
+		return
+	end
+
+	local request = {
+		waitTime = math.max(0, tonumber(GachaBaseData.waitTime) or 0)
+	}
+
+	view._lotteryLoadingRequest = request
+
+	local function isCurrent()
+		return not view._destroyed and view._lotteryLoadingRequest == request and NotNil(container)
+	end
+
+	local function loadFailed()
+		if not isCurrent() then
+			return
+		end
+
+		request.waitTime = 0
+
+		if request.hideRequested then
+			ClientCashShopUtils.tryCloseLotteryLoading(view, request)
+		end
+	end
+
+	container.gameObject:SetActiveEx(true)
+	container:SetUrlWithCallback("$UI_Pb_Event_Loattery_Loading_Panel.prefab", function(content)
+		if not isCurrent() then
+			return
+		end
+
+		if IsNil(content) then
+			logger:error("抽奖加载面板资源加载失败, res=$UI_Pb_Event_Loattery_Loading_Panel.prefab")
+			loadFailed()
+
+			return
+		end
+
+		local reference = content.transform:GetComponent("ObjectReference")
+
+		if IsNil(reference) then
+			logger:error("抽奖加载容器缺少 ObjectReference")
+			loadFailed()
+
+			return
+		end
+
+		local containers = {
+			blackUContainer = reference:GetRefValue("blackUContainer"),
+			celestialContainer = reference:GetRefValue("celestialContainer")
+		}
+		local selected = containers[loadingUI or "blackUContainer"] or containers.blackUContainer
+
+		for _, child in pairs(containers) do
+			if NotNil(child) then
+				child.gameObject:SetActiveEx(false)
+			end
+		end
+
+		if IsNil(selected) then
+			logger:error("抽奖加载子容器不存在, loadingUI=%s", tostring(loadingUI))
+			loadFailed()
+
+			return
+		end
+
+		selected:LoadDefaultUrlManually(function(widget)
+			if not isCurrent() then
+				return
+			end
+
+			if IsNil(widget) then
+				logger:error("抽奖加载界面加载失败, loadingUI=%s", tostring(loadingUI))
+				loadFailed()
+
+				return
+			end
+
+			view._lotteryLoadingWidget = widget
+
+			if selected == containers.celestialContainer then
+				local sceneName = tostring(sceneRes or ""):gsub("^%$", ""):gsub("%.prefab$", "")
+
+				widget:TryChangePage("state", sceneName == "P_Studio_710079_Scene" and 1 or 0, true)
+			end
+
+			selected.gameObject:SetActiveEx(true)
+			widget.gameObject:SetActiveEx(true)
+
+			request.shownAt = Time.getTickSecond()
+
+			ClientCashShopUtils.playLotteryLoadingAnimation(widget, true)
+
+			if onShown then
+				onShown()
+			end
+
+			if request.hideRequested then
+				ClientCashShopUtils.tryCloseLotteryLoading(view, request)
+			end
+		end)
+	end)
+end
+
+function ClientCashShopUtils.tryCloseLotteryLoading(view, request)
+	if view._destroyed or view._lotteryLoadingRequest ~= request or request.closing or request.timer then
+		return
+	end
+
+	if request.waitTime > 0 and not request.shownAt then
+		return
+	end
+
+	local remaining = request.shownAt and request.waitTime - (Time.getTickSecond() - request.shownAt) or 0
+
+	if remaining > 0 then
+		request.timer = TimerManager.addTimer(remaining, function()
+			request.timer = nil
+
+			ClientCashShopUtils.tryCloseLotteryLoading(view, request)
+		end)
+
+		return
+	end
+
+	request.closing = true
+
+	local function finishHide()
+		if view._destroyed or view._lotteryLoadingRequest ~= request then
+			return
+		end
+
+		ClientCashShopUtils.clearLotteryLoading(view)
+
+		if request.onHidden then
+			request.onHidden()
+		end
+	end
+
+	local widget = view._lotteryLoadingWidget
+
+	if NotNil(widget) and widget.gameObject.activeInHierarchy then
+		ClientCashShopUtils.playLotteryLoadingAnimation(widget, false, finishHide)
+	else
+		finishHide()
+	end
+end
+
+function ClientCashShopUtils.clearLotteryLoading(view)
+	local request = view._lotteryLoadingRequest
+
+	view._lotteryLoadingRequest = nil
+
+	if request and request.timer then
+		TimerManager.removeTimer(request.timer)
+
+		request.timer = nil
+	end
+
+	if NotNil(view._lotteryLoadingWidget) then
+		view._lotteryLoadingWidget.gameObject:SetActiveEx(false)
+
+		view._lotteryLoadingWidget = nil
+	end
+
+	if NotNil(view.loadingUContainer) then
+		view.loadingUContainer.gameObject:SetActiveEx(false)
+	end
+end
+
+function ClientCashShopUtils.playLotteryLoadingAnimation(widget, visible, finished)
+	local event = visible and CS.XGUI.EInvokeTime.Show or CS.XGUI.EInvokeTime.Hide
+
+	if widget:CheckHasEvent(event) then
+		if finished then
+			widget:InvokeCallbackWithCallback(event, finished)
+		else
+			widget:InvokeCallback(event)
+		end
+
+		return
+	end
+
+	local animation = widget.anim
+	local clipName = visible and "VX_Pb_WhiteScreen_In" or "VX_Pb_WhiteScreen_Out"
+
+	if NotNil(animation) and NotNil(animation:GetClip(clipName)) then
+		UIUtils.PlayAnimation(animation, clipName, finished)
+	elseif finished then
+		finished()
+	end
+end
+
 ClientCashShopUtils.DEFAULT_MAX_BUY_COUNT = 99
 ClientCashShopUtils.onPaymentJump = nil
 ClientCashShopUtils.onExchangeConfirmOpen = nil
 
 local _pendingGiveRequest, _appearanceToCommodityIdsCache, _appearanceCommodityCacheVersion, _appearanceToDrawIdsCache, _appearanceDrawIdCacheVersion
+local _discountCouponSelections = setmetatable({}, {
+	__mode = "k"
+})
+local _discountCouponBindings = setmetatable({}, {
+	__mode = "k"
+})
 
 function ClientCashShopUtils.renderItemInfoPurchase(button, data)
 	if IsNil(button) or not data or data.validate and not data.validate() then
@@ -180,14 +482,7 @@ function ClientCashShopUtils.renderItemInfoPurchase(button, data)
 	local lockText = ""
 
 	if showLimit then
-		local limitCountText = string.format("%d/%d", data.limitLeft or 0, data.limitTotal or 0)
-		local limitTitle = data.limitTitle or ""
-
-		if limitTitle ~= "" then
-			lockText = string.format("%s%s", limitTitle, limitCountText)
-		else
-			lockText = limitCountText
-		end
+		lockText = ClientCashShopUtils.getItemLimitText(data.limitTitle, data.limitLeft, data.limitTotal)
 	elseif showStateText then
 		local stateTextKey = COMMODITY_STATE_TEXT_KEY[state]
 
@@ -544,6 +839,10 @@ end
 function ClientCashShopUtils.isRecommendationInDisplayTime(entry)
 	if not Utils.isTable(entry) then
 		return false
+	end
+
+	if entry.showModle == CashShopConst.ShowModle.Lottery and LotteryUtils.getScheduleOverride(entry.drawId) then
+		return LotteryUtils.isOpen(entry.drawId)
 	end
 
 	local hasStartTime = entry.stratTime ~= nil and entry.stratTime ~= ""
@@ -1206,14 +1505,14 @@ function ClientCashShopUtils.getDrawIdsByAppearanceItemId(appearanceId)
 	return _appearanceToDrawIdsCache[appearanceId]
 end
 
-local function isDrawIdAfterOpenTime(drawId)
+function ClientCashShopUtils.isDrawIdAfterOpenTime(drawId)
 	local entry = GachaEntryData[drawId]
 
 	if not entry then
 		return false
 	end
 
-	local openTime = Utils.getConfigTimeOfAreaByData(entry.openTime)
+	local openTime = LotteryUtils.getScheduleTimes(drawId)
 
 	if not openTime then
 		return false
@@ -1232,7 +1531,7 @@ function ClientCashShopUtils.getAppearanceDrawOpenState(appearanceId)
 	end
 
 	for _, drawId in ipairs(drawIds) do
-		if isDrawIdAfterOpenTime(drawId) then
+		if ClientCashShopUtils.isDrawIdAfterOpenTime(drawId) then
 			return true, true
 		end
 	end
@@ -1346,6 +1645,418 @@ function ClientCashShopUtils.getCommodityData(commodityId)
 	return CommodityData[commodityId]
 end
 
+function ClientCashShopUtils.getDiscountCouponIdSet(values)
+	if values == nil then
+		return {}, 0
+	end
+
+	if not Utils.isTable(values) then
+		return nil, 0
+	end
+
+	local ids, count, maxIndex = {}, 0, 0
+
+	for index, id in pairs(values) do
+		if not Utils.isPositiveInteger(index) or not Utils.isPositiveInteger(id) then
+			return nil, 0
+		end
+
+		ids[id] = true
+		count = count + 1
+		maxIndex = math.max(maxIndex, index)
+	end
+
+	if count ~= maxIndex then
+		return nil, 0
+	end
+
+	return ids, count
+end
+
+function ClientCashShopUtils.canUseCommodityDiscountCoupon(commodityId, commodityInfo, couponData, costIdNums, costs)
+	local groups, groupCount = ClientCashShopUtils.getDiscountCouponIdSet(couponData.typeld)
+	local goods, goodsCount = ClientCashShopUtils.getDiscountCouponIdSet(couponData.containedGoodsId)
+	local currencies, currencyCount = ClientCashShopUtils.getDiscountCouponIdSet(couponData.currencyId)
+	local threshold = couponData.threshold
+
+	if threshold == nil then
+		threshold = 0
+	end
+
+	local reduction = couponData.reductionAmount
+
+	if not groups or not goods or groupCount + goodsCount == 0 or not currencies or currencyCount == 0 or threshold ~= 0 and not Utils.isPositiveInteger(threshold) or not Utils.isPositiveInteger(reduction) then
+		return false
+	end
+
+	if groupCount > 0 and not groups[commodityInfo.tabGroupId] or goodsCount > 0 and not goods[commodityId] then
+		return false, nil, "CASH_DISCOUNT_RANGE_LIMIT"
+	end
+
+	for _, amount in pairs(costIdNums) do
+		if type(amount) ~= "number" or not (amount >= 0) or not (amount < math.huge) then
+			return false
+		end
+	end
+
+	local currencyOrder = {}
+
+	if costs then
+		for _, cost in ipairs(costs) do
+			currencyOrder[#currencyOrder + 1] = cost.itemId
+		end
+	else
+		for currencyId in pairs(costIdNums) do
+			currencyOrder[#currencyOrder + 1] = currencyId
+		end
+
+		table.sort(currencyOrder)
+	end
+
+	local hasMatchedCurrency, belowThreshold = false, false
+
+	for _, currencyId in ipairs(currencyOrder) do
+		local amount = costIdNums[currencyId]
+
+		if currencies[currencyId] then
+			hasMatchedCurrency = true
+
+			if amount < threshold then
+				belowThreshold = true
+			elseif reduction < amount then
+				return true, currencyId
+			end
+		end
+	end
+
+	if not hasMatchedCurrency then
+		return false, nil, "CASH_DISCOUNT_RANGE_LIMIT"
+	end
+
+	if belowThreshold then
+		return false, nil, "CASH_DISCOUNT_PRICE_LIMIT"
+	end
+
+	return false
+end
+
+function ClientCashShopUtils.isDiscountCouponEnabled()
+	return CommonSwitch.ShopMall_Discount == true
+end
+
+function ClientCashShopUtils.getCommodityDiscountCouponList(commodityId, buyCount)
+	local coupons = {}
+
+	if not ClientCashShopUtils.isDiscountCouponEnabled() then
+		return coupons
+	end
+
+	local commodityInfo = CommodityData[commodityId]
+
+	if not pg.me then
+		return coupons
+	end
+
+	local costs = commodityInfo and ClientCashShopUtils.getCommodityCostList(commodityId, buyCount or 1)
+	local canUseCommodity = commodityInfo ~= nil and not ShopmallLinkGiftData[commodityId] and costs ~= nil and #costs > 0 and ClientCashShopUtils.isCommodityOnShelf(commodityInfo, commodityId) and ClientCashShopUtils.getCommodityState({
+		commodityId = commodityId
+	}) == COMMODITY_STATE.NORMAL
+	local bag = ItemUtils.getTypedBag(pg.me, ItemConst.INV_TYPE_COMMON)
+
+	if not bag then
+		return coupons
+	end
+
+	local costIdNums = ClientCashShopUtils.genMallCostIdNums(costs)
+	local now = Time.getSecond()
+
+	for _, item in bag:items() do
+		local couponData = DiscountCouponData[item.id]
+
+		if couponData and ItemData[item.id] and item.count > 0 then
+			local ttlState = ItemTTLUtils.getState(item, now)
+			local isOccupied = item:isStatusLocked()
+			local canUse, currencyId, unavailableReason = false
+
+			if canUseCommodity then
+				canUse, currencyId, unavailableReason = ClientCashShopUtils.canUseCommodityDiscountCoupon(commodityId, commodityInfo, couponData, costIdNums, costs)
+				canUse = canUse and not isOccupied and (ttlState == ItemTTLUtils.STATE_NONE or ttlState == ItemTTLUtils.STATE_ACTIVE)
+			end
+
+			coupons[#coupons + 1] = {
+				id = item.id,
+				genId = item.genID,
+				count = item.count,
+				reductionAmount = couponData.reductionAmount or 0,
+				endTime = item.vaildEndTime > 0 and item.vaildEndTime or math.huge,
+				isOccupied = isOccupied,
+				canUse = canUse,
+				currencyId = currencyId,
+				unavailableReason = unavailableReason
+			}
+		end
+	end
+
+	table.sort(coupons, ClientCashShopUtils.compareDiscountCoupons)
+
+	return coupons
+end
+
+function ClientCashShopUtils.compareDiscountCoupons(left, right)
+	if left.canUse ~= right.canUse then
+		return left.canUse
+	end
+
+	local leftOccupied = left.canUseForCommodity == true and left.isOccupied == true
+	local rightOccupied = right.canUseForCommodity == true and right.isOccupied == true
+
+	if leftOccupied ~= rightOccupied then
+		return leftOccupied
+	end
+
+	if left.reductionAmount ~= right.reductionAmount then
+		return left.reductionAmount > right.reductionAmount
+	end
+
+	if left.endTime ~= right.endTime then
+		return left.endTime < right.endTime
+	end
+
+	return left.genId < right.genId
+end
+
+function ClientCashShopUtils.getCommodityDiscountCoupon(commodityId)
+	local coupons = ClientCashShopUtils.getCommodityDiscountCouponList(commodityId)
+
+	return coupons[1] and coupons[1].canUse and coupons[1] or nil
+end
+
+function ClientCashShopUtils.getSelectedCommodityDiscountCoupon(commodityId, coupons)
+	if not ClientCashShopUtils.isDiscountCouponEnabled() then
+		return nil
+	end
+
+	if not pg.me or not commodityId then
+		return nil
+	end
+
+	coupons = coupons or ClientCashShopUtils.getCommodityDiscountCouponList(commodityId)
+
+	local selections = _discountCouponSelections[pg.me]
+	local selectedId = selections and selections[commodityId]
+
+	if selectedId == nil then
+		return coupons[1] and coupons[1].canUse and coupons[1] or nil
+	end
+
+	for _, coupon in ipairs(coupons) do
+		if coupon.genId == selectedId and coupon.canUse then
+			return coupon
+		end
+	end
+end
+
+function ClientCashShopUtils.setCommodityDiscountCoupon(commodityId, genId)
+	if not ClientCashShopUtils.isDiscountCouponEnabled() then
+		return false
+	end
+
+	if not pg.me or not CommodityData[commodityId] then
+		return false
+	end
+
+	local selectedCoupon
+
+	if genId ~= 0 then
+		for _, coupon in ipairs(ClientCashShopUtils.getCommodityDiscountCouponList(commodityId)) do
+			if coupon.genId == genId and coupon.canUse then
+				selectedCoupon = coupon
+
+				break
+			end
+		end
+
+		if not selectedCoupon then
+			return false
+		end
+	end
+
+	local selections = _discountCouponSelections[pg.me] or {}
+
+	_discountCouponSelections[pg.me] = selections
+	selections[commodityId] = genId
+
+	return true, selectedCoupon
+end
+
+function ClientCashShopUtils.getCommodityDiscountPrice(commodityId, coupon, buyCount)
+	if not ClientCashShopUtils.isDiscountCouponEnabled() then
+		coupon = nil
+	end
+
+	local costs = ClientCashShopUtils.getCommodityCostList(commodityId, buyCount or 1)
+
+	if not costs or not costs[1] then
+		return nil
+	end
+
+	local amounts = ClientCashShopUtils.genMallCostIdNums(costs)
+	local currencyId = coupon and coupon.currencyId or costs[1].itemId
+	local originalPrice = amounts[currencyId]
+
+	if not originalPrice then
+		return nil
+	end
+
+	return {
+		currencyId,
+		originalPrice - (coupon and coupon.reductionAmount or 0),
+		coupon and originalPrice or nil
+	}
+end
+
+function ClientCashShopUtils.refreshDiscountMoney(moneyComponent, cost)
+	local objectReference = moneyComponent:GetComponent("ObjectReference")
+	local imgIcon = objectReference:GetRefValue("imgIcon")
+	local txtNum = objectReference:GetRefValue("txtNum")
+	local txtNumDiscount = objectReference:GetRefValue("txtNumDiscount")
+	local btnClick = objectReference:GetRefValue("btnClick")
+	local itemId = cost and cost[1]
+	local hasDiscount = cost and cost[3] ~= nil and cost[3] > cost[2]
+
+	imgIcon.url = itemId and LuaUIUtils.getIconByItemId(itemId, nil, true) or ""
+
+	ClientTextUtils.setText(txtNum, cost and cost[2] or 0)
+	ClientTextUtils.setText(txtNumDiscount, hasDiscount and cost[3] or "")
+	txtNumDiscount.gameObject:SetActiveEx(hasDiscount == true)
+
+	btnClick.enabledTooltip = false
+	btnClick.luaRenderTooltip = nil
+	btnClick.luaClick = itemId and function()
+		pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+			skipConditionConvert = true,
+			id = itemId,
+			targetRect = btnClick
+		})
+	end or nil
+end
+
+function ClientCashShopUtils.refreshDiscountCoupon(discountComponent, commodityId, onChanged, couponContext)
+	local enabled = ClientCashShopUtils.isDiscountCouponEnabled()
+
+	discountComponent:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, not enabled)
+
+	if not enabled then
+		discountComponent.luaClick = nil
+		_discountCouponBindings[discountComponent] = nil
+
+		return nil
+	end
+
+	local coupon
+
+	if couponContext then
+		coupon = couponContext:getSelectedDiscountCoupon(commodityId)
+	else
+		coupon = ClientCashShopUtils.getSelectedCommodityDiscountCoupon(commodityId)
+	end
+
+	local objectReference = discountComponent.transform:GetComponent("ObjectReference")
+	local txtName = objectReference:GetRefValue("txtName")
+	local imgIcon = objectReference:GetRefValue("imgIcon")
+	local imgTimeIcon = objectReference:GetRefValue("imgTimeIcon")
+
+	discountComponent:TryChangePage("State", coupon and 1 or 0)
+
+	local couponText
+
+	if coupon then
+		couponText = pg.getLocalizationText(DiscountCouponData[coupon.id].discountTips or "")
+	else
+		local textKey = "CASH_DISCOUNT_CARD_EMPTY"
+		local coupons = couponContext and couponContext:getDiscountCouponList(commodityId) or ClientCashShopUtils.getCommodityDiscountCouponList(commodityId)
+
+		for _, availableCoupon in ipairs(coupons) do
+			if availableCoupon.canUse then
+				textKey = "CASH_DISCOUNT_CARD_CHOSE"
+
+				break
+			end
+		end
+
+		couponText = pg.getGameString(textKey)
+	end
+
+	ClientTextUtils.setText(txtName, couponText)
+
+	imgIcon.url = coupon and LuaUIUtils.getIconByItemId(coupon.id, nil, true) or ""
+
+	local isLimited = coupon ~= nil and coupon.endTime ~= nil and coupon.endTime > 0 and coupon.endTime < math.huge
+
+	imgTimeIcon.gameObject:SetActiveEx(isLimited)
+
+	local deadlineDays = coupon and DiscountCouponData[coupon.id].deadline or 7
+	local isExpiring = coupon and coupon.endTime - Time.getSecond() < deadlineDays * Const.SECONDS_ONE_DAY
+
+	imgTimeIcon.color = isExpiring and UnityColor.red or UnityColor.white
+
+	local binding = {
+		commodityId = commodityId
+	}
+
+	_discountCouponBindings[discountComponent] = binding
+	discountComponent.luaClick = commodityId and function()
+		if not ClientCashShopUtils.isDiscountCouponEnabled() then
+			ClientCashShopUtils.refreshDiscountCoupon(discountComponent, commodityId, onChanged, couponContext)
+
+			if onChanged then
+				onChanged(nil)
+			end
+
+			return
+		end
+
+		pg.global.ui:open(UIConst.UI_ID_CASH_CART_DISCOUNT, {
+			commodityId = commodityId,
+			couponContext = couponContext,
+			onConfirm = function(selectedCoupon)
+				if _discountCouponBindings[discountComponent] ~= binding or IsNil(discountComponent) then
+					return
+				end
+
+				ClientCashShopUtils.refreshDiscountCoupon(discountComponent, commodityId, onChanged, couponContext)
+
+				if onChanged then
+					onChanged(selectedCoupon)
+				end
+			end
+		})
+	end or nil
+
+	return coupon
+end
+
+function ClientCashShopUtils.getCommodityDisplayEndTime(data)
+	if not data then
+		return nil
+	end
+
+	if data.showModle == CashShopConst.ShowModle.Lottery and LotteryUtils.getScheduleOverride(data.drawId) then
+		local _, closeTime = LotteryUtils.getScheduleTimes(data.drawId)
+
+		return closeTime
+	end
+
+	local commodityInfo = data.commodityId and ClientCashShopUtils.getCommodityData(data.commodityId)
+	local endTime = commodityInfo and Utils.getConfigTimeOfArea(commodityInfo, "endTime")
+
+	if endTime ~= nil then
+		return endTime
+	end
+
+	return Utils.getConfigTimeOfArea(data, "endTime")
+end
+
 function ClientCashShopUtils.getCommodityCostList(commodityId, buyCount, options)
 	local commodityInfo = ClientCashShopUtils.getCommodityData(commodityId)
 
@@ -1454,6 +2165,22 @@ function ClientCashShopUtils.getCommodityLeftLimit(commodityId)
 	end
 
 	return math.max(0, commodityInfo.limitNum - ClientCashShopUtils.getCommodityLimitBoughtCount(commodityId))
+end
+
+function ClientCashShopUtils.getCommodityLimitInfo(commodityId, commodityInfo)
+	commodityInfo = commodityInfo or ClientCashShopUtils.getCommodityData(commodityId)
+
+	if not commodityInfo or commodityInfo.avatarType ~= nil or not commodityInfo.limitNum or commodityInfo.limitNum <= 0 then
+		return false, nil, 0, 0
+	end
+
+	local limitLeft = ClientCashShopUtils.getCommodityLeftLimit(commodityId)
+
+	if limitLeft == math.huge then
+		return false, nil, 0, 0
+	end
+
+	return true, LuaUIUtils.getLimitTitleString(commodityInfo.limitType), limitLeft, commodityInfo.limitNum
 end
 
 function ClientCashShopUtils.canAffordCommodity(commodityId, buyCount, options)
@@ -1677,6 +2404,13 @@ function ClientCashShopUtils.isCommodityAvailableInArea(commodityId)
 	local itemInfo = commodityInfo and ItemData[commodityInfo.itemId]
 
 	return ShopCommonHelper.isConfigAvailableInArea(itemInfo, areaNo)
+end
+
+function ClientCashShopUtils.isShopTabGroupEnabled(tabGroupId)
+	local groupId = ClientCashShopUtils.toNumberOrDefault(tabGroupId, tabGroupId)
+	local tabSwitch = CommonSwitch.SHOPMALL_GIFT_TAB or EMPTY_TABLE
+
+	return tabSwitch[groupId] ~= false and tabSwitch[tostring(groupId)] ~= false
 end
 
 function ClientCashShopUtils.isCommodityEnabled(commodityId)
@@ -1924,11 +2658,11 @@ local SORT_VALUE_GETTERS = {
 	end
 }
 local CATEGORY_AVATAR_TYPE = {
+	search_face = 3004,
+	search_head = 3003,
 	search_necklace = 3007,
 	search_earring = 3006,
-	search_back = 3005,
-	search_face = 3004,
-	search_head = 3003
+	search_back = 3005
 }
 
 function ClientCashShopUtils.filterAndSortCommodityList(list, filterState)
@@ -2069,8 +2803,8 @@ function ClientCashShopUtils.getBattlePassPrivilegeListByIds(idList, colorType, 
 
 	if title then
 		result[#result + 1] = {
-			countText = "",
 			id = 0,
+			countText = "",
 			desc = title,
 			colorType = colorType or 0
 		}
@@ -2148,8 +2882,8 @@ function ClientCashShopUtils.buildBattlePassPetShinyList()
 		return left.styleId < right.styleId
 	end)
 	table.insert(list, 1, {
-		icon = "$UI_Img_Bp_Icon_Pet.png",
 		styleId = -1,
+		icon = "$UI_Img_Bp_Icon_Pet.png",
 		name = pg.getGameString("PET_LABEL_NORMAL"),
 		appearanceData = {
 			shinyStyle = 0,
@@ -2576,8 +3310,8 @@ function ClientCashShopUtils.renderBPInfo(trans, callback, petShinyPreviewCallba
 	end
 end
 
-function ClientCashShopUtils.renderCommodityItem(button, data)
-	local objectReference = button:GetComponent("ObjectReference")
+function ClientCashShopUtils.renderCommodityItem(button, data, cachedReferences)
+	local objectReference = cachedReferences or button:GetComponent("ObjectReference")
 	local imgBanner = objectReference:GetRefValue("imgBanner")
 	local txtTitle = objectReference:GetRefValue("txtTitle")
 	local discountUWidget = objectReference:GetRefValue("discountUWidget")
@@ -2596,10 +3330,14 @@ function ClientCashShopUtils.renderCommodityItem(button, data)
 	local imgCost = objectReference:GetRefValue("imgCost")
 	local textLocke = objectReference:GetRefValue("textLocke")
 	local iconUImage = objectReference:GetRefValue("iconUImage")
-	local numUWidget = objectReference:GetRefValue("numUWidget")
-	local txtItemNum = objectReference:GetRefValue("txtItemNum")
+	local limitTextUSDFText = objectReference:GetRefValue("limitTextUSDFText")
+	local hasLimit, limitTitle, limitLeft, limitTotal = ClientCashShopUtils.getCommodityLimitInfo(data.commodityId or data.id)
 
-	ClientTextUtils.setText(txtTitle, data.name and pg.getLocalizationText(data.name) or LuaUIUtils.getNameByItemId(data.itemId))
+	ClientCashShopUtils.refreshItemLimit(button, limitTextUSDFText, hasLimit, limitTitle, limitLeft, limitTotal)
+
+	local itemName = data.name and pg.getLocalizationText(data.name) or LuaUIUtils.getNameByItemId(data.itemId)
+
+	ClientCashShopUtils.refreshItemName(txtTitle, itemName, data.num)
 	newUWidget:SetActive(data.tagText)
 
 	if data.tagText then
@@ -2610,19 +3348,9 @@ function ClientCashShopUtils.renderCommodityItem(button, data)
 	ClientTextUtils.setText(txtSoldOut, pg.getGameString("SHOP_SELLOUT"))
 	ClientTextUtils.setText(txtDiscountCountDown, pg.getGameString("SHOP_DISCOUNT"))
 
-	if numUWidget then
-		local showGetNum = data.num and data.num > 1
-
-		numUWidget:SetActive(showGetNum)
-
-		if showGetNum then
-			ClientTextUtils.setText(txtItemNum, string.format("x %d", data.num))
-		end
-	end
-
 	local specialStartTime = Utils.getConfigTimeOfArea(data, "specialStartTime")
 	local specialEndTime = Utils.getConfigTimeOfArea(data, "specialEndTime")
-	local endTime = Utils.getConfigTimeOfArea(data, "endTime")
+	local endTime = ClientCashShopUtils.getCommodityDisplayEndTime(data)
 
 	data.isInDiscount = specialStartTime and specialEndTime and TimeUtils.isInRangeTimestamp(specialStartTime, specialEndTime)
 
@@ -2669,18 +3397,24 @@ function ClientCashShopUtils.renderCommodityItem(button, data)
 	if data.isInDiscount then
 		discountCountdownUWidget:SetActive(true)
 		discountUWidget:SetActive(true)
-		pullUWidget:SetActive(false)
 		ClientTextUtils.setText(txtDiscount, pg.getLocalizationText(data.specialCostText))
 		LuaUIUtils.setCountDownTime(countDownDiscount, specialEndTime, UIConst.TimeType.OneTime)
 	else
 		discountCountdownUWidget:SetActive(false)
 		discountUWidget:SetActive(false)
+	end
 
-		if endTime then
-			pullUWidget:SetActive(true)
+	local showEndTime = endTime ~= nil and endTime > Time.getSecond()
+
+	pullUWidget:SetActive(showEndTime)
+
+	if countDown then
+		countDown.gameObject:SetActiveEx(showEndTime)
+
+		if showEndTime then
 			LuaUIUtils.setCountDownTime(countDown, endTime, UIConst.TimeType.OneTime)
 		else
-			pullUWidget:SetActive(false)
+			countDown:Stop()
 		end
 	end
 
@@ -2887,8 +3621,8 @@ function ClientCashShopUtils.openBuyCommonUseConfirm(commodityId, buyCount, desc
 
 	local costId = cost and cost[1]
 	local openData = {
-		type = 1,
 		muteCheckEnough = true,
+		type = 1,
 		title = pg.getGameString("SHOP_BUY_READY"),
 		tipTop = desc,
 		data = rewardData,
@@ -2954,8 +3688,8 @@ function ClientCashShopUtils.openCurrencyPurchaseExchangeConfirm(sourceCurrency,
 				{
 					displayItemId,
 					displayItemNum,
-					hideOwnNum = true,
-					ownNum = 1
+					ownNum = 1,
+					hideOwnNum = true
 				}
 			}
 			confirmType = 1
@@ -2988,7 +3722,11 @@ function ClientCashShopUtils.openCurrencyPurchaseExchangeConfirm(sourceCurrency,
 	return true
 end
 
-function ClientCashShopUtils.openBuyConfirm(commodityId, cost, buyCount, giftSelectItemIds, rewardItems, callback)
+function ClientCashShopUtils.openBuyConfirm(commodityId, cost, buyCount, giftSelectItemIds, rewardItems, callback, couponUniqueId)
+	if not ClientCashShopUtils.isDiscountCouponEnabled() then
+		couponUniqueId = "0"
+	end
+
 	local costs, errorCode = ClientCashShopUtils.getCommodityCostList(commodityId, buyCount)
 
 	if not costs then
@@ -2997,16 +3735,46 @@ function ClientCashShopUtils.openBuyConfirm(commodityId, cost, buyCount, giftSel
 		return
 	end
 
+	local valid, coupon = ClientCashShopUtils.checkPurchaseDiscountCoupon(commodityId, buyCount, couponUniqueId)
+
+	if not valid then
+		ClientUtils.showBubbleMessage(NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+
+		return
+	end
+
+	if coupon then
+		local remaining = coupon.reductionAmount
+
+		for _, entry in ipairs(costs) do
+			if entry.itemId == coupon.currencyId then
+				local reduction = math.min(entry.totalPrice, remaining)
+
+				entry.totalPrice = entry.totalPrice - reduction
+				remaining = remaining - reduction
+			end
+		end
+	end
+
 	local summaryCost = costs[1] and {
 		costs[1].itemId,
 		costs[1].totalPrice
 	} or cost
+
+	if coupon then
+		summaryCost = {
+			coupon.currencyId,
+			ClientCashShopUtils.genMallCostIdNums(costs)[coupon.currencyId]
+		}
+	end
+
 	local totalPrice = summaryCost and (summaryCost[2] or 0) or 0
 	local costIcon = LuaUIUtils.getItemShowText(summaryCost and summaryCost[1])
-	local desc = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), costIcon, totalPrice)
+	local priceText = coupon and tostring(totalPrice) .. pg.getGameString("CASH_DISCOUNT_PAY") or totalPrice
+	local desc = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), costIcon, priceText)
 
 	ClientCashShopUtils._openPurchaseConfirm(commodityId, summaryCost, costs, buyCount, desc, function()
-		ClientCashShopUtils.requestBuyItem(commodityId, buyCount, giftSelectItemIds, callback)
+		ClientCashShopUtils.requestBuyItem(commodityId, buyCount, giftSelectItemIds, callback, couponUniqueId)
 	end, rewardItems)
 end
 
@@ -3042,14 +3810,42 @@ function ClientCashShopUtils.openGiveConfirm(targetPlayerId, commodityId, cost, 
 	end, nil, receiverGender)
 end
 
-function ClientCashShopUtils.requestBuyItem(commodityId, count, giftSelectItemIds, callback)
+function ClientCashShopUtils.checkPurchaseDiscountCoupon(commodityId, count, couponUniqueId)
+	if couponUniqueId == nil or tostring(couponUniqueId) == "0" then
+		return true
+	end
+
+	if not ClientCashShopUtils.isDiscountCouponEnabled() then
+		return false
+	end
+
+	for _, coupon in ipairs(ClientCashShopUtils.getCommodityDiscountCouponList(commodityId, count)) do
+		if tostring(coupon.genId) == tostring(couponUniqueId) and coupon.canUse then
+			return true, coupon
+		end
+	end
+
+	return false
+end
+
+function ClientCashShopUtils.requestBuyItem(commodityId, count, giftSelectItemIds, callback, couponUniqueId)
 	if not pg.me then
+		return
+	end
+
+	if not ClientCashShopUtils.checkPurchaseDiscountCoupon(commodityId, count, couponUniqueId) then
+		ClientUtils.showBubbleMessage(NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+
+		if callback then
+			callback(NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+		end
+
 		return
 	end
 
 	giftSelectItemIds = giftSelectItemIds or {}
 
-	pg.me:serverMsg("RPC_CS_ShopMallBuyCommodity", commodityId, count, giftSelectItemIds, function(retStatus, newGenId)
+	pg.me:serverMsg("RPC_CS_ShopMallBuyCommodity", commodityId, count, giftSelectItemIds, couponUniqueId or "0", function(retStatus, newGenId)
 		if callback then
 			callback(retStatus, newGenId)
 		end
@@ -3155,10 +3951,10 @@ function ClientCashShopUtils.isLinkGiftPackTab(tabId)
 	return tabGroup ~= nil and tabGroup.tabId == CashShopConst.CategoryType.GIFTPACK and tabGroup.shopType == 1
 end
 
-function ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId)
+function ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId, ignoreTabSwitch)
 	local groupData = ShopmallLinkGiftGroupData[groupId]
 
-	if not groupData or not pg.me or not ClientCashShopUtils.isLinkGiftPackTab(groupData.tab) then
+	if not groupData or not pg.me or not ClientCashShopUtils.isLinkGiftPackTab(groupData.tab) or not ignoreTabSwitch and not ClientCashShopUtils.isShopTabGroupEnabled(groupData.tab) then
 		return false
 	end
 
@@ -3172,11 +3968,11 @@ function ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId)
 	return TimeUtils.isInRangeTimestamp(startTime, endTime)
 end
 
-function ClientCashShopUtils.getLinkGiftPackGroup(tabId)
+function ClientCashShopUtils.getLinkGiftPackGroup(tabId, ignoreTabSwitch)
 	local groupId
 
 	for id, groupData in pairs(ShopmallLinkGiftGroupData) do
-		if groupData.tab == tabId and ClientCashShopUtils.isLinkGiftPackGroupAvailable(id) and (not groupId or id < groupId) then
+		if groupData.tab == tabId and ClientCashShopUtils.isLinkGiftPackGroupAvailable(id, ignoreTabSwitch) and (not groupId or id < groupId) then
 			groupId = id
 		end
 	end
@@ -3234,6 +4030,50 @@ function ClientCashShopUtils.canClaimLinkGiftPack(commodityId)
 	end
 
 	return true
+end
+
+function ClientCashShopUtils.getPetTransmogGiftEntryState()
+	if not pg.me or not ClientCashShopUtils.canOpenCashShop() then
+		return false
+	end
+
+	local tabData = ShopmallTabData[CashShopConst.CategoryType.GIFTPACK]
+
+	if not tabData or tabData.isHide == 1 or tabData.commonSwitchKey and CommonSwitch[tabData.commonSwitchKey] ~= true then
+		return false
+	end
+
+	local targetCommodityId, targetGroupId, nextRefreshTime
+	local now = Time.secondCache
+
+	for commodityId, commodityData in pairs(CommodityData) do
+		local giftData = ShopMallGiftData[commodityData.itemId]
+		local groupData = ShopmallTabGroupData[commodityData.tabGroupId]
+
+		if giftData and giftData.petTransmog == 1 and groupData and groupData.tabId == CashShopConst.CategoryType.GIFTPACK and groupData.isHide ~= 1 and ClientCashShopUtils.isShopTabGroupEnabled(commodityData.tabGroupId) and commodityData.onSale == 1 and ClientCashShopUtils.isCommodityEnabled(commodityId) then
+			local startTime = Utils.getConfigTimeOfArea(commodityData, "startTime")
+			local endTime = Utils.getConfigTimeOfArea(commodityData, "endTime")
+
+			if startTime and endTime then
+				if now < startTime and (not nextRefreshTime or startTime < nextRefreshTime) then
+					nextRefreshTime = startTime
+				end
+
+				local expireTime = endTime + 1
+
+				if now < expireTime and (not nextRefreshTime or expireTime < nextRefreshTime) then
+					nextRefreshTime = expireTime
+				end
+
+				if TimeUtils.isInRangeTimestamp(startTime, endTime) and ClientCashShopUtils.checkConditions(commodityData.condition) and ClientCashShopUtils.getCommodityLeftLimit(commodityId) > 0 and (not targetCommodityId or commodityId < targetCommodityId) then
+					targetCommodityId = commodityId
+					targetGroupId = commodityData.tabGroupId
+				end
+			end
+		end
+	end
+
+	return targetCommodityId ~= nil, nextRefreshTime, targetGroupId, targetCommodityId
 end
 
 return ClientCashShopUtils

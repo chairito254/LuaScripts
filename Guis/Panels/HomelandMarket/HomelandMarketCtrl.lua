@@ -16,6 +16,7 @@ local HomelandSpecialOrderComponent = require("Guis.Panels.HomelandMarket.Compon
 local HomelandItemToMaterialData = require("Data.homeland_item_to_material_data")
 local HomelandMaterialConfigData = require("Data.homeland_material_config_data")
 local HomelandConfigData = require("Data.homeland_config_data")
+local HomeObjectData = require("Data.home_object_data")
 local ItemData = require("Data.item_data")
 local Const = require("Common.Const.Const")
 local FlyFeedbackConst = require("Common.Const.FlyFeedbackConst")
@@ -63,28 +64,28 @@ function HomelandMarketCtrl:onCreate(info)
 	local itemTypeList = {}
 
 	table.insert(itemTypeList, {
-		typeIndex = 0,
 		tIndex = 0,
+		typeIndex = 0,
 		name = pg.getGameString("ENTRY_ALL")
 	})
 	table.insert(itemTypeList, {
-		typeIndex = 1,
 		tIndex = 1,
+		typeIndex = 1,
 		name = pg.getGameString("HOMELAND_WAREHOUSE_SEEDS")
 	})
 	table.insert(itemTypeList, {
-		typeIndex = 2,
 		tIndex = 1,
+		typeIndex = 2,
 		name = pg.getGameString("HOMELAND_RAW_MATERIALS")
 	})
 	table.insert(itemTypeList, {
-		typeIndex = 3,
 		tIndex = 1,
+		typeIndex = 3,
 		name = pg.getGameString("HOMELAND_WAREHOUSE_PROCESSED_PRODUCTS")
 	})
 	table.insert(itemTypeList, {
-		typeIndex = 4,
 		tIndex = 2,
+		typeIndex = 4,
 		name = pg.getGameString("HOMELAND_WAREHOUSE_MUTATED_CROPS")
 	})
 	self.view.listTab3thUList:SetList(itemTypeList)
@@ -154,6 +155,7 @@ function HomelandMarketCtrl:onDestroy()
 
 	self.currencySlotMap = nil
 	self.currencyIconMap = nil
+	self.itemId = nil
 	self.materialId = nil
 	self.purchaseModuleWidget = nil
 
@@ -191,18 +193,18 @@ function HomelandMarketCtrl:getTabList()
 	local inventorySpecialIcon = HomelandConfigData.homeMarketInventorySpecialTabIcon or "$ui_item_1011.png"
 
 	table.insert(res, {
-		func = "onInventoryClick",
-		tabIndex = 1,
-		isOpen = true,
 		text = "HOMELAND_MARKET_INVENTORY",
+		tabIndex = 1,
+		func = "onInventoryClick",
+		isOpen = true,
 		icon = inventoryIcon,
 		component = self.inventoryComponent
 	})
 	table.insert(res, {
-		func = "onInventory2Click",
-		tabIndex = 2,
-		isOpen = true,
 		text = "HOMELAND_MARKET_INVENTORY_SPECIAL",
+		tabIndex = 2,
+		func = "onInventory2Click",
+		isOpen = true,
 		icon = inventorySpecialIcon,
 		component = self.inventory2Component
 	})
@@ -290,6 +292,7 @@ end
 
 function HomelandMarketCtrl:setItemInfoEmpty()
 	self.itemDetailRenderToken = (self.itemDetailRenderToken or 0) + 1
+	self.itemId = nil
 	self.materialId = nil
 	self.purchaseModuleWidget = nil
 
@@ -303,6 +306,7 @@ function HomelandMarketCtrl:showItemDetail(data, itemCount, availableNum)
 
 	self.currencyItemId = data.currencyItemId
 	self.currencyNum = data.currencyNum
+	self.itemId = data.itemId
 	self.materialId = data.materialId
 	self.maxSellCount = math.max(availableNum or 0, 0)
 	self.sellCount = self.maxSellCount > 0 and 1 or 0
@@ -325,10 +329,11 @@ function HomelandMarketCtrl:showItemDetail(data, itemCount, availableNum)
 end
 
 function HomelandMarketCtrl:getSellModuleData(renderToken)
-	if not self.materialId or renderToken and self.itemDetailRenderToken ~= renderToken then
+	if not self.itemId or renderToken and self.itemDetailRenderToken ~= renderToken then
 		return nil
 	end
 
+	local itemId = self.itemId
 	local materialId = self.materialId
 	local maxSellCount = self.maxSellCount or 0
 	local coinCost = {}
@@ -343,7 +348,7 @@ function HomelandMarketCtrl:getSellModuleData(renderToken)
 	return {
 		coinIsIncome = true,
 		validate = function()
-			return self.model ~= nil and self.materialId == materialId and (not renderToken or self.itemDetailRenderToken == renderToken)
+			return self.model ~= nil and self.itemId == itemId and self.materialId == materialId and (not renderToken or self.itemDetailRenderToken == renderToken)
 		end,
 		buyCount = self.sellCount,
 		maxCount = maxSellCount,
@@ -377,22 +382,22 @@ function HomelandMarketCtrl:refreshSellStatePanel()
 end
 
 function HomelandMarketCtrl:onConfirmSell()
-	if not self.materialId or (self.sellCount or 0) <= 0 then
+	if not self.itemId or (self.sellCount or 0) <= 0 then
 		return
 	end
 
 	local shopId = self.shopId
-	local materialId = self.materialId
+	local itemId = self.itemId
 
-	if self:isSelectorCountReachLimit(shopId, materialId) then
+	if self:isSelectorCountReachLimit(shopId, self.materialId) then
 		local title = pg.getGameString("HOMELAND_MARKET_REACH_LIMIT_TITLE")
 		local desc = pg.getGameString("HOMELAND_MARKET_REACH_LIMIT_DESC")
 
 		ClientUtils.showConfirmRaw(title, desc, function()
-			self:requestSellMaterial(shopId, materialId)
+			self:requestSellMaterial(shopId, itemId)
 		end)
 	else
-		self:requestSellMaterial(shopId, materialId)
+		self:requestSellMaterial(shopId, itemId)
 	end
 end
 
@@ -426,13 +431,13 @@ function HomelandMarketCtrl:isSelectorCountReachLimit(shopId, materialId)
 	end
 end
 
-function HomelandMarketCtrl:requestSellMaterial(shopId, materialId)
+function HomelandMarketCtrl:requestSellMaterial(shopId, itemId)
 	local saleFeedback = {
 		id = self.currencyItemId,
 		count = self:calculateSumPrice()
 	}
 
-	pg.me:homelandSellMaterial(pg.me.homelandOrderInfo.updateTs, shopId, materialId, self.sellCount, saleFeedback)
+	pg.me:homelandSellMaterial(pg.me.homelandOrderInfo.updateTs, shopId, itemId, self.sellCount, saleFeedback)
 end
 
 function HomelandMarketCtrl:onSellMaterial(saleFeedback)
@@ -518,6 +523,15 @@ function HomelandMarketCtrl:inventoryCanSale(itemId, currencyItemFilter, homeTyp
 
 	if not itemData or homeType ~= 0 and itemData.homeType ~= homeType then
 		return false
+	end
+
+	local furnitureData = HomeObjectData[itemId]
+	local furnitureShopId = furnitureData and furnitureData.canSellInHomelandShop
+
+	if furnitureShopId and furnitureShopId ~= 0 then
+		local sellPriceRate = HomelandConfigData.homelandSellPriceRate or 0.5
+
+		return self.shopId == furnitureShopId and furnitureData.buyMoneyType == currencyItemFilter and furnitureData.buyMoneyNum and furnitureData.buyMoneyNum > 0 and sellPriceRate and sellPriceRate > 0
 	end
 
 	local materialId = HomelandItemToMaterialData[itemId]

@@ -84,6 +84,10 @@ function UISceneBase:onCtrlVisibleChange(ctrlName, visible)
 	end
 end
 
+function UISceneBase:getResourceLoadPriorities()
+	return ClientConst.InstantiatePriority.Normal, ClientConst.AsyncLoadPriority.Normal
+end
+
 function UISceneBase:startLoadUISceneRes()
 	if #self.addRes == 0 then
 		return
@@ -95,6 +99,8 @@ function UISceneBase:startLoadUISceneRes()
 
 	self.loadResState = UISceneConst.Scene_Load_State.Loading
 	self.sceneLoaded = false
+
+	local instantiatePriority, loadPriority = self:getResourceLoadPriorities()
 
 	for _, resId in ipairs(self.addRes) do
 		self.getInstanceId = pg.global.resMgr:GetInstanceFromCacheByLua(resId, function(gameObj, userData)
@@ -117,7 +123,7 @@ function UISceneBase:startLoadUISceneRes()
 			end
 
 			self:resLoadFinished(resId, gameObj)
-		end)
+		end, 1, nil, nil, false, instantiatePriority, loadPriority)
 	end
 end
 
@@ -913,11 +919,11 @@ function UISceneBase:initCameraModes()
 	end
 end
 
-function UISceneBase:enableCameraMode(modeName)
+function UISceneBase:enableCameraMode(modeName, blendTime)
 	local previewSceneController = self:getPreviewController()
 
 	if previewSceneController then
-		previewSceneController:enableCameraMode(modeName)
+		previewSceneController:enableCameraMode(modeName, blendTime)
 	end
 end
 

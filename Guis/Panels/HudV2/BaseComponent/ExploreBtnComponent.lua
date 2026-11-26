@@ -16,6 +16,8 @@ local Utils = require("Common.Utils.Utils")
 local WorldRaceItemButtonUIComponent = require("Guis.Panels.HudV2.WorldRace.WorldRaceItemButtonUIComponent")
 local ExploreBtnComponent = Class.LightClass("ExploreBtnComponent", HudBaseComponent)
 local EXPLORE_TYPE = {
+	WaterfallClimb = 9,
+	Fly = 8,
 	InteractGesture = 7,
 	SpaceFollow = 6,
 	InExploreEnt = 5,
@@ -23,9 +25,7 @@ local EXPLORE_TYPE = {
 	Glide = 3,
 	Swim = 2,
 	Climb = 1,
-	None = 0,
-	WaterfallClimb = 9,
-	Fly = 8
+	None = 0
 }
 
 ExploreBtnComponent.EXPLORE_TYPE = EXPLORE_TYPE
@@ -482,7 +482,7 @@ function ExploreBtnComponent:refreshHudExplorePageState()
 				pg.me:exitScentTracking()
 			end)
 			self:_setExploreMode(true)
-		elseif pg.global.ui:runPlatformByMobile() and pg.pawn.eModel.CharacterControllerIsFloating then
+		elseif pg.global.ui:runPlatformByMobile() and pg.pawn.eModel and pg.pawn.eModel.CharacterControllerIsFloating then
 			self:_setExploreMode(true)
 		else
 			self:_setExploreMode(false, exploreState)

@@ -2,6 +2,7 @@
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
+local Time = require("Core.Common.Time")
 local ItemConst = require("Common.Const.ItemConst")
 local ItemProperties = require("CustomTypes.ItemProperties")
 local PetJewelryItem = class.LiteClass("PetJewelryItem", CustomDict)
@@ -99,19 +100,33 @@ function PetJewelryItem:setStatus(status)
 end
 
 function PetJewelryItem:getValidStartTime()
-	return 0
+	return self.validStartTime or 0
 end
 
 function PetJewelryItem:setValidStartTime(validStartTime)
-	return
+	self.validStartTime = validStartTime or 0
 end
 
 function PetJewelryItem:getValidEndTime()
-	return 0
+	return self.expiredTime or 0
 end
 
 function PetJewelryItem:setValidEndTime(validEndTime)
-	return
+	self.expiredTime = validEndTime or 0
+end
+
+function PetJewelryItem:isTimeLimited()
+	return self:getValidEndTime() > 0
+end
+
+function PetJewelryItem:isExpired(now)
+	return self:isTimeLimited() and self:getValidEndTime() <= (now or Time.secondCache)
+end
+
+function PetJewelryItem:canUse(now)
+	now = now or Time.secondCache
+
+	return now >= self:getValidStartTime() and not self:isExpired(now)
 end
 
 function PetJewelryItem:getExtraProp()

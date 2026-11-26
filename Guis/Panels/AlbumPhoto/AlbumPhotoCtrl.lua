@@ -29,6 +29,10 @@ AlbumPhotoCtrl.messages = {
 	[MessageName.CHAT_MESSAGE_UPDATE_ITEM] = {
 		"onChatMessageUpdateItem",
 		true
+	},
+	[MessageName.SCREEN_RESOLUTION_UPDATE] = {
+		"onScreenResolutionUpdate",
+		true
 	}
 }
 
@@ -610,15 +614,19 @@ function AlbumPhotoCtrl:showPhotoDetail(photoInfo)
 	self.view.photoUImage.url = nil
 	self.view.photoUImage.sprite = nil
 
+	local function onPhotoLoaded()
+		if self:checkUIOpen() and self.photoInfo == photoInfo then
+			self:updateAdaptation()
+		end
+	end
+
 	if self.photoInfo.isInRes then
-		self.view.photoUImage.url = photoInfo.resId
+		self.view.photoUImage:SetUrlWithCallback(photoInfo.resId, onPhotoLoaded)
 	elseif photoInfo.isOSS then
 		local cachedSprite = photoInfo.sprite or self.photoIdPic[photoInfo.ossPhotoKey]
 
 		if cachedSprite then
 			self.view.photoUImage.sprite = cachedSprite
-
-			self:updateAdaptation(cachedSprite.texture)
 		else
 			pg.me:pullOSSPhoto(photoInfo.ossPhotoKey, function(sprite)
 				if not sprite then
@@ -637,7 +645,7 @@ function AlbumPhotoCtrl:showPhotoDetail(photoInfo)
 				if self.photoInfo == photoInfo then
 					self.view.photoUImage.sprite = sprite
 
-					self:updateAdaptation(sprite.texture)
+					onPhotoLoaded()
 				end
 			end)
 		end
@@ -664,7 +672,7 @@ function AlbumPhotoCtrl:showPhotoDetail(photoInfo)
 						if self.photoInfo == photoInfo then
 							self.view.photoUImage.sprite = pic
 
-							self:updateAdaptation(pic.texture)
+							onPhotoLoaded()
 						end
 					end)
 				end
@@ -677,29 +685,28 @@ function AlbumPhotoCtrl:showPhotoDetail(photoInfo)
 			self.view.photoUImage.sprite = photoInfo.sprite
 		elseif photoInfo.imgKey then
 			pg.global.ui.photo.model:queryPresetImg(photoInfo.imgKey, function(sprite)
-				if not sprite then
+				if not sprite or not self:checkUIOpen() or self.photoInfo ~= photoInfo then
 					return
 				end
 
-				self.needDestroySprite[#self.needDestroySprite + 1] = sprite
 				self.view.photoUImage.sprite = sprite
 
-				self:updateAdaptation(sprite.texture)
+				onPhotoLoaded()
 			end)
 		else
-			self.view.photoUImage.url = photoInfo.url
+			self.view.photoUImage:SetUrlWithCallback(photoInfo.url, onPhotoLoaded)
 		end
 	else
 		self.view.photoUImage.url = nil
 
-		pg.global.mobileCameraMgr:SetTextureToUImage(photoInfo.path, self.view.photoUImage, function(texture)
-			self:updateAdaptation(texture)
+		pg.global.mobileCameraMgr:SetTextureToUImage(photoInfo.path, self.view.photoUImage, function()
+			if self:checkUIOpen() then
+				self:updateAdaptation()
+			end
 		end)
 	end
 
-	if photoInfo.sprite then
-		self:updateAdaptation(photoInfo.sprite.texture)
-	end
+	self:updateAdaptation()
 
 	local locationName = photoInfo.locationName
 
@@ -842,22 +849,57 @@ function AlbumPhotoCtrl:getPointNameByPos(sceneId, pos)
 	return pg.game.map:getSceneName(sceneId)
 end
 
-function AlbumPhotoCtrl:updateAdaptation(texture)
-	if not texture then
+function AlbumPhotoCtrl:updateAdaptation()
+	local photo = self.view.photoUImage
+
+	if not NotNil(photo.sprite) then
 		return
 	end
 
-	self.view.adaptationBoxUXAdaptionRect.customResolution = Vector2(texture.width, texture.height)
+	local photoSize = photo:GetSpriteSize()
 
-	self.view.adaptationBoxUXAdaptionRect:UpdateAdaptation()
-	self.view.adaptationBoxUXAdaptionRect.rectTransform:SetAnchorMinEx(0, 1)
-	self.view.adaptationBoxUXAdaptionRect.rectTransform:SetAnchorMaxEx(0, 1)
-	self.view.adaptationBoxUXAdaptionRect.rectTransform:SetPivotEx(0, 1)
-	self.view.adaptationBoxUXAdaptionRect.rectTransform:SetAnchoredPositionEx(0, 0)
+	if photoSize.x <= 0 or photoSize.y <= 0 then
+		return
+	end
+
+	local frame = self.view.photoFrameRectTransform
+	local parentSize = frame.parent.rect.size
+	local anchorSpan = self.view.photoFrameAnchorSpan
+	local anchorWidth = parentSize.x * anchorSpan.x
+	local anchorHeight = parentSize.y * anchorSpan.y
+	local frameSizeDelta = self.view.photoFrameSizeDelta
+	local maskSizeDelta = self.view.photoMaskRectTransform.sizeDelta
+	local maxWidth = anchorWidth + frameSizeDelta.x + maskSizeDelta.x
+	local maxHeight = anchorHeight + frameSizeDelta.y + maskSizeDelta.y
+
+	if maxWidth <= 0 or maxHeight <= 0 then
+		return
+	end
+
+	local scale = math.min(maxWidth / photoSize.x, maxHeight / photoSize.y)
+	local adaptation = self.view.adaptationBoxUXAdaptionRect
+
+	adaptation.useCustomResolution = true
+
+	adaptation:SetCustomResolutionEx(photoSize.x, photoSize.y)
+	frame:SetSizeDeltaEx(photoSize.x * scale - maskSizeDelta.x - anchorWidth, photoSize.y * scale - maskSizeDelta.y - anchorHeight)
+	adaptation.rectTransform:SetAnchorMinEx(0.5, 0.5)
+	adaptation.rectTransform:SetAnchorMaxEx(0.5, 0.5)
+	adaptation.rectTransform:SetPivotEx(0.5, 0.5)
+	adaptation.rectTransform:SetAnchoredPositionEx(0, 0)
+	adaptation:UpdateAdaptation()
+end
+
+function AlbumPhotoCtrl:onScreenResolutionUpdate()
+	self:startFrameTimer(function()
+		if self:checkUIOpen() then
+			self:updateAdaptation()
+		end
+	end, 2)
 end
 
 function AlbumPhotoCtrl:onShow()
-	return
+	self:updateAdaptation()
 end
 
 function AlbumPhotoCtrl:onHide()

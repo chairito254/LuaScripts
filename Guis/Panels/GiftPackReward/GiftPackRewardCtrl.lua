@@ -8,7 +8,6 @@ local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local NoticeDef = require("Common.NoticeDef")
-local ItemData = require("Data.item_data")
 local CashShopConst = require("Const.CashShopConst")
 local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
 local CashGiftModel = require("Guis.Panels.CashGift.CashGiftModel")
@@ -22,6 +21,17 @@ local CashShopRedDotUtils = require("Utils.CashShopRedDotUtils")
 local UIConst = require("Const.UIConst")
 local GiftPackRewardCtrl = Class.LightClass("GiftPackRewardCtrl", UICtrl)
 
+GiftPackRewardCtrl.messages = {
+	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
+		"onCommonSwitchStateChanged",
+		true
+	}
+}
+
+function GiftPackRewardCtrl:onCommonSwitchStateChanged()
+	self.view:refreshDiscountCoupon(self.commodityId, self.model)
+end
+
 function GiftPackRewardCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 end
@@ -30,6 +40,9 @@ function GiftPackRewardCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
 	self.commodityId = info and info.commodityId
+
+	self.model:beginDiscountSelection(self.commodityId)
+	self.view:refreshDiscountCoupon(self.commodityId, self.model)
 
 	if self.commodityId then
 		local commodityData = ShopMallCommodityData[self.commodityId]
@@ -58,10 +71,9 @@ function GiftPackRewardCtrl:onOpen(info)
 
 		if commodityData.limitNum and commodityData.limitNum > 0 then
 			local leftLimit = ClientCashShopUtils.getCommodityLeftLimit(self.commodityId)
-			local limitText = string.format("%d/%d", leftLimit, commodityData.limitNum)
 			local limitTypeText = LuaUIUtils.getLimitTitleString(commodityData.limitType)
 
-			ClientTextUtils.setText(self.view.textLimitUBaseText, limitTypeText .. limitText)
+			ClientTextUtils.setText(self.view.textLimitUBaseText, ClientCashShopUtils.getItemLimitText(limitTypeText, leftLimit, commodityData.limitNum))
 		end
 
 		ClientTextUtils.setText(self.view.txtTltleUBaseText, pg.getLocalizationText(giftData.giftPackName))
@@ -69,13 +81,9 @@ function GiftPackRewardCtrl:onOpen(info)
 		local cost = ClientCashShopUtils.getCommodityPrimaryCost(self.commodityId, 1, {
 			isInDiscount = isInDiscount
 		})
-		local costItemId = cost and cost[1] or commodityData.cost[1][1]
-		local costItemCount = cost and cost[2] or commodityData.cost[1][2]
 
 		self.commodityCost = cost
-		self.view.costIconUImage.url = ItemData[costItemId].icon
 
-		ClientTextUtils.setText(self.view.costTextUBaseText, costItemCount)
 		ClientTextUtils.setText(self.view.btnBuyTxtNameUText, pg.getGameString("SHOP_BUY"))
 		ClientTextUtils.setText(self.view.textContentBaseText, pg.getGameString("SHOPMALL_GOODS_TEXT"))
 
@@ -96,6 +104,8 @@ function GiftPackRewardCtrl:onOpen(info)
 end
 
 function GiftPackRewardCtrl:onDestroy()
+	self.model._discountActive = false
+
 	UICtrl.onDestroy(self)
 end
 
@@ -108,7 +118,10 @@ function GiftPackRewardCtrl:onHide()
 end
 
 function GiftPackRewardCtrl:requestBuyItem(commodityId, cost, count, giftSelectItemIds, rewardData, callback)
-	ClientCashShopUtils.openBuyConfirm(commodityId, cost, count, giftSelectItemIds, rewardData, callback)
+	local coupon = self.view.discountCoupon
+	local couponUniqueId = coupon and tostring(coupon.genId) or "0"
+
+	ClientCashShopUtils.openBuyConfirm(commodityId, cost, count, giftSelectItemIds, rewardData, callback, couponUniqueId)
 end
 
 function GiftPackRewardCtrl:addListener()

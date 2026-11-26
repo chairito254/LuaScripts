@@ -2672,7 +2672,7 @@ function CombatAction:getInvDirOffsetPos(actionData, combatContext)
 	local center = self:getVal(actionData.center, combatContext)
 	local point = self:getVal(actionData.point, combatContext)
 
-	if not center or not point then
+	if not AbilityUtils.isVector3(center) or not AbilityUtils.isVector3(point) then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
 			CombatLogger.error("@hyj getInvDirOffsetPos failed, check center and point", inspect(center), inspect(point))
 		end
@@ -7381,7 +7381,7 @@ function CombatAction:reflectProjectile(actionData, combatContext)
 		projectile.overrideScale = eventProjectileOwner.curModelScale
 	end
 
-	eventProjectile:destroy()
+	eventProjectile:requestDestroyAfterProjectileHit()
 
 	return projectile
 end

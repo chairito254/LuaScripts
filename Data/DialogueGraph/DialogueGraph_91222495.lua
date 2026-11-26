@@ -29,6 +29,8 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
@@ -41,9 +43,11 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
+						battleRoom = true,
+						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -55,11 +59,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true,
-						actionState = true
+						callFriends = true
 					}
 				}
 			},
@@ -86,6 +86,7 @@ return {
 				}
 			},
 			fields = {
+				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = 0,
@@ -94,8 +95,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -164,11 +164,11 @@ return {
 			valueIn = {
 				positionVInput = {
 					portId = "OutPosition",
-					nodeId = 25
+					nodeId = 27
 				},
 				rotationVInput = {
 					portId = "OutEulerAngle",
-					nodeId = 25
+					nodeId = 27
 				}
 			},
 			fields = {
@@ -208,20 +208,40 @@ return {
 			}
 		},
 		{
-			kind = 53,
+			kind = 3,
 			inputs = {
-				cameraIdVInput = 91269269,
+				fovVInput = 27,
 				cameraMovementAxisVInput = {
 					0,
 					1,
 					0
+				},
+				positionVInput = {
+					68.325,
+					40.967,
+					467.52
+				},
+				rotationVInput = {
+					1.74,
+					323.292,
+					0
 				}
+			},
+			fields = {
+				cameraId = 91642974,
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
-				Out = {
+				Finish = {
 					{
 						portId = "In",
 						nodeId = 9
@@ -251,6 +271,8 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
@@ -263,9 +285,11 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
+						battleRoom = true,
+						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -277,11 +301,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true,
-						actionState = true
+						callFriends = true
 					}
 				}
 			},
@@ -323,7 +343,6 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogsetCameraIdVInput = 91269269,
 				dialogueIdVInput = 9106023,
 				dialogsetCameraMovementAxisVInput = {
 					0,
@@ -333,16 +352,16 @@ return {
 			},
 			fields = {
 				portCount = 1,
+				skipTime = 0,
+				anim = "EnvBehav_Clap",
 				npcStaticId = -1,
 				npcId = 5000506,
 				matchAudioDuration = true,
 				duration = 2,
-				chatType = 3,
-				anim = "EnvBehav_Clap",
-				blackScreenIntervalTime = 2,
-				blackScreenPlayType = 0,
 				disableCamera = false,
-				skipTime = 0,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "EnvBehav_Clap",
 					[2] = {
@@ -366,9 +385,9 @@ return {
 		{
 			kind = 1,
 			inputs = {
+				lookAtIdVInput = 91063755,
 				dialogsetCameraIdVInput = 91269968,
 				dialogueIdVInput = 9106024,
-				lookAtIdVInput = 91063755,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -376,6 +395,7 @@ return {
 				}
 			},
 			fields = {
+				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = 5000500,
@@ -384,8 +404,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -402,8 +421,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogsetCameraIdVInput = 91269264,
 				dialogueIdVInput = 9106025,
+				dialogsetCameraIdVInput = 91269264,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -417,6 +436,7 @@ return {
 				}
 			},
 			fields = {
+				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = 5000500,
@@ -425,8 +445,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -466,8 +485,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogsetCameraIdVInput = 91269264,
 				dialogueIdVInput = 9106026,
+				dialogsetCameraIdVInput = 91269264,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -482,16 +501,16 @@ return {
 			},
 			fields = {
 				portCount = 1,
+				skipTime = 0,
+				anim = "Talk_Cheeksupport",
 				npcStaticId = -1,
 				npcId = 5000500,
 				matchAudioDuration = true,
 				duration = 7.25,
-				chatType = 3,
-				anim = "Talk_Cheeksupport",
-				blackScreenIntervalTime = 2,
-				blackScreenPlayType = 0,
 				disableCamera = false,
-				skipTime = 0,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "Talk_Cheeksupport",
 					[2] = {
@@ -515,8 +534,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogsetCameraIdVInput = 91269264,
 				dialogueIdVInput = 9106050,
+				dialogsetCameraIdVInput = 91269264,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -530,6 +549,7 @@ return {
 				}
 			},
 			fields = {
+				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = 5000500,
@@ -538,8 +558,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -556,8 +575,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogsetCameraIdVInput = 91269264,
 				dialogueIdVInput = 9106027,
+				dialogsetCameraIdVInput = 91269264,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -571,6 +590,7 @@ return {
 				}
 			},
 			fields = {
+				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = 5000500,
@@ -579,8 +599,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -631,14 +650,14 @@ return {
 				}
 			},
 			fields = {
+				cameraId = 91330555,
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4,
-				cameraId = 91330555,
-				visualizeDOF = false
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
@@ -678,11 +697,11 @@ return {
 			valueIn = {
 				positionVInput = {
 					portId = "OutPosition",
-					nodeId = 26
+					nodeId = 28
 				},
 				rotationVInput = {
 					portId = "OutEulerAngle",
-					nodeId = 26
+					nodeId = 28
 				}
 			},
 			fields = {
@@ -702,30 +721,23 @@ return {
 			}
 		},
 		{
-			kind = 4,
-			fields = {
-				delayTime = 0.5
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				Out = {
-					{
-						portId = "In",
-						nodeId = 24
-					}
-				}
-			}
-		},
-		{
-			kind = 60,
+			kind = 16,
 			inputs = {
-				cameraMovementAxisVInput = {
-					0,
-					1,
-					0
+				virtualEntityTypeVInput = 1
+			},
+			valueIn = {
+				positionVInput = {
+					portId = "OutPosition",
+					nodeId = 30
+				},
+				rotationVInput = {
+					portId = "OutEulerAngle",
+					nodeId = 30
 				}
+			},
+			fields = {
+				entityId = -1272443585,
+				ignoreGravity = false
 			},
 			flowIn = {
 				In = 0
@@ -739,20 +751,28 @@ return {
 				}
 			}
 		},
-		{
+		[27] = {
 			kind = 43,
 			inputs = {
-				dialogsetIDVInput = 91269220,
 				slotIDVInput = 91269223,
-				sceneIDVinput = 501
+				sceneIDVinput = 501,
+				dialogsetIDVInput = 91269220
 			}
 		},
-		{
+		[28] = {
 			kind = 43,
 			inputs = {
-				dialogsetIDVInput = 91269220,
 				slotIDVInput = 91269221,
-				sceneIDVinput = 501
+				sceneIDVinput = 501,
+				dialogsetIDVInput = 91269220
+			}
+		},
+		[30] = {
+			kind = 43,
+			inputs = {
+				slotIDVInput = 91269222,
+				sceneIDVinput = 501,
+				dialogsetIDVInput = 91269220
 			}
 		}
 	}

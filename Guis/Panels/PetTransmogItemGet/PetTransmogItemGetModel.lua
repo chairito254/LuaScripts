@@ -2,6 +2,7 @@
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
+local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local PetTransmogItemGetModel = Class.LightClass("PetTransmogItemGetModel", UIModel)
 
 function PetTransmogItemGetModel:ctor()
@@ -24,6 +25,10 @@ end
 
 function PetTransmogItemGetModel:getBuyCount()
 	return self.buyCount
+end
+
+function PetTransmogItemGetModel:getCashShopGiftEntryState()
+	return ClientCashShopUtils.getPetTransmogGiftEntryState()
 end
 
 return PetTransmogItemGetModel

@@ -7,6 +7,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local Bitset = require("Common.Bitset")
 local ClientConst = require("Const.ClientConst")
 local MapHelper = require("GameApp.Map.MapHelper")
+local QuestManualAreaUtils = require("Utils.QuestManualAreaUtils")
 local MapAreaFilterCtrl = Class.LightClass("MapAreaFilterCtrl", UICtrl)
 
 function MapAreaFilterCtrl:addListener()
@@ -67,8 +68,20 @@ end
 function MapAreaFilterCtrl:initCountry()
 	self.isDirty = false
 	self.selecedFlags = {}
+
+	self.view.mapAreaCom:SetActive(true)
+	self.view.smallMapAreaCom:SetActive(true)
+
+	self.curMapAreaIdList = {}
+
+	self.view.mapAreaList:SetList({})
+	self.view.mapAreaCom:TryChangePage("Empty", 1)
+	self.view.smallMapAreaList:SetList({})
+	self.view.smallMapAreaCom:TryChangePage("Empty", 1)
+
 	self.countryAreaList = MapHelper.getNationAreaUnlockList(self.nationId)
 
+	QuestManualAreaUtils.appendUnlockedAreas(self.countryAreaList, pg.me)
 	self.view.countryList:SetList(self.countryAreaList)
 	self.view.countryCom:TryChangePage("Empty", table.getCount(self.countryAreaList) > 0 and 0 or 1)
 end
@@ -76,9 +89,14 @@ end
 function MapAreaFilterCtrl:onRenderCountryItem(button, index, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local nameTxt = objectReference:GetRefValue("nameTxt")
-	local countyConfig = self.model:getNationConfig(data.countryId)
 
-	ClientTextUtils.setTextWithId(nameTxt, countyConfig.name)
+	if data.gameString then
+		ClientTextUtils.setText(nameTxt, pg.getGameString(data.gameString))
+	else
+		local countyConfig = self.model:getNationConfig(data.countryId)
+
+		ClientTextUtils.setTextWithId(nameTxt, countyConfig.name)
+	end
 
 	function button.luaClick()
 		self:onClickCountryBtn(button, data, false)
@@ -86,21 +104,30 @@ function MapAreaFilterCtrl:onRenderCountryItem(button, index, data)
 		self.isDirty = true
 	end
 
-	if (#self.countryAreaList == 1 or self.selectedAreaIds[data.countryId]) and index == 0 then
-		button.isSelected = true
+	local selected = #self.countryAreaList == 1 or self.selectedAreaIds[data.countryId] ~= nil
 
+	button.isSelected = selected
+
+	if selected then
 		self:onClickCountryBtn(button, data, true)
 	end
 end
 
 function MapAreaFilterCtrl:onClickCountryBtn(button, data, defaultSelect)
-	if not button.isSelected or defaultSelect then
-		if self.selectedAreaIds[data.countryId] == nil then
-			self.selectedAreaIds[data.countryId] = {}
-		end
+	local isSpecialArea = QuestManualAreaUtils.getSpecialArea(data.countryId) ~= nil
 
+	self.view.mapAreaCom:SetActive(not isSpecialArea)
+	self.view.smallMapAreaCom:SetActive(not isSpecialArea)
+
+	if self.selectedAreaIds[data.countryId] == nil or defaultSelect then
+		local selectedAreas = self.selectedAreaIds[data.countryId] or {}
+
+		self.selectedAreaIds = {
+			[data.countryId] = selectedAreas
+		}
 		self.curMapAreaIdList = data.mapAreaIdList
 
+		self.view.smallMapAreaList:SetList({})
 		self.view.mapAreaList:SetList(data.mapAreaIdList)
 		self.view.mapAreaCom:TryChangePage("Empty", table.getCount(data.mapAreaIdList) > 0 and 0 or 1)
 	else
@@ -126,18 +153,22 @@ function MapAreaFilterCtrl:onRenderMapAreaItem(button, index, data)
 		self.isDirty = true
 	end
 
-	if #self.curMapAreaIdList == 1 or self.selectedAreaIds[data.countryId][data.mapAreaId] then
-		button.isSelected = true
+	local selected = #self.curMapAreaIdList == 1 or self.selectedAreaIds[data.countryId][data.mapAreaId] ~= nil
 
+	button.isSelected = selected
+
+	if selected then
 		self:onClickMapAreaBtn(button, data, true)
 	end
 end
 
 function MapAreaFilterCtrl:onClickMapAreaBtn(button, data, defaultSelect)
-	if not button.isSelected or defaultSelect then
-		if self.selectedAreaIds[data.countryId][data.mapAreaId] == nil then
-			self.selectedAreaIds[data.countryId][data.mapAreaId] = {}
-		end
+	if self.selectedAreaIds[data.countryId][data.mapAreaId] == nil or defaultSelect then
+		local selectedAreas = self.selectedAreaIds[data.countryId][data.mapAreaId] or {}
+
+		self.selectedAreaIds[data.countryId] = {
+			[data.mapAreaId] = selectedAreas
+		}
 
 		self.view.smallMapAreaList:SetList(data.smallAreaIdList)
 		self.view.smallMapAreaCom:TryChangePage("Empty", table.getCount(data.smallAreaIdList) > 0 and 0 or 1)

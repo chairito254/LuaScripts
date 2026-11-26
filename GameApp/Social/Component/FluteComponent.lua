@@ -320,6 +320,12 @@ function FluteComponent:onAiHelperLitShow(aiId)
 		self.ignoreTimer = TimerManager.addTimer(self.socialTypeInfo.stopMatchTime, function()
 			self:removeAITip()
 			self:onFluteInvitationIgnored()
+
+			if self.otherFluteType then
+				pg.game.audio:stopEvent(FLUTE_SOUND[self.otherFluteType][1])
+
+				self.otherFluteType = nil
+			end
 		end)
 	end
 end

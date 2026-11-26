@@ -21,6 +21,10 @@ local STUDIO_DEFAULT_COVER_URL = AppearanceVariableData.STUDIO_DEFAULT_IMAGE
 local PhotoStudioEditComponent = Class.LightClass("PhotoStudioEditComponent", UIComponent)
 
 PhotoStudioEditComponent.messages = {
+	[MessageName.ON_AVATAR_FASHION_SCORE_CHANGED] = {
+		"refreshList",
+		true
+	},
 	[MessageName.ON_PHOTOGRAPHY_STUDIO_CHANGED] = {
 		"onStudioChanged",
 		true
@@ -40,8 +44,8 @@ PhotoStudioEditComponent.TINDEX = {
 	STUDIO = 0
 }
 PhotoStudioEditComponent.TAG = {
-	JOINED = 1,
-	MINE = 0
+	MINE = 0,
+	JOINED = 1
 }
 
 local function getUidKey(uid)
@@ -369,8 +373,9 @@ function PhotoStudioEditComponent:buildListData()
 	local joined = {}
 	local addable = {}
 	local locked = {}
-	local unlockCount = pg.me.photographyUnlockCount or 0
-	local totalSlot = #PhotographyStudioSlotData
+	local extraCount = PhotographyStudioUtils.getExtraSlotCount(pg.me)
+	local unlockCount = (pg.me.photographyUnlockCount or 0) + extraCount
+	local totalSlot = #PhotographyStudioSlotData + extraCount
 
 	for slotId = 1, totalSlot do
 		local studio = mineBySlot[slotId]
@@ -397,7 +402,7 @@ function PhotoStudioEditComponent:buildListData()
 				slotId = slotId
 			}
 		elseif #locked == 0 then
-			local slotCfg = PhotographyStudioSlotData[slotId] or EMPTY_TABLE
+			local slotCfg = PhotographyStudioSlotData[slotId - extraCount] or EMPTY_TABLE
 
 			locked[#locked + 1] = {
 				tIndex = self.TINDEX.LOCKED,
@@ -1056,14 +1061,14 @@ function PhotoStudioEditComponent:confirmImportedStudioLockedAssets(targetStudio
 		itemList[#itemList + 1] = {
 			assetId,
 			1,
-			hideNum = true,
-			ownNum = 1
+			ownNum = 1,
+			hideNum = true
 		}
 	end
 
 	pg.global.ui.commonUseConfirm:open({
-		hideCurrency = true,
 		muteCheckEnough = true,
+		hideCurrency = true,
 		title = pg.getGameString("PHOTO_STUDIO_LOCKED_CONTENT_TITLE"),
 		tipTop = pg.getGameString("PHOTO_STUDIO_LOCKED_CONTENT_DESC"),
 		data = itemList,

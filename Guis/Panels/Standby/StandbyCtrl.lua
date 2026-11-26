@@ -15,17 +15,17 @@ local WEEKDAY_TEXT_KEYS = {
 	"STANDBY_WEEKDAY_SAT"
 }
 local TIME_SPRITE_NAMES = {
-	["5"] = "UI_Icon_StandbyNum_05",
 	["8"] = "UI_Icon_StandbyNum_08",
-	["4"] = "UI_Icon_StandbyNum_04",
-	["9"] = "UI_Icon_StandbyNum_09",
-	["3"] = "UI_Icon_StandbyNum_03",
-	[":"] = "UI_Icon_StandbyNum_Dot",
-	["2"] = "UI_Icon_StandbyNum_02",
 	["1"] = "UI_Icon_StandbyNum_01",
+	["9"] = "UI_Icon_StandbyNum_09",
 	["0"] = "UI_Icon_StandbyNum_00",
+	[":"] = "UI_Icon_StandbyNum_Dot",
 	["7"] = "UI_Icon_StandbyNum_07",
-	["6"] = "UI_Icon_StandbyNum_06"
+	["6"] = "UI_Icon_StandbyNum_06",
+	["5"] = "UI_Icon_StandbyNum_05",
+	["4"] = "UI_Icon_StandbyNum_04",
+	["3"] = "UI_Icon_StandbyNum_03",
+	["2"] = "UI_Icon_StandbyNum_02"
 }
 
 function StandbyCtrl:addListener()
@@ -94,19 +94,94 @@ function StandbyCtrl:refreshDisplay()
 	ClientTextUtils.setText(self.view.txtDateUSDFText, dateText)
 
 	local batteryLevel = CS.UnityEngine.SystemInfo.batteryLevel
+	local batteryValue = batteryLevel < 0 and 1 or batteryLevel
 
-	self.view.batteryProgressUProgress.value = batteryLevel >= 0 and batteryLevel or 1
+	self:applyContainerContent(self.view.batteryProgressUContainer, function(content)
+		content.value = batteryValue
+	end)
 
 	local reachability = CS.UnityEngine.Application.internetReachability
-	local signalPage = 0
+	local NetworkReachability = CS.UnityEngine.NetworkReachability
+	local isCarrier = reachability == NetworkReachability.ReachableViaCarrierDataNetwork
+	local isLan = reachability == NetworkReachability.ReachableViaLocalAreaNetwork
+	local showDataSignal = pg.global.platform and pg.global.platform:isPC() or isCarrier
+	local signalPage = self:getNetworkSignalPage(isCarrier or isLan)
 
-	if reachability == CS.UnityEngine.NetworkReachability.ReachableViaCarrierDataNetwork then
-		signalPage = 1
-	elseif reachability == CS.UnityEngine.NetworkReachability.ReachableViaLocalAreaNetwork then
-		signalPage = 3
+	self:applySignalContainer(self.view.btnWifiUContainer, not showDataSignal, signalPage, false)
+	self:applySignalContainer(self.view.btnTrafficUContainer, showDataSignal, signalPage, true)
+end
+
+function StandbyCtrl:getNetworkSignalPage(reachable)
+	local rtt = pg.me and pg.me._rtt
+
+	if not reachable or type(rtt) ~= "number" then
+		return 0
 	end
 
-	self.view.btnWifiUButton:TryChangePage("SignalIntensity", signalPage)
+	if rtt < 60 then
+		return 3
+	end
+
+	if rtt <= 120 then
+		return 2
+	end
+
+	if rtt <= 240 then
+		return 1
+	end
+
+	return 0
+end
+
+function StandbyCtrl:applyContainerContent(container, apply)
+	if not container or not apply then
+		return
+	end
+
+	if container.content then
+		apply(container.content)
+
+		return
+	end
+
+	if self.containerLoading and self.containerLoading[container] then
+		return
+	end
+
+	self.containerLoading = self.containerLoading or {}
+	self.containerLoading[container] = true
+
+	container:LoadDefaultUrlManually(function(content)
+		self.containerLoading[container] = nil
+
+		if content then
+			apply(content)
+		end
+	end)
+end
+
+function StandbyCtrl:applySignalContainer(container, show, page, hideTrafficText)
+	if not container then
+		return
+	end
+
+	container.gameObject:SetActiveEx(show)
+
+	if not show then
+		return
+	end
+
+	self:applyContainerContent(container, function(content)
+		content:TryChangePage("SignalIntensity", page)
+
+		if hideTrafficText then
+			local textNode = content:GetChild("TxtTraffic")
+
+			if textNode then
+				textNode.gameObject:SetActiveEx(false)
+			end
+		end
+	end)
 end
 
 function StandbyCtrl:onOpen(info)

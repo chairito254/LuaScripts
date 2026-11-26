@@ -634,6 +634,10 @@ function PetShareComponent:hidePetPreviewUIScene(destroy)
 end
 
 function PetShareComponent:setBoxPetListData(button, index, data, keepSelected)
+	button.dataFromUList = data
+
+	LuaUIUtils.renderPetHead(button, data)
+
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtBoxUImage = objectReference:GetRefValue("txtBoxUImage")
 
@@ -654,6 +658,8 @@ function PetShareComponent:setBoxPetListData(button, index, data, keepSelected)
 		local battleNumUContainer = objectReference:GetRefValue("battleNumUContainer")
 
 		if battleNum > 0 then
+			battleNumUContainer:SetActive(true)
+
 			if battleNumUContainer:CheckURLLoaded() then
 				battleNumUContainer.content:TryChangePage("number", battleNum - 1)
 			else
@@ -662,11 +668,10 @@ function PetShareComponent:setBoxPetListData(button, index, data, keepSelected)
 				end)
 			end
 		else
-			battleNumUContainer:DestroyContent()
+			battleNumUContainer:SetActive(false)
 		end
 	end
 
-	LuaUIUtils.renderPetHead(button, data)
 	button:TryChangePage("isBoss", 0)
 
 	local isSelected = keepSelected and isPetTipsOpen(self.uWidget) and self.selectedPetData and self.selectedPetData.id == data.id

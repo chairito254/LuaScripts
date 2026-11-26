@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\MakeupComponent.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local lume = require("Core.Common.lume")
@@ -8,6 +10,7 @@ local AddressDataConst = require("Const.AddressDataConst")
 local Utils = require("Common.Utils.Utils")
 local AvatarPresetData = require("Data.avatar_preset_data")
 local AppearanceVariableData = require("Data.appearance_variable_data")
+local AppearanceData = require("Data.appearance_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local MakeupComponent = Class.LightClass("MakeupComponent", UIComponent)
 local avatarMakeup = pg.global.avatarMgr.avatarMakeup
@@ -45,15 +48,7 @@ function MakeupComponent:addListener()
 			return
 		end
 
-		self:onSelectClicked(data)
-
-		local params = self:parseOperation()
-
-		for _, param in ipairs(params) do
-			self:onSelectMakeup(data, param.reactionKey, param.kindKey)
-		end
-
-		self.ctrl:refreshButtonState()
+		self:applySelectedMakeup(data)
 	end
 
 	function self.view.listPartsUList.luaRenderItem(button, index, data)
@@ -61,15 +56,7 @@ function MakeupComponent:addListener()
 	end
 
 	function self.view.listPartsUList.luaClick(button, data)
-		self:onSelectClicked(data)
-
-		local params = self:parseOperation()
-
-		for _, param in ipairs(params) do
-			self:onSelectMakeup(data, param.reactionKey, param.kindKey)
-		end
-
-		self.ctrl:refreshButtonState()
+		self:applySelectedMakeup(data)
 	end
 
 	function self.view.switchUButton.luaClick()
@@ -110,6 +97,10 @@ function MakeupComponent:addListener()
 	self.view.deleteUButton:SetActiveFastest(false)
 
 	function self.view.editUButton.luaClick()
+		if not self:checkCanCustomizeSelectedMakeup() then
+			return
+		end
+
 		if not self.selectedReactionKey or not avatarMakeup:IsReactionSelected(self.selectedGroupKey, self.selectedReactionKey) then
 			return
 		end
@@ -221,6 +212,10 @@ function MakeupComponent:renderOperationList(button, data)
 		end
 
 		AvatarUtils.renderSlider(button, data, curValue, function(value)
+			if not self:checkCanCustomizeSelectedMakeup() then
+				return
+			end
+
 			for _, param in ipairs(self.sliderParams) do
 				avatarMakeup:EditReactionData(param.reactionKey, value)
 			end
@@ -298,6 +293,10 @@ function MakeupComponent:renderOperationList(button, data)
 				local curValue = avatarMakeup:GetReactionDataValue(self.selectedReactionKey, subData.opName)
 
 				AvatarUtils.renderSlider(btn, subData, curValue, function(value)
+					if not self:checkCanCustomizeSelectedMakeup() then
+						return
+					end
+
 					avatarMakeup:EditReactionData(self.selectedReactionKey, value)
 					self.ctrl.bubbleComponent:setNormalValue(value, subData.displayName)
 					self.ctrl.bubbleComponent:show()
@@ -343,6 +342,10 @@ function MakeupComponent:onEnterPage()
 	self:addListener()
 	self:loadCurrentMakeupSuitId()
 	ClientTextUtils.setText(self.view.titleShadowUSDFText, pg.getGameString("CREATE_PLAYER_MAKEUP"))
+	self.avatarScene:setAvatarCameraModeCloseHead()
+
+	self._cameraCategory = nil
+
 	self.view.firstSortUList:SetList(self.sortedGroup)
 
 	local res, btn = self.view.firstSortUList:TryGetChildAt(0)
@@ -352,7 +355,6 @@ function MakeupComponent:onEnterPage()
 	end
 
 	self.view.firstSortUList:GoToIndex(0, true)
-	self.avatarScene:setAvatarCameraModeCloseHead()
 end
 
 function MakeupComponent:onExitPage()
@@ -422,6 +424,8 @@ function MakeupComponent:onFirstSortSelected(groupKey)
 
 		self:refreshMakeupPageConsoleBarState()
 	end
+
+	self:focusMakeupCategory()
 end
 
 function MakeupComponent:onSecondSortSelected(groupKey, kindKey)
@@ -432,6 +436,55 @@ function MakeupComponent:onSecondSortSelected(groupKey, kindKey)
 	self.selectedKindKey = kindKey
 
 	self:refreshMakeupSquareList(groupKey, kindKey)
+	self:focusMakeupCategory()
+end
+
+function MakeupComponent:focusMakeupCategory()
+	local category = tostring(self.selectedGroupKey) .. ":" .. tostring(self.selectedKindKey)
+
+	if self._cameraCategory ~= category then
+		self._cameraCategory = category
+
+		self:focusMakeupCamera()
+	end
+end
+
+function MakeupComponent:focusMakeupCamera(configId)
+	local appearanceData = configId and AppearanceData[configId]
+
+	if not appearanceData then
+		local source = self.model:getMakeupKindData(self.originConfig, self.selectedGroupKey, self.selectedKindKey)
+
+		for _, reaction in ipairs(source.reactionList or {}) do
+			appearanceData = AppearanceData[tonumber(reaction.configId)]
+
+			if appearanceData then
+				break
+			end
+		end
+	end
+
+	local pointId = appearanceData and (appearanceData.partId or (appearanceData.points or {})[1])
+
+	if not self.avatarScene:applyAppearanceCamera(pointId, configId) then
+		self.avatarScene:setAvatarCameraModeCloseHead()
+	end
+end
+
+function MakeupComponent:applySelectedMakeup(data)
+	self:onSelectClicked(data)
+
+	local params = self:parseOperation()
+	local isApplied = false
+
+	for _, param in ipairs(params) do
+		self:onSelectMakeup(data, param.reactionKey, param.kindKey)
+
+		isApplied = isApplied or avatarMakeup:IsReactionSelected(self.selectedGroupKey, param.reactionKey)
+	end
+
+	self:focusMakeupCamera(isApplied and data.configId or nil)
+	self.ctrl:refreshButtonState()
 end
 
 function MakeupComponent:refreshMakeupSquareList(groupKey, kindKey)
@@ -540,12 +593,36 @@ function MakeupComponent:getSelectItemIndex(groupKey, reactionList, kindKey)
 	end
 end
 
+function MakeupComponent:checkCanCustomizeSelectedMakeup(showTip)
+	if not pg.me then
+		return true
+	end
+
+	local source = self.model:getMakeupKindData(self.originConfig, self.selectedGroupKey, self.selectedKindKey)
+
+	for _, reaction in ipairs(source.reactionList or {}) do
+		if reaction.key == self.selectedReactionKey and reaction.configId then
+			if showTip == false then
+				return AppearanceOwnershipUtils.canCustomize(pg.me, reaction.configId)
+			end
+
+			return AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, reaction.configId)
+		end
+	end
+
+	return true
+end
+
 function MakeupComponent:getCurOperations()
 	local sourceData = self.model:getMakeupKindData(self.originConfig, self.selectedGroupKey, self.selectedKindKey)
 	local reactionList = sourceData.reactionList or {}
 
 	for _, reaction in ipairs(reactionList) do
 		if reaction.key == self.selectedReactionKey then
+			if pg.me and reaction.configId and not AppearanceOwnershipUtils.canCustomize(pg.me, reaction.configId) then
+				return {}
+			end
+
 			local operations = reaction.operations or {}
 			local res = {}
 
@@ -577,6 +654,10 @@ function MakeupComponent:getCurOperations()
 end
 
 function MakeupComponent:onColorPickerValueChanged(colorCode)
+	if not self:checkCanCustomizeSelectedMakeup() then
+		return
+	end
+
 	local r, g, b, a = lume.color(colorCode)
 	local color = Color(r, g, b, a)
 
@@ -594,6 +675,12 @@ function MakeupComponent:cancelColor()
 end
 
 function MakeupComponent:confirmColor(colorCode)
+	if not self:checkCanCustomizeSelectedMakeup() then
+		self:cancelColor()
+
+		return
+	end
+
 	local r, g, b, a = lume.color(colorCode)
 	local color = Color(r, g, b, a)
 
@@ -670,6 +757,7 @@ function MakeupComponent:toggleDecal(data)
 		if success then
 			self:clearCurrentMakeupSuitSelection()
 			avatarMakeup:UpdateMakeupSelectCommand(reactionKey)
+			self:focusMakeupCamera(not isSelected and data.configId or nil)
 		else
 			pg.global.showBubbleMessageRaw(pg.getGameString("CREATE_PLAYER_COUNT_REACH"), 3)
 		end
@@ -703,6 +791,71 @@ end
 
 function MakeupComponent:skipRefreshOnVisible()
 	return self._pendingColorPickerRefresh == true
+end
+
+function MakeupComponent:onAppearanceOwnershipChanged()
+	local groupKey, kindKey = self.selectedGroupKey, self.selectedKindKey
+
+	if not groupKey or not self.originConfig or not self.view then
+		return
+	end
+
+	if groupKey == "makeup_suit" then
+		local selected = self.view.squareSelectUList.selectedItem
+
+		self:refreshMakeupSuitSelectList(selected and selected.id, false)
+
+		return
+	end
+
+	if groupKey == "preset" then
+		return
+	end
+
+	local groupData = self.originConfig[groupKey] or {}
+	local isDecal = groupData.realizeType == GameConst.MAKE_UP_DECAL
+	local isSkin = groupKey == MakeupComponent.MAKEUP_SKIN_GROUP_KEY
+	local list = isDecal and self.view.decalSelectUList or isSkin and self.view.listPartsUList or self.view.squareSelectUList
+	local reactions = self.model:getMakeUpList(self.originConfig, groupKey, self.body, kindKey)
+	local selectedIndex, selected
+
+	for index, reaction in ipairs(reactions) do
+		if isSkin then
+			reaction.tIndex = 0
+		end
+
+		if reaction.key == self.selectedReactionKey then
+			selectedIndex, selected = index - 1, reaction
+		end
+	end
+
+	list:SetList(reactions)
+
+	if selectedIndex then
+		list:SelectItem(selectedIndex, false)
+	else
+		list:DeselectAll()
+	end
+
+	local canCustomize = self:checkCanCustomizeSelectedMakeup(false)
+	local operations = selected and canCustomize and self:getCurOperations() or {}
+
+	self.view.shortOperationUList:SetList(operations)
+
+	if isDecal then
+		if self.InDecalEditState and (not selected or not canCustomize) then
+			self.InDecalEditState = false
+
+			self.view.rootUComponent:TryChangePage("Info", "Applique")
+		end
+
+		self.view.operationUList:SetList(self.InDecalEditState and operations or {})
+
+		local canEdit = selected and selected.isSelected and canCustomize and not self.InDecalEditState
+
+		self.view.rootUComponent:TryChangePage("AppliqueChoose", canEdit and "Yes" or "No")
+		self:refreshMakeupPageConsoleBarState()
+	end
 end
 
 function MakeupComponent:refreshComponent()
@@ -860,7 +1013,7 @@ function MakeupComponent:applyMakeupSuit(data)
 	self:refreshMakeupSuitSelectList()
 end
 
-function MakeupComponent:refreshMakeupSuitSelectList()
+function MakeupComponent:refreshMakeupSuitSelectList(preferredSuitId, notifySelection)
 	self:loadCurrentMakeupSuitId()
 
 	local suitList = self.model:getMakeupSuitList(self.body)
@@ -874,7 +1027,7 @@ function MakeupComponent:refreshMakeupSuitSelectList()
 		suitData.isSelected = isSelected
 		suitData.tIndex = 0
 
-		if isSelected then
+		if preferredSuitId and tonumber(preferredSuitId) == suitId or not preferredSuitId and isSelected then
 			selectIndex = index - 1
 		end
 	end
@@ -884,7 +1037,12 @@ function MakeupComponent:refreshMakeupSuitSelectList()
 	self.view.squareSelectUList:SetList(suitList)
 
 	if selectIndex ~= nil then
-		self.view.squareSelectUList:SelectItem(selectIndex)
+		if notifySelection == false then
+			self.view.squareSelectUList:SelectItem(selectIndex, false)
+		else
+			self.view.squareSelectUList:SelectItem(selectIndex)
+		end
+
 		self.view.squareSelectUList:GoToIndex(selectIndex, true)
 	else
 		self.view.squareSelectUList:DeselectAll()

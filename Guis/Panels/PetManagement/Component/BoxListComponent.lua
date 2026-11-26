@@ -12,6 +12,8 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local ID_BOX_LIST_HOVER = "boxListHover"
 
 BoxListComponent.HOVER_TIME = 1
+BoxListComponent.HOVER_ARM_DELAY = 0.25
+BoxListComponent.HOVER_OVERLAP_RATIO = 0.6
 BoxListComponent.BOX_LIST_MOVE_SPEED = 40
 
 function BoxListComponent:findObjects()
@@ -415,6 +417,189 @@ function BoxListComponent:clearDraggingInfo()
 	self.ctrl.draggingReplicaWidgetType = nil
 end
 
+function BoxListComponent.overlapRatio(ax1, ay1, ax2, ay2, bx1, by1, bx2, by2)
+	local area = (ax2 - ax1) * (ay2 - ay1)
+
+	if area <= 0 then
+		return nil
+	end
+
+	local overlapWidth = math.min(ax2, bx2) - math.max(ax1, bx1)
+	local overlapHeight = math.min(ay2, by2) - math.max(ay1, by1)
+
+	if overlapWidth <= 0 or overlapHeight <= 0 then
+		return 0
+	end
+
+	return overlapWidth * overlapHeight / area
+end
+
+function BoxListComponent:readWidgetWorldRect(transform)
+	if IsNil(transform) or not transform.GetWorldCorners then
+		return nil
+	end
+
+	local corners = BoxListComponent._worldCorners
+
+	if not corners then
+		local ok, created = pcall(function()
+			return CS.System.Array.CreateInstance(typeof(CS.UnityEngine.Vector3), 4)
+		end)
+
+		if not ok or not created then
+			return nil
+		end
+
+		BoxListComponent._worldCorners = created
+		corners = created
+	end
+
+	local ok, minX, minY, maxX, maxY = pcall(function()
+		transform:GetWorldCorners(corners)
+
+		local left, bottom = corners[0].x, corners[0].y
+		local right, top = left, bottom
+
+		for index = 1, 3 do
+			local point = corners[index]
+			local x, y = point.x, point.y
+
+			if x < left then
+				left = x
+			end
+
+			if y < bottom then
+				bottom = y
+			end
+
+			if right < x then
+				right = x
+			end
+
+			if top < y then
+				top = y
+			end
+		end
+
+		return left, bottom, right, top
+	end)
+
+	if not ok then
+		return nil
+	end
+
+	return minX, minY, maxX, maxY
+end
+
+function BoxListComponent:measureDragOverlapRatio(button)
+	local replica = self.ctrl and self.ctrl.draggingReplicaWidget
+
+	if IsNil(replica) or IsNil(button) or IsNil(replica.transform) or IsNil(button.transform) then
+		return nil
+	end
+
+	local ax1, ay1, ax2, ay2 = self:readWidgetWorldRect(replica.transform)
+	local bx1, by1, bx2, by2 = self:readWidgetWorldRect(button.transform)
+
+	if not ax1 or not bx1 then
+		return nil
+	end
+
+	return BoxListComponent.overlapRatio(ax1, ay1, ax2, ay2, bx1, by1, bx2, by2)
+end
+
+function BoxListComponent:clearPetBoxHoverSwitch()
+	if self.hoverTimer and self.ctrl then
+		self.ctrl:killTimer(self.hoverTimer)
+	end
+
+	self.hoverTimer = nil
+	self.hoverSwitchStarted = false
+	self.hoverArmStart = nil
+
+	local button = self.hoverSwitchButton
+
+	if NotNil(button) then
+		if NotNil(button.transform) then
+			DoTweenAnimMgr.Kill(button.transform.gameObject, LuaUIUtils.TweenId(ID_BOX_LIST_HOVER))
+		end
+
+		button:TryChangePage("DragType", 0)
+	end
+
+	if self.ctrl and self.ctrl.boxPets and self.ctrl.refreshBoxListBtnHoverPro then
+		self.ctrl:refreshBoxListBtnHoverPro(0)
+	end
+end
+
+function BoxListComponent:startPetBoxHoverSwitch(button)
+	if self.hoverSwitchStarted or IsNil(button) or not self.ctrl then
+		return
+	end
+
+	self.hoverSwitchStarted = true
+
+	button:TryChangePage("DragType", 1)
+
+	if self.hoverTimer then
+		self.ctrl:killTimer(self.hoverTimer)
+
+		self.hoverTimer = nil
+	end
+
+	self.hoverTimer = self.ctrl:startTimer(function()
+		if self.ctrl.inFilterMode then
+			return
+		end
+
+		local toBoxId = tonumber(string.sub(button.name, 4))
+
+		if toBoxId then
+			if not self.ctrl.boxPets:prepareDraggingPetTemporaryStorageForBoxSwitch() then
+				return
+			end
+
+			self:switchBoxToIdx(toBoxId, true)
+		end
+	end, BoxListComponent.HOVER_TIME)
+
+	DoTweenAnimMgr.DoFloat(button.transform.gameObject, 0, 1, LuaUIUtils.TweenId(ID_BOX_LIST_HOVER), BoxListComponent.HOVER_TIME, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
+		return
+	end, function(val)
+		self.ctrl:refreshBoxListBtnHoverPro(val)
+	end, function()
+		return
+	end, false)
+end
+
+function BoxListComponent:tickPetBoxHoverSwitch()
+	if self.hoverSwitchStarted or IsNil(self.hoverSwitchButton) then
+		return
+	end
+
+	if not self.ctrl or not self.ctrl.boxPets or not self.ctrl.boxPets.draggingPetId then
+		return
+	end
+
+	local ratio = self:measureDragOverlapRatio(self.hoverSwitchButton)
+
+	if ratio ~= nil and ratio < BoxListComponent.HOVER_OVERLAP_RATIO then
+		self.hoverArmStart = nil
+
+		return
+	end
+
+	local now = CS.UnityEngine.Time.unscaledTime
+
+	if not self.hoverArmStart then
+		self.hoverArmStart = now
+	end
+
+	if now - self.hoverArmStart >= BoxListComponent.HOVER_ARM_DELAY then
+		self:startPetBoxHoverSwitch(self.hoverSwitchButton)
+	end
+end
+
 function BoxListComponent:onHover(button)
 	if not self.ctrl then
 		return
@@ -444,39 +629,13 @@ function BoxListComponent:onHover(button)
 	end
 
 	if self.ctrl.boxPets.draggingPetId then
-		button:TryChangePage("DragType", 1)
+		if self.hoverSwitchButton ~= button then
+			self:clearPetBoxHoverSwitch()
 
-		if self.hoverTimer then
-			self.ctrl:killTimer(self.hoverTimer)
+			self.hoverSwitchButton = button
 
-			self.hoverTimer = nil
-
-			DoTweenAnimMgr.Kill(button.transform.gameObject, LuaUIUtils.TweenId(ID_BOX_LIST_HOVER))
+			self.ctrl:refreshBoxListBtnHoverPro(0)
 		end
-
-		self.hoverTimer = self.ctrl:startTimer(function()
-			if self.ctrl.inFilterMode then
-				return
-			end
-
-			local toBoxId = tonumber(string.sub(button.name, 4))
-
-			if toBoxId then
-				if not self.ctrl.boxPets:prepareDraggingPetTemporaryStorageForBoxSwitch() then
-					return
-				end
-
-				self:switchBoxToIdx(toBoxId, true)
-			end
-		end, BoxListComponent.HOVER_TIME)
-
-		DoTweenAnimMgr.DoFloat(button.transform.gameObject, 0, 1, LuaUIUtils.TweenId(ID_BOX_LIST_HOVER), BoxListComponent.HOVER_TIME, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
-			return
-		end, function(val)
-			self.ctrl:refreshBoxListBtnHoverPro(val)
-		end, function()
-			return
-		end, false)
 	else
 		button:TryChangePage("DragType", 0)
 		DoTweenAnimMgr.Kill(button.transform.gameObject, LuaUIUtils.TweenId(ID_BOX_LIST_HOVER))
@@ -500,16 +659,10 @@ function BoxListComponent:onUnHover(button)
 		button:TryChangePage("DragState", 0)
 	end
 
-	if self.ctrl.boxPets.draggingPetId then
-		self.ctrl:refreshBoxListBtnHoverPro(0)
+	if self.ctrl.boxPets.draggingPetId and self.hoverSwitchButton == button then
+		self:clearPetBoxHoverSwitch()
 
-		if self.hoverTimer then
-			self.ctrl:killTimer(self.hoverTimer)
-
-			self.hoverTimer = nil
-
-			DoTweenAnimMgr.Kill(button.transform.gameObject, LuaUIUtils.TweenId(ID_BOX_LIST_HOVER))
-		end
+		self.hoverSwitchButton = nil
 	end
 end
 
@@ -557,7 +710,7 @@ function BoxListComponent:switchBox(fromIndex, toIndex)
 	sequence[toIndex] = from
 	sequence[fromIndex] = to
 
-	pg.me:serverMsg("RPC_CS_PetBoxUpdateSequence", sequence:getRawTable(), 0, false)
+	pg.me:serverMsg("RPC_CS_PetBoxUpdateSequence", sequence:getRawTable())
 end
 
 function BoxListComponent:muteBoxButtons(mute)
@@ -578,17 +731,16 @@ function BoxListComponent:hideFilterWhenSwitchBackToBoxList()
 end
 
 function BoxListComponent:destroyAll()
-	if self.hoverTimer then
-		self.ctrl:killTimer(self.hoverTimer)
+	self:clearPetBoxHoverSwitch()
 
-		self.hoverTimer = nil
-	end
-
+	self.hoverSwitchButton = nil
 	self.boxListHoveringMoveFlag = false
 	self.boxListAlterHoveringMoveFlag = false
 end
 
 function BoxListComponent:tick()
+	self:tickPetBoxHoverSwitch()
+
 	if not self.ctrl.boxPets.draggingPetId then
 		return
 	end

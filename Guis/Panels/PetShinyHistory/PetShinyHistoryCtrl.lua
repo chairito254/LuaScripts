@@ -2,6 +2,7 @@
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetShinyHistoryCtrl")
 local MessageName = require("Const.MessageName")
+local RedDotConst = require("Const.RedDotConst")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -113,10 +114,15 @@ function PetShinyHistoryCtrl:onRenderItem(button, index, data)
 	local txtQuality = objectReference:GetRefValue("txtQuality")
 	local txtName = objectReference:GetRefValue("txtName")
 	local txtTime = objectReference:GetRefValue("txtTime")
+	local widgetUButton = objectReference:GetRefValue("widgetUButton")
 
 	ClientTextUtils.setText(txtQuality, pg.getLocalizationText(PetShinyStyleData[data.shinyStyle].name))
 	ClientTextUtils.setText(txtName, self:getReturnRewardText(data.itemList))
 	ClientTextUtils.setText(txtTime, LuaUIUtils.timeStampToUtcString(data.recordTime))
+
+	local redDotPath = string.format(RedDotConst.RedDotPath.PET_SHINY_HISTORY_ITEM, index)
+
+	pg.global.setRedDot(redDotPath, widgetUButton, data.duplicate == false, RedDotConst.RedDotStyle.NEW)
 end
 
 function PetShinyHistoryCtrl:getReturnRewardText(itemList)

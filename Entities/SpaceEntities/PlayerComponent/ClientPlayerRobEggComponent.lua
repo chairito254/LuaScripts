@@ -87,7 +87,15 @@ function ClientPlayerRobEggComponent:onEnterCarryEggState()
 	end
 end
 
-function ClientPlayerRobEggComponent:onExitCarryEggState(isAnimEvent)
+function ClientPlayerRobEggComponent:EVENT_OnDropCarry(carryObjId, carryType)
+	if carryType ~= Const.CARRY_TYPE.ROBEGG or not self.isMainPlayer or self.carryEggEntId ~= carryObjId then
+		return
+	end
+
+	self:onExitCarryEggState(false, true)
+end
+
+function ClientPlayerRobEggComponent:onExitCarryEggState(isAnimEvent, skipServerNotify)
 	if self.carryEggEntId ~= nil then
 		local ent = pg.getEntity(self.carryEggEntId)
 
@@ -121,7 +129,9 @@ function ClientPlayerRobEggComponent:onExitCarryEggState(isAnimEvent)
 			end
 		end
 
-		self:serverMsg("RPC_CS_PutOffMovedEgg", posX, posY, posZ, rotX, rotY, rotZ, rotW)
+		if not skipServerNotify then
+			self:serverMsg("RPC_CS_PutOffMovedEgg", posX, posY, posZ, rotX, rotY, rotZ, rotW)
+		end
 	end
 
 	self:exitFastCarryEggState()
@@ -132,12 +142,13 @@ end
 
 function ClientPlayerRobEggComponent:registerCarryEggAnimEvent(attachEntity, attachConfigId)
 	self.eventEmitter:onceEventListener(PlayableEventConst.carryEgg, function()
-		if attachEntity then
-			attachEntity:attach(self.id, attachConfigId)
-			attachEntity:beAttached()
-			self:serverMsg("RPC_CS_NotifyAttachCarryEgg")
+		if not attachEntity or self.carryEggEntId ~= attachEntity.id then
+			return
 		end
 
+		attachEntity:attach(self.id, attachConfigId)
+		attachEntity:beAttached()
+		self:serverMsg("RPC_CS_NotifyAttachCarryEgg")
 		facade:SendMessageCommand(MessageName.GRAB_EGG_HUG_STATE_CHANGED)
 	end)
 	self:registerPutDownEggAnimEvent()

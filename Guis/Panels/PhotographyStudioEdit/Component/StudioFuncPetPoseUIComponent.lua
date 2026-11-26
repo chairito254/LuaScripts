@@ -1116,7 +1116,9 @@ function StudioFuncPetPoseUIComponent:setupPetListRender()
 		button:TryChangePage("type", isVisible and 1 or 0)
 		nodeButtonsRectTransform.gameObject:SetActiveEx(canOperate and button.isSelected == true)
 
-		button.luaClick = nil
+		button.luaClick = canOperate and isVisible and function()
+			self.ctrl:setPlacePetUIInFront(true)
+		end or nil
 		button.luaSelectChanged = canOperate and function(isSelected)
 			nodeButtonsRectTransform.gameObject:SetActiveEx(isSelected)
 

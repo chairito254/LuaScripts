@@ -158,12 +158,58 @@ function PetJewelryItemBag:calcIdNumWithBindMap(idNumWithBindMap, onItem)
 	end
 end
 
+function PetJewelryItemBag:getDurationMergeTarget(item)
+	local limitedTarget
+
+	for _, owned in ipairs(self:getItemsById(item.id)) do
+		if owned:isTimeLimited() then
+			limitedTarget = limitedTarget or owned
+		elseif item:isTimeLimited() then
+			return owned
+		end
+	end
+
+	return limitedTarget
+end
+
 function PetJewelryItemBag:__calcSpace(items)
 	local count = self.count
+	local states = {}
+
+	for _, owned in self:items() do
+		local state = states[owned.id] or {
+			permanent = 0,
+			limited = 0
+		}
+
+		states[owned.id] = state
+
+		local key = owned:isTimeLimited() and "limited" or "permanent"
+
+		state[key] = state[key] + 1
+	end
 
 	for _, item in pairs(items or EMPTY_TABLE) do
 		if not self:isInvalidItem(item) then
-			count = count + 1
+			local state = states[item.id] or {
+				permanent = 0,
+				limited = 0
+			}
+
+			states[item.id] = state
+
+			if item:isTimeLimited() then
+				if state.permanent == 0 and state.limited == 0 then
+					count = count + 1
+					state.limited = 1
+				end
+			elseif state.limited > 0 then
+				state.limited = state.limited - 1
+				state.permanent = state.permanent + 1
+			else
+				count = count + 1
+				state.permanent = state.permanent + 1
+			end
 		end
 	end
 

@@ -18,6 +18,7 @@ function LotteryShopView:getLotteryShopItemComs(button)
 		lotteryShopItemComs[button] = {
 			txtTitle = objectReference:GetRefValue("txtTitle"),
 			txtTips = objectReference:GetRefValue("txtTips"),
+			limitTextUSDFText = objectReference:GetRefValue("limitTextUSDFText"),
 			txtBaseCost = objectReference:GetRefValue("txtBaseCost"),
 			textLocke = objectReference:GetRefValue("textLocke"),
 			imgCost = objectReference:GetRefValue("imgCost"),

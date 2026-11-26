@@ -52,7 +52,7 @@ function MarkBubbleComponent:initView()
 	end, 0, true)
 end
 
-function MarkBubbleComponent:tick()
+function MarkBubbleComponent:refreshViewportBounds()
 	self.centerX, self.centerY = self.ctrl:getPointerPos({
 		self.SCREEN_CENTER_X,
 		self.SCREEN_CENTER_Y
@@ -67,7 +67,10 @@ function MarkBubbleComponent:tick()
 		Screen.width,
 		Screen.height
 	})
+end
 
+function MarkBubbleComponent:tick()
+	self:refreshViewportBounds()
 	self:updateBubbleMarksTableData()
 	self:updateBubbleMarksObjCaches()
 	self:showOrHideQuestMarkBubbles()
@@ -78,33 +81,31 @@ function MarkBubbleComponent:updateBubbleMarksTableData()
 		return
 	end
 
-	if not self.ctrl:isDifferentScene() then
-		local pos = {
-			self.ctrl.mineMarkMapPosX,
-			self.ctrl.mineMarkMapPosY
-		}
+	local x, y = self.ctrl.mineMarkMapPosX, self.ctrl.mineMarkMapPosY
+	local mine = self.bubbleMarks.mine
 
-		if self:isOutOfViewPort(pos[1], pos[2]) then
-			if not self.bubbleMarks.mine then
-				self.bubbleMarks.mine = {
-					isMine = true,
-					pos = pos
-				}
-
-				self:onBubbleMarksAdded("mine", {
-					isMine = true,
-					pos = pos
-				})
-			else
-				self.bubbleMarks.mine.pos = pos
-			end
+	if self.ctrl:getPlayerSceneIdOnMap() and self:isOutOfViewPort(x, y) then
+		if mine then
+			mine.pos = {
+				x,
+				y
+			}
 		else
-			if self.bubbleMarks.mine then
-				self:onBubbleMarksDeleted("mine")
-			end
+			mine = {
+				isMine = true,
+				pos = {
+					x,
+					y
+				}
+			}
+			self.bubbleMarks.mine = mine
 
-			self.bubbleMarks.mine = nil
+			self:onBubbleMarksAdded("mine", mine)
 		end
+	elseif mine then
+		self:onBubbleMarksDeleted("mine")
+
+		self.bubbleMarks.mine = nil
 	end
 
 	for spawnerId, spawnerTable in pairs(self.sceneMarkPointData) do

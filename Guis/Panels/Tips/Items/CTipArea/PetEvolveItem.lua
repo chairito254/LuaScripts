@@ -21,6 +21,25 @@ function PetEvolveItem:onInit()
 	self.uContainer = self.uWidget
 end
 
+function PetEvolveItem:GMPushData(data)
+	local templateId = data.param
+
+	if templateId == nil or templateId == 0 then
+		local templateIds = {}
+
+		for id, petData in pairs(PetData) do
+			if petData.iconName and petData.name then
+				templateIds[#templateIds + 1] = id
+			end
+		end
+
+		templateId = templateIds[math.random(1, #templateIds)]
+	end
+
+	data.templateId = templateId
+	data.canStageUp = true
+end
+
 function PetEvolveItem:onUpdate()
 	self:tryPopupItem()
 	self:refreshRemainTime()
@@ -33,7 +52,7 @@ function PetEvolveItem:tryPopupItem()
 
 	local data = self:dequeue()
 
-	data.endTime = Time.realSecondCache + (PetConfigData.PanelEvoDuration or 3)
+	data.endTime = Time.realSecondCache + (data.duration or PetConfigData.PanelEvoDuration or 3)
 
 	self:addRunItem(data)
 	self:initUContainer(data)
@@ -81,13 +100,12 @@ function PetEvolveItem:renderItem(item, info)
 	end
 
 	local objectReference = self.uContainer.content:GetComponent("ObjectReference")
-	local petUImage = objectReference:GetRefValue("petUImage")
 	local titleUText = objectReference:GetRefValue("titleUText")
 	local descUText = objectReference:GetRefValue("descUText")
 	local nodeAnimation = objectReference:GetRefValue("nodeAnimation")
 	local nodeUComponent = objectReference:GetRefValue("nodeUComponent")
-	local petHeadUButton = objectReference:GetRefValue("petHeadUButton")
 	local listKeyUList = objectReference:GetRefValue("listKeyUList")
+	local petUImage = objectReference:GetRefValue("petUImage")
 	local button = self.uContainer.content:GetComponent("UButton")
 
 	self:clearHotKeyBindByPath(button.gameObject, EVOLVE_ACTION_PATH)
@@ -151,10 +169,6 @@ function PetEvolveItem:renderItem(item, info)
 
 	petUImage.url = petIconUrl
 
-	local petHeadObjectReference = petHeadUButton:GetComponent("ObjectReference")
-	local shinyStyle = petInfo and petInfo.shinyStyle or 0
-
-	LuaUIUtils.renderPetHeadFlashBgAndFrame(petHeadObjectReference, Utils.isLabelShiny(label), shinyStyle)
 	ClientTextUtils.setText(titleUText, pg.getLocalizationText(petData.name))
 	ClientTextUtils.setText(descUText, pg.getGameString("EVOLVE_DESC"))
 	nodeUComponent:TryChangePage("LevelUp", 1)

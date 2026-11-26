@@ -11,17 +11,31 @@ function AccessoryPetBoxView:findObjects()
 	self.btnWorkshop = self.objectReference:GetRefValue("btnWorkshop")
 	self.listAccessories = self.objectReference:GetRefValue("listAccessories")
 	self.btnConfirm = self.objectReference:GetRefValue("btnConfirm")
-	self.titleUComponent = self.objectReference:GetRefValue("titleUComponent")
-	self.petName = self.objectReference:GetRefValue("petName")
-	self.element = self.objectReference:GetRefValue("element")
-	self.numCP = self.objectReference:GetRefValue("numCP")
-	self.btnFavorite = self.objectReference:GetRefValue("btnFavorite")
-	self.btnRename = self.objectReference:GetRefValue("btnRename")
-	self.numLevel = self.objectReference:GetRefValue("numLevel")
-	self.expSlider = self.objectReference:GetRefValue("expSlider")
+
+	self:applyPetInfoLayout()
+
+	local titleReference = self.titleUComponent:GetComponent("ObjectReference")
+
+	self.petName = titleReference:GetRefValue("petNameUText")
+	self.nameNormal = titleReference:GetRefValue("name01USDFText")
+	self.nameShine = titleReference:GetRefValue("nameShineUSDFText")
+	self.element = titleReference:GetRefValue("petElementUList")
+	self.numCP = titleReference:GetRefValue("numCPUText")
+	self.btnFavorite = titleReference:GetRefValue("btnFavoriteUButton")
+	self.numLevel = titleReference:GetRefValue("numLevelUText")
+	self.expSlider = titleReference:GetRefValue("expSlider")
 	self.petList = self.objectReference:GetRefValue("petList")
 	self.rootComponent = self.transform:GetComponent("UComponent")
-	self.btnElementUButton = self.objectReference:GetRefValue("btnElementUButton")
+end
+
+function AccessoryPetBoxView:applyPetInfoLayout()
+	local title = self.objectReference:GetRefValue("petInfoBasic")
+
+	title.gameObject:SetActiveEx(false)
+
+	self.titleUComponent = title:GetComponent("UComponent")
+	self.objectReference:GetRefValue("wearTitle").textId = "穿搭详情"
+	self.listAccessories.layoutTool.horizontalAlignment = CS.XGUI.EHorizontalAlignment.Left
 end
 
 function AccessoryPetBoxView:registerObjects()

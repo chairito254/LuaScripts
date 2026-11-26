@@ -16,10 +16,15 @@ local ActivityPopDispatcher = Class.LightClass("ActivityPopDispatcher")
 
 function ActivityPopDispatcher:ctor()
 	self.popQueue = {}
+	self.activityCandidates = nil
 	self.currentIndex = 0
 	self.serialNumber = 0
 	self.currentSerial = nil
 	self.currentEventId = nil
+	self.currentCdnKey = nil
+	self.currentCdnPlayer = nil
+	self.currentCdnConfig = nil
+	self.currentCdnMarked = false
 	self.currentTarget = nil
 	self.currentFinished = true
 	self.currentMarked = false
@@ -32,24 +37,67 @@ function ActivityPopDispatcher:ctor()
 end
 
 function ActivityPopDispatcher:start()
-	if self.sessionStarted then
-		self:_notifySeasonActivityPopPendingChanged(true)
+	pg.game.monthCard:tryShowDailyRewardPopup()
 
+	self.sessionStarted = true
+
+	self:syncCdnConfig()
+	self:_notifySeasonActivityPopPendingChanged(true)
+end
+
+function ActivityPopDispatcher:syncCdnConfig()
+	if not self.sessionStarted then
 		return
 	end
 
-	self.sessionStarted = true
-	self.popQueue = ActivityPopUtils.collectPops() or {}
-	self.currentIndex = 0
+	local pendingOnly = self.activityCandidates ~= nil
 
-	self:_dispatchNext()
+	if not pendingOnly and ActivityPopUtils:isPopSpaceScene(ActivityConst.EventType.Return) then
+		self.activityCandidates = {}
+	end
+
+	local pending = ActivityPopUtils.collectPopQueue(self.activityCandidates, pendingOnly, self.currentTarget)
+
+	for index = #self.popQueue, self.currentIndex + 1, -1 do
+		self.popQueue[index] = nil
+	end
+
+	local keys = {}
+
+	for _, data in ipairs(pending) do
+		local key = data.cdnKey
+
+		if not key or key ~= self.currentCdnKey and not keys[key] then
+			if key then
+				keys[key] = true
+			end
+
+			self.popQueue[#self.popQueue + 1] = data
+		end
+	end
+
+	if self.currentFinished then
+		self:_dispatchNext()
+	end
+
+	self:_notifySeasonActivityPopPendingChanged()
 end
 
-function ActivityPopDispatcher:_beginCurrent(eventId, target)
+function ActivityPopDispatcher:refreshMonthCardPopup()
+	self:syncCdnConfig()
+end
+
+function ActivityPopDispatcher:_beginCurrent(eventId, target, popData)
 	self.serialNumber = self.serialNumber + 1
 	self.currentSerial = self.serialNumber
 	self.currentEventId = eventId
+	self.currentCdnKey = popData and popData.cdnKey
+	self.currentCdnPlayer = self.currentCdnKey and pg.me or nil
+	self.currentCdnConfig = self.currentCdnKey and popData or nil
+	self.currentCdnMarked = false
 	self.currentTarget = target
+	self.currentCooldown = popData and popData.cooldown or target.cooldown
+	self.currentCooldownOwner = popData and popData.cooldown ~= nil and pg.me
 	self.currentFinished = false
 	self.currentMarked = false
 	self.waitingEventPanel = false
@@ -58,19 +106,17 @@ function ActivityPopDispatcher:_beginCurrent(eventId, target)
 end
 
 function ActivityPopDispatcher:_isCurrent(serial)
-	return not self.currentFinished and self.currentEventId ~= nil and self.currentSerial == serial
+	return not self.currentFinished and self.currentSerial == serial
 end
 
 function ActivityPopDispatcher:_markCurrentPopped(serial)
-	if not self:_isCurrent(serial) or self.currentMarked then
+	if not self:_isCurrent(serial) or self.currentMarked or not self.currentEventId then
 		return
 	end
 
 	self.currentMarked = true
 
-	local cooldown = self.currentTarget.cooldown or ActivityPopConst.CooldownType.None
-
-	ActivityPopUtils.markPopped(self.currentEventId, cooldown)
+	ActivityPopUtils.markPopped(self.currentEventId, self.currentCooldown, self.currentCooldownOwner)
 end
 
 function ActivityPopDispatcher:_finishCurrent(serial, shouldMark)
@@ -78,7 +124,7 @@ function ActivityPopDispatcher:_finishCurrent(serial, shouldMark)
 		return
 	end
 
-	if shouldMark then
+	if shouldMark and self.currentCooldown ~= ActivityPopConst.CooldownType.EveryLogin then
 		self:_markCurrentPopped(serial)
 	end
 
@@ -89,20 +135,45 @@ function ActivityPopDispatcher:_finishCurrent(serial, shouldMark)
 	self:_dispatchNext()
 end
 
+function ActivityPopDispatcher:_markCurrentCommercialPopped(serial)
+	if not self:_isCurrent(serial) or self.currentCdnMarked or not self.currentCdnConfig then
+		return
+	end
+
+	self.currentCdnMarked = true
+
+	ActivityPopUtils.markCommercialPopped(self.currentCdnPlayer, self.currentCdnConfig)
+end
+
 function ActivityPopDispatcher:_resetCurrent()
 	self.currentSerial = nil
 	self.currentEventId = nil
+	self.currentCdnKey = nil
+	self.currentCdnPlayer = nil
+	self.currentCdnConfig = nil
+	self.currentCdnMarked = false
 	self.currentTarget = nil
+	self.currentCooldown = nil
+	self.currentCooldownOwner = nil
 	self.currentMarked = false
 	self.waitingEventPanel = false
 end
 
 function ActivityPopDispatcher:_dispatchNext()
+	if pg.game.monthCard.dailyClaimInFlight then
+		return
+	end
+
 	while self.currentIndex < #self.popQueue do
 		self.currentIndex = self.currentIndex + 1
 
-		local eventId = self.popQueue[self.currentIndex]
-		local accepted = self:_dispatchOne(eventId)
+		local popData = self.popQueue[self.currentIndex]
+
+		if popData.eventId then
+			self.activityCandidates[popData.eventId] = nil
+		end
+
+		local accepted = self:_dispatchOne(popData)
 
 		if accepted then
 			self:_notifySeasonActivityPopPendingChanged()
@@ -131,7 +202,7 @@ function ActivityPopDispatcher:hasActivityPopPending(eventType)
 	end
 
 	for index = self.currentIndex + 1, #self.popQueue do
-		local eventData = GameEventData[self.popQueue[index]]
+		local eventData = GameEventData[self.popQueue[index].eventId]
 
 		if eventData and eventData.eventType == eventType then
 			return true
@@ -155,7 +226,27 @@ function ActivityPopDispatcher:_notifySeasonActivityPopPendingChanged(force)
 	})
 end
 
-function ActivityPopDispatcher:_dispatchOne(eventId)
+function ActivityPopDispatcher:_dispatchOne(popData)
+	if popData.target then
+		local serial = self:_beginCurrent(nil, popData.target)
+
+		pg.global.ui:open(popData.target.uiId, nil, nil, function()
+			self:_finishCurrent(serial, false)
+		end)
+
+		return true
+	end
+
+	local eventId = popData.eventId
+
+	if not eventId then
+		if ActivityPopUtils.isCommercialInCooldown(pg.me, popData.cdnKey, popData.displayType, popData.Type) then
+			return false
+		end
+
+		return self:_dispatchItem(nil, nil, ActivityPopConst.CommercialTarget, popData)
+	end
+
 	local eventData = GameEventData[eventId]
 
 	if not eventData then
@@ -164,7 +255,7 @@ function ActivityPopDispatcher:_dispatchOne(eventId)
 		return false
 	end
 
-	local target = ActivityPopConst.PopTarget[eventData.eventType]
+	local target = ActivityPopUtils.getPopTarget(eventId)
 
 	if not target then
 		logger:error("@ActivityPop activity popup target missing eventId=%s eventType=%s", eventId, eventData.eventType)
@@ -173,6 +264,12 @@ function ActivityPopDispatcher:_dispatchOne(eventId)
 	end
 
 	local isLegacy = target.legacy == true
+	local cooldown = popData.cooldown or target.cooldown
+
+	if cooldown == ActivityPopConst.CooldownType.EveryLogin and ActivityPopUtils.isInCooldown(eventId, cooldown) then
+		return false
+	end
+
 	local isItem = not string.isNilOrEmpty(target.areaType) and not string.isNilOrEmpty(target.itemKey)
 
 	if isLegacy == isItem then
@@ -182,13 +279,13 @@ function ActivityPopDispatcher:_dispatchOne(eventId)
 	end
 
 	if isLegacy then
-		return self:_dispatchLegacy(eventId, eventData, target)
+		return self:_dispatchLegacy(eventId, eventData, target, popData)
 	end
 
-	return self:_dispatchItem(eventId, eventData, target)
+	return self:_dispatchItem(eventId, eventData, target, popData)
 end
 
-function ActivityPopDispatcher:_dispatchLegacy(eventId, eventData, target)
+function ActivityPopDispatcher:_dispatchLegacy(eventId, eventData, target, popData)
 	local tipsCtrl = pg.global.ui.tips
 	local eventTypeData = GameEventTypeData[eventData.eventType]
 
@@ -204,8 +301,8 @@ function ActivityPopDispatcher:_dispatchLegacy(eventId, eventData, target)
 		return false
 	end
 
-	local cooldown = target.cooldown or ActivityPopConst.CooldownType.None
-	local serial = self:_beginCurrent(eventId, target)
+	local hasOverride = popData.cooldown ~= nil or target.cooldown == ActivityPopConst.CooldownType.EveryLogin
+	local serial = self:_beginCurrent(eventId, target, popData)
 
 	tipsCtrl.event:showEvent(eventTypeData.name, eventData.popDesc, function()
 		if not self:_isCurrent(serial) or self.waitingEventPanel then
@@ -231,19 +328,22 @@ function ActivityPopDispatcher:_dispatchLegacy(eventId, eventData, target)
 
 		self:_finishCurrent(serial, false)
 	end, {
-		hint = true,
 		image = eventData.popID,
-		hintCb = function(isSelected)
+		hint = not hasOverride,
+		shownCb = hasOverride and function()
+			self:_markCurrentPopped(serial)
+		end or nil,
+		hintCb = not hasOverride and function(isSelected)
 			if isSelected then
-				ActivityPopUtils.markPopped(eventId, cooldown)
+				ActivityPopUtils.markPopped(eventId, target.cooldown)
 			end
-		end
+		end or nil
 	})
 
 	return true
 end
 
-function ActivityPopDispatcher:_dispatchItem(eventId, eventData, target)
+function ActivityPopDispatcher:_dispatchItem(eventId, eventData, target, popData)
 	local tipsCtrl = pg.global.ui.tips
 
 	if not tipsCtrl.areaManager or not tipsCtrl.areaManager.getAreaItem then
@@ -260,29 +360,44 @@ function ActivityPopDispatcher:_dispatchItem(eventId, eventData, target)
 		return false
 	end
 
-	local serial = self:_beginCurrent(eventId, target)
+	local serial = self:_beginCurrent(eventId, target, popData)
 
 	self:_startWatchdog(serial, target)
 
-	local popDesc = pg.getLocalizationText(eventData.popDesc)
-
-	tipsCtrl:pushAreaManagerData({
+	local popDesc = eventData and pg.getLocalizationText(eventData.popDesc) or nil
+	local accepted = tipsCtrl:pushAreaManagerData({
 		areaType = target.areaType,
 		itemKey = target.itemKey,
 		eventId = eventId,
-		popImage = eventData.popID,
+		popImage = eventData and eventData.popID,
 		popDesc = popDesc,
 		desc = popDesc,
-		popFinishCb = function()
-			self:_finishCurrent(serial, true)
+		containerFrame = popData and popData.containerFrame,
+		popConfig = popData,
+		popShownCb = function()
+			if eventId and self.currentCooldown == ActivityPopConst.CooldownType.EveryLogin then
+				self:_markCurrentPopped(serial)
+			else
+				self:_markCurrentCommercialPopped(serial)
+			end
+		end,
+		popFinishCb = function(shown)
+			self:_finishCurrent(serial, shown ~= false)
 		end
 	})
+
+	if accepted == false then
+		self:_stopWatchdog()
+		logger:error("@ActivityPop 拍脸未能入队 item=%s", target.itemKey)
+
+		return false
+	end
 
 	return true
 end
 
 function ActivityPopDispatcher:tryNext()
-	if not self.currentEventId then
+	if self.currentFinished then
 		self:_dispatchNext()
 
 		return
@@ -361,6 +476,12 @@ function ActivityPopDispatcher:clear()
 	self:_resetCurrent()
 	self:_notifySeasonActivityPopPendingChanged()
 
+	if target and target.uiId then
+		pg.global.ui:close(target.uiId)
+
+		return
+	end
+
 	if target and target.legacy == true and tipsCtrl.event then
 		if tipsCtrl.event.hide then
 			tipsCtrl.event:hide()
@@ -385,6 +506,7 @@ end
 function ActivityPopDispatcher:resetSession()
 	self:clear()
 
+	self.activityCandidates = nil
 	self.sessionStarted = false
 end
 

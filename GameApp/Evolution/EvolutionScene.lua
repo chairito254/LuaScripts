@@ -18,15 +18,35 @@ function EvolutionScene:startLoad(callback)
 		dontDestroy = true
 	}
 
-	if self.isolateWorldCamera then
-		extraData.createCallback = CallbackHandler(self, "onSceneCreated")
+	self._closed = false
+	self._loadedCallback = callback
+	extraData.createCallback = CallbackHandler(self, "onCutscenePrefabReady")
+
+	local scene = pg.game.cutscene:playCutscene(self.resId, self.resId, self.pos, self.rot, nil, nil, extraData)
+
+	if not self._closed then
+		self.scene = scene
 	end
 
-	self.scene = pg.game.cutscene:playCutscene(self.resId, self.resId, self.pos, self.rot, nil, nil, extraData)
-
-	if self.isolateWorldCamera and not self.scene then
+	if self.isolateWorldCamera and not scene then
 		error("EvolutionScene failed to create isolated scene: " .. self.resId)
 	end
+end
+
+function EvolutionScene:onCutscenePrefabReady(scene)
+	if self._closed then
+		return
+	end
+
+	self.scene = scene
+
+	if self.isolateWorldCamera then
+		self:onSceneCreated(scene)
+	end
+
+	local callback = self._loadedCallback
+
+	self._loadedCallback = nil
 
 	self:onCutsceneLoaded(callback)
 end
@@ -34,7 +54,13 @@ end
 function EvolutionScene:onSceneCreated(scene)
 	self.scene = scene
 
-	local root = scene.cutscene.prefabRoot
+	local cutscene = scene and scene.cutscene
+	local root = cutscene and cutscene.prefabRoot
+
+	if IsNil(root) then
+		return
+	end
+
 	local objectReference = root:GetComponent("ObjectReference")
 	local renderCamera = objectReference:GetRefValue("camera001Camera")
 	local refCamera = objectReference:GetRefValue("gameObjectRefVirtualCameraBehavior")
@@ -54,6 +80,10 @@ function EvolutionScene:onSceneCreated(scene)
 end
 
 function EvolutionScene:destroy()
+	self._closed = true
+	self._loadedCallback = nil
+	self._pendingCameraTargetOffset = nil
+
 	local scene = self.scene
 
 	self.scene = nil
@@ -89,13 +119,22 @@ function EvolutionScene:onCutsceneLoaded(cb)
 end
 
 function EvolutionScene:initMainCamera()
-	if self.scene then
-		local objectReference = self.scene.cutscene.prefabRoot:GetComponent("ObjectReference")
+	local cutscene = self.scene and self.scene.cutscene
+	local root = cutscene and cutscene.prefabRoot
 
-		if objectReference then
-			self.mainCamera = objectReference:GetRefValue("mainCamera")
-			self.cameraTarget = objectReference:GetRefValue("cameraTarget")
-		end
+	if IsNil(root) then
+		return
+	end
+
+	local objectReference = root:GetComponent("ObjectReference")
+
+	if objectReference then
+		self.mainCamera = objectReference:GetRefValue("mainCamera")
+		self.cameraTarget = objectReference:GetRefValue("cameraTarget")
+	end
+
+	if self._pendingCameraTargetOffset then
+		self:setCameraTarget(self._pendingCameraTargetOffset)
 	end
 end
 
@@ -109,12 +148,17 @@ function EvolutionScene:setCameraOffset(offSet)
 end
 
 function EvolutionScene:setCameraTarget(offset)
-	if self.cameraTarget then
-		local oriPos = self.cameraTarget.transform.position
-		local newPos = oriPos + offset
+	if not self.cameraTarget then
+		self._pendingCameraTargetOffset = offset
 
-		self.cameraTarget.transform.position = newPos
+		return
 	end
+
+	self._pendingCameraTargetOffset = nil
+
+	local oriPos = self.cameraTarget.transform.position
+
+	self.cameraTarget.transform.position = oriPos + offset
 end
 
 function EvolutionScene:tweenMoveCamera(moveDelta)

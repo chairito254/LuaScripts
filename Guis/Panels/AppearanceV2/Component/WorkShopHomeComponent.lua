@@ -65,20 +65,20 @@ end
 function WorkShopHomeComponent:refreshHomePage()
 	local funcList = {
 		{
-			bg = "Big",
 			funcName = "func_OpenFaceDesign",
+			bg = "Big",
 			name = pg.getGameString("APPEARANCE_FACE"),
 			type = AvatarUtils.DESIGN_TYPE.FACE
 		},
 		{
-			bg = "Small",
 			funcName = "func_OpenHairDesign",
+			bg = "Small",
 			name = pg.getGameString("APPEARANCE_HAIR"),
 			type = AvatarUtils.DESIGN_TYPE.HAIR
 		},
 		{
-			bg = "Small",
 			funcName = "func_openCostumeDesign",
+			bg = "Small",
 			name = pg.getGameString("APPEARANCE_CLOTHES"),
 			type = AvatarUtils.DESIGN_TYPE.COSTUME
 		}
@@ -96,6 +96,7 @@ function WorkShopHomeComponent:func_OpenHairDesign(designType)
 
 	AvatarUtils.cancelHairTie()
 	self:showCurEntity(true)
+	self.avatarScene:hideEntityWithId(self.ctrl.curPresetKey)
 	pg.global.ui:open(UIConst.UI_ID_WORKSHOP_DESIGN, {
 		type = designType,
 		component = WorkShopHairDesignComponent

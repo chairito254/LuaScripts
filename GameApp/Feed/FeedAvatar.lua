@@ -2,7 +2,6 @@
 
 local ClientUtils = require("Utils.ClientUtils")
 local ServerListHelper = require("Utils.ServerListHelper")
-local UIConst = require("Const.UIConst")
 local FEED_REPORT_SCENE = 7001
 local FeedAvatar = {}
 
@@ -13,23 +12,7 @@ function FeedAvatar.open()
 end
 
 function FeedAvatar.openAvatarMain()
-	local createRoleTimeline = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_CREATE_ROLE_TIMELINE)
-
-	if createRoleTimeline and createRoleTimeline:checkUIOpen() then
-		createRoleTimeline:showPreparedTimeline(nil, true)
-
-		return
-	end
-
-	pg.global.ui:open(UIConst.UI_ID_CREATE_ROLE_TIMELINE, {
-		isFeedTrial = true
-	}, function()
-		createRoleTimeline = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_CREATE_ROLE_TIMELINE)
-
-		if createRoleTimeline then
-			createRoleTimeline:showPreparedTimeline(nil, true)
-		end
-	end)
+	pg.global.ui.createRoleTimeline:showPreparedTimeline(nil, true)
 end
 
 return FeedAvatar

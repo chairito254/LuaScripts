@@ -168,6 +168,7 @@ function SeasonShopView:getSeasonExclusiveItemComs(button)
 			imgCoinIcon_1 = costIconUImage,
 			txtCoinNumber_1 = costPriceUSDFText,
 			itemNameUSDFText = objectReference:GetRefValue("itemNameUSDFText"),
+			limitTextUSDFText = objectReference:GetRefValue("limitTextUSDFText"),
 			lockConditionUSDFText = objectReference:GetRefValue("lockConditionUSDFText"),
 			lockIconUImage = objectReference:GetRefValue("lockIconUImage"),
 			lockUCountDown = objectReference:GetRefValue("lockUCountDown")

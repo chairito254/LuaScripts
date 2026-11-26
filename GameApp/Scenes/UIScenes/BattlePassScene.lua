@@ -21,6 +21,8 @@ local ClientModelUtils = require("Utils.ClientModelUtils")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIScenePreviewController = require("GameApp.Scenes.UIScenes.UIScenePreviewController")
+local AppearanceCameraUtils = require("Utils.AppearanceCameraUtils")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local EModelUtils = require("Entities.Utils.EModelUtils")
 local AppearanceData = require("Data.appearance_data")
 local AppearancePointEnum = require("Data.appearance_point_enum")
@@ -66,50 +68,89 @@ BattlePassScene.CAMERA = {
 }
 BattlePassScene.CONFIG = {
 	[11] = {
-		maxZoomOffsetY = 0.8,
 		maxZoom = 7,
 		minZoom = 1.3,
+		maxZoomOffsetY = 0.8,
 		minZoomOffsetY = {
 			0.1,
 			1.3
 		},
 		minZoomOffsetYSplit = {
-			Chest = 1.1,
-			Hair = 1.3,
 			Foot = 0.1,
 			Thigh = 0.4,
-			Waist = 0.8
+			Waist = 0.8,
+			Chest = 1.1,
+			Hair = 1.3
 		}
 	},
 	[21] = {
-		maxZoomOffsetY = 0.8,
 		maxZoom = 7,
 		minZoom = 1.3,
+		maxZoomOffsetY = 0.8,
 		minZoomOffsetY = {
 			0.1,
 			1.4
 		},
 		minZoomOffsetYSplit = {
-			Chest = 1.1,
-			Hair = 1.4,
 			Foot = 0.1,
 			Thigh = 0.4,
-			Waist = 0.7
+			Waist = 0.7,
+			Chest = 1.1,
+			Hair = 1.4
 		}
 	}
 }
 BattlePassScene.PET_CONFIG = {
-	scale = 1,
-	defaultY = 0.5,
-	defaultZoom = 10,
 	maxZoomOffsetY = 0.9,
 	minZoom = 2.5,
 	maxZoom = 10,
+	scale = 1,
+	defaultY = 0.5,
+	defaultZoom = 10,
 	minZoomOffsetY = {
 		0.2,
 		1.2
 	}
 }
+
+function BattlePassScene:getPreviewCameraConfig(modeName)
+	if modeName == self.CAMERA.PET then
+		return AppearanceCameraUtils.getCameraConfig(self.PET_CONFIG, AppearanceVariableData.PET_CAMERA_CONFIG)
+	end
+
+	if modeName ~= self.CAMERA.SIMPLE and modeName ~= self.CAMERA.FIXED then
+		return nil
+	end
+
+	local presetData = pg.game.avatar:getAvatarPresetData(self.curEntityId) or {}
+	local body = presetData.body or 11
+	local configured = AppearanceVariableData.AVATAR_CAMERA_CONFIG
+	local config = AppearanceCameraUtils.getCameraConfig(self.CONFIG[body] or self.CONFIG[11], Utils.isTable(configured) and configured[body] or nil)
+
+	if modeName == self.CAMERA.FIXED then
+		config.minZoom = config.maxZoom
+		config.minZoomOffsetY = {
+			config.maxZoomOffsetY,
+			config.maxZoomOffsetY
+		}
+		config.defaultZoom = config.maxZoom
+		config.defaultY = config.maxZoomOffsetY
+	end
+
+	return config
+end
+
+function BattlePassScene:getPreviewInitSpringArmLen()
+	local config = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
+
+	return config.defaultZoom or config.maxZoom
+end
+
+function BattlePassScene:getPreviewInitVerticalOffset()
+	local config = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
+
+	return config.defaultY or config.maxZoomOffsetY
+end
 
 function BattlePassScene:onCtor()
 	self.needShowAvatar = self.ctorParams and self.ctorParams.needShowAvatar

@@ -21,6 +21,8 @@ local PlayableConst = require("Common.Const.PlayableConst")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIScenePreviewController = require("GameApp.Scenes.UIScenes.UIScenePreviewController")
+local AppearanceCameraUtils = require("Utils.AppearanceCameraUtils")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local AppearanceData = require("Data.appearance_data")
 local AppearancePointEnum = require("Data.appearance_point_enum")
@@ -359,26 +361,30 @@ function VitalityScene:getPreviewCameraRootTransform()
 end
 
 function VitalityScene:getPreviewCameraConfig(modeName)
-	local cameraConfig = {}
-	local presetData = pg.game.avatar:getAvatarPresetData(self.curEntityId) or {}
-	local body = presetData.body or 11
-
-	if modeName == self.CAMERA.SIMPLE then
-		cameraConfig = Utils.deepCopyTable(self.CONFIG[body])
-	elseif modeName == self.CAMERA.FIXED then
-		cameraConfig = Utils.deepCopyTable(self.CONFIG[body])
-		cameraConfig.minZoom = self.CONFIG[body].maxZoom
-		cameraConfig.minZoomOffsetY = Vector2.New(self.CONFIG[body].maxZoomOffsetY, self.CONFIG[body].maxZoomOffsetY)
-		cameraConfig.maxZoomOffsetY = self.CONFIG[body].maxZoomOffsetY
-		cameraConfig.defaultZoom = self.CONFIG[body].maxZoom
-		cameraConfig.defaultY = self.CONFIG[body].maxZoomOffsetY
-	elseif modeName == self.CAMERA.PET then
-		cameraConfig = self.PET_CONFIG
-	else
-		cameraConfig = nil
+	if modeName == self.CAMERA.PET then
+		return AppearanceCameraUtils.getCameraConfig(self.PET_CONFIG, AppearanceVariableData.PET_CAMERA_CONFIG)
 	end
 
-	return cameraConfig
+	if modeName ~= self.CAMERA.SIMPLE and modeName ~= self.CAMERA.FIXED then
+		return nil
+	end
+
+	local presetData = pg.game.avatar:getAvatarPresetData(self.curEntityId) or {}
+	local body = presetData.body or 11
+	local configured = AppearanceVariableData.AVATAR_CAMERA_CONFIG
+	local config = AppearanceCameraUtils.getCameraConfig(self.CONFIG[body] or self.CONFIG[11], Utils.isTable(configured) and configured[body] or nil)
+
+	if modeName == self.CAMERA.FIXED then
+		config.minZoom = config.maxZoom
+		config.minZoomOffsetY = {
+			config.maxZoomOffsetY,
+			config.maxZoomOffsetY
+		}
+		config.defaultZoom = config.maxZoom
+		config.defaultY = config.maxZoomOffsetY
+	end
+
+	return config
 end
 
 function VitalityScene:getPreviewDefaultModeName()
@@ -386,11 +392,15 @@ function VitalityScene:getPreviewDefaultModeName()
 end
 
 function VitalityScene:getPreviewInitSpringArmLen()
-	return 7
+	local config = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
+
+	return config.defaultZoom or config.maxZoom
 end
 
 function VitalityScene:getPreviewInitVerticalOffset()
-	return 0.8
+	local config = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
+
+	return config.defaultY or config.maxZoomOffsetY
 end
 
 function VitalityScene:rotatePreviewEntity(deltaAngle)
@@ -413,11 +423,8 @@ function VitalityScene:adjustCameraConfigByBodySize()
 	end
 
 	local bodySize = entity:getModelScale()
-	local cameraConfig = {}
-	local presetData = pg.game.avatar:getAvatarPresetData(self.curEntityId) or {}
-	local body = presetData.body or 11
+	local cameraConfig = self:getPreviewCameraConfig(self.CAMERA.SIMPLE)
 
-	cameraConfig = Utils.deepCopyTable(self.CONFIG[body])
 	cameraConfig.minZoomOffsetY = {
 		cameraConfig.minZoomOffsetY[1],
 		cameraConfig.minZoomOffsetY[2] * bodySize

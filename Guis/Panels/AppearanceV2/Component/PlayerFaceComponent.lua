@@ -15,6 +15,7 @@ local UIConst = require("Const.UIConst")
 local ItemData = require("Data.item_data")
 local AppearanceData = require("Data.appearance_data")
 local AppearanceCustomData = require("Data.appearance_custom_data")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local PlayerFaceComponent = Class.LightClass("PlayerFaceComponent", UIComponent)
 
 PlayerFaceComponent.TEXT_KEY = AppearanceFacePresetService.TEXT_KEY
@@ -31,28 +32,28 @@ PlayerFaceComponent.TEMP_TEST_PRESETS = {
 	face = {
 		{
 			claimed = true,
-			name = "测试捏脸·清爽",
 			quality = 3,
+			name = "测试捏脸·清爽",
 			icon = "$UI_Img_Avatar_PinchFace_Preset_110007.png"
 		},
 		{
 			claimed = false,
-			name = "测试捏脸·温柔",
 			quality = 5,
+			name = "测试捏脸·温柔",
 			icon = "$UI_Img_Avatar_PinchFace_Preset_110008.png"
 		}
 	},
 	makeupCustom = {
 		{
 			claimed = true,
-			name = "测试自定义·日常",
 			quality = 4,
+			name = "测试自定义·日常",
 			icon = "$UI_Makeup_Preset_840002.png"
 		},
 		{
 			claimed = false,
-			name = "测试自定义·舞台",
 			quality = 5,
+			name = "测试自定义·舞台",
 			icon = "$ui_item_840003.png"
 		}
 	}
@@ -145,6 +146,7 @@ function PlayerFaceComponent:addListener()
 
 		self.faceSlotList:RefreshList()
 		self:refreshOptionList()
+		self:focusFace()
 	end
 end
 
@@ -225,6 +227,7 @@ function PlayerFaceComponent:renderFaceSlot(button, index, data)
 
 		childList:RefreshList()
 		self:refreshOptionList()
+		self:focusFace()
 	end
 
 	childList:SetList(data.children or {})
@@ -321,7 +324,7 @@ function PlayerFaceComponent:buildOptionList()
 			if not unlocked then
 				state = self.OPTION_STATE.LOCKED
 			elseif preset then
-				state = self.OPTION_STATE.NORMAL
+				state = preset.available == false and self.OPTION_STATE.ITEM_LOCKED or self.OPTION_STATE.NORMAL
 			end
 
 			list[#list + 1] = {
@@ -333,7 +336,7 @@ function PlayerFaceComponent:buildOptionList()
 				icon = preset and preset.icon or nil,
 				photoId = preset and not self.TEMP_VALUE.enableTestData and AppearanceFacePresetPhotoService.getPhotoId(pg.me, category, slotId) or nil,
 				quality = preset and preset.quality or nil,
-				claimed = preset ~= nil and (not self.TEMP_VALUE.enableTestData or preset.claimed == true),
+				claimed = preset ~= nil and preset.available ~= false and (not self.TEMP_VALUE.enableTestData or preset.claimed == true),
 				unlocked = unlocked,
 				state = state,
 				setIcon = isFace and 0 or 1,
@@ -589,7 +592,7 @@ function PlayerFaceComponent:getManageableFacePreset(data)
 	end
 
 	for _, option in ipairs(self:buildOptionList()) do
-		if option.category == data.category and option.slotId == data.slotId and option.unlocked and option.state == self.OPTION_STATE.NORMAL then
+		if option.category == data.category and option.slotId == data.slotId and option.unlocked and (option.state == self.OPTION_STATE.NORMAL or option.state == self.OPTION_STATE.ITEM_LOCKED) then
 			return option
 		end
 	end
@@ -1117,7 +1120,7 @@ function PlayerFaceComponent:refreshOptionList(preferredSelection)
 		return
 	end
 
-	self:setFilterControlsVisible(self:getOptionCategory() == "makeupSuit")
+	self:setFilterControlsVisible(true)
 
 	local shared = self.slotOptionComponent
 	local searchText = shared.searchUInputField.text or ""
@@ -1185,7 +1188,11 @@ function PlayerFaceComponent:focusFace()
 		return
 	end
 
-	avatarScene:setAvatarCameraModeCloseHead()
+	local presetId = self:getOptionCategory() == "face" and AppearanceVariableData.FACE_CAMERA_PRESET_ID or AppearanceVariableData.MAKEUP_CAMERA_PRESET_ID
+
+	if not avatarScene:applyAppearanceCamera(nil, nil, presetId) then
+		avatarScene:setAvatarCameraModeFar()
+	end
 end
 
 function PlayerFaceComponent:removeListener()

@@ -4,6 +4,7 @@ local logger = require("Core.Log.LoggerManager").getLogger("LotteryView")
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local LotteryView = Class.LightClass("LotteryView", UIView)
 
 function LotteryView:findObjects()
@@ -26,12 +27,25 @@ function LotteryView:findObjects()
 		self.vXBlackScreenUWidget:SetActive(false)
 	end
 
+	self.loadingUContainer = objectReference:GetRefValue("loadingUContainer")
+
+	if NotNil(self.loadingUContainer) then
+		self.loadingUContainer.gameObject:SetActiveEx(false)
+	end
+
 	self.maskLeftUImage = objectReference:GetRefValue("maskLeftUImage")
 	self.maskRightUImage = objectReference:GetRefValue("maskRightUImage")
+	self.celestialUContainer = objectReference:GetRefValue("celestialUContainer")
+	self.videoUContainer = objectReference:GetRefValue("videoUContainer")
 end
 
 function LotteryView:registerObjects()
 	return
+end
+
+function LotteryView:onDestroy()
+	ClientCashShopUtils.clearLotteryLoading(self)
+	UIView.onDestroy(self)
 end
 
 function LotteryView:initView()
@@ -39,6 +53,55 @@ function LotteryView:initView()
 	self:setLotteryContainerActive("greenUContainer", false)
 	self:setLotteryContainerActive("redUContainer", false)
 	self:setLotteryContainerActive("rewardUContainer", false)
+	self:setEntranceVideoActive(false)
+end
+
+function LotteryView:setEntranceVideoActive(active)
+	if NotNil(self.videoUContainer) then
+		self.videoUContainer.gameObject:SetActiveEx(active)
+	end
+
+	if NotNil(self.btnShowALLUI) then
+		local buttonTransform = self.btnShowALLUI.transform
+
+		if active then
+			if self._showAllUIOriginalSiblingIndex == nil then
+				self._showAllUIOriginalSiblingIndex = buttonTransform:GetSiblingIndex()
+			end
+
+			buttonTransform:SetAsLastSibling()
+		elseif self._showAllUIOriginalSiblingIndex ~= nil then
+			buttonTransform:SetSiblingIndex(self._showAllUIOriginalSiblingIndex)
+
+			self._showAllUIOriginalSiblingIndex = nil
+		end
+	end
+end
+
+function LotteryView:bindEntranceVideoPlayer(content)
+	local contentWidget = content or self.videoUContainer.content
+	local objectReference = NotNil(contentWidget) and contentWidget.transform:GetComponent("ObjectReference") or nil
+
+	if NotNil(objectReference) then
+		ClientTextUtils.setText(objectReference:GetRefValue("txtTips"), pg.getGameString("Left_Click_Close"))
+	end
+
+	self.videoPlayerUVideoPlayerX = NotNil(objectReference) and objectReference:GetRefValue("videoPlayerUVideoPlayerX") or nil
+	self.videoBtnClose = NotNil(objectReference) and objectReference:GetRefValue("btnClose") or nil
+
+	return NotNil(self.videoPlayerUVideoPlayerX)
+end
+
+function LotteryView:setEntranceVideoVisible(visible)
+	local videoPlayer = self.videoPlayerUVideoPlayerX
+
+	if IsNil(videoPlayer) then
+		return
+	end
+
+	local color = videoPlayer.color
+
+	videoPlayer.color = Color(color.r, color.g, color.b, visible and 1 or 0)
 end
 
 function LotteryView:setMaskColor(bannerMask)
@@ -50,7 +113,21 @@ function LotteryView:setAllUIHidden(hidden)
 	self.rootUComponent:TryChangePage("Display", hidden == true and 1 or 0)
 end
 
-function LotteryView:setSceneBlackScreenVisible(visible)
+function LotteryView:setSceneBlackScreenVisible(visible, loadingUI, sceneRes)
+	if visible then
+		self:_setLegacySceneBlackScreenVisible(true)
+	end
+
+	ClientCashShopUtils.setLotteryLoadingVisible(self, visible, loadingUI, function()
+		self:_setLegacySceneBlackScreenVisible(false)
+	end, sceneRes, function()
+		if NotNil(self.vXBlackScreenUWidget) then
+			self.vXBlackScreenUWidget:SetActive(false)
+		end
+	end)
+end
+
+function LotteryView:_setLegacySceneBlackScreenVisible(visible)
 	if IsNil(self.vXBlackScreenUWidget) then
 		return
 	end
@@ -63,6 +140,10 @@ function LotteryView:setSceneBlackScreenVisible(visible)
 		self.vXBlackScreenUWidget:SetActive(true)
 		self.vXBlackScreenUWidget:InvokeCallback(CS.XGUI.EInvokeTime.Show)
 
+		return
+	end
+
+	if not self.vXBlackScreenUWidget.gameObject.activeSelf then
 		return
 	end
 

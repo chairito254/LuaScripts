@@ -16,8 +16,10 @@ end
 
 function SignSevenDayComponent:onCtor(info)
 	self.eventId = info.eventId
+	self.signListProvider = info.signListProvider
+	self.receiveRewardsHandler = info.receiveRewardsHandler
 
-	local signData = self.model:getSignData(self.eventId)
+	local signData = self.signListProvider and info.signData or self.model:getSignData(self.eventId)
 
 	self.curDay = signData and signData.totalSignNum or 1
 end
@@ -38,7 +40,7 @@ function SignSevenDayComponent:addListener()
 end
 
 function SignSevenDayComponent:refreshPage(noListAnim)
-	local signCfgList = self.model:getSignList(self.eventId) or {}
+	local signCfgList = self.signListProvider and self.signListProvider() or self.model:getSignList(self.eventId) or {}
 	local hasData = next(signCfgList) ~= nil
 
 	if hasData then
@@ -84,7 +86,7 @@ function SignSevenDayComponent:focusDefaultClaimableItem()
 		return false
 	end
 
-	local signCfgList = self.model:getSignList(self.eventId) or {}
+	local signCfgList = self.signListProvider and self.signListProvider() or self.model:getSignList(self.eventId) or {}
 	local signCount = #signCfgList
 
 	for index, data in ipairs(signCfgList) do
@@ -139,7 +141,11 @@ function SignSevenDayComponent:renderSignItem(button, index, data)
 
 	function button.luaClick()
 		if canGet then
-			pg.me:reqActReceiveTaskReward(data.taskId, self.eventId)
+			if self.receiveRewardsHandler then
+				self.receiveRewardsHandler()
+			else
+				pg.me:reqActReceiveTaskReward(data.taskId, self.eventId)
+			end
 		else
 			self.ctrl:showSignItemInfo(rewards[1], button)
 		end

@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerClothesComponent.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local Class = require("Core.Framework.Class")
@@ -7,7 +8,6 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("CreatePlayerCtrl")
 local Utils = require("Common.Utils.Utils")
-local ClientConst = require("Const.ClientConst")
 local RedDotConst = require("Const.RedDotConst")
 local UIComponent = require("Guis.Helper.UIComponent")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
@@ -17,6 +17,7 @@ local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local WorkShopCostumeDesignComponent = require("Guis.Panels.WorkShopDesign.Component.WorkShopCostumeDesignComponent")
 local AppearanceData = require("Data.appearance_data")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local CommonSwitch = require("Common.CommonSwitch")
 local AppearancePointData = require("Data.appearance_point_data")
 local AvatarPresetData = require("Data.avatar_preset_data")
@@ -71,6 +72,10 @@ function PlayerClothesComponent:addListener()
 
 		local slotData = self.slotOptionComponent.slotUList.selectedItem
 		local optionData = self.slotOptionComponent.optionUList.selectedItem
+
+		if optionData and not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, optionData.clothesId or optionData.suitId or optionData.itemId) then
+			return
+		end
 
 		if self:isSuit(slotData) then
 			pg.global.ui:open(UIConst.UI_ID_WORKSHOP_DESIGN, {
@@ -145,6 +150,10 @@ function PlayerClothesComponent:resolveForceFirstClothesId(itemId, isSuit)
 	if isSuit then
 		info = LuaUIUtils.getSuitInfo(pg.me, itemId, false)
 	else
+		if not LuaUIUtils.getClothesPrimarySlot(itemId) then
+			return nil
+		end
+
 		info = LuaUIUtils.getClothesInfo(pg.me, itemId)
 	end
 
@@ -153,6 +162,22 @@ function PlayerClothesComponent:resolveForceFirstClothesId(itemId, isSuit)
 	end
 
 	return nil
+end
+
+function PlayerClothesComponent:focusAppearanceCamera(slotId, appearanceId)
+	if self.refreshingAppearanceCamera then
+		return
+	end
+
+	local presetCameraId
+
+	if slotId == nil and appearanceId == nil then
+		presetCameraId = AppearanceVariableData.CLOTHES_CAMERA_PRESET_ID
+	end
+
+	if not self.avatarScene:applyAppearanceCamera(slotId, appearanceId, presetCameraId) then
+		self.avatarScene:setAvatarCameraModeFar()
+	end
 end
 
 function PlayerClothesComponent:onEnterPage()
@@ -167,7 +192,10 @@ function PlayerClothesComponent:onEnterPage()
 	self.slotOptionComponent:setFilterRule()
 	self.slotOptionComponent:reset()
 	self.slotOptionComponent.slotUList:SelectItem(0)
-	self.avatarScene:setAvatarCameraModeFar()
+
+	local cameraSlot = self.slotOptionComponent.slotUList.selectedItem
+
+	self:focusAppearanceCamera(cameraSlot and cameraSlot.slotId)
 	self:setEnterRightInfo()
 end
 
@@ -234,7 +262,17 @@ function PlayerClothesComponent:selectWornOptionInList(slotData, skipRightInfo)
 	end
 end
 
-function PlayerClothesComponent:refreshPage(ignoreSelectFirst, itemId)
+function PlayerClothesComponent:refreshPage(...)
+	local refreshing = self.refreshingAppearanceCamera
+
+	self.refreshingAppearanceCamera = true
+
+	self:refreshPageContent(...)
+
+	self.refreshingAppearanceCamera = refreshing
+end
+
+function PlayerClothesComponent:refreshPageContent(ignoreSelectFirst, itemId)
 	local keepSlotIndex = ignoreSelectFirst and self.slotOptionComponent.slotUList.selectedIndex or nil
 
 	self:initSlotList(ignoreSelectFirst, itemId, keepSlotIndex)
@@ -274,6 +312,8 @@ function PlayerClothesComponent:refreshPage(ignoreSelectFirst, itemId)
 end
 
 function PlayerClothesComponent:onSlotSelectedChanged(data)
+	self:focusAppearanceCamera(data.slotId)
+
 	if self:isSuit(data) then
 		local curSuitId = self.avatarScene:getCurSuitId(self.presetKey)
 		local forceFirstId = self:resolveForceFirstClothesId(curSuitId, true) or self:resolveForceFirstClothesId(data.suitId, true)
@@ -306,11 +346,21 @@ function PlayerClothesComponent:onSlotClicked(oldData, data)
 end
 
 function PlayerClothesComponent:refreshPageUnEquip()
+	self.presetDetailSelection = nil
+
 	self.rootUComponent:TryChangePage("State", "Normal")
 	self:passToRightInfoComponent(self.rootUComponent)
 end
 
 function PlayerClothesComponent:refreshPageEquip(data)
+	local slotData = self.slotOptionComponent.slotUList.selectedItem
+
+	self.presetDetailSelection = slotData and {
+		itemId = data.itemId,
+		part = slotData.part,
+		slotId = slotData.slotId
+	} or nil
+
 	local extra
 
 	self.rootUComponent:TryChangePage("State", "Detail")
@@ -374,14 +424,16 @@ function PlayerClothesComponent:onOptionClicked(slotData, oldData, data, button)
 
 		if curSuitId == data.suitId then
 			if oldData and oldData == data then
-				self:unEquipSuit(data.suitId, not data.claimed)
-				self:refreshPageUnEquip()
+				if self:unEquipSuit(data.suitId, self:isSuitPreview()) ~= false then
+					self:refreshPageUnEquip()
+				end
 			else
 				self:refreshPageEquip(data)
 			end
 		else
-			self:equipSuit(data.suitId, not data.claimed)
-			self:refreshPageEquip(data)
+			self:equipSuit(data.suitId, not data.claimed, function()
+				self:refreshPageEquip(data)
+			end)
 		end
 	else
 		local curClothesId = self.avatarScene:getCurClothesId(self.presetKey, slotData.slotId)
@@ -612,6 +664,35 @@ function PlayerClothesComponent:selectSuitOnOpen(suitId)
 	end
 end
 
+function PlayerClothesComponent:selectRelatedSuit(suitId)
+	if not AppearanceSuitData[suitId] then
+		return
+	end
+
+	local slots = self.slotOptionComponent
+
+	slots.slotUList:SelectItem(0, false)
+	slots:reset()
+
+	self.filterFunc = nil
+
+	self:initOptionList(nil, nil, true)
+
+	local list = slots.optionUList
+
+	for index = 0, list.itemCount - 1 do
+		local data = list:GetData(index)
+
+		if data and (data.suitId == suitId or data.itemId == suitId) then
+			list:SelectItem(index, false)
+			list:GoToIndex(index, true)
+			self:refreshPageEquip(data)
+
+			return
+		end
+	end
+end
+
 function PlayerClothesComponent:refreshSourceList(clothesId)
 	local sourceList = self:getSourceList(clothesId)
 
@@ -775,6 +856,7 @@ function PlayerClothesComponent:unEquipClothes(clothesId, slotId, isPreview)
 	self:refreshSlotList()
 	self:refreshOptionList()
 	self.slotOptionComponent.optionUList:DeselectAll()
+	self:focusAppearanceCamera(slotId)
 end
 
 function PlayerClothesComponent:equipClothes(clothesId, slotId, isPreview, onSuccess, onCancel)
@@ -807,6 +889,8 @@ function PlayerClothesComponent:equipClothes(clothesId, slotId, isPreview, onSuc
 		if onSuccess then
 			onSuccess()
 		end
+
+		self:focusAppearanceCamera(slotId, clothesId)
 	end
 
 	AvatarUtils.tryEquipClothesWithConflictConfirm(entity, clothesId, isPreview, doEquip, onCancel)
@@ -816,7 +900,23 @@ function PlayerClothesComponent:unEquipSuit(suitId, isPreview)
 	local entity = self.avatarScene:getCurEntity()
 
 	if not entity then
-		return
+		return false
+	end
+
+	local suitWear = self.ctrl.suitWearComponent
+	local selection = suitWear and suitWear:buildSelection(suitId)
+
+	if selection and selection.isPreview and (isPreview or suitWear:isEquipped(selection, true)) then
+		if not self.ctrl:cancelSuitPreview(selection) then
+			return false
+		end
+
+		self:refreshSlotList()
+		self:refreshOptionList()
+		self.slotOptionComponent.optionUList:DeselectAll()
+		self:focusAppearanceCamera()
+
+		return true
 	end
 
 	local suitData = AppearanceSuitData[suitId] or {}
@@ -836,9 +936,29 @@ function PlayerClothesComponent:unEquipSuit(suitId, isPreview)
 	self:refreshSlotList()
 	self:refreshOptionList()
 	self.slotOptionComponent.optionUList:DeselectAll()
+	self:focusAppearanceCamera()
 end
 
-function PlayerClothesComponent:equipSuit(suitId, isPreview)
+function PlayerClothesComponent:isSuitPreview()
+	local entity = self.avatarScene:getCurEntity()
+
+	if not entity then
+		return false
+	end
+
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		local previewId = entity:getAppearanceConfigId(partId, true, true) or 0
+		local equippedId = entity:getAppearanceConfigId(partId, false, true) or 0
+
+		if previewId ~= equippedId then
+			return true
+		end
+	end
+
+	return false
+end
+
+function PlayerClothesComponent:equipSuit(suitId, isPreview, onComplete)
 	local entity = self.avatarScene:getCurEntity()
 	local appearanceCustomizationComponent = entity and entity.appearanceCustomization
 
@@ -874,16 +994,28 @@ function PlayerClothesComponent:equipSuit(suitId, isPreview)
 
 	self:refreshClothes(isPreview)
 
-	local ok, err = appearanceCustomizationComponent.persistence:restorePreview(suitId)
+	if not isPreview and suitData.form then
+		local suitWear = self.ctrl.suitWearComponent
+		local selection = suitWear:buildSelection(suitId)
 
-	if not ok then
-		logger:error("restore suit form preview failed: %s", tostring(err))
-		pg.global.showBubbleMessageRaw(pg.getGameString("FORM_LOAD_FAIL_TOAST"))
+		if selection and not selection.isPreview and not selection.accessoryOverflow and suitWear:isEquipped(selection, false) and suitWear:isEquipped(selection, true) then
+			local restored = appearanceCustomizationComponent.persistence:restorePreview(suitId)
+
+			if not restored then
+				pg.global.showBubbleMessageRaw(pg.getGameString("FORM_LOAD_FAIL_TOAST"))
+			end
+		end
 	end
 
 	self:refreshSlotList()
 	self:refreshOptionList()
 	self.avatarScene:playShowAnimation(self.presetKey, self:getSuitShowAnimKey(suitId))
+
+	if onComplete then
+		onComplete()
+	end
+
+	self:focusAppearanceCamera()
 end
 
 function PlayerClothesComponent:isSuit(slotItem)
@@ -909,19 +1041,54 @@ function PlayerClothesComponent:postRenderOptionList(button, index, data)
 	end
 end
 
-function PlayerClothesComponent:onEnterPreset(selectPartId)
+function PlayerClothesComponent:resolvePresetSelection()
 	local slotData = self.slotOptionComponent.slotUList.selectedItem
-	local optionData = self.slotOptionComponent.optionUList.selectedItem
+	local detail = self.presetDetailSelection
+
+	if not slotData or not detail or slotData.part ~= detail.part or slotData.slotId ~= detail.slotId then
+		return
+	end
+
+	local rightInfo = self.ctrl.ctrl.rightInfoComponent
+
+	if rightInfo and rightInfo.itemId ~= detail.itemId then
+		return
+	end
+
+	local optionList = self.slotOptionComponent.optionUList
+
+	for index = 0, optionList.itemCount - 1 do
+		local optionData = optionList:GetData(index)
+
+		if optionData and optionData.itemId == detail.itemId then
+			local itemId = self:isSuit(slotData) and optionData.suitId or optionData.clothesId
+
+			if itemId then
+				return slotData, optionData
+			end
+		end
+	end
+end
+
+function PlayerClothesComponent:onEnterPreset(selectPartId)
+	local slotData, optionData = self:resolvePresetSelection()
+
+	if not optionData then
+		self:refreshPageUnEquip()
+
+		return false
+	end
 
 	if self:isSuit(slotData) then
 		self.rootUComponent:TryChangePage("HavePart", "HavePart")
 		self:refreshPresetPartList(optionData.suitId, selectPartId)
 	else
 		self.rootUComponent:TryChangePage("HavePart", "NoPart")
+		self.presetPartUList:DeselectAll()
 		self:refreshPresetList(optionData.clothesId)
 	end
 
-	self.avatarScene:setAvatarCameraModeFar()
+	self:focusAppearanceCamera(slotData.slotId, optionData and optionData.clothesId)
 	self.avatarScene:setCameraRotationOffset(1.5)
 	self.view.topbarUWidget:SetActiveFastest(false)
 end
@@ -973,15 +1140,26 @@ function PlayerClothesComponent:refreshPresetPartList(suitId, selectSlotId)
 
 	self.presetPartUList:SetList(partList)
 
+	local selectIndex = 0
+
 	if selectSlotId then
 		for index, info in ipairs(partList) do
 			if info.slotId == selectSlotId then
-				self.presetPartUList:SelectItem(index - 1)
+				selectIndex = index - 1
+
+				break
 			end
 		end
-	else
-		self.presetPartUList:SelectItem(0)
 	end
+
+	local partData = partList[selectIndex + 1]
+
+	if not partData then
+		return
+	end
+
+	self.presetPartUList:SelectItem(selectIndex)
+	self:refreshPresetList(partData.clothesId)
 end
 
 function PlayerClothesComponent:onPresetPartSelectedChanged(data)
@@ -989,6 +1167,10 @@ function PlayerClothesComponent:onPresetPartSelectedChanged(data)
 end
 
 function PlayerClothesComponent:onPresetClicked(data)
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, data.clothesId or self.presetClothesId) then
+		return
+	end
+
 	if data.state == AvatarUtils.PRESET_STATE.EMPTY then
 		if not CommonSwitch.APPEARANCE_CLOTH_STAIN then
 			pg.global.showBubbleMessageRaw(pg.getGameString("CLOTH_STAIN_NOT_VALID_YET"), 3)
@@ -1002,9 +1184,13 @@ function PlayerClothesComponent:onPresetClicked(data)
 			return
 		end
 
-		local slotData = self.slotOptionComponent.slotUList.selectedItem
-		local optionData = self.slotOptionComponent.optionUList.selectedItem
+		local slotData, optionData = self:resolvePresetSelection()
 		local partSlotData = self.presetPartUList.selectedItem
+
+		if not optionData or self:isSuit(slotData) and not partSlotData then
+			return
+		end
+
 		local slotId = self:isSuit(slotData) and partSlotData.slotId or slotData.slotId
 		local clothesId = self:isSuit(slotData) and partSlotData.clothesId or optionData.clothesId
 		local entity = self.avatarScene:getCurEntity()
@@ -1052,6 +1238,12 @@ function PlayerClothesComponent:onPresetClicked(data)
 			end
 		end)
 	elseif data.state == AvatarUtils.PRESET_STATE.LOCKED then
+		local clothesId = self.presetClothesId
+
+		if not clothesId then
+			return
+		end
+
 		local costText = LuaUIUtils.getItemCountConsumeShowText(data.costItemId, data.costNum, true)
 
 		pg.global.ui.commonUseConfirm:open({
@@ -1065,8 +1257,6 @@ function PlayerClothesComponent:onPresetClicked(data)
 				}
 			},
 			confirmCb = function()
-				local clothesId = self.presetPartUList.selectedItem.clothesId
-
 				pg.me:serverMsg("RPC_CS_UnlockClothesDesignInfo", clothesId, CallbackHandler(self, "unlockPresetCallback", {
 					clothesId = clothesId
 				}))

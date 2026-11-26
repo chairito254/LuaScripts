@@ -3,6 +3,7 @@
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local ItemData = require("Data.item_data")
 local HomeSeasonConstructionSubmitData = require("Data.home_season_construction_submit_data")
 local HomeSeasonStationConsecrateModel = Class.LightClass("HomeSeasonStationConsecrateModel", UIModel)
@@ -20,13 +21,12 @@ end
 
 function HomeSeasonStationConsecrateModel:setInfo(info)
 	local player = pg.me
-	local space = pg.space
 
 	self.seasonId = info.seasonId or player.homeSeasonId
 	self.stationId = info.stationId or player.curCampStaticId
-	self.constructionState = space and space.homeSeasonConstructionState
+	self.constructionState = HomeSeasonUtils.getVisibleHomeSeasonConstruction(player, self.seasonId, self.stationId)
 
-	if not self.constructionState or self.constructionState.seasonId ~= self.seasonId or not space or space.staticId ~= self.stationId then
+	if not self.constructionState then
 		self:clearData()
 
 		return
@@ -34,6 +34,38 @@ function HomeSeasonStationConsecrateModel:setInfo(info)
 
 	self.hasData = true
 	self.campSubmitBlocked = pg.me:isHomeSeasonCampSubmitBlocked()
+end
+
+function HomeSeasonStationConsecrateModel:hasClaimedOrder()
+	for _, order in ipairs(self.constructionState.orders) do
+		if not order.submitted and tostring(order.claimedByUid) == tostring(pg.me.uid) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function HomeSeasonStationConsecrateModel:canRefreshOrder(orderId)
+	if not self.hasData then
+		return false
+	end
+
+	local hasClaimedOrder = self:hasClaimedOrder()
+
+	for _, order in ipairs(self.constructionState.orders) do
+		if order.orderId == orderId then
+			if order.submitted then
+				return false
+			end
+
+			local claimedByUid = tostring(order.claimedByUid or "")
+
+			return claimedByUid == tostring(pg.me.uid) or not hasClaimedOrder and claimedByUid == ""
+		end
+	end
+
+	return false
 end
 
 function HomeSeasonStationConsecrateModel:getOrders()
@@ -62,6 +94,7 @@ function HomeSeasonStationConsecrateModel:getOrders()
 		result[#result + 1] = {
 			index = index,
 			orderId = order.orderId,
+			configId = order.configId,
 			version = self.constructionState.version,
 			quality = orderConfig.quality,
 			itemId = order.itemId,

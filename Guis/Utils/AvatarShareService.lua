@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AvatarShareService.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local GlobalData = require("Core.Client.GlobalData")
 local TimerManager = require("Core.Timer.TimerManager")
 local ServiceUtils = require("Common.Utils.ServiceUtils")
@@ -23,8 +24,8 @@ local avatarMgr = pg.global.avatarMgr
 local AvatarShareService = {}
 
 AvatarShareService.SHARE_TYPE = {
-	HAIR = "hair",
 	CLOTHES = "clothes",
+	HAIR = "hair",
 	FACE = "face"
 }
 
@@ -221,6 +222,10 @@ function AvatarShareService.validateHairImportPreconditions(customData)
 		return true
 	end
 
+	if not AppearanceOwnershipUtils.canCustomize(pg.me, hairSuitId) then
+		return false, "APPEARANCE_TEMPORARY_DIY_FORBIDDEN"
+	end
+
 	if not LuaUIUtils.isHairSuitClaimed(pg.me, hairSuitId) then
 		return false, "APPEARANCE_HAIR_NOT_OWNED"
 	end
@@ -390,16 +395,16 @@ end
 local function buildUnitDesignFromStainUnit(stainUnit)
 	if isStainUnitEmpty(stainUnit) then
 		return buildUnitDesignWrapper({
+			isChange = false,
 			decalMatMap = "",
-			name = "",
 			stainMatMap = "",
-			isChange = false
+			name = ""
 		})
 	end
 
 	local raw = {
-		name = "",
 		isChange = true,
+		name = "",
 		stainMatMap = compressToStr(table.tostring(stainUnit.stainMatMap or {})),
 		decalMatMap = compressToStr(table.tostring(stainUnit.decalMatMap or {}))
 	}
@@ -786,6 +791,10 @@ function AvatarShareService.validateClothesImportPreconditions(customData)
 
 	if not pg.me then
 		return true
+	end
+
+	if not AppearanceOwnershipUtils.canCustomize(pg.me, clothId) then
+		return false, "APPEARANCE_TEMPORARY_DIY_FORBIDDEN"
 	end
 
 	if pg.me.appearanceInfo[clothId] == nil then
@@ -2394,62 +2403,66 @@ local function openSharePanelAndUpload(avatarScene, customData, avatarType, came
 			return
 		end
 
-		pg.global.ui:open(UIConst.UI_ID_SHARE, {
-			qrCodeText = id,
+		local shareInfo = {
+			id = id,
 			avatarType = avatarType
-		})
-		avatarScene:setCurEntityRot(0, 0.5)
-		cameraModeFn(avatarScene)
-		pg.game.input:setEnabledViewCtrl(false, ClientConst.ViewControl.SHARE_SNAPSHOT)
-		TimerManager.addTimer(avatarScene.cameraDuration, function()
-			local sizeDelta = Vector2.New(Screen.width, Screen.height)
-			local position = Vector2.New(Screen.width / 2 - sizeDelta.x / 2, Screen.height / 2 - sizeDelta.y / 2)
+		}
 
-			Utils.captureAndCheckPhoto(Const.PhotoCheckScene.Share, function(sprite, imgUrl, success)
-				pg.game.input:setEnabledViewCtrl(true, ClientConst.ViewControl.SHARE_SNAPSHOT)
+		pg.global.ui:open(UIConst.UI_ID_PHOTO_DOWNLOAD_TEMPLATE, {
+			avatarShareInfo = shareInfo
+		}, function()
+			local shareCtrl = pg.global.ui.photoDownloadTemplate
 
-				local shareCtrl = pg.global.ui.share
+			if not shareCtrl:checkUIOpen() or shareCtrl.avatarShareInfo ~= shareInfo then
+				return
+			end
 
-				if not success then
-					if NotNil(sprite) then
-						pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			avatarScene:setCurEntityRot(0, 0.5)
+			cameraModeFn(avatarScene)
+			pg.game.input:setEnabledViewCtrl(false, ClientConst.ViewControl.SHARE_SNAPSHOT)
+			TimerManager.addTimer(avatarScene.cameraDuration, function()
+				if not shareCtrl:checkUIOpen() or shareCtrl.avatarShareInfo ~= shareInfo then
+					pg.game.input:setEnabledViewCtrl(true, ClientConst.ViewControl.SHARE_SNAPSHOT)
+
+					return
+				end
+
+				shareCtrl:capturePreview(function(sprite)
+					if not shareCtrl:checkUIOpen() or shareCtrl.avatarShareInfo ~= shareInfo then
+						if NotNil(sprite) then
+							pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+						end
+
+						return
 					end
 
-					if shareCtrl then
+					if not NotNil(sprite) or not checkPayload("before_upload") then
+						if NotNil(sprite) then
+							pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+						end
+
 						shareCtrl:closePanel()
+
+						return
 					end
 
-					return
-				end
+					if not shareCtrl:setScreenShot(sprite) then
+						if NotNil(sprite) then
+							pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+						end
 
-				if not checkPayload("before_upload") then
-					if NotNil(sprite) then
-						pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+						return
 					end
 
-					if shareCtrl then
-						shareCtrl:closePanel()
-					end
-
-					return
-				end
-
-				if not pg.global.ui:checkUIOpen(UIConst.UI_ID_SHARE) or not shareCtrl or not shareCtrl:setScreenShot(sprite) then
-					if NotNil(sprite) then
-						pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
-					end
-
-					return
-				end
-
-				AvatarShareService.upload(id, payload, function(uploadOk)
-					if uploadOk then
-						pg.global.showBubbleMessageRaw(pg.getGameString("UPLOAD_AVATAR_SUCCESS"), 2)
-					else
-						pg.global.showBubbleMessageRaw(pg.getGameString("INVALID_ID"), 2)
-					end
+					AvatarShareService.upload(id, payload, function(uploadOk)
+						if uploadOk then
+							pg.global.showBubbleMessageRaw(pg.getGameString("UPLOAD_AVATAR_SUCCESS"), 2)
+						else
+							pg.global.showBubbleMessageRaw(pg.getGameString("INVALID_ID"), 2)
+						end
+					end)
 				end)
-			end, position, sizeDelta, 1, false, false)
+			end)
 		end)
 	end)
 end

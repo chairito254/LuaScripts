@@ -248,15 +248,7 @@ function GamepadMenuNewCtrl:executePostReleaseSelect()
 	elseif data.wheelListIndex == 1 then
 		self.menuWheelComponent:selectItemByScene(selectIndex + 1, true)
 	elseif data.wheelListIndex == 2 then
-		if selectIndex >= self.skillWheelComponent.skillGroupCount then
-			pg.global.ui.tips:showTextTip(pg.getGameString("WHEEL_EMPTY"))
-		end
-
-		if not pg.me:isInCombat() then
-			pg.me:switchToAbilityGroup(selectIndex + 1)
-		end
-
-		self.skillWheelComponent:_broadcastWheelIndex(-1)
+		self.skillWheelComponent:selectGroup(selectIndex)
 	end
 
 	return true
@@ -495,16 +487,16 @@ end
 function GamepadMenuNewCtrl:initMenuItems()
 	self.wheelList = {
 		{
-			idx = 0,
-			tIndex = 0
+			tIndex = 0,
+			idx = 0
 		},
 		{
-			idx = 1,
-			tIndex = 1
+			tIndex = 1,
+			idx = 1
 		},
 		{
-			idx = 2,
-			tIndex = 0
+			tIndex = 2,
+			idx = 2
 		}
 	}
 

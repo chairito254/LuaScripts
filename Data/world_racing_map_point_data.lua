@@ -23,110 +23,110 @@ local data = {
 	points = {
 		{
 			{
-				targetY = 0.4,
-				v = 340,
-				u = 272,
 				markPrefab = "$UI_Node_Map_Multiplayer_Select1.prefab",
-				targetX = 0.4,
-				markScale = 0.4
-			},
-			{
-				targetY = 0.5,
-				v = 335,
-				u = 228,
-				markPrefab = "",
-				targetX = 0.5,
-				markScale = 0.25
-			}
-		},
-		{
-			{
-				targetY = 0.5,
-				v = 688,
-				u = 326,
-				markPrefab = "$UI_Node_Map_Multiplayer_Select2.prefab",
-				targetX = 0.4,
-				markScale = 0.4
-			},
-			{
-				targetY = 0.5,
-				v = 679,
-				u = 376,
-				markPrefab = "",
-				targetX = 0.5,
-				markScale = 0.25
-			}
-		},
-		{
-			{
-				targetY = 0.5,
-				v = 336,
-				u = 607,
-				markPrefab = "$UI_Node_Map_Multiplayer_Select3.prefab",
-				targetX = 0.5,
-				markScale = 0.4
-			},
-			{
-				targetY = 0.5,
-				v = 298,
-				u = 632,
-				markPrefab = "",
-				targetX = 0.5,
-				markScale = 0.25
-			}
-		},
-		{
-			{
 				targetY = 0.4,
+				targetX = 0.4,
+				markScale = 0.4,
 				v = 340,
-				u = 272,
-				markPrefab = "$UI_Node_Map_Multiplayer_Select1.prefab",
-				targetX = 0.4,
-				markScale = 0.4
+				u = 272
 			},
 			{
+				markPrefab = "",
 				targetY = 0.5,
+				targetX = 0.5,
+				markScale = 0.25,
 				v = 335,
-				u = 228,
-				markPrefab = "",
-				targetX = 0.5,
-				markScale = 0.25
+				u = 228
 			}
 		},
 		{
 			{
-				targetY = 0.5,
-				v = 688,
-				u = 326,
 				markPrefab = "$UI_Node_Map_Multiplayer_Select2.prefab",
+				targetY = 0.5,
 				targetX = 0.4,
-				markScale = 0.4
+				markScale = 0.4,
+				v = 688,
+				u = 326
 			},
 			{
-				targetY = 0.5,
-				v = 679,
-				u = 376,
 				markPrefab = "",
+				targetY = 0.5,
 				targetX = 0.5,
-				markScale = 0.25
+				markScale = 0.25,
+				v = 679,
+				u = 376
 			}
 		},
 		{
 			{
-				targetY = 0.5,
-				v = 336,
-				u = 607,
 				markPrefab = "$UI_Node_Map_Multiplayer_Select3.prefab",
+				targetY = 0.5,
 				targetX = 0.5,
-				markScale = 0.4
+				markScale = 0.4,
+				v = 336,
+				u = 607
 			},
 			{
-				targetY = 0.5,
-				v = 298,
-				u = 632,
 				markPrefab = "",
+				targetY = 0.5,
 				targetX = 0.5,
-				markScale = 0.25
+				markScale = 0.25,
+				v = 298,
+				u = 610
+			}
+		},
+		{
+			{
+				markPrefab = "$UI_Node_Map_Multiplayer_Select1.prefab",
+				targetY = 0.4,
+				targetX = 0.4,
+				markScale = 0.4,
+				v = 340,
+				u = 272
+			},
+			{
+				markPrefab = "",
+				targetY = 0.5,
+				targetX = 0.5,
+				markScale = 0.25,
+				v = 335,
+				u = 228
+			}
+		},
+		{
+			{
+				markPrefab = "$UI_Node_Map_Multiplayer_Select2.prefab",
+				targetY = 0.5,
+				targetX = 0.4,
+				markScale = 0.4,
+				v = 688,
+				u = 326
+			},
+			{
+				markPrefab = "",
+				targetY = 0.5,
+				targetX = 0.5,
+				markScale = 0.25,
+				v = 679,
+				u = 376
+			}
+		},
+		{
+			{
+				markPrefab = "$UI_Node_Map_Multiplayer_Select3.prefab",
+				targetY = 0.5,
+				targetX = 0.5,
+				markScale = 0.4,
+				v = 336,
+				u = 607
+			},
+			{
+				markPrefab = "",
+				targetY = 0.5,
+				targetX = 0.5,
+				markScale = 0.25,
+				v = 298,
+				u = 610
 			}
 		}
 	}

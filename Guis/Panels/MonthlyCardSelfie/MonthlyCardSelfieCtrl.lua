@@ -9,6 +9,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local SysConfigData = require("Data.sys_config_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local MonthCardUtils = require("GameApp.MonthCard.MonthCardUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local MessageName = require("Const.MessageName")
 local EventConst = require("Const.EventConst")
 local MonthlyCardSelfieCtrl = Class.LightClass("MonthlyCardSelfieCtrl", UICtrl)
@@ -16,11 +17,19 @@ local MonthlyCardSelfieCtrl = Class.LightClass("MonthlyCardSelfieCtrl", UICtrl)
 function MonthlyCardSelfieCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 	self:addListener()
-	self:refreshUI()
+end
+
+function MonthlyCardSelfieCtrl:checkInfoValid(info)
+	return ClientActivityUtils.checkMonthCardSelfie()
 end
 
 function MonthlyCardSelfieCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+
+	pg.game.monthCard.dailyPopupPending = false
+	self._closing = false
+
+	self:refreshUI()
 end
 
 function MonthlyCardSelfieCtrl:onDestroy()

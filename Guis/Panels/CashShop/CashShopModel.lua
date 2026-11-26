@@ -24,6 +24,8 @@ local ServiceUtils = require("Common.Utils.ServiceUtils")
 local Time = require("Core.Common.Time")
 local CashShopModel = Class.LightClass("CashShopModel", UIModel)
 local RANDOM_SHOP_TIME_PATTERN = "(%d+)/(%d+)/(%d+)/(%d+):(%d+):(%d+)"
+local BODY_FEMALE = 11
+local BODY_MALE = 21
 
 function CashShopModel:ctor()
 	self._categoryList = {}
@@ -267,7 +269,7 @@ function CashShopModel:getGroupListByTabId(tabId)
 	local randomShopAvailable = tabId ~= CashShopConst.CategoryType.EXCHANGE or self:isRandomShopAvailable()
 
 	for id, cfg in pairs(ShopmallTabGroupData) do
-		if cfg.tabId == tabId and cfg.isHide ~= 1 and (id ~= CashShopConst.ExchangeShopTabType.Random or randomShopAvailable) then
+		if cfg.tabId == tabId and cfg.isHide ~= 1 and ClientCashShopUtils.isShopTabGroupEnabled(id) and (id ~= CashShopConst.ExchangeShopTabType.Random or randomShopAvailable) then
 			local entry = {}
 
 			for k, v in pairs(cfg) do
@@ -290,6 +292,16 @@ function CashShopModel:getDefaultGroupId(tabId)
 	local groups = self:getGroupListByTabId(tabId)
 
 	return groups[1] and groups[1].id or nil
+end
+
+function CashShopModel:hasConfiguredGroups(tabId)
+	for _, cfg in pairs(ShopmallTabGroupData) do
+		if cfg.tabId == tabId and cfg.isHide ~= 1 then
+			return true
+		end
+	end
+
+	return false
 end
 
 function CashShopModel:setCurrentGroupId(groupId)
@@ -401,10 +413,10 @@ function CashShopModel:getCompletedLinkGiftPackTabs()
 
 	for tabId in pairs(ShopmallTabGroupData) do
 		if self:isLinkGiftPackTab(tabId) then
-			local groupId = self:getLinkGiftPackGroup(tabId)
+			local groupId = self:getLinkGiftPackGroup(tabId, true)
 
 			if groupId then
-				local gifts = self:getLinkGiftPackData(groupId)
+				local gifts = self:getLinkGiftPackData(groupId, true)
 				local completed = #gifts > 0
 
 				for _, gift in ipairs(gifts) do
@@ -433,18 +445,25 @@ function CashShopModel:getGiftPackTabData(completedLinkGiftPackTabs)
 	local optionalAvailable = self:isOptionalGiftPackAvailable()
 
 	for id, tabGroup in pairs(ShopmallTabGroupData) do
-		if tabGroup.tabId ~= CashShopConst.CategoryType.GIFTPACK or tabGroup.isHide == 1 or id == CashShopConst.GiftPackTabType.Optional and not optionalAvailable then
-			-- block empty
-		elseif self:isLinkGiftPackTab(id) and (not self:getLinkGiftPackGroup(id) or completedLinkGiftPackTabs[id] == self:getLinkGiftPackGroup(id)) then
-			-- block empty
-		else
-			local data = {}
+		if tabGroup.tabId == CashShopConst.CategoryType.GIFTPACK and tabGroup.isHide ~= 1 and ClientCashShopUtils.isShopTabGroupEnabled(id) then
+			local isLinkGiftPack = self:isLinkGiftPackTab(id)
+			local linkGroupId = isLinkGiftPack and self:getLinkGiftPackGroup(id) or nil
 
-			data.id = id
-			data.name = tabGroup.tabName
-			data.sort = tabGroup.sort
+			if id == CashShopConst.GiftPackTabType.Optional and not optionalAvailable then
+				-- block empty
+			elseif isLinkGiftPack and (not linkGroupId or completedLinkGiftPackTabs[id] == linkGroupId or #self:getLinkGiftPackData(linkGroupId) == 0) then
+				-- block empty
+			elseif not isLinkGiftPack and #self:getGiftPackData(id) == 0 then
+				-- block empty
+			else
+				local data = {}
 
-			table.insert(tabData, data)
+				data.id = id
+				data.name = tabGroup.tabName
+				data.sort = tabGroup.sort
+
+				table.insert(tabData, data)
+			end
 		end
 	end
 
@@ -463,22 +482,22 @@ function CashShopModel:isLinkGiftPackTab(tabId)
 	return ClientCashShopUtils.isLinkGiftPackTab(tabId)
 end
 
-function CashShopModel:isLinkGiftPackGroupAvailable(groupId)
-	return ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId)
+function CashShopModel:isLinkGiftPackGroupAvailable(groupId, ignoreTabSwitch)
+	return ClientCashShopUtils.isLinkGiftPackGroupAvailable(groupId, ignoreTabSwitch)
 end
 
-function CashShopModel:getLinkGiftPackGroup(tabId)
-	return ClientCashShopUtils.getLinkGiftPackGroup(tabId)
+function CashShopModel:getLinkGiftPackGroup(tabId, ignoreTabSwitch)
+	return ClientCashShopUtils.getLinkGiftPackGroup(tabId, ignoreTabSwitch)
 end
 
 function CashShopModel:getLinkGiftPackState(commodityId)
 	return ClientCashShopUtils.getLinkGiftPackState(commodityId)
 end
 
-function CashShopModel:getLinkGiftPackData(groupId)
+function CashShopModel:getLinkGiftPackData(groupId, ignoreTabSwitch)
 	local giftPackData = {}
 
-	if not self:isLinkGiftPackGroupAvailable(groupId) then
+	if not self:isLinkGiftPackGroupAvailable(groupId, ignoreTabSwitch) then
 		return giftPackData
 	end
 
@@ -538,6 +557,10 @@ end
 
 function CashShopModel:getGiftPackData(tabId)
 	local giftPackData = {}
+
+	if not ClientCashShopUtils.isShopTabGroupEnabled(tabId) then
+		return giftPackData
+	end
 
 	for id, cfg in pairs(ShopmallCommodityData) do
 		local startTime = Utils.getConfigTimeOfArea(cfg, "startTime")
@@ -611,6 +634,18 @@ function CashShopModel:getRecommendationLists()
 		entry.id = id
 
 		if ClientCashShopUtils.isRecommendationEntryVisible(entry, visibilityContext) then
+			local genderPic
+
+			if visibilityContext.gender == BODY_MALE then
+				genderPic = cfg.picBoy
+			elseif visibilityContext.gender == BODY_FEMALE then
+				genderPic = cfg.picGirl
+			end
+
+			if not string.isNilOrEmpty(genderPic) then
+				entry.pic = genderPic
+			end
+
 			if cfg.showType == 1 then
 				bannerList[#bannerList + 1] = entry
 			else

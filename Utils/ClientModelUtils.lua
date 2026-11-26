@@ -33,8 +33,8 @@ local PERIPHERAL_POINT_MAX = AppearancePointEnum.Effect
 local MERGED_FORM_ATTACH_BONE = "_BoneRoot"
 local MERGED_FORM_PERIPHERAL_CONFIGS = {
 	{
-		defaultVisible = true,
 		variableKey = "MERGED_FORM_FOOT_DUST",
+		defaultVisible = true,
 		pointId = AppearancePointEnum.FootPrint
 	},
 	{
@@ -52,6 +52,10 @@ function ClientModelUtils.refreshModels(entity, modelView, forceDestroy)
 
 	if entity.refreshAppearanceAttachEffects then
 		entity:refreshAppearanceAttachEffects()
+	end
+
+	if entity.onAppearanceModelChanged then
+		entity.onAppearanceModelChanged()
 	end
 end
 
@@ -683,6 +687,24 @@ function ClientModelUtils.syncAvatarHairAsset(entity, avatarMgr)
 	return true
 end
 
+local function hasSuitFormMakeup(entity)
+	local customization = entity.appearanceCustomization
+	local form = customization and not customization.disposed and customization.suitFormComponent
+	local state = form and form:getState()
+
+	if not state or state.rebuilding then
+		return false
+	end
+
+	for _, row in ipairs(state.form.rows) do
+		if row.points[1] == 21 then
+			return true
+		end
+	end
+
+	return false
+end
+
 function ClientModelUtils.refreshAvatarMakeup(entity)
 	if not entity or not entity.eModel then
 		return
@@ -723,26 +745,30 @@ function ClientModelUtils.refreshAvatarMakeup(entity)
 		end
 	end
 
-	local customData
 	local avatarMgr = entity.avatarManager or pg.global.avatarMgr
 
-	if entity.copyEntity and avatarMgr then
-		local ok, customDataStr = pcall(avatarMgr.GetCustomDataString, avatarMgr)
+	if not hasSuitFormMakeup(entity) then
+		local customData
 
-		if ok and not string.isNilOrEmpty(customDataStr) then
-			customData = customDataStr
-		end
-	end
+		if entity.copyEntity and avatarMgr then
+			local ok, customDataStr = pcall(avatarMgr.GetCustomDataString, avatarMgr)
 
-	if not customData then
-		if not entity.avatarConfig or entity.avatarConfig == "" then
-			return
+			if ok and not string.isNilOrEmpty(customDataStr) then
+				customData = customDataStr
+			end
 		end
 
-		customData = decompressFromStr(entity.avatarConfig)
+		if not customData then
+			if not entity.avatarConfig or entity.avatarConfig == "" then
+				return
+			end
+
+			customData = decompressFromStr(entity.avatarConfig)
+		end
+
+		modelView.modelInfo:ParseCustomData(customData)
 	end
 
-	modelView.modelInfo:ParseCustomData(customData)
 	modelView.modelInfo:ProcessCustomData()
 
 	if entity.copyEntity and avatarMgr then
@@ -958,8 +984,8 @@ function ClientModelUtils.parseStainMatInfo(unit)
 		for k, v in pairs(stainMap) do
 			if type(v) == "table" and v.secondUVDyeInfo == nil and v.secondUVDyeParts ~= nil then
 				v.secondUVDyeInfo = {
-					enabled = true,
 					dyeEnable = true,
+					enabled = true,
 					dyePartCount = table.maxn(v.secondUVDyeParts),
 					dyeParts = v.secondUVDyeParts
 				}

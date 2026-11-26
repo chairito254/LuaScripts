@@ -472,7 +472,9 @@ function StudioFuncPlayerPoseUIComponent:setupPlayerListRender()
 
 		nodeButtonsRectTransform.gameObject:SetActiveEx(canOperate and button.isSelected == true)
 
-		button.luaClick = nil
+		button.luaClick = canOperate and data.visible and function()
+			self.ctrl:setPlacePetUIInFront(true)
+		end or nil
 		button.luaSelectChanged = canOperate and function(isSelected)
 			nodeButtonsRectTransform.gameObject:SetActiveEx(isSelected)
 

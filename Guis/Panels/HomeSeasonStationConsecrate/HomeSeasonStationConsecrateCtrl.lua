@@ -25,6 +25,7 @@ local HomeSeasonStationConsecrateCtrl = Class.LightClass("HomeSeasonStationConse
 
 HomeSeasonStationConsecrateCtrl.modelClz = HomeSeasonStationConsecrateModel
 HomeSeasonStationConsecrateCtrl.viewClz = HomeSeasonStationConsecrateView
+HomeSeasonStationConsecrateCtrl.REFRESH_OPACITY_TWEEN_ID = -568392698
 HomeSeasonStationConsecrateCtrl.ORDER_PAGE = {
 	[HomeSeasonStationConsecrateModel.ORDER_STATE_AVAILABLE] = 0,
 	[HomeSeasonStationConsecrateModel.ORDER_STATE_CLAIMED_SELF] = 1,
@@ -39,8 +40,12 @@ HomeSeasonStationConsecrateCtrl.QUALITY_PAGE = {
 	2
 }
 HomeSeasonStationConsecrateCtrl.ORDER_ERROR_NOTICE = {
+	activity_unavailable = NoticeDef.HOME_SEASON_EVENT_NOT_OPEN,
 	refresh_item_insufficient = NoticeDef.ITEM_COUNT_LACK,
-	camp_route_missing = NoticeDef.HOME_CAR_CAMP_NOT_VALID
+	refresh_cooldown = NoticeDef.HOME_SEASON_ORDER_REFRESH_COOLDOWN,
+	camp_route_missing = NoticeDef.HOME_CAR_CAMP_NOT_VALID,
+	claim_count_exhausted = NoticeDef.HOME_SEASON_ORDER_CLAIM_LIMIT,
+	activity_unavailable_or_refresh_limit = NoticeDef.HOME_ORDER_PAY_REFRESH_LIMIT
 }
 HomeSeasonStationConsecrateCtrl.messages = {
 	[MessageName.HOME_SEASON_CHANGE] = {
@@ -48,6 +53,10 @@ HomeSeasonStationConsecrateCtrl.messages = {
 		true
 	},
 	[MessageName.HOME_SEASON_STAGE_CHANGE] = {
+		"onSeasonChanged",
+		true
+	},
+	[MessageName.HOME_CUR_CAMP_STATIC_ID_CHANGED] = {
 		"onSeasonChanged",
 		true
 	},
@@ -114,11 +123,39 @@ function HomeSeasonStationConsecrateCtrl:onOpen(info)
 	self.campChangedTipShown = false
 	self.automaticRefreshRequestTs = nil
 	self.automaticRefreshRetryPending = nil
-	self.orderRequestPending = nil
-	self.orderVxPending = nil
+	self.orderRequests = {}
 
 	self.model:setInfo(self.info)
+
+	self.waitingForInitialState = not self.model.hasData
+
+	local targetTs = self:getAutomaticRefreshTargetTs()
+
+	self.automaticRefreshRequestTs = targetTs <= Time.secondCache and targetTs or nil
+
+	self:requestConstructionOrders()
 	self:refreshView(true)
+end
+
+function HomeSeasonStationConsecrateCtrl:requestConstructionOrders()
+	local view = self.view
+
+	pg.me:serverMsg("RPC_CS_RefreshHomeSeasonConstructionOrders", function(response)
+		if self.view ~= view or self:checkUIClosing() then
+			return
+		end
+
+		if Utils.isTable(response) and Utils.isTable(response[1]) then
+			response = response[1]
+		end
+
+		if not response.flag and (response.reason == "activity_unavailable" or response.reason == "camp_route_missing") then
+			pg.global.showBubbleMessage(HomeSeasonStationConsecrateCtrl.ORDER_ERROR_NOTICE[response.reason])
+			self:onConstructionStateChanged({
+				refreshFailed = true
+			})
+		end
+	end)
 end
 
 function HomeSeasonStationConsecrateCtrl:onPostOpen()
@@ -151,9 +188,13 @@ function HomeSeasonStationConsecrateCtrl:onConstructionStateChanged(payload)
 		return
 	end
 
-	self.orderRequestPending = nil
-
 	self.model:setInfo(self.info)
+
+	local wasWaiting = self.waitingForInitialState
+
+	if self.model.hasData or Utils.isTable(payload) and payload.refreshFailed then
+		self.waitingForInitialState = false
+	end
 
 	local refreshState = Utils.isTable(payload) and payload.refreshState
 	local targetTs = self.automaticRefreshRequestTs
@@ -163,6 +204,10 @@ function HomeSeasonStationConsecrateCtrl:onConstructionStateChanged(payload)
 	end
 
 	self:refreshView()
+
+	if wasWaiting and self.model.hasData then
+		self:onPostOpen()
+	end
 end
 
 function HomeSeasonStationConsecrateCtrl:isOrderActivityOpen()
@@ -184,14 +229,7 @@ function HomeSeasonStationConsecrateCtrl:onCurrencyChanged()
 end
 
 function HomeSeasonStationConsecrateCtrl:onOrderResult(payload)
-	local pending = self.orderRequestPending
-	local vxPending = self.orderVxPending
-	local matchesRequest = pending and pending.isRefresh == payload.isRefresh and pending.orderId == payload.orderId
-	local matchesVx = vxPending and vxPending.isRefresh == payload.isRefresh and vxPending.orderId == payload.orderId
-
-	if matchesRequest or matchesVx then
-		self:onOrderResponse(payload.response, payload.isRefresh, payload.orderId)
-	end
+	self:onOrderResponse(payload.response, payload.isRefresh, payload.orderId)
 end
 
 function HomeSeasonStationConsecrateCtrl:onOrderResponse(response, isRefresh, orderId)
@@ -199,71 +237,86 @@ function HomeSeasonStationConsecrateCtrl:onOrderResponse(response, isRefresh, or
 		response = response[1]
 	end
 
-	local request = self.orderRequestPending
-	local vxPending = self.orderVxPending
-	local matchesRequest = request and request.isRefresh == isRefresh and request.orderId == orderId
-	local matchesVx = vxPending and vxPending.isRefresh == isRefresh and vxPending.orderId == orderId
+	local request = self.orderRequests[orderId]
 
-	if not matchesRequest and not matchesVx then
+	if not request or request.isRefresh ~= isRefresh or request.order then
 		return
 	end
 
 	local success = Utils.isTable(response) and response.flag == true
 
+	if success and response.pending then
+		return
+	end
+
+	if success and isRefresh then
+		request.order = response.order
+	else
+		self.orderRequests[orderId] = nil
+	end
+
+	if not self.view then
+		return
+	end
+
+	local reason = Utils.isTable(response) and response.reason
+
+	if pg.space and (pg.space:isHomeland() or pg.space:isHomeCamp()) and (success or reason ~= "activity_unavailable" and reason ~= "camp_route_missing" and reason ~= "refresh_item_insufficient" and reason ~= "refresh_cooldown" and reason ~= "claim_count_exhausted" and reason ~= "activity_unavailable_or_daily_limit" and reason ~= "activity_unavailable_or_refresh_limit") then
+		self:requestConstructionOrders()
+	end
+
+	self.model:setInfo(self.info)
+	self:refreshView()
+
 	if not success then
-		if matchesRequest then
-			self.orderRequestPending = nil
-		end
-
-		if matchesVx then
-			self.orderVxPending = nil
-		end
-
-		if self.model.campSubmitBlocked then
+		if reason == "activity_unavailable_or_daily_limit" then
 			self:showCampChangedTip()
 
 			return
 		end
 
-		local reason = Utils.isTable(response) and response.reason
+		if reason == "already_claimed" then
+			pg.global.ui.tips:showTextTip(pg.getGameString("HOME_SEASON_STATION_CONSECRATE_RECEIVED"))
 
-		if reason == "activity_unavailable_or_daily_limit" then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOME_SEASON_STATION_CONSECRATE_SUBMIT_UNAVAILABLE"))
-		elseif reason == "activity_unavailable_or_refresh_limit" then
-			pg.global.showBubbleMessage(NoticeDef.HOME_ORDER_PAY_REFRESH_LIMIT)
-		else
-			local noticeId = HomeSeasonStationConsecrateCtrl.ORDER_ERROR_NOTICE[reason] or NoticeDef.ERROR_INTERACT_EXEC_FAIL
-
-			pg.global.showBubbleMessage(noticeId)
+			return
 		end
+
+		local noticeId = HomeSeasonStationConsecrateCtrl.ORDER_ERROR_NOTICE[reason] or NoticeDef.INTERACT_COND_CHECK_FAILED
+
+		pg.global.showBubbleMessage(noticeId)
 
 		return
 	end
 
-	if response.pending then
+	if not self.model.hasData then
 		return
 	end
 
-	if matchesRequest then
-		self.orderRequestPending = nil
-	end
+	if isRefresh then
+		for index, data in ipairs(self.orderData) do
+			if data.orderId == orderId then
+				self:playOrderRefreshAnimation(index)
 
-	if matchesVx then
-		self.orderVxPending = nil
-	end
-
-	if self.view and self.model.hasData then
-		self.model:setInfo(self.info)
-		self:refreshView()
-
-		if matchesVx then
-			self.view.rootUComponent:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
+				break
+			end
 		end
+	elseif request.playSubmitVx then
+		self.view.rootUComponent:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 	end
 end
 
+function HomeSeasonStationConsecrateCtrl:playOrderRefreshAnimation(index)
+	local found, button = self.view.listTaskUList:TryGetChildAt(index - 1)
+
+	if not found or not button.isVisible then
+		return
+	end
+
+	button:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
+end
+
 function HomeSeasonStationConsecrateCtrl:onSubmitOrderClick(data, confirmedReplace)
-	if self.orderRequestPending or not self.model.hasData then
+	if self.orderRequests[data.orderId] or not self.model.hasData then
 		return
 	end
 
@@ -274,13 +327,13 @@ function HomeSeasonStationConsecrateCtrl:onSubmitOrderClick(data, confirmedRepla
 	end
 
 	if not self:isOrderActivityOpen() then
-		pg.global.ui.tips:showTextTip(pg.getGameString("HOME_SEASON_STATION_CONSECRATE_SUBMIT_UNAVAILABLE"))
+		pg.global.showBubbleMessage(NoticeDef.HOME_SEASON_EVENT_NOT_OPEN)
 
 		return
 	end
 
-	if data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_AVAILABLE and pg.me.homeSeasonSubmitClaimCount <= 0 then
-		pg.global.ui.tips:showTextTip(pg.getGameString("HOME_SEASON_STATION_CONSECRATE_SUBMIT_UNAVAILABLE"))
+	if data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_AVAILABLE and pg.me.homeSeasonSubmitClaimCount <= 0 and not self.model:hasClaimedOrder() then
+		pg.global.showBubbleMessage(NoticeDef.HOME_SEASON_ORDER_CLAIM_LIMIT)
 
 		return
 	end
@@ -320,22 +373,29 @@ function HomeSeasonStationConsecrateCtrl:onSubmitOrderClick(data, confirmedRepla
 		end
 	end
 
-	self.orderRequestPending = {
+	local request = {
 		isRefresh = false,
-		orderId = data.orderId
+		playSubmitVx = data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_CLAIMED_SELF
 	}
-	self.orderVxPending = data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_CLAIMED_SELF and {
-		isRefresh = false,
-		orderId = data.orderId
-	} or nil
 
+	self.orderRequests[data.orderId] = request
+
+	self:refreshOrders()
 	pg.me:reqSubmitHomeSeasonConstructionOrder(data.orderId, function(response)
+		if self.orderRequests[data.orderId] ~= request then
+			return
+		end
+
 		self:onOrderResponse(response, false, data.orderId)
 	end)
 end
 
 function HomeSeasonStationConsecrateCtrl:requestRefreshOrder(data)
-	if self.orderRequestPending or not self.view or not self.model.hasData then
+	if self.orderRequests[data.orderId] or not self.view or not self.model.hasData then
+		return
+	end
+
+	if not self.model:canRefreshOrder(data.orderId) then
 		return
 	end
 
@@ -346,24 +406,33 @@ function HomeSeasonStationConsecrateCtrl:requestRefreshOrder(data)
 	end
 
 	if not self:isOrderActivityOpen() then
-		pg.global.showBubbleMessage(NoticeDef.HOME_ORDER_PAY_REFRESH_LIMIT)
+		pg.global.showBubbleMessage(NoticeDef.HOME_SEASON_EVENT_NOT_OPEN)
 
 		return
 	end
 
-	self.orderRequestPending = {
-		isRefresh = true,
-		orderId = data.orderId
+	local request = {
+		isRefresh = true
 	}
-	self.orderVxPending = nil
 
+	self.orderRequests[data.orderId] = request
+
+	self:refreshOrders()
 	pg.me:reqRefreshHomeSeasonConstructionOrder(data.orderId, function(response)
+		if self.orderRequests[data.orderId] ~= request then
+			return
+		end
+
 		self:onOrderResponse(response, true, data.orderId)
 	end)
 end
 
 function HomeSeasonStationConsecrateCtrl:onRefreshOrderClick(data)
-	if self.orderRequestPending or not self.model.hasData then
+	if self.orderRequests[data.orderId] or not self.model.hasData then
+		return
+	end
+
+	if not self.model:canRefreshOrder(data.orderId) then
 		return
 	end
 
@@ -374,7 +443,7 @@ function HomeSeasonStationConsecrateCtrl:onRefreshOrderClick(data)
 	end
 
 	if not self:isOrderActivityOpen() then
-		pg.global.showBubbleMessage(NoticeDef.HOME_ORDER_PAY_REFRESH_LIMIT)
+		pg.global.showBubbleMessage(NoticeDef.HOME_SEASON_EVENT_NOT_OPEN)
 
 		return
 	end
@@ -403,7 +472,11 @@ function HomeSeasonStationConsecrateCtrl:refreshView(forceRefreshOrders)
 
 	if not self.model.hasData then
 		self:clearAutomaticRefreshTimer()
-		self:close()
+		self.view.listTaskUList:SetList({})
+
+		if not self.waitingForInitialState then
+			self:close()
+		end
 
 		return
 	end
@@ -450,6 +523,13 @@ function HomeSeasonStationConsecrateCtrl:refreshOrders(forceRefresh)
 	local orders = self.model:getOrders()
 
 	for _, data in ipairs(orders) do
+		data.canRefresh = self.model:canRefreshOrder(data.orderId)
+
+		local request = self.orderRequests[data.orderId]
+		local refreshedOrder = request and request.order
+
+		data.requestPending = request ~= nil and (not refreshedOrder or data.configId ~= refreshedOrder.configId or data.itemId ~= refreshedOrder.itemId or data.needCount ~= refreshedOrder.itemNum or data.contribution ~= refreshedOrder.constructionValue)
+
 		if data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_AVAILABLE or data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_CLAIMED_SELF then
 			data.ownedCount = ClientUtils.getItemCountById(data.itemId) + ClientUtils.getHomelandItemCountById(data.itemId)
 		end
@@ -463,20 +543,25 @@ function HomeSeasonStationConsecrateCtrl:refreshOrders(forceRefresh)
 		for index, data in ipairs(orders) do
 			local previous = previousOrders[index]
 
-			if previous.orderId ~= data.orderId or previous.quality ~= data.quality or previous.itemId ~= data.itemId or previous.icon ~= data.icon or previous.needCount ~= data.needCount or previous.contribution ~= data.contribution or previous.state ~= data.state or previous.playerUid ~= data.playerUid or previous.ownedCount ~= data.ownedCount then
+			if previous.orderId ~= data.orderId or previous.quality ~= data.quality or previous.itemId ~= data.itemId or previous.icon ~= data.icon or previous.needCount ~= data.needCount or previous.contribution ~= data.contribution or previous.state ~= data.state or previous.canRefresh ~= data.canRefresh or previous.playerUid ~= data.playerUid or previous.ownedCount ~= data.ownedCount or previous.requestPending ~= data.requestPending then
 				self.view.listTaskUList:SetElement(index - 1, data)
 
-				if previous.orderId ~= data.orderId or previous.quality ~= data.quality or previous.itemId ~= data.itemId or previous.needCount ~= data.needCount then
-					local found, button = self.view.listTaskUList:TryGetChildAt(index - 1)
+				local request = self.orderRequests[data.orderId]
 
-					if found then
-						button:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
-					end
+				if (not request or not request.isRefresh) and (previous.orderId ~= data.orderId or previous.quality ~= data.quality or previous.itemId ~= data.itemId or previous.needCount ~= data.needCount) then
+					self:playOrderRefreshAnimation(index)
 				end
 			else
 				previous.version = data.version
+				previous.configId = data.configId
 				orders[index] = previous
 			end
+		end
+	end
+
+	for _, data in ipairs(orders) do
+		if not data.requestPending then
+			self.orderRequests[data.orderId] = nil
 		end
 	end
 
@@ -555,7 +640,7 @@ function HomeSeasonStationConsecrateCtrl:requestAutomaticRefreshOrders(targetTs)
 
 	self.automaticRefreshRequestTs = targetTs
 
-	pg.me:serverMsg("RPC_CS_RefreshHomeSeasonConstructionOrders")
+	self:requestConstructionOrders()
 end
 
 function HomeSeasonStationConsecrateCtrl:scheduleAutomaticRefreshTimer()
@@ -738,7 +823,8 @@ function HomeSeasonStationConsecrateCtrl:renderOrderItem(button, index, data)
 		self:onOrderItemClick(button)
 	end
 
-	local canReceive = data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_AVAILABLE
+	local request = self.orderRequests[data.orderId]
+	local canReceive = data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_AVAILABLE and (not request or request.isRefresh)
 
 	btnReceiveUButton.enableNavItem = false
 	btnReceiveUButton.interactable = canReceive
@@ -747,7 +833,7 @@ function HomeSeasonStationConsecrateCtrl:renderOrderItem(button, index, data)
 		self:onSubmitOrderClick(self.view.listTaskUList:GetData(button) or data)
 	end or nil
 
-	local canSubmit = data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_CLAIMED_SELF
+	local canSubmit = data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_CLAIMED_SELF and (not request or request.isRefresh)
 
 	btnSubmitUButton.enableNavItem = false
 	btnSubmitUButton.interactable = canSubmit
@@ -756,12 +842,14 @@ function HomeSeasonStationConsecrateCtrl:renderOrderItem(button, index, data)
 		self:onSubmitOrderClick(self.view.listTaskUList:GetData(button) or data)
 	end or nil
 
-	local canRefresh = data.state == HomeSeasonStationConsecrateModel.ORDER_STATE_AVAILABLE
+	local canRefresh = data.canRefresh and not data.requestPending
 
 	btnRefreshUButton.enableNavItem = false
 
-	btnRefreshUButton:SetActive(canRefresh)
+	btnRefreshUButton:SetActive(data.canRefresh)
+	CS.XGUI.AnimMgr.Kill(btnRefreshUButton.gameObject, HomeSeasonStationConsecrateCtrl.REFRESH_OPACITY_TWEEN_ID)
 
+	btnRefreshUButton.renderOpacity = data.canRefresh and 1 or 0
 	btnRefreshUButton.interactable = canRefresh
 	btnRefreshUButton.visualInteractable = canRefresh
 	btnRefreshUButton.luaClick = canRefresh and function()
@@ -812,8 +900,7 @@ function HomeSeasonStationConsecrateCtrl:onDestroy()
 
 	self.languageChangedCallback = nil
 	self.orderData = nil
-	self.orderRequestPending = nil
-	self.orderVxPending = nil
+	self.orderRequests = {}
 
 	self:clearAutomaticRefreshTimer()
 

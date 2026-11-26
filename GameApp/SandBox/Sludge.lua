@@ -464,7 +464,13 @@ function Sludge:fillAll()
 	if lastBits >= WORD_BITS then
 		self._gridList:rawSet(wordCount, ALL_ONES)
 	else
-		local mask = bit_lshift(1, lastBits) - 1
+		local mask
+
+		if lastBits == WORD_BITS - 1 then
+			mask = bit_bnot(bit_lshift(1, WORD_BITS - 1))
+		else
+			mask = bit_lshift(1, lastBits) - 1
+		end
 
 		self._gridList:rawSet(wordCount, mask)
 	end

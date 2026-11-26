@@ -5,6 +5,7 @@ local UIView = require("Guis.UIView")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientConst = require("Const.ClientConst")
+local CdnCacheConst = require("Const.CdnCacheConst")
 local Utils = require("Common.Utils.Utils")
 local HelpView = Class.LightClass("HelpView", UIView)
 
@@ -84,7 +85,7 @@ function HelpView:setHelpInfo(info)
 
 		self.videoPlayer.url = ""
 
-		UIUtils.SetTextureByUrl(picCdn, function(sprite)
+		UIUtils.SetTextureByUrlWithDiskCache(picCdn, CdnCacheConst.GROUP.UI, function(sprite)
 			if self.contextImgCdnUrl ~= picCdn or IsNil(self.contextImg) or not sprite or IsNil(sprite) or IsNil(sprite.texture) then
 				if sprite and not IsNil(sprite) and not IsNil(sprite.texture) then
 					pg.global.uiMgr:ReleaseTexture2D(sprite.texture)
@@ -102,7 +103,7 @@ function HelpView:setHelpInfo(info)
 			self.contextImgSprite = sprite
 
 			LuaUIUtils.setUIViewVisible(self.contextImg, true)
-		end)
+		end, CdnCacheConst.UI_ROOT)
 	elseif not string.isNilOrEmpty(videoCdn) then
 		self.contextImgCdnUrl = nil
 
@@ -118,7 +119,7 @@ function HelpView:setHelpInfo(info)
 
 		self.videoPlayer.videoLoop = true
 
-		self.videoPlayer:SetVideoUrlWithCallback(videoCdn, nil, nil)
+		self.videoPlayer:SetVideoUrlWithDiskCache(videoCdn, CdnCacheConst.GROUP.UI, nil, nil, CdnCacheConst.UI_ROOT)
 	else
 		self.contextImgCdnUrl = nil
 

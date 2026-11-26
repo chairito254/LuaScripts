@@ -192,12 +192,14 @@ function OpenWorldRacingComponent:refreshPage()
 		ClientTextUtils.setText(self.multiModeText, pg.getGameString(MULTI_MODE_TEXT_KEY))
 	end
 
-	if self.multiTimeText and self.activityConfig.multiDailyStartTime then
-		local startTime = self.activityConfig.multiDailyStartTime[1] or ""
-		local endTime = self.activityConfig.multiDailyStartTime[2] or ""
-		local endTimeText = endTime == "23:59:59" and "24:00" or endTime:sub(1, 5)
+	if self.multiTimeText then
+		local startTimeText, endTimeText = ClientActivityUtils.getWorldRaceMultiDailyTimeTexts(self.activityConfig)
 
-		ClientTextUtils.setText(self.multiTimeText, string.format("%s~%s", startTime:sub(1, 5), endTimeText))
+		if not startTimeText then
+			return
+		end
+
+		ClientTextUtils.setText(self.multiTimeText, string.format("%s~%s", startTimeText, endTimeText))
 	end
 
 	if self.jumpText then
@@ -233,6 +235,10 @@ function OpenWorldRacingComponent:refreshRedDotState()
 	if not self:checkContentLoaded() then
 		return
 	end
+
+	pg.global.setPreViewRedDot(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_SHOP, self.eventId), self.btnShopUButton, function()
+		return ClientActivityUtils.getWorldRaceShopNewRedDotStyle(self.eventId)
+	end)
 
 	local treePath = string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_REWARD, self.eventId)
 

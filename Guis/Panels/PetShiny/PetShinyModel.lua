@@ -7,6 +7,7 @@ local ItemConst = require("Common.Const.ItemConst")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local SysConfigData = require("Data.sys_config_data")
 local PetShinyFunctionData = require("Data.pet_shiny_function_base_data")
+local PetShinyRerollCostData = require("Data.pet_shiny_function_random_cost")
 local PetShinyFunctionCubeData = require("Data.pet_shiny_function_cube_data")
 local PetShinyFunctionStyleData = require("Data.pet_shiny_function_style_data")
 local PetShinyStyleData = require("Data.pet_shiny_style_data")
@@ -16,6 +17,10 @@ PetShinyModel.TAB_ID = {
 	GRANT = 1,
 	SWITCH = 3,
 	REROLL = 2
+}
+PetShinyModel.REROLL_COST_ID = {
+	RANDOM = 1,
+	NEW_STYLE = 2
 }
 PetShinyModel.LEGEND_FUNCTION_ID = 4
 PetShinyModel.LEGEND_RPC = "RPC_CS_PetLegendCubeSwitch"
@@ -35,6 +40,7 @@ function PetShinyModel:reset()
 	self.itemId = nil
 	self.tabId = nil
 	self.selectedStyleId = nil
+	self.selectedRerollCostId = self.REROLL_COST_ID.RANDOM
 	self.selectedCubeItemId = nil
 	self.isSelectingPet = true
 end
@@ -73,12 +79,30 @@ function PetShinyModel:setPet(petId)
 	return true
 end
 
+function PetShinyModel.getRerollCostIdByItemId(itemId)
+	if itemId == nil then
+		return nil
+	end
+
+	for costId, config in pairs(PetShinyRerollCostData) do
+		for _, itemCost in ipairs(config.cost) do
+			if itemCost[1] == itemId then
+				return costId
+			end
+		end
+	end
+end
+
 function PetShinyModel:getTabIdByItemId(itemId)
 	if itemId == ItemConst.SHINY_CHANGE_ITEM_ID then
 		return self.TAB_ID.GRANT
-	elseif itemId == ItemConst.SHINY_REFRESH_ITEM_ID then
+	elseif self.getRerollCostIdByItemId(itemId) then
 		return self.TAB_ID.REROLL
 	end
+end
+
+function PetShinyModel:getRerollCostData(costId)
+	return PetShinyRerollCostData[costId or self.selectedRerollCostId]
 end
 
 function PetShinyModel:checkSelectPet(petId, tabId)
@@ -253,7 +277,7 @@ function PetShinyModel:getLegendConsumeData()
 	}
 end
 
-function PetShinyModel:getConsumeData(tabId, shinyStyle)
+function PetShinyModel:getConsumeData(tabId, shinyStyle, rerollCostId)
 	tabId = tabId or self.tabId
 
 	if not self.petInfo or tabId == nil then
@@ -263,7 +287,11 @@ function PetShinyModel:getConsumeData(tabId, shinyStyle)
 	local functionData = PetShinyFunctionData[tabId]
 	local cost
 
-	if functionData.costType == 1 then
+	if tabId == self.TAB_ID.REROLL then
+		local rerollCost = self:getRerollCostData(rerollCostId)
+
+		cost = rerollCost and rerollCost.cost
+	elseif functionData.costType == 1 then
 		cost = functionData.cost
 	elseif functionData.costType == 0 and tabId == self.TAB_ID.SWITCH then
 		shinyStyle = shinyStyle or self.selectedStyleId
@@ -309,7 +337,7 @@ function PetShinyModel:getAllStyleCostItemIds()
 	return itemIds
 end
 
-function PetShinyModel:checkRefreshPet(petId, tabId, shinyStyle)
+function PetShinyModel:checkRefreshPet(petId, tabId, shinyStyle, rerollCostId)
 	local petInfo = petId and pg.me.pets[petId]
 
 	if not petInfo then
@@ -332,12 +360,32 @@ function PetShinyModel:checkRefreshPet(petId, tabId, shinyStyle)
 		local isCurrent, isUnlocked = self:getShinyStyleState(petId, shinyStyle)
 
 		return isUnlocked and not isCurrent
+	elseif tabId == self.TAB_ID.REROLL then
+		local rerollCost = self:getRerollCostData(rerollCostId)
+
+		if not rerollCost then
+			return false
+		end
+
+		local onlyCommon = rerollCost.extraFunction == 1
+
+		for styleId, style in pairs(PetShinyStyleData) do
+			if styleId > 0 and (not onlyCommon or style.isRare ~= 1) then
+				local _, isUnlocked = self:getShinyStyleState(petId, styleId)
+
+				if not isUnlocked then
+					return true
+				end
+			end
+		end
+
+		return false, rerollCost.unusableDesc, true
 	end
 
 	return true
 end
 
-function PetShinyModel:getRefreshCostShortage(tabId, shinyStyle, cubeItemId)
+function PetShinyModel:getRefreshCostShortage(tabId, shinyStyle, cubeItemId, rerollCostId)
 	if cubeItemId ~= nil then
 		if ItemUtils.getItemCountById(pg.me, cubeItemId) < 1 then
 			return cubeItemId, 1
@@ -346,7 +394,7 @@ function PetShinyModel:getRefreshCostShortage(tabId, shinyStyle, cubeItemId)
 		return
 	end
 
-	local consumeData = self:getConsumeData(tabId, shinyStyle)
+	local consumeData = self:getConsumeData(tabId, shinyStyle, rerollCostId)
 	local needNums = {}
 
 	for _, data in ipairs(consumeData) do

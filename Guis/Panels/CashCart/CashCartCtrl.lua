@@ -105,6 +105,7 @@ end
 
 function CashCartCtrl:onDestroy()
 	self._buyConfirmation = nil
+	self.model._discountActive = false
 
 	UICtrl.onDestroy(self)
 end
@@ -117,6 +118,7 @@ function CashCartCtrl:onOpen(info)
 
 	self.model:setCommodityList(CashCartModel.getPlayerCartCommodityList())
 	self.model:setAllSelected(false)
+	self.model:initializeDiscountCoupons()
 	self:setManagementMode(false)
 	self:refreshList()
 end
@@ -201,7 +203,7 @@ function CashCartCtrl:requestDeleteCommodities(commodityIds, callback)
 	end)
 end
 
-function CashCartCtrl:requestBuyCommodities(commodityIds, callback)
+function CashCartCtrl:requestBuyCommodities(commodityInfos, callback)
 	if not pg.me then
 		if callback then
 			callback(false)
@@ -210,7 +212,19 @@ function CashCartCtrl:requestBuyCommodities(commodityIds, callback)
 		return
 	end
 
-	pg.me:serverMsg("RPC_CS_ShopMallCartBuyCommodity", commodityIds, function(noticeId)
+	if not ClientCashShopUtils.isDiscountCouponEnabled() then
+		for _, couponUniqueId in pairs(commodityInfos) do
+			if tostring(couponUniqueId) ~= "0" then
+				if callback then
+					callback(false, NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+				end
+
+				return
+			end
+		end
+	end
+
+	pg.me:serverMsg("RPC_CS_ShopMallCartBuyCommodity", commodityInfos, function(noticeId)
 		if noticeId == NoticeDef.SUCCESS then
 			facade:sendMsgToUI(MessageName.CASH_SHOP_CART_CHANGED)
 		end
@@ -318,6 +332,19 @@ function CashCartCtrl:checkSelectedCommodityCost()
 	return false
 end
 
+function CashCartCtrl.comparePurchaseCost(left, right)
+	local leftConfig = ItemData[left.itemId]
+	local rightConfig = ItemData[right.itemId]
+	local leftQuality = leftConfig and leftConfig.quality or 0
+	local rightQuality = rightConfig and rightConfig.quality or 0
+
+	if leftQuality ~= rightQuality then
+		return rightQuality < leftQuality
+	end
+
+	return left.itemId > right.itemId
+end
+
 function CashCartCtrl:buySelectedCommodities()
 	if self._isManagementMode or self._buyRequestPending or self._buyConfirmation and not self._buyConfirmation.closed or pg.global.ui:checkUIOpen(UIConst.UI_ID_COMMON_USE_CONFIRM) then
 		return
@@ -346,17 +373,40 @@ function CashCartCtrl:buySelectedCommodities()
 		return
 	end
 
-	local costDescriptions = {}
+	local combinedPrice
 	local costItemIds = {}
+	local displayCosts = {}
 
 	for _, cost in ipairs(confirmation.costs) do
-		costDescriptions[#costDescriptions + 1] = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), LuaUIUtils.getItemShowText(cost.itemId), cost.itemCount)
+		displayCosts[#displayCosts + 1] = cost
+	end
+
+	table.sort(displayCosts, CashCartCtrl.comparePurchaseCost)
+
+	local discountCurrencies = {}
+
+	for _, commodityId in ipairs(confirmation.commodityIds) do
+		local coupon = self.model:getSelectedDiscountCoupon(commodityId)
+
+		if coupon then
+			discountCurrencies[coupon.currencyId] = true
+		end
+	end
+
+	for _, cost in ipairs(displayCosts) do
+		local priceText = discountCurrencies[cost.itemId] and tostring(cost.itemCount) .. pg.getGameString("CASH_DISCOUNT_PAY") or cost.itemCount
+		local costDescription = LuaUIUtils.getItemShowText(cost.itemId) .. tostring(priceText)
+
+		if combinedPrice then
+			combinedPrice = pg.getFormatText(pg.getGameString("PURCHASE_COMBINE_PRICE1"), combinedPrice, costDescription)
+		else
+			combinedPrice = costDescription
+		end
+
 		costItemIds[#costItemIds + 1] = cost.itemId
 	end
 
-	if #costDescriptions == 0 then
-		costDescriptions[1] = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), "", 0)
-	end
+	local description = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), "", combinedPrice or "0")
 
 	self._buyConfirmation = confirmation
 
@@ -364,7 +414,7 @@ function CashCartCtrl:buySelectedCommodities()
 		muteCheckEnough = true,
 		type = 1,
 		title = pg.getGameString("SHOP_BUY_READY"),
-		tipTop = table.concat(costDescriptions, "\n"),
+		tipTop = description,
 		data = confirmation.items,
 		hideCurrency = #costItemIds == 0 and 1 or nil,
 		extra = {
@@ -407,7 +457,7 @@ function CashCartCtrl:confirmSelectedCommodities(confirmation)
 
 	self._buyRequestPending = true
 
-	self:requestBuyCommodities(confirmation.commodityIds, function(success, noticeId)
+	self:requestBuyCommodities(confirmation.couponUniqueIds, function(success, noticeId)
 		if requestToken == self._buyRequestToken then
 			self._buyRequestPending = false
 		end
@@ -427,6 +477,8 @@ function CashCartCtrl:confirmSelectedCommodities(confirmation)
 end
 
 function CashCartCtrl:refreshList()
+	self.model:refreshDiscountSelections()
+
 	local listData = self.model:getListData()
 	local hasCommodity = false
 
@@ -637,12 +689,10 @@ end
 
 function CashCartCtrl:_refreshCommodityCount(data, moneyUContent, isInDiscount, count)
 	local finalCount = math.max(1, tonumber(count) or 1)
-	local cost = ClientCashShopUtils.getCommodityPrimaryCost(data.commodityId, finalCount, {
-		isInDiscount = isInDiscount
-	})
+	local cost = self.model:getDiscountPrice(data.commodityId, finalCount)
 
-	if moneyUContent and cost and cost[1] then
-		LuaUIUtils.setCostCurrencyItem(moneyUContent, cost[1], cost[2] or 0, false)
+	if moneyUContent then
+		ClientCashShopUtils.refreshDiscountMoney(moneyUContent, cost)
 	end
 
 	return finalCount
@@ -673,9 +723,7 @@ function CashCartCtrl:_setCommoditySelected(btnCheckUButton, data, selected)
 	data.selected = selected == true
 
 	self.model:setCommoditySelected(data.commodityId, data.selected)
-	self:_refreshCommoditySelected(btnCheckUButton, data)
-	self:refreshActionButtonState()
-	self:_refreshSelectedCostList()
+	self:refreshList()
 end
 
 function CashCartCtrl:onCommonSwitchStateChanged()
@@ -791,6 +839,7 @@ function CashCartCtrl:renderCommodityItem(button, data)
 	local numberTxt = objectReference:GetRefValue("numberTxt")
 	local numSelector = objectReference:GetRefValue("numSelector")
 	local moneyUContent = objectReference:GetRefValue("moneyUContent")
+	local discountBtnUComponent = objectReference:GetRefValue("discountBtnUComponent")
 	local btnNumberUButton = objectReference:GetRefValue("btnNumberUButton")
 	local checkBtnUButton = objectReference:GetRefValue("checkBtnUButton")
 	local listUList = objectReference:GetRefValue("listUList")
@@ -878,6 +927,24 @@ function CashCartCtrl:renderCommodityItem(button, data)
 	data.buyCount = math.min(math.max(1, data.buyCount or 1), maxCount)
 
 	self.model:setCommodityCount(data.commodityId, data.buyCount)
+
+	local hasCoupon = false
+
+	for _, coupon in ipairs(self.model:getDiscountCouponList(data.commodityId)) do
+		if coupon.canUseForCommodity then
+			hasCoupon = true
+
+			break
+		end
+	end
+
+	statusRoot:TryChangePage("Discount", hasCoupon and 1 or 0)
+
+	if discountBtnUComponent then
+		ClientCashShopUtils.refreshDiscountCoupon(discountBtnUComponent, data.commodityId, function()
+			self:refreshList()
+		end, self.model)
+	end
 
 	local displayCount = data.isEditingCount and data.pendingBuyCount or data.buyCount
 

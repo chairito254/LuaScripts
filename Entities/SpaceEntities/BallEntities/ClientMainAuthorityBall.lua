@@ -13,6 +13,8 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local ClientUtils = require("Utils.ClientUtils")
 local class = require("Core.Framework.Class")
+local ClientCaptureUtils = require("Utils.ClientCaptureUtils")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local ClientMainAuthorityBall = class.Class("ClientMainAuthorityBall", ClientBallBase)
 local HIT_RPC_PENDING_TIMEOUT = CaptureConst.SESSION_LIFETIME + CaptureConst.SESSION_CLEAR_DELAY + 3
 local Components = {
@@ -167,6 +169,16 @@ function ClientMainAuthorityBall:onLuaFire()
 	local startPos = self:getPositionAgentPosition()
 
 	self.ballStartPos = startPos and startPos:Clone()
+
+	if self.master == pg.me then
+		if self:isBigBall() then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Throw_BigBall)
+		elseif self:getProxyName() == "CatchBall" then
+			local event = ClientCaptureUtils.isPaidBall(self.itemId) and RazerWyvrnUtils.EventType.Catch_Throw_PaidBall or RazerWyvrnUtils.EventType.Catch_Throw_NormalBall
+
+			RazerWyvrnUtils.triggerEvent(event)
+		end
+	end
 end
 
 function ClientMainAuthorityBall:onLuaHitEntity(hitEntityId, canCapture, prob, fromBehind, reason, ballHitPos)
@@ -230,6 +242,12 @@ function ClientMainAuthorityBall:onLuaHitEntity(hitEntityId, canCapture, prob, f
 			elseif pg.logError() then
 				self.logger:error("ClientMainAuthorityBall:onHitEntity no captureSessionId found!!! hitEntityId: %s", hitEntityId)
 			end
+		end
+
+		if self.master == pg.me and self:getProxyName() == "CatchBall" then
+			local event = ClientCaptureUtils.isPaidBall(self.itemId) and RazerWyvrnUtils.EventType.Catch_Hit_PaidBall or RazerWyvrnUtils.EventType.Catch_Hit_NormalBall
+
+			RazerWyvrnUtils.triggerEvent(event)
 		end
 	end
 end

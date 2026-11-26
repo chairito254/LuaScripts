@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\HairComponent.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
 local lume = require("Core.Common.lume")
 local Class = require("Core.Framework.Class")
@@ -27,6 +28,16 @@ local avatarMgr = pg.global.avatarMgr
 local avatarHair = pg.global.avatarMgr.avatarHair
 local GameConst = CS.FunPlus.WorldX.Const.GameConst
 
+function HairComponent:checkCanCustomizeHair()
+	if not pg.me then
+		return true
+	end
+
+	local suitId = self.avatarScene and self.avatarScene:getCurHairSuitId(self.presetKey)
+
+	return AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, suitId)
+end
+
 function HairComponent:findObjects()
 	return
 end
@@ -50,6 +61,10 @@ function HairComponent:addListener()
 				local curValue = avatarHair:GetReflectance(data.opName)
 
 				AvatarUtils.renderSlider(button, data, curValue, function(value)
+					if not self:checkCanCustomizeHair() then
+						return
+					end
+
 					avatarHair:EditSuit(value)
 					self.ctrl.bubbleComponent:setNormalValue(value, data.displayName)
 					self.ctrl.bubbleComponent:show()
@@ -244,6 +259,7 @@ function HairComponent:addListener()
 
 				self:sortConfig(data.id)
 				self:refreshSecondSortList()
+				self:focusHairCamera(AppearancePointEnum.Body)
 			end
 		elseif self.selectedResId ~= data.res then
 			local param = {
@@ -277,6 +293,7 @@ function HairComponent:addListener()
 
 				self.ctrl:refreshButtonState()
 				self.avatarScene:changeHair(param)
+				self:focusHairCamera(data.partId, data.res ~= "" and data.id or nil)
 			end)
 
 			if self.selectedHairOp == AvatarUtils.HAIR_DESIGN_TYPE.COLOR then
@@ -321,6 +338,10 @@ function HairComponent:addListener()
 					local curValue = avatarHair:GetReactionDataValue(self.selectedReactionKey, data.bone, subData.opName)
 
 					AvatarUtils.renderSlider(btn, subData, curValue, function(value)
+						if not self:checkCanCustomizeHair() then
+							return
+						end
+
 						avatarHair:EditReactionData(self.selectedReactionKey, data.bone, subData.opName, value)
 						self.ctrl.bubbleComponent:setNormalValue(value, subData.displayName)
 						self.ctrl.bubbleComponent:show()
@@ -355,6 +376,10 @@ function HairComponent:addListener()
 							local curValue = avatarHair:GetReactionDataValue(self.selectedReactionKey, childBoneData.bone, subData.opName)
 
 							AvatarUtils.renderSlider(btn, subData, curValue, function(value)
+								if not self:checkCanCustomizeHair() then
+									return
+								end
+
 								avatarHair:EditReactionData(self.selectedReactionKey, childBoneData.bone, subData.opName, value)
 								self.ctrl.bubbleComponent:setNormalValue(value, subData.displayName)
 								self.ctrl.bubbleComponent:show()
@@ -423,6 +448,10 @@ function HairComponent:tryShowAlert(okCb, cancelCb)
 end
 
 function HairComponent:openColorPicker(color, type)
+	if not self:checkCanCustomizeHair() then
+		return
+	end
+
 	local isWhole = self.selectedGroupKey == self.model.HAIR_PART.WHOLE
 
 	self._pendingColorPickerRefresh = true
@@ -463,6 +492,10 @@ function HairComponent:openColorPicker(color, type)
 end
 
 function HairComponent:onColorPickerValueChanged(colorCode, type)
+	if not self:checkCanCustomizeHair() then
+		return
+	end
+
 	local isWhole = self.selectedGroupKey == self.model.HAIR_PART.WHOLE
 	local r, g, b, a = lume.color(colorCode)
 	local newColor = Color(r, g, b, a)
@@ -491,6 +524,10 @@ function HairComponent:onColorPickerValueChanged(colorCode, type)
 end
 
 function HairComponent:onLowerValueChanged(sliderVal)
+	if not self:checkCanCustomizeHair() then
+		return
+	end
+
 	local isWhole = self.selectedGroupKey == self.model.HAIR_PART.WHOLE
 
 	if isWhole then
@@ -509,6 +546,10 @@ function HairComponent:onLowerValueChanged(sliderVal)
 end
 
 function HairComponent:onUpperValueChanged(sliderVal)
+	if not self:checkCanCustomizeHair() then
+		return
+	end
+
 	local isWhole = self.selectedGroupKey == self.model.HAIR_PART.WHOLE
 
 	if isWhole then
@@ -537,6 +578,10 @@ function HairComponent:saveColor()
 end
 
 function HairComponent:confirmColor()
+	if not self:checkCanCustomizeHair() then
+		return
+	end
+
 	self:saveColor()
 	avatarHair:ApplyColor()
 	self:refreshColorList(self.selectedGroupKey)
@@ -589,6 +634,10 @@ function HairComponent:onEnterPage()
 	local firstSortList = self.model:getHairFirstSortList()
 
 	ClientTextUtils.setText(self.view.titleShadowUSDFText, pg.getGameString("CREATE_PLAYER_HAIR"))
+	self.avatarScene:setAvatarCameraModeCloseHead()
+
+	self._cameraGroupKey = nil
+
 	self.view.firstSortUList:SetList(firstSortList)
 
 	local res, btn = self.view.firstSortUList:TryGetChildAt(0)
@@ -598,7 +647,6 @@ function HairComponent:onEnterPage()
 	end
 
 	self.view.firstSortUList:GoToIndex(0, true)
-	self.avatarScene:setAvatarCameraModeCloseHead()
 	self:refreshComponent()
 end
 
@@ -611,6 +659,10 @@ function HairComponent:onExitPage()
 end
 
 function HairComponent:enterEditSkeleton()
+	if not self:checkCanCustomizeHair() then
+		return
+	end
+
 	local entity = self.avatarScene:getCurEntity()
 
 	if not entity or not entity.eModel then
@@ -740,6 +792,12 @@ function HairComponent:refreshSecondSortList()
 	end
 end
 
+function HairComponent:focusHairCamera(partId, configId)
+	if not self.avatarScene:applyAppearanceCamera(partId or AppearancePointEnum.Body, configId) then
+		self.avatarScene:setAvatarCameraModeCloseHead()
+	end
+end
+
 function HairComponent:onSecondSortSelected(hairOp, groupKey)
 	self.selectedGroupKey = groupKey
 
@@ -757,6 +815,14 @@ function HairComponent:onSecondSortSelected(hairOp, groupKey)
 		self:highLightPart()
 	elseif hairOp == AvatarUtils.HAIR_DESIGN_TYPE.SETTING then
 		self:refreshOperationList(groupKey)
+	end
+
+	if self._cameraGroupKey ~= groupKey then
+		self._cameraGroupKey = groupKey
+
+		local groupData = self.originConfig[groupKey] or {}
+
+		self:focusHairCamera(groupData.partId or AppearancePointEnum.Body)
 	end
 end
 
@@ -897,6 +963,12 @@ function HairComponent:hairPresetLog(notifyToSave)
 end
 
 function HairComponent:saveHairPreset()
+	local suitId = self.avatarScene:getCurHairSuitId(self.presetKey)
+
+	if pg.me and not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, suitId) then
+		return
+	end
+
 	local hairSuitId = self.avatarScene:getCurHairSuitId(self.presetKey)
 
 	if not hairSuitId then
@@ -1071,6 +1143,12 @@ function HairComponent:applyDefaultPreset(hairSuitId)
 end
 
 function HairComponent:savePresetCallback(targetIndex, newName, imageKey)
+	local suitId = self.avatarScene:getCurHairSuitId(self.presetKey)
+
+	if pg.me and not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, suitId) then
+		return
+	end
+
 	local hairCustomData = self:getHairCustomData()
 	local hairSuitId = self.avatarScene:getCurHairSuitId(self.presetKey)
 
@@ -1079,6 +1157,10 @@ function HairComponent:savePresetCallback(targetIndex, newName, imageKey)
 end
 
 function HairComponent:applyPreset(hairSuitId, index)
+	if pg.me and not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, hairSuitId) then
+		return
+	end
+
 	pg.me.delayRecordHairInfo = nil
 
 	pg.me:serverMsg("RPC_CS_SetHairCustom", hairSuitId, index, function(res)

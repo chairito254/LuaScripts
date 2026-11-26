@@ -719,8 +719,11 @@ function NewTrainingComponent2:m_refreshConsumeList(consumeObjectReference, prop
 	self.txtNameUSDFText = consumeObjectReference:GetRefValue("txtNameUSDFText")
 	self.notAchievedUWidget = self.rootObjectReference:GetRefValue("notAchievedUWidget")
 	self.notAchieveUSDFText = self.rootObjectReference:GetRefValue("notAchieveUSDFText")
+	self.txtConsumeHint = self.rootObjectReference:GetRefValue("txtNumberNowUSDFText")
 
 	function self.comsumeListUList.luaRenderItem(button, index, data)
+		data.consumeLock = true
+
 		LuaUIUtils.renderItemWithCountCheck(button, data, nil, true)
 	end
 
@@ -754,6 +757,50 @@ function NewTrainingComponent2:m_refreshConsumeList(consumeObjectReference, prop
 		local hint = formatTrainingText("Pet_NewTraining_NotAchieved", "notAchieved: " .. tostring(needPetLv or ""), needPetLv)
 
 		ClientTextUtils.setText(self.notAchieveUSDFText, hint)
+	end
+
+	self:m_refreshConsumeHint(isCanAchieved and not propLevelInfo.isMax and nextLvCostItems or nil)
+end
+
+function NewTrainingComponent2:m_refreshConsumeHint(costItems)
+	local kind
+
+	for _, itemInfo in ipairs(costItems or {}) do
+		local itemId = itemInfo and itemInfo.id
+		local ownNum = itemId and ClientUtils.getItemCountById(itemId) or 0
+
+		if kind ~= "locked" then
+			local nextKind = ClientUtils.getConsumeShortageKind(itemId, itemInfo and itemInfo.num, ownNum)
+
+			if nextKind == "locked" or nextKind == "lack" then
+				kind = nextKind
+			end
+		end
+	end
+
+	local warnText
+
+	if kind == "locked" then
+		warnText = pg.getGameString("CONSUME_ITEM_LOCKED")
+	elseif kind == "lack" then
+		warnText = pg.getGameString("ITEM_NUM_LESS")
+	end
+
+	if NotNil(self.txtConsumeHint) and warnText then
+		ClientTextUtils.setText(self.txtConsumeHint, warnText)
+	end
+
+	if NotNil(self.rightPanelUComponent) then
+		self.rightPanelUComponent:TryChangePage("TxtNumberState", warnText and 1 or 0)
+	end
+
+	if NotNil(self.btnUpgradeUButton) then
+		local btnGray = self.ctrl:isInRogueDungeon() or kind == "locked"
+
+		self.btnUpgradeUButton:TryChangePage("button", btnGray and 4 or 0)
+
+		self.btnUpgradeUButton.interactable = not btnGray
+		self.btnUpgradeUButton.visualInteractable = not btnGray
 	end
 end
 

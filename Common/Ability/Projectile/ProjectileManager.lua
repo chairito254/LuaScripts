@@ -91,6 +91,16 @@ function ProjectileManager:removeProjectile(instanceId)
 end
 
 function ProjectileManager:addProjectile(projectileParams, combatContext)
+	if not projectileParams or not projectileParams.instanceId then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			CombatLogger.error("addProjectile missing instanceId", pg.component, projectileParams and projectileParams.templateId, projectileParams and projectileParams.srcActorId, projectileParams and projectileParams.srcCombatContextId, combatContext and combatContext.id)
+		end
+
+		pg.global.abilityMgr.projectileParamsPool:returnObject(projectileParams)
+
+		return nil
+	end
+
 	combatContext = combatContext or CombatActionTool.getCombatContextById(projectileParams.srcCombatContextId)
 
 	if not combatContext then

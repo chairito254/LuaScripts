@@ -126,6 +126,14 @@ function ClientStateCheckComponent:checkJump()
 		return false
 	end
 
+	if self.isControllingEgg and self:isControllingEgg() then
+		local eggEnt = self.getCurControllingEgg and self:getCurControllingEgg()
+
+		if eggEnt and eggEnt.subType == Const.ROB_EGG_TYPE.SUPER_BIG then
+			return false
+		end
+	end
+
 	local excludeCancel
 
 	if self.characterState == CharacterStateConst.SPEEDBURSTSTART or self.characterState == CharacterStateConst.SPEEDBURSTLOOP or self.characterState == CharacterStateConst.SPEEDBURSTFALL or self.characterState == CharacterStateConst.SPEEDBURSTJUMP then
@@ -1745,7 +1753,7 @@ end
 
 function ClientStateCheckComponent:_cancel_PATHFINDING_ST()
 	if self:PATHFINDING_ST() then
-		AnimationUtils.forceChangeState(self, CharacterStateConst.IDLE)
+		AnimationUtils.playAnimationState(self, CharacterStateConst.IDLE)
 		AutoPathFindUtils.stopAutoPathFind(self)
 
 		if self.inTeleportFinding then

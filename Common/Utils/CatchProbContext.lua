@@ -386,10 +386,9 @@ function CatchProbContext:_evaluateBase()
 	end
 
 	local playerBaseProb = self._tempPlayer:getBaseCatchRatio()
-	local newbieBuffBonus = 0
+	local benefitBuffBonus = Utils.getBenefitBuffBonus(self._tempPlayer, Const.NEWBIE_BUFF_BENEFIT_TYPE.CAPTURE_PROBABILITY)
 
-	newbieBuffBonus = Utils.getNewbieBuffBonus(self._tempPlayer, Const.NEWBIE_BUFF_BENEFIT_TYPE.CAPTURE_PROBABILITY)
-	self.baseProb = self.baseProb * (1 + playerBaseProb + newbieBuffBonus)
+	self.baseProb = self.baseProb * (1 + playerBaseProb + benefitBuffBonus)
 	self.baseProb = math.max(0, self.baseProb)
 
 	self:_evaluateBallProb()

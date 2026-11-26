@@ -1113,11 +1113,12 @@ function TeamMatchEntryComponent:bindTeamRoomFrameStartButton()
 end
 
 function TeamMatchEntryComponent:onTeamInfoChanged()
-	local dungeonId = self.ctrl and self.ctrl.getTeamRoomFrameDungeonId and self.ctrl:getTeamRoomFrameDungeonId() or self.dungeonId
+	local dungeonId = self.dungeonId
 	local hardLv = self.hardLv
 
-	if self.model and self.model.getDifficultLv then
-		hardLv = self.model:getDifficultLv()
+	if self.isTeamRoomCtrl then
+		dungeonId = self.ctrl:getTeamRoomFrameDungeonId()
+		hardLv = self.ctrl:getTeamRoomFrameHardLv()
 	end
 
 	if self:isTeamMatchingState() then
@@ -1137,12 +1138,6 @@ function TeamMatchEntryComponent:refreshTeamRoomFrameMatchEntryState(dungeonId, 
 		return
 	end
 
-	if not dungeonId then
-		local matchDungeonId = pg.me:getMatchDungeonId()
-
-		dungeonId = matchDungeonId and matchDungeonId ~= 0 and matchDungeonId or self.dungeonId
-	end
-
 	if hardLv == nil then
 		local teamInfo = pg.me:getCurTeamInfo()
 
@@ -1159,12 +1154,8 @@ function TeamMatchEntryComponent:refreshTeamRoomFrameMatchEntryState(dungeonId, 
 end
 
 function TeamMatchEntryComponent:refreshTeamRoomFrameMatchState()
-	local matchDungeonId = pg.me:getMatchDungeonId()
-
-	if matchDungeonId and matchDungeonId ~= 0 then
-		local teamInfo = pg.me:getCurTeamInfo()
-
-		self:updateDungeonMatchInfo(matchDungeonId, teamInfo and teamInfo.hardLv or self.hardLv, true)
+	if self.isTeamRoomCtrl then
+		self:updateDungeonMatchInfo(self.ctrl:getTeamRoomFrameDungeonId(), self.ctrl:getTeamRoomFrameHardLv(), true)
 	end
 
 	self:refreshNormalView()

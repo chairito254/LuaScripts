@@ -24,7 +24,7 @@ local AddressDataConst = require("Const.AddressDataConst")
 
 function PetEvolutionGraphComponent:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
-	self.petDescText = self.objectReference:GetRefValue("petDescText")
+	self.scrollRectUScrollRect = self.objectReference:GetRefValue("scrollRectUScrollRect")
 	self.clickObject = self.objectReference:GetRefValue("clickObject")
 	self.selectedUWidget = self.objectReference:GetRefValue("selectedUWidget")
 	self.curQuality = self.objectReference:GetRefValue("curQuality")
@@ -45,7 +45,7 @@ function PetEvolutionGraphComponent:initView()
 
 	self.tabIdx = self.model.TAB_IDX.EVOLUTION
 	self.ctrl.tabMap[self.tabIdx] = self
-	self.clickObject.camera = pg.global.cameraMgr.uiSceneCameraInst
+	self.clickObject.camera = self.ctrl.petScene.uiSceneCamera
 	self.clickObject.layerMask = bit.lshift(1, ClientConst.LayerDefine.LAYER_UI_SCENE)
 
 	function self.clickObject.luaClick(go)
@@ -390,11 +390,14 @@ function PetEvolutionGraphComponent:showEvolveCondition(templateId, subStage)
 
 		targetPos = Vector3(targetPos[1], targetPos[2] + playerHeight / 2 * scale, targetPos[3])
 
-		UIUtils.SetRectLocalPosByWorldPos(targetPos, self.selectedUWidget.transform)
+		local selectedTransform = self.selectedUWidget.transform
+		local screenPos = self.ctrl.petScene.uiSceneCamera:WorldToScreenPoint(targetPos)
 
-		local anchoredPosition = self.selectedUWidget.transform.anchoredPosition
+		selectedTransform.position = UIUtils.ScreenPointToUIPoint(selectedTransform.parent, screenPos)
 
-		self.selectedUWidget.transform.anchoredPosition = Vector2.New(anchoredPosition.x, anchoredPosition.y + 100)
+		local anchoredPosition = selectedTransform.anchoredPosition
+
+		selectedTransform.anchoredPosition = Vector2.New(anchoredPosition.x, anchoredPosition.y + 100)
 
 		function self.selectedUWidget.luaRenderTooltip(button, component)
 			self:renderEvolveDetail(component, templateId, subStage)
@@ -535,7 +538,8 @@ function PetEvolutionGraphComponent:refreshPetBaseInfo(templateId)
 	local baseInfo = self.ctrl:getSelectedPetInfo(templateId)
 
 	ClientTextUtils.setText(self.petName, baseInfo.name)
-	ClientTextUtils.setText(self.petDescText, baseInfo.desc or "")
+	ClientTextUtils.setText(self.scrollRectUScrollRect.content, baseInfo.desc or "")
+	self.scrollRectUScrollRect:GoToPos(Vector2.zero, true)
 	self.listElementUList:SetList(baseInfo.elements)
 	PetResearchUtils.setEvolveQuality(self.curQuality, templateId)
 	ClientTextUtils.setText(self.formName, LuaUIUtils.getPetFormNameByPrototypeId(templateId))

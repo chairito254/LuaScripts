@@ -9,7 +9,16 @@ local FormChangeSmallComponent = require("Guis.Panels.PetChangeForm.Component.Fo
 local PetFormDetailComponent = require("Guis.Panels.PetChangeForm.Component.PetFormDetailComponent")
 local PetChangeFormCtrl = Class.LightClass("PetChangeFormCtrl", UICtrl)
 
-PetChangeFormCtrl.messages = {}
+PetChangeFormCtrl.messages = {
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"onConsumeItemLockChanged",
+		true
+	},
+	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"onConsumeItemLockChanged",
+		true
+	}
+}
 
 function PetChangeFormCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -45,6 +54,16 @@ end
 
 function PetChangeFormCtrl:refreshInfo()
 	self._curFormChangeComponent:refreshInfo()
+end
+
+function PetChangeFormCtrl:onConsumeItemLockChanged()
+	if self._curFormChangeComponent then
+		self:refreshInfo()
+	end
+
+	if self._petFormDetailComponent and self._info and self._info.petInfo then
+		self._petFormDetailComponent:openPetFormDetail(self._info.petInfo)
+	end
 end
 
 function PetChangeFormCtrl:tryChangePopupState(state)

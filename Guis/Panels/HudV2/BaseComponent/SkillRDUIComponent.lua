@@ -321,8 +321,8 @@ function SkillRDUIComponent:initSkillListNecessaryTable()
 	qSkillInfo.visible = self:_getCombatSkillVisible("Q")
 	eSkillInfo.visible = self:_getCombatSkillVisible("E")
 	self.finalSkillInfo = {
-		enableLuaStateCache = true,
-		isFinalSkill = true
+		isFinalSkill = true,
+		enableLuaStateCache = true
 	}
 	self.skillIntensityDatas = {}
 	self.skillIntensityTimer = {}
@@ -1241,7 +1241,7 @@ function SkillRDUIComponent:getExploreBtnVisible(exploreSkillInfo)
 
 	local characterState = pg.pawn.characterState
 
-	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) and CharacterStateConst.isChildOfState(characterState, CharacterStateConst.SWIMMING) then
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) and CharacterStateConst.isChildOfState(characterState, CharacterStateConst.SWIMMING) and (player.clientExploreEntId == pg.pawn.id or not pg.pawn:getConfigData().canSurf) then
 		return false
 	end
 
@@ -1623,6 +1623,7 @@ function SkillRDUIComponent:onSkillMapChanged(args)
 		self:reactiveSkillItems()
 	elseif reason == AbilityConst.CHANGE_ABILITY_MAP_REASON.ChangeCustomIndex then
 		self:refreshSkillList()
+		self:reactiveSkillItems()
 	elseif changed then
 		self:refreshSkillList()
 		self:refreshFinalSkill()

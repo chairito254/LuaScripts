@@ -16,6 +16,7 @@ local TimerManager = require("Core.Timer.TimerManager")
 local CallbackHandlerNoGC = require("Core.Common.CallbackHandlerNoGC")
 local CaptureConst = require("Common.Const.CaptureConst")
 local ClientConst = require("Const.ClientConst")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local Vector3 = Vector3
 local Quaternion = Quaternion
 local TIME_LINE_TRANS_SPEED = 25
@@ -226,6 +227,7 @@ function ClientBigBall:onLuaHitEntity(hitEntityId)
 
 				entity:trapped(true)
 				self.eModel:OnHitEntity(entity.eModel, true, context.finalProb, false, context.cantCatchReason, Vector3.constZero)
+				RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Catch_Stick_BigBall)
 
 				local totalCnt = self.ballData and self.ballData.maxCount or 10
 				local curCnt = totalCnt - self.max_count

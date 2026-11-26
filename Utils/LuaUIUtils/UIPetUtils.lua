@@ -629,8 +629,8 @@ return function(LuaUIUtils)
 		ClientTextUtils.setText(txtDesc, desc)
 	end
 
-	function LuaUIUtils.renderOtherPetPanelAbilityTitle(component, data, forbidToolTip)
-		local title = component:GetComponent("ObjectReference"):GetRefValue("title")
+	function LuaUIUtils.renderOtherPetPanelAbilityTitle(component, data, forbidToolTip, isTitleComponent)
+		local title = isTitleComponent and component or component:GetComponent("ObjectReference"):GetRefValue("title")
 		local objectReference = title:GetComponent("ObjectReference")
 		local petNameUText = objectReference:GetRefValue("petNameUText")
 		local petElementUList = objectReference:GetRefValue("petElementUList")
@@ -688,8 +688,15 @@ return function(LuaUIUtils)
 
 		btnRenameUButton:SetActive(false)
 		btnFavoriteUButton:SetActive(false)
-		isChangeTipsUWidget:SetActive(false)
-		LuaUIUtils.bindVariantPetDetailButton(btnIsChangeUButton, isChangeTipsUWidget, data)
+
+		if isChangeTipsUWidget then
+			isChangeTipsUWidget:SetActive(false)
+		end
+
+		if btnIsChangeUButton then
+			LuaUIUtils.bindVariantPetDetailButton(btnIsChangeUButton, isChangeTipsUWidget, data)
+		end
+
 		ClientTextUtils.setText(petNameUText, petNameStr)
 		ClientTextUtils.setText(name01USDFText, petNameStr)
 		ClientTextUtils.setText(nameShineUSDFText, petNameStr)
@@ -723,16 +730,18 @@ return function(LuaUIUtils)
 
 		expSlider.value = maxExp == 0 and 1 or data.exp / maxExp
 
-		if data.isShiny then
-			component:TryChangePage("isFlash", 1)
-		else
-			component:TryChangePage("isFlash", 0)
-		end
+		if not isTitleComponent then
+			if data.isShiny then
+				component:TryChangePage("isFlash", 1)
+			else
+				component:TryChangePage("isFlash", 0)
+			end
 
-		if data.isBoss then
-			component:TryChangePage("isBoss", 1)
-		else
-			component:TryChangePage("isBoss", 0)
+			if data.isBoss then
+				component:TryChangePage("isBoss", 1)
+			else
+				component:TryChangePage("isBoss", 0)
+			end
 		end
 
 		if data.isVariant then
@@ -1984,12 +1993,68 @@ return function(LuaUIUtils)
 		end)
 	end
 
+	local PET_HEAD_BUSINESS_OVERLAY_KEYS = {
+		"battleNumUContainer",
+		"listCharUContainer",
+		"panelAbilityUContainer",
+		"abilityContentUContainer",
+		"superRecommendUContainer",
+		"praiseUWidget",
+		"iconInBoxUImage",
+		"btnDelUContainer",
+		"petQualityUContainer",
+		"petRareUContainer",
+		"petRareNmlUContainer",
+		"tagUContainer",
+		"txtUsedUSDFText"
+	}
+
+	function LuaUIUtils.resetPetHeadBusinessOverlays(button, objectReference, data)
+		if IsNil(objectReference:GetRefValue("btnDelUContainer")) or IsNil(objectReference:GetRefValue("listCharUContainer")) then
+			return
+		end
+
+		if not button.isDragging then
+			button.draggable = false
+		end
+
+		button.navForceNonInteractable = false
+		button.navForceInteractable = false
+		button.interactable = not data or not data.disabled
+		button.visualInteractable = not data or not data.visualDisabled
+
+		button:TryChangePage("Batch", 0, true, false, false)
+		button:TryChangePage("DragState", 0, true, false, false)
+		button:TryChangePage("Home", 0, true, false, false)
+		button:TryChangePage("Expired", 0, true, false, false)
+		button:TryChangePage("button", button.isSelected and 5 or 0, true, false, false)
+
+		local txtBoxUImage = objectReference:GetRefValue("txtBoxUImage")
+
+		txtBoxUImage:SetActive(true)
+
+		txtBoxUImage.renderOpacity = 0
+
+		for _, key in ipairs(PET_HEAD_BUSINESS_OVERLAY_KEYS) do
+			local widget = objectReference:GetRefValue(key)
+
+			if NotNil(widget) then
+				widget:SetActive(false)
+			end
+		end
+
+		LuaUIUtils.setPetHeadBoxBanned(button, false)
+	end
+
 	function LuaUIUtils.renderPetHead(button, data, extraData)
 		if data.isEmpty then
 			return
 		end
 
 		local objectReference = button:GetComponent("ObjectReference")
+
+		LuaUIUtils.resetPetHeadBusinessOverlays(button, objectReference, data)
+
 		local batchUButton = objectReference:GetRefValue("batchUButton")
 
 		if batchUButton then
@@ -2004,6 +2069,14 @@ return function(LuaUIUtils)
 		local panelCharListUContainer = objectReference:GetRefValue("panelCharListUContainer")
 		local iconFavUContainer = objectReference:GetRefValue("iconFavUContainer")
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+
+		panelCPUContainer:SetActive(true)
+
+		panelCPUContainer.renderOpacity = 1
+
+		panelCharListUContainer:SetActive(true)
+
+		panelCharListUContainer.renderOpacity = 1
 
 		panelCPUContainer:LoadDefaultUrlManually()
 		panelCharListUContainer:LoadDefaultUrlManually()
@@ -2127,6 +2200,8 @@ return function(LuaUIUtils)
 			local isHomePet = data.isPutInHomeland or data.isInHomeCamp
 			local isHomePetMode = extraData and extraData.isHomePetMode == true
 			local showHomeIcon = isHomePet and not isHomePetMode
+
+			iconHomeUImage.url = iconHomeUImage.defaultImageUrl
 
 			iconHomeUImage:SetActive(showHomeIcon)
 		end
@@ -2542,16 +2617,16 @@ return function(LuaUIUtils)
 
 			if Utils.isLabelRainbow(label) then
 				tagDatas[#tagDatas + 1] = {
-					isMini = true,
 					tIndex = 2,
 					isBoss = false,
+					isMini = true,
 					labelMask = Const.PET_LABEL_MASK.RAINBOW
 				}
 			elseif Utils.isLabelElite(label) then
 				tagDatas[#tagDatas + 1] = {
-					isBoss = true,
 					tIndex = 2,
 					isMini = false,
+					isBoss = true,
 					labelMask = Const.PET_LABEL_MASK.ELITE
 				}
 			end
@@ -2573,16 +2648,16 @@ return function(LuaUIUtils)
 
 			if petInfo.isMini then
 				tagDatas[#tagDatas + 1] = {
-					isMini = true,
 					tIndex = 2,
 					isBoss = false,
+					isMini = true,
 					labelMask = Const.PET_LABEL_MASK.RAINBOW
 				}
 			elseif petInfo.isBoss then
 				tagDatas[#tagDatas + 1] = {
-					isBoss = true,
 					tIndex = 2,
 					isMini = false,
+					isBoss = true,
 					labelMask = Const.PET_LABEL_MASK.ELITE
 				}
 			end
@@ -2754,8 +2829,8 @@ return function(LuaUIUtils)
 			tagKey2IndexMap.e = curIndex
 
 			local bossRet = {
-				isBoss = false,
 				isMini = true,
+				isBoss = false,
 				labelUrl = AddressDataConst.UI_NODE_PET_TAG_BOSS,
 				name = pg.getGameString("PET_ELITESIZE_LABEL_TITLE"),
 				desc = pg.getGameString("PET_ELITESIZE_LABEL_TIPS")
@@ -2770,8 +2845,8 @@ return function(LuaUIUtils)
 			tagKey2IndexMap.e = curIndex
 
 			local bossRet = {
-				isBoss = true,
 				isMini = false,
+				isBoss = true,
 				labelUrl = AddressDataConst.UI_NODE_PET_TAG_BOSS,
 				name = pg.getGameString("PET_ELITESIZE_LABEL_TITLE"),
 				desc = pg.getGameString("PET_ELITESIZE_LABEL_TIPS")
@@ -2984,8 +3059,8 @@ return function(LuaUIUtils)
 			if padding then
 				for _ = #petsData + 1, 4 do
 					table.insert(petsData, {
-						isEmpty = true,
-						tIndex = 1
+						tIndex = 1,
+						isEmpty = true
 					})
 				end
 			end
@@ -3339,8 +3414,22 @@ return function(LuaUIUtils)
 			local btnDistributionUButton = objectReference:GetRefValue("btnDistributionUButton")
 			local scrollRectUScrollRect = objectReference:GetRefValue("scrollRectUScrollRect")
 			local txtPetResearchDesc = scrollRectUScrollRect.content:GetComponent("USDFText")
+			local txtTipsUSDFText = objectReference:GetRefValue("txtTipsUSDFText")
 
 			cmp:TryChangePage("IsRainbow", Utils.isAnyRainbowType(data.petPrototypeId) and 1 or 0)
+
+			local showFriendCatchTips = false
+
+			if data.smallAreaId then
+				local isSelfUnlocked = LuaUIUtils.checkPetFind(data.smallAreaId, data.petPrototypeId)
+
+				if not isSelfUnlocked then
+					showFriendCatchTips = LuaUIUtils.checkFriendCatch(data.smallAreaId, data.petPrototypeId)
+				end
+			end
+
+			txtTipsUSDFText.gameObject:SetActiveEx(showFriendCatchTips)
+			ClientTextUtils.setText(txtTipsUSDFText, pg.getGameString("LOCATION_FROM_FRIEND"))
 
 			local showDistributionBtn = extraInfo and extraInfo.showDistributionBtn
 
@@ -3630,10 +3719,10 @@ return function(LuaUIUtils)
 			end
 
 			pg.global.ui:open(UIConst.UI_ID_COMMON_PET_TIP, {
-				checkTouchBegin = false,
-				addSibling = 1,
 				autoHor = true,
 				autoVer = true,
+				checkTouchBegin = false,
+				addSibling = 1,
 				templateId = data.templateId,
 				targetRect = button
 			})

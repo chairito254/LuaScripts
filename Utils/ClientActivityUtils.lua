@@ -30,6 +30,7 @@ local SysEventData = require("Data.sys_event_data")
 local GameEventData = require("Data.game_event_data")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local GameEventTypeData = require("Data.game_event_type_data")
+local GameEventTypePostData = require("Data.game_event_type_post_data")
 local EventCommonGuideData = require("Data.event_common_guide_data")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local SysConfigData = require("Data.sys_config_data")
@@ -54,6 +55,7 @@ local PetTalentRandomGroupData = require("Data.pet_talent_random_group_data")
 local EventLeylineTreeUpData = require("Data.event_leylineTree_up_data")
 local EventGrowthGiftData = require("Data.event_growth_gitf_data")
 local ActivateTasksData = require("Data.activate_tasks_data")
+local EventReturnConfigData = require("Data.event_return_data")
 local EventGlobalProgressData = require("Data.event_global_progress_data")
 local EventGlobalProgressAlgorithmData = require("Data.event_global_progress_algorithm_data")
 local EventLittleFirePersonData = require("Data.event_littleFirePerson_data")
@@ -64,6 +66,10 @@ local BuffConfigData = require("Data.buff_config_data")
 local NoticeDef = require("Common.NoticeDef")
 local EventWorldRacingData = require("Data.event_world_racing_data")
 local WorldRacingTrackData = require("Data.world_racing_track_data")
+local ShopCommodityData = require("Data.shop_commodity_data")
+local ShopClassifyData = require("Data.shop_classify_data")
+local ItemData = require("Data.item_data")
+local ShopCommonHelper = require("Utils.ShopCommonHelper")
 local LevelData = require("Data.level_data")
 local MatchData = require("Data.match_data")
 local EventRainbowPhotoData = require("Data.event_rainbow_photo_data")
@@ -89,9 +95,9 @@ function ClientActivityUtils.getRainbowPhotoTargetConfig()
 end
 
 ClientActivityUtils.REUNION_TRAINING_TASK_TYPE = {
-	final = 5002,
 	row = 5000,
-	normal = 5003
+	normal = 5003,
+	final = 5002
 }
 
 function ClientActivityUtils.getEventRule(eventId)
@@ -137,6 +143,35 @@ function ClientActivityUtils.isEventTabOpen(id)
 	end
 
 	return false
+end
+
+function ClientActivityUtils.getEventIdByEventType(eventType)
+	for eventId in pairs(GameEventTypePostData[eventType] or EMPTY_TABLE) do
+		if ClientActivityUtils.isEventIdOpen(eventId) then
+			return eventId
+		end
+	end
+end
+
+function ClientActivityUtils.isEventIdOpen(eventId)
+	local eventData = GameEventData[eventId]
+
+	if not eventData then
+		return false
+	end
+
+	local forceStageMap = pg.me and pg.me.forceOprActivityStage
+	local forceStage = forceStageMap and forceStageMap[eventId]
+
+	if forceStage ~= nil then
+		return forceStage ~= 0
+	end
+
+	if not ClientActivityUtils.isGameEventTabOpen(eventId) then
+		return false
+	end
+
+	return ActivityUtils.getOprActivityUnlockCond(eventId) or eventData.alwaysShow == 1
 end
 
 function ClientActivityUtils.isGameEventTabOpen(eventId)
@@ -251,6 +286,12 @@ function ClientActivityUtils.isEventOpen(id)
 	return isOpen
 end
 
+function ClientActivityUtils.checkMonthCardSelfie()
+	local sceneId = pg.me and pg.me.space and pg.me.space.sceneId
+
+	return pg.game.monthCard.dailyPopupPending and MonthCardUtils.isActivated() and not MonthCardUtils.isDailyRewardPopupBlockedScene(sceneId)
+end
+
 function ClientActivityUtils.checkSeasonActivity(eventId)
 	if not pg.me or not LuaUIUtils.checkFuncCanOpen(Const.FUNCTION_IDS.SEASON) then
 		return false
@@ -265,6 +306,16 @@ function ClientActivityUtils.checkSeasonActivity(eventId)
 	end
 
 	return true
+end
+
+function ClientActivityUtils.checkReturnActivity(eventId)
+	if not pg.me or not ClientActivityUtils.isGameEventTabOpen(eventId) then
+		return false
+	end
+
+	local data = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.Return)
+
+	return data ~= nil and data.activityBase.activityId == eventId and data.lastOpenTm > 0
 end
 
 function ClientActivityUtils.getEventRedDotStyle(tabType, id)
@@ -710,6 +761,18 @@ function ClientActivityUtils._getRainbowPhotoRedDotStyle(eventId)
 	return RedDotConst.RedDotStyle.NONE
 end
 
+function ClientActivityUtils._getCollaborateRedDotStyle(eventId)
+	local taskGroups = ActivityUtils.getForeverTaskGroupIds(eventId)
+
+	for _, groupId in ipairs(taskGroups or EMPTY_TABLE) do
+		if ClientActivityUtils.getCanGetRewardByTaskGroupId(groupId) then
+			return RedDotConst.RedDotStyle.REWARD
+		end
+	end
+
+	return RedDotConst.RedDotStyle.NONE
+end
+
 function ClientActivityUtils._getOfficialGroupRedDotStyle(eventId)
 	return
 end
@@ -734,12 +797,12 @@ function ClientActivityUtils._getRedBookRedDotStyle(eventId)
 end
 
 function ClientActivityUtils._getEcologyTraceRedDotStyle(eventId, checkSearchPoint)
-	if checkSearchPoint and ClientActivityUtils.checkEcologySearchPoint() then
-		return RedDotConst.RedDotStyle.POINT
-	end
-
 	if ClientActivityUtils.checkEcologyQusetPoint() then
 		return RedDotConst.RedDotStyle.REWARD
+	end
+
+	if checkSearchPoint and ClientActivityUtils.checkEcologySearchPoint() then
+		return RedDotConst.RedDotStyle.POINT
 	end
 
 	return RedDotConst.RedDotStyle.NONE
@@ -1526,6 +1589,130 @@ function ClientActivityUtils._getLeylineTreeUpRedDotStyle(eventId)
 	return RedDotConst.RedDotStyle.NONE
 end
 
+ClientActivityUtils.ReturnTaskGroup = {
+	Achievement = 3,
+	Daily = 2,
+	Sign = 1,
+	Progress = 4
+}
+
+function ClientActivityUtils.getReturnRedDotState(eventId)
+	local style = RedDotConst.RedDotStyle
+	local state = {
+		sign = style.NONE,
+		daily = style.NONE,
+		achievement = style.NONE,
+		progress = style.NONE,
+		petSelect = style.NONE,
+		petReward = style.NONE,
+		task = style.NONE,
+		activity = style.NONE
+	}
+	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.Return)
+
+	if not actData or actData.activityBase.activityId ~= eventId then
+		return state
+	end
+
+	local eventCfg = GameEventData[eventId]
+	local taskMap = eventCfg and ActivityUtils.getActTaskMap(pg.me, eventCfg.eventType)
+
+	if taskMap then
+		local groups = {
+			sign = ClientActivityUtils.ReturnTaskGroup.Sign,
+			daily = ClientActivityUtils.ReturnTaskGroup.Daily,
+			achievement = ClientActivityUtils.ReturnTaskGroup.Achievement,
+			progress = ClientActivityUtils.ReturnTaskGroup.Progress
+		}
+
+		for name, groupType in pairs(groups) do
+			for _, groupId in ipairs(ClientActivityUtils.getReturnTaskGroups(eventId, groupType)) do
+				for _, taskId in ipairs(ActivityUtils.getActTaskIdsByGroupId(groupId)) do
+					local task = taskMap[taskId]
+
+					if task and task.state == ActivityConst.TaskState.Finihed_CanRecv then
+						state[name] = style.REWARD
+
+						break
+					end
+				end
+			end
+		end
+	end
+
+	if actData.receivedPetFlag ~= 1 then
+		if (actData.selectedPetId or 0) == 0 then
+			state.petSelect = style.POINT
+		elseif ClientActivityUtils.isReturnReceiveCondMeet(eventId) then
+			state.petReward = style.REWARD
+		end
+	end
+
+	if state.progress == style.REWARD or state.petReward == style.REWARD then
+		state.task = style.REWARD
+	elseif state.daily ~= style.NONE or state.achievement ~= style.NONE or state.petSelect ~= style.NONE then
+		state.task = style.POINT
+	end
+
+	state.activity = state.sign == style.REWARD and style.REWARD or state.task
+
+	return state
+end
+
+function ClientActivityUtils._getReturnRedDotStyle(eventId)
+	return ClientActivityUtils.getReturnRedDotState(eventId).activity
+end
+
+function ClientActivityUtils.getReturnActivityConfig(eventId)
+	local cfg = GameEventData[eventId]
+
+	return cfg and EventReturnConfigData[cfg.phase]
+end
+
+function ClientActivityUtils.getReturnTaskGroups(eventId, groupType)
+	if groupType == ClientActivityUtils.ReturnTaskGroup.Daily then
+		return {
+			ActivityUtils.getDailyTaskGroupId(eventId)
+		}
+	end
+
+	local groupIndex
+
+	if groupType == ClientActivityUtils.ReturnTaskGroup.Sign then
+		groupIndex = 1
+	elseif groupType == ClientActivityUtils.ReturnTaskGroup.Achievement then
+		groupIndex = 2
+	elseif groupType == ClientActivityUtils.ReturnTaskGroup.Progress then
+		groupIndex = 3
+	end
+
+	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.Return)
+	local taskConfig = ActivateTasksData[eventId]
+	local customGroups = taskConfig and taskConfig.customForeverTaskGroup
+	local groupIds = actData and customGroups and customGroups[actData.returnDays]
+	local groupId = groupIds and groupIndex and groupIds[groupIndex]
+
+	return groupId and {
+		groupId
+	} or {}
+end
+
+function ClientActivityUtils.isReturnReceiveCondMeet(eventId)
+	local actCfg = ClientActivityUtils.getReturnActivityConfig(eventId)
+
+	if not actCfg then
+		return false
+	end
+
+	local condId = actCfg.canReceiveCond or 0
+
+	if condId == 0 then
+		return true
+	end
+
+	return pg.me and pg.me.triggerMap and pg.me.triggerMap:isCompleteOrMeetCondition(condId) or false
+end
+
 function ClientActivityUtils._getGrowthGiftRedDotStyle(eventId)
 	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.GrowthGift)
 
@@ -2280,12 +2467,12 @@ function ClientActivityUtils.getFishingCaptureRedDotState(eventId)
 	local RedDotStyle = RedDotConst.RedDotStyle
 	local RedDotName = ClientActivityUtils.FishingCaptureRedDotName
 	local state = {
-		weeklyNew = false,
-		shopUnlockNew = false,
-		windkissStageNew = false,
 		irisStageNew = false,
 		canSeek = false,
 		canExchange = false,
+		weeklyNew = false,
+		shopUnlockNew = false,
+		windkissStageNew = false,
 		rewardTaskIds = {},
 		style = RedDotStyle.NONE
 	}
@@ -2537,21 +2724,21 @@ function ClientActivityUtils.getFishingCaptureDayHourText(targetTime, formatKey)
 end
 
 ClientActivityUtils.WORLD_RACE_RATING_PAGE = {
+	Node = 3,
 	B = 2,
 	A = 1,
-	S = 0,
-	Node = 3
+	S = 0
 }
 ClientActivityUtils.WORLD_RACE_RESULT_PAGE = {
+	End = 2,
 	Fail = 1,
-	Win = 0,
-	End = 2
+	Win = 0
 }
 ClientActivityUtils.WORLD_RACE_RATING_DESCRIPTION_KEY = {
+	Node = "RACE_EVALUATE_DEMOTE",
 	B = "RACE_EVALUATE_DEMOTE",
 	A = "RACE_EVALUATE_S_KEEP_1",
-	S = "RACE_EVALUATE_S_KEEP_2",
-	Node = "RACE_EVALUATE_DEMOTE"
+	S = "RACE_EVALUATE_S_KEEP_2"
 }
 
 function ClientActivityUtils.formatWorldRaceTime(seconds)
@@ -2652,13 +2839,13 @@ function ClientActivityUtils.getWorldRaceBuffList(activityConfig)
 end
 
 ClientActivityUtils.WORLD_RACE_TRACK_LOCK = {
+	MULTI_DAILY_CLOSED = 2,
 	ACTIVITY_CLOSED = 1,
 	NONE = 0,
 	ACTIVITY_CONDITION = 6,
 	EXPLORE_NOT_FULL = 5,
 	BATTLE_NOT_FULL = 4,
-	NO_BUFF = 3,
-	MULTI_DAILY_CLOSED = 2
+	NO_BUFF = 3
 }
 
 local WORLD_RACE_DEFAULT_TEAM_MEMBER_MAX = 4
@@ -2852,13 +3039,11 @@ function ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId, mode, reward
 end
 
 function ClientActivityUtils._getOpenWorldRacingRedDotStyle(eventId)
-	local rewardStyle = ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId)
-
-	if rewardStyle ~= RedDotConst.RedDotStyle.NONE then
-		return rewardStyle
-	end
-
-	return ClientActivityUtils.getWorldRaceTrackNewRedDotStyle(eventId)
+	return pg.global.calculateRedDotPriority({
+		ClientActivityUtils.getWorldRaceRewardRedDotStyle(eventId),
+		ClientActivityUtils.getWorldRaceTrackNewRedDotStyle(eventId),
+		ClientActivityUtils.getWorldRaceShopNewRedDotStyle(eventId)
+	})
 end
 
 function ClientActivityUtils.getWorldRaceActivityConfig(activity)
@@ -2874,6 +3059,93 @@ function ClientActivityUtils.getWorldRaceActivityConfig(activity)
 	local eventData = activityId and GameEventData[activityId]
 
 	return eventData and EventWorldRacingData[eventData.phase], activityId
+end
+
+function ClientActivityUtils.isWorldRaceShopCommodityNew(shopItemId, shopItemConfig)
+	if not pg.me or not pg.global or not pg.global.prefsCacheUtils or not shopItemConfig or shopItemConfig.new ~= 1 or shopItemConfig.onSale ~= 1 then
+		return false
+	end
+
+	if shopItemConfig.condition and shopItemConfig.condition ~= 0 and (not pg.me.triggerMap or not pg.me.triggerMap:isCompleteOrMeetCondition(shopItemConfig.condition)) then
+		return false
+	end
+
+	if not ShopCommonHelper.isConfigAvailableInArea(shopItemConfig) then
+		return false
+	end
+
+	local itemConfig = ItemData[shopItemConfig.itemId]
+
+	if not itemConfig or not ShopCommonHelper.isConfigAvailableInArea(itemConfig) then
+		return false
+	end
+
+	local startTime = Utils.getConfigTimeOfAreaByData(shopItemConfig.startTime, shopItemConfig.startTimeRefId)
+	local endTime = Utils.getConfigTimeOfAreaByData(shopItemConfig.endTime, shopItemConfig.endTimeRefId)
+
+	if shopItemConfig.startTimeRefId and shopItemConfig.startTimeRefId ~= 0 and startTime == nil or shopItemConfig.endTimeRefId and shopItemConfig.endTimeRefId ~= 0 and endTime == nil or (startTime ~= nil or endTime ~= nil) and not TimeUtils.isInRangeTimestamp(startTime, endTime) then
+		return false
+	end
+
+	if shopItemConfig.dailyCloseSec and shopItemConfig.dailyOpenSec and not TimeUtils.isInDailyOpenTime(shopItemConfig.dailyOpenSec, shopItemConfig.dailyCloseSec) then
+		return false
+	end
+
+	local checked = pg.global.prefsCacheUtils:getInt(string.format(ClientConst.PrefKey.ShopCheckNewPropTag, shopItemId), 0)
+
+	return checked == 0
+end
+
+function ClientActivityUtils.getWorldRaceShopNewRedDotStyle(eventId)
+	if not eventId or not ClientActivityUtils.isEventOpen(eventId) or not ActivityUtils.getOprActivityOpenCond(eventId) then
+		return RedDotConst.RedDotStyle.NONE
+	end
+
+	local activityConfig, activityId = ClientActivityUtils.getWorldRaceActivityConfig()
+
+	if activityId ~= eventId or not activityConfig then
+		return RedDotConst.RedDotStyle.NONE
+	end
+
+	local shopClassifyConfig = ShopClassifyData[activityConfig.shopID]
+	local shopTags = shopClassifyConfig and shopClassifyConfig.classify
+
+	if not Utils.isTable(shopTags) then
+		return RedDotConst.RedDotStyle.NONE
+	end
+
+	for shopItemId, shopItemConfig in pairs(ShopCommodityData) do
+		if table.contains(shopTags, shopItemConfig.tag) and ClientActivityUtils.isWorldRaceShopCommodityNew(shopItemId, shopItemConfig) then
+			return RedDotConst.RedDotStyle.NEW
+		end
+	end
+
+	return RedDotConst.RedDotStyle.NONE
+end
+
+function ClientActivityUtils.refreshWorldRaceShopNewRedDotState(shopItemId)
+	local activityConfig, eventId = ClientActivityUtils.getWorldRaceActivityConfig()
+
+	if not activityConfig or not eventId or not pg.global or not pg.global.refreshRedDotState then
+		return
+	end
+
+	if shopItemId then
+		local shopItemConfig = ShopCommodityData[shopItemId]
+		local shopClassifyConfig = ShopClassifyData[activityConfig.shopID]
+		local shopTags = shopClassifyConfig and shopClassifyConfig.classify
+
+		if not shopItemConfig or not Utils.isTable(shopTags) or not table.contains(shopTags, shopItemConfig.tag) then
+			return
+		end
+	end
+
+	pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_WORLD_RACING_SHOP, eventId))
+	pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, eventId))
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.EVENT_TAB1)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.EVENT_TAB2)
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU_EVENT)
+	facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)
 end
 
 function ClientActivityUtils.getWorldRaceTrackNewEntries(eventId)
@@ -3107,16 +3379,30 @@ function ClientActivityUtils.isWorldRaceMultiDailyOpen(activityConfig)
 	return timeRange ~= nil and TimeUtils.isInRangeTimestamp(openTimestamp, closeTimestamp)
 end
 
-function ClientActivityUtils.getWorldRaceMultiDailyOpenTimeTip(activityConfig)
+function ClientActivityUtils.getWorldRaceMultiDailyTimeTexts(activityConfig)
 	local timeRange = ClientActivityUtils.getWorldRaceMultiDailyTimeRange(activityConfig)
 
 	if not timeRange then
 		return nil
 	end
 
-	local endTimeText = timeRange[2] == "23:59:59" and "24:00" or TimeUtils.timeStringToHM(timeRange[2])
+	local startTimeText = TimeUtils.timeStringToHM(timeRange[1])
+	local endTimeText = timeRange[2] == "23:59:59" and "00:00" or TimeUtils.timeStringToHM(timeRange[2])
 
-	return pg.getFormatText(pg.getGameString("OPEN_WORLD_RACING_TRACK_TIME_LIMIT_TIP"), TimeUtils.timeStringToHM(timeRange[1]), endTimeText)
+	startTimeText = startTimeText == "24:00" and "00:00" or startTimeText
+	endTimeText = endTimeText == "24:00" and "00:00" or endTimeText
+
+	return LuaUIUtils.convertTimeAutoChangeText(string.format("<timeAutoChangeServer>%s</timeAutoChangeServer>", startTimeText)), LuaUIUtils.convertTimeAutoChangeText(string.format("<timeAutoChangeServer>%s</timeAutoChangeServer>", endTimeText))
+end
+
+function ClientActivityUtils.getWorldRaceMultiDailyOpenTimeTip(activityConfig)
+	local startTimeText, endTimeText = ClientActivityUtils.getWorldRaceMultiDailyTimeTexts(activityConfig)
+
+	if not startTimeText then
+		return nil
+	end
+
+	return pg.getFormatText(pg.getGameString("OPEN_WORLD_RACING_TRACK_TIME_LIMIT_TIP"), startTimeText, endTimeText)
 end
 
 function ClientActivityUtils.getWorldRaceTrackLockReason(trackId, dungeonSceneId, checkPreparation)
@@ -3299,6 +3585,171 @@ function ClientActivityUtils.getWorldRaceTrackLockTip(lockReason, trackId)
 	end
 
 	return ClientTextUtils.getGameString(WORLD_RACE_TRACK_LOCK_TEXT_KEY[lockReason] or "NOT_OPEN")
+end
+
+function ClientActivityUtils.isBlackFridayEntryOpen()
+	local startTime = LuaUIUtils.getAreaTimeTimestamp(SysConfigData.BLACK_FRIDAY_SPEN_TIME)
+	local remaining = startTime > 0 and startTime - Time.getSecond() or nil
+
+	return remaining ~= nil and remaining <= 0, remaining
+end
+
+function ClientActivityUtils._getBlackFridayGroupTask(taskIds)
+	local receivedTaskId
+
+	for _, taskId in ipairs(taskIds) do
+		local state = ActivityUtils.getActTaskState(pg.me, taskId)
+
+		if state == ActivityConst.TaskState.Finihed_CanRecv then
+			return taskId, false
+		elseif state == ActivityConst.TaskState.Received or state == ActivityConst.TaskState.Received_SendMail then
+			receivedTaskId = receivedTaskId or taskId
+		end
+	end
+
+	return receivedTaskId, receivedTaskId ~= nil
+end
+
+function ClientActivityUtils.getBlackFridayCurrentTask(eventId, isOpen)
+	local config = ActivateTasksData[eventId]
+
+	if not config then
+		return nil, false, false
+	end
+
+	local groups = config.foreverTaskGroup
+	local couponIds = ActivityUtils.getActTaskIdsByGroupType(groups and groups[1], ActivityConst.ActivityTaskType.Active_AchievementTask)
+	local couponId, couponReceived = ClientActivityUtils._getBlackFridayGroupTask(couponIds)
+
+	if couponIds[1] and not couponReceived then
+		if not couponId then
+			return couponIds[1], false, false
+		end
+
+		if isOpen == nil then
+			isOpen = ClientActivityUtils.isBlackFridayEntryOpen()
+		end
+
+		return couponId, false, isOpen
+	end
+
+	local dailyIds = ActivityUtils.getActTaskIdsByGroupType(config.dailyTaskGroup, ActivityConst.ActivityTaskType.Active_DailyTask)
+	local dailyId, dailyReceived = ClientActivityUtils._getBlackFridayGroupTask(dailyIds)
+
+	if dailyId then
+		return dailyId, dailyReceived, not dailyReceived
+	end
+
+	return couponId, couponReceived, false
+end
+
+function ClientActivityUtils._getBlackFridayRedDotStyle(eventId, includePageRedDot)
+	local _, _, canReceive = ClientActivityUtils.getBlackFridayCurrentTask(eventId)
+
+	if canReceive then
+		return RedDotConst.RedDotStyle.REWARD
+	end
+
+	if includePageRedDot then
+		local spentEventId = ClientActivityUtils.getEventIdByEventType(ActivityConst.EventType.TotalSpent)
+
+		if spentEventId then
+			return ClientActivityUtils._getTotalSpentRedDotStyle(spentEventId)
+		end
+	end
+
+	return RedDotConst.RedDotStyle.NONE
+end
+
+function ClientActivityUtils._getTotalSpentRedDotStyle(eventId)
+	local activity = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.TotalSpent)
+
+	if not activity or activity.activityBase.activityId ~= eventId then
+		return RedDotConst.RedDotStyle.NONE
+	end
+
+	for _, task in pairs(activity.activityBase.activityTasks) do
+		if task.state == ActivityConst.TaskState.Finihed_CanRecv then
+			return RedDotConst.RedDotStyle.REWARD
+		end
+	end
+
+	return RedDotConst.RedDotStyle.NONE
+end
+
+function ClientActivityUtils.getTotalSpentInfo()
+	if not pg.me then
+		return
+	end
+
+	local isOpen, eventId = ActivityUtils.isOprActivityOpenByType(ActivityConst.EventType.TotalSpent, pg.me)
+
+	if not isOpen then
+		return
+	end
+
+	local activity = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.TotalSpent)
+	local isActive = activity ~= nil and activity.activityBase.activityId == eventId
+	local info = {
+		completedCount = 0,
+		totalSpent = 0,
+		eventId = eventId,
+		isActive = isActive,
+		tasks = {}
+	}
+
+	for _, groupId in ipairs(ActivityUtils.getForeverTaskGroupIds(eventId)) do
+		for _, task in ipairs(ClientActivityUtils.getTaskInfoList(groupId, true)) do
+			if not isActive then
+				task.taskState = ActivityConst.TaskState.UnFinished
+			end
+
+			task.rewards = LuaUIUtils.getRewardItemByDropId(task.taskAward)
+
+			if task.taskType == ActivityConst.ActivityTaskSubType.LoginSign then
+				info.freeTask = task
+			else
+				task.target = pg.me.triggerMap:getConditionTargetCount(task.taskCondition, 1)
+				task.costItemId = CustomTriggerData[task.taskCondition].condition[1][TriggerConst.CUSTOM_TRIGGER_TARGET_POS]
+
+				local progress = isActive and pg.me.triggerMap:getConditionFinishCount(task.taskCondition, 1) or 0
+
+				if task.taskState ~= ActivityConst.TaskState.UnFinished then
+					info.completedCount = info.completedCount + 1
+					progress = math.max(progress, task.target)
+				end
+
+				info.totalSpent = math.max(info.totalSpent, progress)
+				info.tasks[#info.tasks + 1] = task
+			end
+		end
+	end
+
+	table.sort(info.tasks, function(a, b)
+		if a.target ~= b.target then
+			return a.target < b.target
+		end
+
+		return a.taskId < b.taskId
+	end)
+
+	local previousTarget = 0
+
+	for _, task in ipairs(info.tasks) do
+		if task.target > info.totalSpent then
+			info.stageSpent = info.totalSpent - previousTarget
+			info.stageTarget = task.target - previousTarget
+			info.costItemId = task.costItemId
+			info.nextTarget = task.target
+			info.nextRewards = task.rewards
+
+			break
+		end
+
+		previousTarget = task.target
+	end
+
+	return info
 end
 
 return ClientActivityUtils

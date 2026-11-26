@@ -3,9 +3,8 @@
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local Utils = require("Common.Utils.Utils")
-local Time = require("Core.Common.Time")
 local UIConst = require("Const.UIConst")
-local GachaEntryData = require("Data.gacha_entry_data")
+local LotteryUtils = require("Utils.LotteryUtils")
 local DropUtils = require("Common.Utils.DropUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -163,11 +162,7 @@ end
 
 function LotteryShareRewardCtrl:openLottery()
 	local drawId = tonumber(self._openInfo.gachaId)
-	local entry = GachaEntryData[drawId]
-	local openTime = entry and Utils.getConfigTimeOfAreaByData(entry.openTime)
-	local closeTime = entry and Utils.getConfigTimeOfAreaByData(entry.closeTime)
-	local now = Time.getSecond()
-	local isAvailable = pg.me:checkFunctionUnlockByUIId(UIConst.UI_ID_LOTTERY) and openTime ~= nil and openTime <= now and (closeTime == nil or now < closeTime)
+	local isAvailable = pg.me:checkFunctionUnlockByUIId(UIConst.UI_ID_LOTTERY) and LotteryUtils.isOpen(drawId)
 
 	if not isAvailable then
 		pg.global.showBubbleMessageRaw(pg.getGameString("GACHA_SHARE_SYSTEM_LOCKED"))

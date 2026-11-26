@@ -3,30 +3,30 @@
 local CashShopConst = {}
 
 CashShopConst.CategoryType = {
-	MONTHLYCARD = 2,
-	RECOMMEND = 1,
-	TRADE_MARKET = 8,
-	RECHARGE = 7,
 	EXCHANGE = 6,
 	ITEM = 5,
 	AVATAR = 4,
-	GIFTPACK = 3
+	GIFTPACK = 3,
+	MONTHLYCARD = 2,
+	RECOMMEND = 1,
+	TRADE_MARKET = 8,
+	RECHARGE = 7
 }
 CashShopConst.BtnState = {
-	BUY = 0,
-	SOLD_OUT = 5,
 	PURCHASED = 4,
 	LOCKED = 3,
 	OBTAIN = 2,
-	DIRECT_PURCHASED = 1
+	DIRECT_PURCHASED = 1,
+	BUY = 0,
+	SOLD_OUT = 5
 }
 CashShopConst.ShowModle = {
-	PIC = 2,
-	MODLE = 1,
 	Lottery = 6,
 	FirstTopup = 5,
 	BattlePass = 4,
-	MonthCard = 3
+	MonthCard = 3,
+	PIC = 2,
+	MODLE = 1
 }
 CashShopConst.BgType = {
 	SPECIAL_SCENE = 3,
@@ -35,14 +35,15 @@ CashShopConst.BgType = {
 }
 CashShopConst.DEFAULT_SPECIAL_SCENE_TIMELINE = "$P_TL_UIScene_Avatar_Girl_Set_G10035_Entrance.prefab"
 CashShopConst.SceneBgType = {
-	SCENE_3D = 2,
 	IMG_2D = 1,
-	SPECIAL_3D = 3
+	SPECIAL_3D = 3,
+	SCENE_3D = 2
 }
 CashShopConst.GiftPackTabType = {
-	Fix = 302,
 	Optional = 301,
-	Weekly = 303
+	Additional = 305,
+	Weekly = 303,
+	Fix = 302
 }
 CashShopConst.ExchangeShopTabType = {
 	Exchange = 602,
@@ -61,25 +62,25 @@ CashShopConst.CommodityAvatarType = {
 	ACCESSORY_PACKAGE = 4000
 }
 CashShopConst.AccessoryPreviewTarget = {
-	PLAYER = 0,
 	FURNITURE = 2,
-	PET = 1
+	PET = 1,
+	PLAYER = 0
 }
 CashShopConst.SuitPowerType = {
-	FASHION_SWITCH = 1,
 	PLAYER_PET_TIPS = 4,
 	PLAYER_PET_INTERACTION = 3,
-	PET_IDLE = 2
+	PET_IDLE = 2,
+	FASHION_SWITCH = 1
 }
 CashShopConst.ShopItemType = {
-	NO_DETAILS = 2,
-	DETAILS = 1
+	DETAILS = 1,
+	NO_DETAILS = 2
 }
 CashShopConst.CommodityItemType = {
-	AVATAR_FRAME = 1,
+	CHAT_BUBBLE = 3,
 	PANEL = 4,
 	AVATAR = 2,
-	CHAT_BUBBLE = 3
+	AVATAR_FRAME = 1
 }
 CashShopConst.AppearanceModelType = {
 	PET = 2,
@@ -90,10 +91,10 @@ CashShopConst.CardShopType = {
 	MonthCard = 0
 }
 CashShopConst.PetActionType = {
-	CashShopBuy = 4,
 	CashShop = 3,
+	BattlePassPurchase = 1,
 	BattlePass = 2,
-	BattlePassPurchase = 1
+	CashShopBuy = 4
 }
 
 return CashShopConst

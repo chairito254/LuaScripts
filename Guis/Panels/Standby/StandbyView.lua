@@ -15,8 +15,9 @@ function StandbyView:findObjects()
 
 	self.txtTimeUSDFText = self.objectReference:GetRefValue("txtTimeUSDFText")
 	self.txtDateUSDFText = self.objectReference:GetRefValue("txtDateUSDFText")
-	self.batteryProgressUProgress = self.objectReference:GetRefValue("batteryProgressUProgress")
-	self.btnWifiUButton = self.objectReference:GetRefValue("btnWifiUButton")
+	self.batteryProgressUContainer = self.objectReference:GetRefValue("batteryProgressUContainer")
+	self.btnWifiUContainer = self.objectReference:GetRefValue("btnWifiUContainer")
+	self.btnTrafficUContainer = self.objectReference:GetRefValue("btnTrafficUContainer")
 	self.backGroundCloseUButton = self.objectReference:GetRefValue("backGroundCloseUButton")
 end
 

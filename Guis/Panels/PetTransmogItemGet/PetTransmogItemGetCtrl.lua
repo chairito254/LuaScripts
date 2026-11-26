@@ -1,7 +1,9 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmogItemGet\\PetTransmogItemGetCtrl.lua
 
 local Class = require("Core.Framework.Class")
+local Time = require("Core.Common.Time")
 local UICtrl = require("Guis.UICtrl")
+local CashShopConst = require("Const.CashShopConst")
 local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -16,6 +18,26 @@ local PetTransmogItemGetCtrl = Class.LightClass("PetTransmogItemGetCtrl", UICtrl
 PetTransmogItemGetCtrl.messages = {
 	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
 		"refreshUI",
+		true
+	},
+	[MessageName.CASH_SHOP_ON_BUY_ITEM] = {
+		"refreshCashShopGiftEntry",
+		true
+	},
+	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
+		"refreshCashShopGiftEntry",
+		true
+	},
+	[MessageName.NOTIFY_ACTIVITY_DAY_UPDATED] = {
+		"refreshCashShopGiftEntry",
+		true
+	},
+	[MessageName.PLAYER_LEVEL_CHANGE] = {
+		"refreshCashShopGiftEntry",
+		true
+	},
+	[MessageName.ON_SYSTEM_FUNCTION_UNLOCKED] = {
+		"refreshCashShopGiftEntry",
 		true
 	}
 }
@@ -42,6 +64,14 @@ function PetTransmogItemGetCtrl:onShow()
 	self:refreshUI()
 end
 
+function PetTransmogItemGetCtrl:onDestroy()
+	self:killTimer(self._cashShopGiftRefreshTimer)
+
+	self._cashShopGiftRefreshTimer = nil
+
+	UICtrl.onDestroy(self)
+end
+
 function PetTransmogItemGetCtrl:addListener()
 	if self.view.btnClose then
 		function self.view.btnClose.luaClick()
@@ -52,6 +82,18 @@ function PetTransmogItemGetCtrl:addListener()
 	if self.view.btnConfirm then
 		function self.view.btnConfirm.luaClick()
 			self:onBtnConfirm()
+		end
+	end
+
+	if self.view.btn1UButton then
+		function self.view.btn1UButton.luaClick()
+			self:onBtnConfirm()
+		end
+	end
+
+	if self.view.btn2UButton then
+		function self.view.btn2UButton.luaClick()
+			self:onBtnCashShopGift()
 		end
 	end
 
@@ -113,6 +155,8 @@ function PetTransmogItemGetCtrl:_getAffordableBuyCount()
 end
 
 function PetTransmogItemGetCtrl:refreshUI()
+	self:refreshCashShopGiftEntry()
+
 	local cfg = self:_getCommodityCfg()
 
 	if not cfg then
@@ -151,6 +195,26 @@ function PetTransmogItemGetCtrl:refreshUI()
 
 	self:_setupSelector()
 	self:refreshCost()
+end
+
+function PetTransmogItemGetCtrl:refreshCashShopGiftEntry()
+	self:killTimer(self._cashShopGiftRefreshTimer)
+
+	self._cashShopGiftRefreshTimer = nil
+
+	local visible, refreshTime, groupId, commodityId = self.model:getCashShopGiftEntryState()
+
+	self.view:setCashShopGiftVisible(visible)
+
+	if refreshTime then
+		self._cashShopGiftRefreshTimer = self:startTimer(function()
+			self._cashShopGiftRefreshTimer = nil
+
+			self:refreshCashShopGiftEntry()
+		end, math.max(1, refreshTime - Time.secondCache))
+	end
+
+	return visible, groupId, commodityId
 end
 
 function PetTransmogItemGetCtrl:_setupSelector()
@@ -199,6 +263,33 @@ function PetTransmogItemGetCtrl:refreshCost()
 	elseif self.view.txtPrize then
 		ClientTextUtils.setText(self.view.txtPrize, "")
 	end
+end
+
+function PetTransmogItemGetCtrl:onBtnCashShopGift()
+	local visible, groupId, commodityId = self:refreshCashShopGiftEntry()
+
+	if not visible then
+		return
+	end
+
+	self:dismiss()
+	self:startFrameTimer(function()
+		if not ClientCashShopUtils.canOpenCashShop() then
+			return
+		end
+
+		local tabId = CashShopConst.CategoryType.GIFTPACK
+
+		if pg.global.ui:checkUIOpen(UIConst.UI_ID_CASH_SHOP) then
+			pg.global.ui.cashShop:navigateTo(tabId, groupId, commodityId)
+		else
+			pg.global.ui:open(UIConst.UI_ID_CASH_SHOP, {
+				tabId = tabId,
+				groupId = groupId,
+				commodityId = commodityId
+			})
+		end
+	end, 1)
 end
 
 function PetTransmogItemGetCtrl:onBtnConfirm()

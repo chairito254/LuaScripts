@@ -105,9 +105,10 @@ function BaseTipArea:tryGetItem(itemKey)
 		config = cData,
 		itemKey = itemKey
 	}
+	local objectReference = cData.rootReference and self.owner.view.objectReference or self.oc
 
-	if NotNil(self.oc) then
-		initData.uWidget = self.oc:GetRefValue(cData.resKey)
+	if NotNil(objectReference) then
+		initData.uWidget = objectReference:GetRefValue(cData.resKey)
 	end
 
 	item = model.new(initData)

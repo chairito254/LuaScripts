@@ -2,6 +2,7 @@
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UIModel = require("Guis.UIModel")
+local CommonSwitch = require("Common.CommonSwitch")
 local Class = require("Core.Framework.Class")
 local InfoPlayerMainModel = Class.LightClass("InfoPlayerMainModel", UIModel)
 local PlayerHeadIconData = require("Data.player_head_icon_data")
@@ -123,7 +124,7 @@ function InfoPlayerMainModel:getHeadList()
 	local curUnlock = self:getUnlockDict(pg.me.headIconDicts, data, timedUnlock)
 
 	for index, value in pairs(curUnlock) do
-		if value and data[index] and self:isItemShow(data[index], true) then
+		if value and data[index] and self:isItemShow(data[index], true, 1, index) then
 			ret[#ret + 1] = {
 				id = index,
 				icon = data[index].res,
@@ -134,7 +135,7 @@ function InfoPlayerMainModel:getHeadList()
 	end
 
 	for id, value in pairs(data) do
-		if not curUnlock[id] and self:isItemShow(value, false) then
+		if not curUnlock[id] and self:isItemShow(value, false, 1, id) then
 			ret[#ret + 1] = {
 				id = id,
 				icon = value.res,
@@ -168,7 +169,7 @@ function InfoPlayerMainModel:getFrameList()
 	local curUnlock = self:getUnlockDict(pg.me.headFrameDicts, data, timedUnlock)
 
 	for index, value in pairs(curUnlock) do
-		if value and data[index] and self:isItemShow(data[index], true) then
+		if value and data[index] and self:isItemShow(data[index], true, 2, index) then
 			ret[#ret + 1] = {
 				id = index,
 				icon = data[index].res,
@@ -179,7 +180,7 @@ function InfoPlayerMainModel:getFrameList()
 	end
 
 	for id, value in pairs(data) do
-		if not curUnlock[id] and self:isItemShow(value, false) then
+		if not curUnlock[id] and self:isItemShow(value, false, 2, id) then
 			ret[#ret + 1] = {
 				id = id,
 				icon = value.res,
@@ -202,7 +203,7 @@ function InfoPlayerMainModel:getShowTitleList(titleType)
 		local titleData = ShowTitleData[id]
 		local isMatchingType = value and titleData ~= nil and (titleData.titleType == titleType or titleData.titleType == Const.SHOW_TITLE_TYPE.None)
 
-		if isMatchingType and self:isItemShow(titleData, true) then
+		if isMatchingType and self:isItemShow(titleData, true, 4, id) then
 			ret[#ret + 1] = self:_createShowTitleListData(id, tIndex, false, timedUnlock)
 		end
 	end
@@ -214,7 +215,7 @@ function InfoPlayerMainModel:getShowTitleList(titleType)
 	for id, titleData in pairs(ShowTitleData) do
 		local isMatchingType = titleData.titleType == titleType or titleData.titleType == Const.SHOW_TITLE_TYPE.None
 
-		if not curUnlock[id] and isMatchingType and self:isItemShow(titleData, false) then
+		if not curUnlock[id] and isMatchingType and self:isItemShow(titleData, false, 4, id) then
 			ret[#ret + 1] = self:_createShowTitleListData(id, tIndex, true, timedUnlock)
 		end
 	end
@@ -289,7 +290,7 @@ function InfoPlayerMainModel:getCardBackGroundList()
 	local curUnlock = self:getUnlockDict(pg.me.cardBackgroundDicts, data, timedUnlock)
 
 	for index, value in pairs(curUnlock) do
-		if value and data[index] and self:isItemShow(data[index], true) then
+		if value and data[index] and self:isItemShow(data[index], true, 3, index) then
 			ret[#ret + 1] = {
 				isLock = false,
 				id = index,
@@ -303,7 +304,7 @@ function InfoPlayerMainModel:getCardBackGroundList()
 	end
 
 	for id, value in pairs(data) do
-		if not curUnlock[id] and self:isItemShow(value, false) then
+		if not curUnlock[id] and self:isItemShow(value, false, 3, id) then
 			ret[#ret + 1] = {
 				isLock = true,
 				id = id,
@@ -351,7 +352,13 @@ function InfoPlayerMainModel:isCardBackgroundLock(id)
 	return data ~= nil and data.defaultUnlock ~= 1 and (pg.me.cardBackgroundDicts[id] == nil or pg.me.cardBackgroundDicts[id] == false) and (not timedUnlock or not timedUnlock[id] or self:isTimedUnlockExpired(timedUnlock, id))
 end
 
-function InfoPlayerMainModel:isItemShow(data, isUnlocked)
+function InfoPlayerMainModel:isItemShow(data, isUnlocked, resourceType, resourceId)
+	local hidden = CommonSwitch.SOCIAL_RESOURCE_HIDE or EMPTY_TABLE
+
+	if resourceType and resourceId and hidden[resourceType .. "," .. resourceId] == true then
+		return false
+	end
+
 	local showStatus = data.showStatus or InfoPlayerMainModel.SHOW_STATUS_NORMAL
 
 	if showStatus == InfoPlayerMainModel.SHOW_STATUS_HIDDEN then

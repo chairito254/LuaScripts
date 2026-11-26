@@ -10,6 +10,8 @@ local UIModel = require("Guis.UIModel")
 local HomelandItemToMaterialData = require("Data.homeland_item_to_material_data")
 local HomelandMaterialConfigData = require("Data.homeland_material_config_data")
 local HomelandMaterialShopData = require("Data.homeland_material_shop_data")
+local HomelandConfigData = require("Data.homeland_config_data")
+local HomeObjectData = require("Data.home_object_data")
 local ItemData = require("Data.item_data")
 local HomelandMarketModel = Class.LightClass("HomelandMarketModel", UIModel)
 
@@ -109,9 +111,43 @@ function HomelandMarketModel:getShopItemInfo(shopId, itemId, itemCount, currency
 	end
 
 	local itemData = ItemData[itemId]
+
+	if not itemData or homeType ~= 0 and itemData.homeType ~= homeType then
+		return
+	end
+
+	local furnitureData = HomeObjectData[itemId]
+	local furnitureShopId = furnitureData and furnitureData.canSellInHomelandShop
+
+	if furnitureShopId and furnitureShopId ~= 0 then
+		if shopId ~= furnitureShopId or not furnitureData.buyMoneyType or not furnitureData.buyMoneyNum or furnitureData.buyMoneyNum <= 0 then
+			return
+		end
+
+		local sellPriceRate = HomelandConfigData.homelandSellPriceRate or 0.5
+
+		if not sellPriceRate or sellPriceRate <= 0 then
+			return
+		end
+
+		if currencyItemFilter and furnitureData.buyMoneyType ~= currencyItemFilter then
+			return
+		end
+
+		return {
+			rate = 1,
+			itemId = itemId,
+			icon = itemData.icon,
+			quality = itemData.quality,
+			count = itemCount,
+			currencyItemId = furnitureData.buyMoneyType,
+			currencyNum = math.ceil(furnitureData.buyMoneyNum * sellPriceRate)
+		}
+	end
+
 	local materialId = HomelandItemToMaterialData[itemId]
 
-	if itemData and materialId and (homeType == 0 or itemData.homeType == homeType) then
+	if materialId then
 		local materialInfo = HomelandMaterialConfigData[materialId]
 
 		if materialInfo and self:isMaterialInShop(shopId, materialId) then
@@ -209,10 +245,12 @@ function HomelandMarketModel:getInventoryList(shopId, currencyItemFilter, homeTy
 		if itemCount > 0 then
 			local itemInfo = self:getShopItemInfo(shopId, itemId, itemCount, currencyItemFilter, homeType)
 
-			if itemDic[itemId] then
-				itemDic[itemId].count = itemDic[itemId].count + itemInfo.count
-			else
-				itemDic[itemId] = itemInfo
+			if itemInfo then
+				if itemDic[itemId] then
+					itemDic[itemId].count = itemDic[itemId].count + itemInfo.count
+				else
+					itemDic[itemId] = itemInfo
+				end
 			end
 		end
 	end

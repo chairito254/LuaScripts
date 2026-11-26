@@ -9,7 +9,7 @@ function TimelineExchange:ctor(sandbox, spawnInfo, syncInfo)
 	TimelineExchange.super.ctor(self, sandbox, spawnInfo, syncInfo)
 end
 
-function TimelineExchange:RPC_SC_StartExchange(rewardIndex)
+function TimelineExchange:RPC_SC_StartExchange(rewardIndex, orderId)
 	local majorCompId = self.spawnInfo.majorCompId
 	local comp = self.shell:GetComponentById(majorCompId)
 
@@ -19,11 +19,21 @@ function TimelineExchange:RPC_SC_StartExchange(rewardIndex)
 		return
 	end
 
+	self.orderId = orderId
+
 	comp:StartExchange(rewardIndex)
 end
 
 function TimelineExchange:onTimelineStop()
-	pg.me:serverMsg("RPC_CS_FinishCommonExchange")
+	local orderId = self.orderId
+
+	if not orderId then
+		return
+	end
+
+	self.orderId = nil
+
+	pg.me:serverMsg("RPC_CS_FinishCommonExchange", orderId)
 end
 
 function TimelineExchange:destroy()

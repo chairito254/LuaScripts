@@ -71,6 +71,7 @@ local MessageName = require("Const.MessageName")
 local AvatarHairResIdToConfig = require("Data.avatar_hair_resId_to_config")
 local CurrencyConsumeData = require("Data.currency_consume_data")
 local ItemData = require("Data.item_data")
+local ItemEffectData = require("Data.item_effect_data")
 local InteractData = require("Data.interact_data")
 local CommonSwitch = require("Common.CommonSwitch")
 local Time = require("Core.Common.Time")
@@ -744,39 +745,35 @@ function ClientUtils.showLoginFailedConfirm(descKey)
 	local canUploadLog = ClientLogUploadUtils.isSupportedPlatform()
 	local sdkManager = pg and pg.global and pg.global.sdkManager
 	local canOpenHelpCenter = sdkManager and sdkManager:canOpenHelpCenter() == true
-
-	local function innerBackToHome()
-		ClientUtils.clearLoginFailedState()
-	end
-
-	ClientUtils.showConfirmRaw(pg.getGameString("HINT"), pg.getGameString(descKey), canOpenHelpCenter and function()
+	local showAllButtons = canUploadLog and canOpenHelpCenter
+	local openHelpCenter = canOpenHelpCenter and function()
 		if canUploadLog then
 			ClientLogUploadUtils.uploadLog()
 		end
 
 		if SDKLoginConfig.isEnabled() then
-			local params = {}
-
-			params.json_data = HelpCenterParamsUtils.buildJsonDataTable()
-
-			sdkManager:OpenHelpCenter(params)
+			sdkManager:OpenHelpCenter({
+				json_data = HelpCenterParamsUtils.buildJsonDataTable()
+			})
 		end
 
-		innerBackToHome()
-	end or innerBackToHome, not canUploadLog, canUploadLog and function()
+		ClientUtils.clearLoginFailedState()
+	end
+
+	ClientUtils.showConfirmRaw(pg.getGameString("HINT"), pg.getGameString(descKey), canUploadLog and function()
 		ClientLogUploadUtils.uploadLog()
-		innerBackToHome()
-	end, canOpenHelpCenter, canOpenHelpCenter and function()
-		innerBackToHome()
-	end or nil, {
-		cancelType = 0,
-		escSpecial = true,
+		ClientUtils.clearLoginFailedState()
+	end or openHelpCenter or ClientUtils.clearLoginFailedState, not canUploadLog and not canOpenHelpCenter, showAllButtons and openHelpCenter or ClientUtils.clearLoginFailedState, showAllButtons, ClientUtils.clearLoginFailedState, {
+		nextBtnType = 1,
 		textLocalized = true,
-		okBtnDesc = canOpenHelpCenter and pg.getGameString("BUTTON_CUSTOMER_SERVICE") or pg.getGameString("BUTTON_BACK"),
-		cancelBtnDesc = pg.getGameString("BUTTON_UPLOAD_LOG"),
-		nextBtnDesc = canOpenHelpCenter and pg.getGameString("BUTTON_BACK") or nil,
-		okBtnType = canOpenHelpCenter and 0 or 1,
-		nextBtnType = canOpenHelpCenter and 1 or nil
+		okBtnDesc = pg.getGameString(canUploadLog and "BUTTON_UPLOAD_LOG" or canOpenHelpCenter and "BUTTON_CUSTOMER_SERVICE" or "BUTTON_BACK"),
+		cancelBtnDesc = pg.getGameString(showAllButtons and "BUTTON_CUSTOMER_SERVICE" or "BUTTON_BACK"),
+		nextBtnDesc = pg.getGameString("BUTTON_BACK"),
+		okBtnKey = not canUploadLog and canOpenHelpCenter and Const.ExitButtonType.END_AND_EXIT or nil,
+		cancelBtnKey = showAllButtons and Const.ExitButtonType.END_AND_EXIT or nil,
+		escToNext = showAllButtons,
+		okBtnType = (canUploadLog or canOpenHelpCenter) and 0 or 1,
+		cancelType = showAllButtons and 0 or 1
 	})
 end
 
@@ -890,6 +887,111 @@ function ClientUtils.isItemLockedForConsume(itemId, itemCount, availableCount)
 	return itemCount <= availableCount + lockedCount
 end
 
+function ClientUtils.getConsumeShortageKind(itemId, needNum, ownNum)
+	needNum = tonumber(needNum) or 0
+
+	if needNum <= 0 or itemId == nil then
+		return nil
+	end
+
+	if ownNum == nil then
+		ownNum = ClientUtils.getItemCountById(itemId)
+	end
+
+	ownNum = tonumber(ownNum) or 0
+
+	if needNum <= ownNum then
+		return nil
+	end
+
+	if ClientUtils.isItemLockedForConsume(itemId, needNum, ownNum) then
+		return "locked"
+	end
+
+	return "lack"
+end
+
+function ClientUtils.shouldShowConsumeLock(itemId, needNum, ownNum)
+	needNum = tonumber(needNum) or 0
+
+	if ownNum == nil then
+		ownNum = ClientUtils.getItemCountById(itemId)
+	end
+
+	ownNum = tonumber(ownNum) or 0
+
+	if needNum <= 0 or needNum <= ownNum or itemId == nil then
+		return false
+	end
+
+	local unlockedCount = ClientUtils.getItemCountById(itemId)
+	local totalCount = ClientUtils.getItemCountById(itemId, true)
+
+	return unlockedCount < totalCount
+end
+
+local function collectItemGenIdsByLock(itemId, wantLocked)
+	if pg.me == nil or itemId == nil then
+		return nil, nil
+	end
+
+	local invId = ItemUtils.getInvIdByItemId(itemId)
+
+	if not invId then
+		return nil, nil
+	end
+
+	local bag = ItemUtils.getTypedBag(pg.me, invId)
+
+	if not bag or not bag.items then
+		return invId, nil
+	end
+
+	local genIds = {}
+
+	for _, item in bag:items() do
+		if item and item.genID ~= nil and item.id == itemId and item:hasStatus(ItemConst.ITEM_STATUS_LOCKED) == wantLocked then
+			genIds[#genIds + 1] = item.genID
+		end
+	end
+
+	if #genIds == 0 then
+		return invId, nil
+	end
+
+	return invId, genIds
+end
+
+function ClientUtils.collectLockedItemGenIds(itemId)
+	return collectItemGenIdsByLock(itemId, true)
+end
+
+local function modifyItemStacksLock(itemId, wantLocked, callback)
+	if pg.me == nil then
+		return
+	end
+
+	local invId, genIds = collectItemGenIdsByLock(itemId, not wantLocked)
+
+	if not invId or not genIds or #genIds == 0 then
+		return
+	end
+
+	pg.me:serverMsg("RPC_CS_ModifyItemStatus", invId, genIds, ItemConst.ITEM_STATUS_LOCKED, wantLocked, function(retCode)
+		if callback then
+			callback(retCode)
+		end
+	end)
+end
+
+function ClientUtils.unlockAllLockedItemStacks(itemId, callback)
+	modifyItemStacksLock(itemId, false, callback)
+end
+
+function ClientUtils.lockAllUnlockedItemStacks(itemId, callback)
+	modifyItemStacksLock(itemId, true, callback)
+end
+
 function ClientUtils.isItemInstanceLockedForUse(invId, genId)
 	if pg.me == nil then
 		return false
@@ -899,6 +1001,12 @@ function ClientUtils.isItemInstanceLockedForUse(invId, genId)
 	local item = bag and bag[genId]
 
 	if item == nil then
+		return false
+	end
+
+	local itemEffectData = ItemEffectData[item.id]
+
+	if itemEffectData and itemEffectData.reuseTimes == -1 then
 		return false
 	end
 
@@ -1161,24 +1269,9 @@ function ClientUtils._callOpenAvatarProcess(bPreload, presetKey)
 	local AvatarUtils = require("Guis.Utils.AvatarUtils")
 
 	if not AvatarUtils.hasCustomDataInDisk() then
-		local createRoleTimeline = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_CREATE_ROLE_TIMELINE)
-
-		if createRoleTimeline and createRoleTimeline:checkUIOpen() then
-			createRoleTimeline:showPreparedTimeline(presetKey)
-
-			return
-		end
-
-		pg.global.ui:open(UIConst.UI_ID_CREATE_ROLE_TIMELINE, {
-			forcePresetKey = presetKey
-		}, function()
-			createRoleTimeline = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_CREATE_ROLE_TIMELINE)
-
-			if createRoleTimeline then
-				createRoleTimeline:showPreparedTimeline(presetKey)
-			end
-		end)
+		pg.global.ui.createRoleTimeline:showPreparedTimeline(presetKey)
 	else
+		pg.global.ui.createRoleTimeline:preloadTimeline(presetKey)
 		pg.global.ui:open(UIConst.UI_ID_AVATAR_MAIN, {
 			forcePresetKey = presetKey
 		})
@@ -1282,32 +1375,35 @@ function ClientUtils.showNetworkDisconnect(disconnectCode)
 	local canUploadLog = ClientLogUploadUtils.isSupportedPlatform()
 	local sdkManager = pg and pg.global and pg.global.sdkManager
 	local canOpenHelpCenter = sdkManager and sdkManager:canOpenHelpCenter() == true
-
-	ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), msg, canOpenHelpCenter and function()
+	local showAllButtons = canUploadLog and canOpenHelpCenter
+	local openHelpCenter = canOpenHelpCenter and function()
 		if canUploadLog then
 			ClientLogUploadUtils.uploadLog()
 		end
 
 		if SDKLoginConfig.isEnabled() then
-			local params = {}
-
-			params.json_data = HelpCenterParamsUtils.buildJsonDataTable()
-
-			sdkManager:OpenHelpCenter(params)
+			sdkManager:OpenHelpCenter({
+				json_data = HelpCenterParamsUtils.buildJsonDataTable()
+			})
 		end
 
 		backToHomeOnce()
-	end or backToHomeOnce, not canUploadLog, canUploadLog and function()
+	end
+
+	ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), msg, canUploadLog and function()
 		ClientLogUploadUtils.uploadLog()
 		backToHomeOnce()
-	end, canOpenHelpCenter, canOpenHelpCenter and backToHomeOnce or nil, {
-		escSpecial = true,
-		cancelType = 0,
-		okBtnDesc = canOpenHelpCenter and pg.getGameString("BUTTON_CUSTOMER_SERVICE") or pg.getGameString("BUTTON_BACK"),
-		cancelBtnDesc = pg.getGameString("BUTTON_UPLOAD_LOG"),
-		nextBtnDesc = canOpenHelpCenter and pg.getGameString("BUTTON_BACK") or nil,
-		okBtnType = canOpenHelpCenter and 0 or 1,
-		nextBtnType = canOpenHelpCenter and 1 or nil,
+	end or openHelpCenter or backToHomeOnce, not canUploadLog and not canOpenHelpCenter, showAllButtons and openHelpCenter or backToHomeOnce, showAllButtons, backToHomeOnce, {
+		nextBtnType = 1,
+		textLocalized = true,
+		okBtnDesc = pg.getGameString(canUploadLog and "BUTTON_UPLOAD_LOG" or canOpenHelpCenter and "BUTTON_CUSTOMER_SERVICE" or "BUTTON_BACK"),
+		cancelBtnDesc = pg.getGameString(showAllButtons and "BUTTON_CUSTOMER_SERVICE" or "BUTTON_BACK"),
+		nextBtnDesc = pg.getGameString("BUTTON_BACK"),
+		okBtnKey = not canUploadLog and canOpenHelpCenter and Const.ExitButtonType.END_AND_EXIT or nil,
+		cancelBtnKey = showAllButtons and Const.ExitButtonType.END_AND_EXIT or nil,
+		escToNext = showAllButtons,
+		okBtnType = (canUploadLog or canOpenHelpCenter) and 0 or 1,
+		cancelType = showAllButtons and 0 or 1,
 		onSupersededCb = function()
 			TimerManager.addNextFrameCb(backToHomeOnce)
 		end
@@ -2077,26 +2173,26 @@ end
 
 function ClientUtils.ReSetSkill_Q(skillid)
 	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "changeAbility", {
-		abilityType = 1,
 		level = 1,
+		abilityType = 1,
 		abilityId = skillid
 	})
 end
 
 function ClientUtils.ReSetSkill_E(skillid)
 	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "changeAbility", {
-		abilityType = 2,
 		level = 1,
+		abilityType = 2,
 		abilityId = skillid
 	})
 end
 
 function ClientUtils.AddBuff(id)
 	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "addBuff", {
-		duration = 10,
+		tgtId = 0,
 		srcId = "1",
 		buffLv = "1",
-		tgtId = 0,
+		duration = 10,
 		buffId = id
 	})
 end
@@ -2453,10 +2549,10 @@ local harmonyPCHiddenSettingFuncTypes
 
 if UNITY_OPENHARMONY then
 	harmonyPCHiddenSettingFuncTypes = {
-		frameGeneration = true,
-		vSync = true,
 		setResolution = true,
-		setScreenMode = true
+		setScreenMode = true,
+		frameGeneration = true,
+		vSync = true
 	}
 end
 
@@ -4980,8 +5076,6 @@ function ClientUtils.checkModuleGrayEnabled(key)
 
 	probability = math.max(0, math.min(maxValue, probability))
 
-	logger:info("[ModuleGray] 配置模块: key=%s, 启用概率=%s", key, tostring(probability))
-
 	if probability <= 0 then
 		return false
 	end
@@ -4989,7 +5083,9 @@ function ClientUtils.checkModuleGrayEnabled(key)
 	if probability < maxValue then
 		local random = math.random(0, maxValue)
 
-		logger:info("[ModuleGray] 配置模块: key=%s, 随机值=%s", key, random)
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("[ModuleGray] key=%s, random=%s, probability=%s", key, random, probability)
+		end
 
 		return random < probability
 	end

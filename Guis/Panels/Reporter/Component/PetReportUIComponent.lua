@@ -54,8 +54,8 @@ end
 
 function PetReportUIComponent:initAreas()
 	self.navigation.AREAS = {
-		MODE_REWARD = 2,
-		MODE_PET = 1
+		MODE_PET = 1,
+		MODE_REWARD = 2
 	}
 	self.navigation.MODE_PET = {
 		[self.navigation.MOVE_DIRECTION.LEFT] = self.navigation.AREAS.MODE_REWARD,
@@ -147,7 +147,7 @@ end
 function PetReportUIComponent:onTakeReward()
 	local me = pg.me
 
-	me:serverMsg("RPC_CS_PetCatchReport")
+	me:serverMsg("RPC_CS_PetCatchReport", {})
 	self.ctrl:dismiss()
 end
 

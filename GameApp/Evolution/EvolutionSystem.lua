@@ -49,11 +49,11 @@ function EvolutionSystem:startEvolution(oldEntityInfo, newEntityInfo)
 	self:_startEvolution(oldEntityInfo, newEntityInfo, false)
 end
 
-function EvolutionSystem:startPresentation(oldEntityInfo, newEntityInfo, closeCallback)
-	self:_startEvolution(oldEntityInfo, newEntityInfo, true, closeCallback)
+function EvolutionSystem:startPresentation(oldEntityInfo, newEntityInfo, closeCallback, resultShinyStyleId)
+	self:_startEvolution(oldEntityInfo, newEntityInfo, true, closeCallback, resultShinyStyleId)
 end
 
-function EvolutionSystem:_startEvolution(oldEntityInfo, newEntityInfo, presentationOnly, closeCallback)
+function EvolutionSystem:_startEvolution(oldEntityInfo, newEntityInfo, presentationOnly, closeCallback, resultShinyStyleId)
 	self:finishEvolution()
 
 	self._evolutionRunToken = (self._evolutionRunToken or 0) + 1
@@ -95,7 +95,7 @@ function EvolutionSystem:_startEvolution(oldEntityInfo, newEntityInfo, presentat
 	self:setUIVisible(false)
 
 	if self.presentationOnly then
-		self:startShinyPresentation()
+		self:startShinyPresentation(resultShinyStyleId)
 	else
 		self:playPetEvolutionOldPrepare()
 		self:playPetEvolutionNew()
@@ -158,15 +158,16 @@ function EvolutionSystem:refreshPresentation(context)
 	end
 end
 
-function EvolutionSystem:startShinyPresentation()
+function EvolutionSystem:startShinyPresentation(resultShinyStyleId)
 	local context = {
+		canSkip = false,
 		active = true,
 		resultReady = false,
 		canClose = false,
-		canSkip = false,
 		timers = {}
 	}
 
+	context.resultShinyStyleId = resultShinyStyleId
 	self.presentationContext = context
 
 	function context.skip()

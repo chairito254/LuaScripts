@@ -7,6 +7,7 @@ local PetData = require("Data.pet_data")
 local UIConst = require("Const.UIConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local NoticeDef = require("Common.NoticeDef")
+local ClientUtils = require("Utils.ClientUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
 local FormChangeSmallComponent = Class.LightClass("FormChangeSmallComponent", UIComponent)
 
@@ -61,7 +62,15 @@ function FormChangeSmallComponent:onClickConfirm()
 	local res, _, resList, replacedInfo = self.model:getRealCostData(self._targetTemplateId)
 
 	if not res then
-		pg.global.showBubbleMessageRaw(pg.getGameString("ITEM_NUM_LESS"))
+		local itemInfo = self.model:getNeedItemByTemplateId(self._targetTemplateId)
+		local ownNum = itemInfo and itemInfo.ownNum + itemInfo.altOwnNum or 0
+		local needNum = itemInfo and itemInfo.needNum or 0
+
+		if itemInfo and ClientUtils.getConsumeShortageKind(itemInfo.id, needNum, ownNum) == "locked" then
+			pg.global.showBubbleMessageById(NoticeDef.ITEM_LOCKED)
+		else
+			pg.global.showBubbleMessageRaw(pg.getGameString("ITEM_NUM_LESS"))
+		end
 
 		return
 	end
@@ -233,12 +242,24 @@ function FormChangeSmallComponent:refreshItem()
 		end
 	end
 
-	local warnKey = ""
+	LuaUIUtils.refreshConsumeItemLock(self.rewardItemUButton, itemInfo.id, itemInfo.needNum, ownNum)
+
+	function self.rewardItemUButton.luaClick()
+		LuaUIUtils.toggleConsumeItemTip(self.rewardItemUButton, itemInfo.id, ownNum, function()
+			self:refreshInfo()
+		end)
+	end
+
+	local warnText = ""
 	local canChange = self:canChangeMagic()
 
 	if not itemInfo.res then
 		if canChange then
-			warnKey = "ITEM_NUM_LESS"
+			if ClientUtils.getConsumeShortageKind(itemInfo.id, itemInfo.needNum, ownNum) == "locked" then
+				warnText = pg.getGameString("CONSUME_ITEM_LOCKED")
+			else
+				warnText = pg.getGameString("ITEM_NUM_LESS")
+			end
 		end
 
 		self.confirmBtn.visualInteractable = false
@@ -246,7 +267,7 @@ function FormChangeSmallComponent:refreshItem()
 		self.confirmBtn.visualInteractable = canChange
 	end
 
-	ClientTextUtils.setText(self.txtWarningUBaseText, pg.getGameString(warnKey))
+	ClientTextUtils.setText(self.txtWarningUBaseText, warnText)
 end
 
 function FormChangeSmallComponent:getFromTemplateId()

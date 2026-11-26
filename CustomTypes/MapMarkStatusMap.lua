@@ -54,8 +54,30 @@ local function findStatus(statusMap, sceneId, markType, staticId)
 
 	local rootInfo = statusMap[rootScene]
 	local rootMarkInfo = rootInfo and rootInfo[markType]
+	local rootStatus = rootMarkInfo and rootMarkInfo[staticId]
 
-	return rootMarkInfo and rootMarkInfo[staticId] or Const.MAP_MARK_STATUS_HIDE
+	if rootStatus then
+		return rootStatus
+	end
+
+	if rootScene ~= mainScene then
+		local rootSeamlessData = SceneSeamlessData[rootScene]
+		local rootSeamlessGroup = rootSeamlessData and rootSeamlessData.seamlessGroup
+
+		if rootSeamlessGroup then
+			for seamlessId, _ in pairs(rootSeamlessGroup) do
+				local seamlessInfo = statusMap[seamlessId]
+				local seamlessMarkInfo = seamlessInfo and seamlessInfo[markType]
+				local seamlessStatus = seamlessMarkInfo and seamlessMarkInfo[staticId]
+
+				if seamlessStatus then
+					return seamlessStatus
+				end
+			end
+		end
+	end
+
+	return Const.MAP_MARK_STATUS_HIDE
 end
 
 local MapMarkStatusMap = class.LiteClass("MapMarkStatusMap", CustomDict)

@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\AppearanceCustomization\\AppearanceFormPersistenceComponent.lua
 
+local CommonSwitch = require("Common.CommonSwitch")
+local AppearanceSuitFormSwitchUtils = require("Common.Utils.AppearanceSuitFormSwitchUtils")
 local NoticeDef = require("Common.NoticeDef")
 local Class = require("Core.Framework.Class")
 local AppearanceSuitData = require("Data.appearance_suit_data")
@@ -34,6 +36,47 @@ function AppearanceFormPersistenceComponent:onServerChanged()
 	current.errors = {}
 end
 
+function AppearanceFormPersistenceComponent:onSwitchChanged()
+	local data = self.context.model.data
+	local current = data.formSync
+	local switches = CommonSwitch.APPEARANCE_SUIT_FORM_SWITCH
+
+	local function cancel(suitId)
+		if not current then
+			return
+		end
+
+		if current.localSelection and current.localSelection.suitId == suitId then
+			current.localSelection = nil
+		end
+
+		current.attempted[suitId] = nil
+		current.errors[suitId] = nil
+	end
+
+	if current and current.queued and not AppearanceSuitFormSwitchUtils.isEnabled(switches, current.queued.suitId) then
+		cancel(current.queued.suitId)
+
+		current.queued = nil
+	end
+
+	local submissions = data.formSubmissions
+
+	if submissions then
+		for suitId in pairs(submissions) do
+			if not AppearanceSuitFormSwitchUtils.isEnabled(switches, suitId) then
+				submissions[suitId] = nil
+
+				cancel(suitId)
+			end
+		end
+
+		if not next(submissions) then
+			data.formSubmissions = nil
+		end
+	end
+end
+
 function AppearanceFormPersistenceComponent:observeLocalSelection(current, suitId, serverFormId)
 	if current.suitId ~= suitId then
 		current.suitId = suitId
@@ -59,6 +102,12 @@ function AppearanceFormPersistenceComponent:reportOnce(current, key, message)
 end
 
 function AppearanceFormPersistenceComponent:sendForm(player, current, suitId, formId)
+	if not AppearanceSuitFormSwitchUtils.isEnabled(CommonSwitch.APPEARANCE_SUIT_FORM_SWITCH, suitId) then
+		current.localSelection = nil
+
+		return false, NoticeDef.COMMON_SWITCH_CLOSE_TIP
+	end
+
 	local submissions = self.context.model.data.formSubmissions
 
 	if not submissions then
@@ -205,7 +254,7 @@ function AppearanceFormPersistenceComponent:restore()
 		if self.context.suitFormComponent:isWorn(queued.suitId, AppearanceData, AppearanceSuitData) and self.context.suitFormComponent:getSelectedIndex(queued.suitId, AppearanceData, AppearanceSuitData) == queued.index then
 			local ok, err = self:sendForm(self.owner, current, queued.suitId, queued.formId)
 
-			if not ok then
+			if not ok and err ~= NoticeDef.COMMON_SWITCH_CLOSE_TIP then
 				return false, err
 			end
 		end
@@ -279,7 +328,14 @@ function AppearanceFormPersistenceComponent:restore()
 	local matchesServer = selectedIndex == index and (not state or state.itemId == suitId)
 
 	if not matchesServer and (not state or not state.rebuilding) and (not attempt or attempt.formId ~= formId or attempt.state ~= state) then
-		local ok, err = self.context.suitFormComponent:apply(suitId, index, AppearanceData, AppearanceSuitData)
+		local component = self.context.suitFormComponent
+		local ok, err
+
+		if self.owner == pg.me and type(suit.skillId) == "number" and suit.skillId > 0 and suit.formMap then
+			ok, err = component:applySkillForm(suitId, index, AppearanceData, AppearanceSuitData)
+		else
+			ok, err = component:apply(suitId, index, AppearanceData, AppearanceSuitData)
+		end
 
 		current.attempted[suitId] = {
 			formId = formId,

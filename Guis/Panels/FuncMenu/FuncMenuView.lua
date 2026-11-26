@@ -24,6 +24,9 @@ function FuncMenuView:findObjects()
 	self.editAvatarUButton = self.objectReference:GetRefValue("editAvatarUButton")
 	self.btnEditUButton = self.objectReference:GetRefValue("btnEditUButton")
 	self.btnMailUButton = self.objectReference:GetRefValue("btnMailUButton")
+	self.btnWifiUContainer = self.objectReference:GetRefValue("btnWifiUContainer")
+	self.btnTrafficUContainer = self.objectReference:GetRefValue("btnTrafficUContainer")
+	self.batteryProgressUContainer = self.objectReference:GetRefValue("batteryProgressUContainer")
 
 	if self.uIPbFunMenuAnimation and self.uIPbFunMenuAnimation.gameObject and self.uIPbFunMenuAnimation.gameObject.transform then
 		self.funMenuUCurvedPanel = self.uIPbFunMenuAnimation.gameObject.transform:GetComponent("UCurvedPanel")

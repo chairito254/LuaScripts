@@ -36,19 +36,28 @@ function LotteryScene:onStart()
 	self.dontSetCamera = true
 
 	local globalTransform = self.scene and self.scene.transform:Find("Global")
+	local reference = globalTransform and globalTransform:GetComponent("ObjectReference")
 
-	self.objectReference = globalTransform and globalTransform:GetComponent("ObjectReference")
-
-	if IsNil(self.objectReference) then
+	if IsNil(reference) then
 		logger:error("抽奖 UI 场景缺少 Global/ObjectReference, res=%s", tostring(self.resId))
 
 		return
 	end
 
-	self.camera = self.objectReference:GetRefValue("camera")
-	self.entityRootTransform = self.objectReference:GetRefValue("entityRootTransform")
-	self.boyLight = self.objectReference:GetRefValue("boyLight")
-	self.girlLight = self.objectReference:GetRefValue("girlLight")
+	self:bindSceneReferences(reference, reference:GetRefValue("camera"), reference:GetRefValue("entityRootTransform"))
+
+	self.nameObjectPool = {}
+	self.previewSceneController = UIScenePreviewController.new(self)
+
+	self:initCameraModes()
+end
+
+function LotteryScene:bindSceneReferences(reference, camera, entityRoot)
+	self.objectReference = reference
+	self.camera = camera
+	self.entityRootTransform = entityRoot
+	self.boyLight = reference:GetRefValue("boyLight")
+	self.girlLight = reference:GetRefValue("girlLight")
 
 	if NotNil(self.camera) then
 		self.cameraPosition = self.camera.transform.position
@@ -64,11 +73,85 @@ function LotteryScene:onStart()
 	if IsNil(self.entityRootTransform) then
 		logger:error("抽奖 UI 场景缺少 entityRootTransform, res=%s", tostring(self.resId))
 	end
+end
 
-	self.nameObjectPool = {}
-	self.previewSceneController = UIScenePreviewController.new(self)
+function LotteryScene:switchSceneResource(resId, request, finished)
+	local instantiatePriority, loadPriority = self:getResourceLoadPriorities()
 
-	self:initCameraModes()
+	request.loadId = pg.global.resMgr:GetInstanceFromCacheByLua(resId, function(obj)
+		request.loadId = nil
+
+		if request.cancelled or self.expire or not self.enable then
+			if NotNil(obj) then
+				pg.global.resMgr:RemoveInstanceToCache(obj, true)
+			end
+
+			finished(false)
+
+			return
+		end
+
+		local global = NotNil(obj) and obj.transform:Find("Global")
+		local reference = global and global:GetComponent("ObjectReference")
+		local camera = reference and reference:GetRefValue("camera")
+		local entityRoot = reference and reference:GetRefValue("entityRootTransform")
+
+		if not reference or IsNil(camera) or IsNil(entityRoot) then
+			logger:error("抽奖切换场景加载失败或缺少相机、模型挂点, res=%s", tostring(resId))
+
+			if NotNil(obj) then
+				pg.global.resMgr:RemoveInstanceToCache(obj, true)
+			end
+
+			finished(false)
+
+			return
+		end
+
+		obj.transform:SetParent(appFacade.uiManager.uiSceneRoot)
+
+		local position = obj.transform.position
+
+		obj.transform.position = Vector3.New(position.x, position.y + 500, position.z)
+
+		local listeners = obj:GetComponentsInChildren(typeof(CS.AkAudioListener))
+
+		for i = 0, (listeners and listeners.Length or 0) - 1 do
+			listeners[i].enabled = false
+		end
+
+		local oldScene, oldResId = self.scene, self.resId
+
+		self:stopCameraBlend()
+		self:resetSingleCameraParam(oldScene)
+		self:applySingleCameraParam(obj)
+
+		for _, entity in pairs(self.entPool) do
+			if NotNil(entity.eModel) and entity.eModel.transform.parent == self.entityRootTransform then
+				entity.eModel:SetTransformParent(entityRoot, false)
+			end
+		end
+
+		self.addIns[oldResId] = nil
+		self.addIns[resId] = obj
+
+		for index, id in ipairs(self.addRes) do
+			if id == oldResId then
+				self.addRes[index] = resId
+
+				break
+			end
+		end
+
+		self.resId, self.scene = resId, obj
+
+		self:bindSceneReferences(reference, camera, entityRoot)
+		oldScene:SetActiveEx(false)
+		obj:SetActiveEx(true)
+		self:switchLight()
+		pg.global.resMgr:RemoveInstanceToCache(oldScene, true)
+		finished(true)
+	end, 1, nil, nil, false, instantiatePriority, loadPriority)
 end
 
 function LotteryScene:switchLight()
@@ -199,8 +282,14 @@ function LotteryScene:setResultPreviewTransform(transformData)
 	return true
 end
 
-function LotteryScene:setEntranceTimeline(timelineRes)
-	if type(timelineRes) == "string" then
+function LotteryScene:setEntranceTimeline(timelineRes, videoTimelineRes)
+	videoTimelineRes = type(videoTimelineRes) == "string" and videoTimelineRes:match("^%s*(.-)%s*$") or ""
+
+	local useVideoTracks = videoTimelineRes ~= "" and videoTimelineRes ~= "0"
+
+	if useVideoTracks then
+		timelineRes = videoTimelineRes
+	elseif type(timelineRes) == "string" then
 		timelineRes = timelineRes:match("^%s*(.-)%s*$")
 	end
 
@@ -208,13 +297,14 @@ function LotteryScene:setEntranceTimeline(timelineRes)
 		timelineRes = nil
 	end
 
-	if self._entranceTimelineRes == timelineRes then
+	if self._entranceTimelineRes == timelineRes and (self._useEntranceVideoTracks or false) == useVideoTracks then
 		return
 	end
 
 	self:stopEntranceTimeline()
 
 	self._entranceTimelineRes = timelineRes
+	self._useEntranceVideoTracks = useVideoTracks
 end
 
 function LotteryScene:setEntranceTimelineEndCallback(callback)
@@ -530,6 +620,22 @@ function LotteryScene:onEntranceTimelineCreated(cutscene, timelineSerial)
 
 	self._entranceCutscene = cutscene
 
+	if self._useEntranceVideoTracks then
+		local root = cutscene.cutscene.prefabRoot
+		local director = NotNil(root) and root:GetComponent(typeof(CS.UnityEngine.Playables.PlayableDirector))
+
+		if not director or IsNil(director) or IsNil(director.playableAsset) then
+			logger:error("抽奖剧情视频 Timeline 缺少 PlayableDirector 或轨道资源: %s", tostring(self._entranceTimelineRes))
+			self:stopEntranceTimeline()
+
+			return
+		end
+
+		director:CheckGroupTrackCondition()
+
+		return
+	end
+
 	local timelineContext = self._entranceTimelineContext
 	local sourceEntity = timelineContext and timelineContext.sourceEntity
 	local timelineEntity = timelineContext and timelineContext.timelineEntity
@@ -589,8 +695,8 @@ function LotteryScene:createEntranceTimelineEntity(sourceEntity)
 		avatarManager:InitWorkSpace(pg.game.avatar:getPresetKey(sourceEntity), sourceEntity.templateId, "")
 
 		local timelineEntity = ClientVirtualEntityUtils.copySimpleVirtualPlayerFrom({
-			syncLoad = true,
 			isIgnoreEffectLod = true,
+			syncLoad = true,
 			copyEntity = sourceEntity,
 			avatarManager = avatarManager
 		})
@@ -657,7 +763,7 @@ function LotteryScene:destroyEntranceTimelineEntity(timelineContext)
 end
 
 function LotteryScene:onEntranceTimelinePlayed(cutscene, timelineSerial)
-	if timelineSerial ~= self._activeTimelineSerial or self._entranceCutscene ~= cutscene or not self.timelineRootGroup then
+	if timelineSerial ~= self._activeTimelineSerial or self._entranceCutscene ~= cutscene or not self._useEntranceVideoTracks and not self.timelineRootGroup then
 		if cutscene then
 			pg.game.cutscene:stopCutscene(cutscene.id)
 		end
@@ -685,6 +791,10 @@ function LotteryScene:onEntranceTimelineEnd(timelineSerial, timelineContext)
 		self._entranceTimelineEndCallback()
 	end
 
+	if not timelineContext then
+		return
+	end
+
 	local cameraBlendSerial
 
 	if self.timelineRootGroup then
@@ -710,55 +820,17 @@ function LotteryScene:onEntranceTimelineEnd(timelineSerial, timelineContext)
 	end)
 end
 
-function LotteryScene:playEntranceTimeline()
-	local timelineRes = self._entranceTimelineRes
-
-	if not timelineRes then
-		return false
-	end
-
-	if not self._avatarReady then
-		self._playEntranceOnAvatarReady = true
-
-		return true
-	end
-
-	if not self.enable then
-		self._playEntranceOnActive = true
-
-		return true
-	end
-
-	self._playEntranceOnActive = false
-
-	if IsNil(self.camera) or IsNil(self.entityRootTransform) then
-		logger:error("抽奖入场 Timeline 播放条件不足, timeline=%s", tostring(timelineRes))
-
-		return false
-	end
-
-	self:stopEntranceTimeline()
-
-	self._timelineSerial = (self._timelineSerial or 0) + 1
-
-	local timelineSerial = self._timelineSerial
-
-	self._activeTimelineSerial = timelineSerial
-
+function LotteryScene:prepareEntranceTimelineEntity()
 	local sourceEntity = self:getCurEntity()
 
 	if not sourceEntity or IsNil(sourceEntity.eModel) then
-		self._activeTimelineSerial = nil
-
-		return false
+		return nil
 	end
 
 	local timelineContext = self:createEntranceTimelineEntity(sourceEntity)
 
 	if not timelineContext then
-		self._activeTimelineSerial = nil
-
-		return false
+		return nil
 	end
 
 	local timelineEntity = timelineContext.timelineEntity
@@ -775,11 +847,65 @@ function LotteryScene:playEntranceTimeline()
 	timelineEntity:setDisableEffectLod(true)
 	timelineEntity.eModel:SetModelVisible(false)
 
+	return timelineContext
+end
+
+function LotteryScene:playEntranceTimeline()
+	local timelineRes = self._entranceTimelineRes
+
+	if not timelineRes then
+		return false
+	end
+
+	local useVideoTracks = self._useEntranceVideoTracks
+
+	if not useVideoTracks and not self._avatarReady then
+		self._playEntranceOnAvatarReady = true
+
+		return true
+	end
+
+	if not self.enable then
+		self._playEntranceOnActive = true
+
+		return true
+	end
+
+	self._playEntranceOnActive = false
+
+	self:stopEntranceTimeline()
+
+	local timelineContext, position, rotation
+
+	if not useVideoTracks then
+		if IsNil(self.camera) or IsNil(self.entityRootTransform) then
+			logger:error("抽奖入场 Timeline 播放条件不足, timeline=%s", tostring(timelineRes))
+
+			return false
+		end
+
+		timelineContext = self:prepareEntranceTimelineEntity()
+
+		if not timelineContext then
+			return false
+		end
+
+		position = self.entityRootTransform.position
+		rotation = self.entityRootTransform.rotation
+	end
+
+	self._timelineSerial = (self._timelineSerial or 0) + 1
+
+	local timelineSerial = self._timelineSerial
+
+	self._activeTimelineSerial = timelineSerial
 	self._entranceTimelineContext = timelineContext
 
-	local cutscene = pg.game.cutscene:playCutscene(self.name .. "EntranceTimeline" .. tostring(timelineSerial), timelineRes, self.entityRootTransform.position, self.entityRootTransform.rotation, nil, true, {
+	local cutscene = pg.game.cutscene:playCutscene(self.name .. "EntranceTimeline" .. tostring(timelineSerial), timelineRes, position, rotation, nil, true, {
 		applySoundListener = false,
-		bindEntity = timelineEntity,
+		keepPrefabTrans = useVideoTracks,
+		uiVisibilityHandledByCaller = useVideoTracks,
+		bindEntity = timelineContext and timelineContext.timelineEntity,
 		createCallback = function(createdCutscene)
 			self:onEntranceTimelineCreated(createdCutscene, timelineSerial)
 		end,
@@ -802,9 +928,11 @@ function LotteryScene:playEntranceTimeline()
 
 	if self._activeTimelineSerial == timelineSerial then
 		self._entranceCutscene = cutscene
+
+		return true
 	end
 
-	return true
+	return false
 end
 
 function LotteryScene:stopEntranceTimeline(blendCamera)

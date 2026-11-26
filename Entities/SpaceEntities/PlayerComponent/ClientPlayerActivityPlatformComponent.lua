@@ -729,6 +729,26 @@ function ClientPlayerActivityPlatformComponent:reqGrowthGiftReceiveEgg(eventId, 
 	end)
 end
 
+function ClientPlayerActivityPlatformComponent:reqReturnChooseEgg(eventId, dropId, callback)
+	self:serverActivityMsg(eventId, "RPC_CS_ReturnChooseEgg", dropId, function(code)
+		if callback then
+			callback(code)
+		end
+
+		facade:sendMsgToUI(MessageName.EVENT_CUR_PAGE_REFRESH)
+	end)
+end
+
+function ClientPlayerActivityPlatformComponent:reqReturnReceiveEgg(eventId, callback)
+	self:serverActivityMsg(eventId, "RPC_CS_ReturnReceiveEgg", function(code)
+		if callback then
+			callback(code)
+		end
+
+		facade:sendMsgToUI(MessageName.EVENT_CUR_PAGE_REFRESH)
+	end)
+end
+
 function ClientPlayerActivityPlatformComponent:RPC_SC_NtfShopCidList(data)
 	local err = data[1]
 	local shopCidList = data[2]
@@ -799,7 +819,7 @@ function ClientPlayerActivityPlatformComponent:getRainbowPhotoProgress(eventId, 
 	for _, shinyStyle in ipairs(activity.photoPetShinys) do
 		local config = PetShinyStyleData[shinyStyle]
 
-		if shinyStyle ~= 0 and PetShinyFunctionStyleData[shinyStyle] and config and not seen[shinyStyle] then
+		if PetShinyFunctionStyleData[shinyStyle] and config and not seen[shinyStyle] then
 			seen[shinyStyle] = true
 
 			local record = {
@@ -836,7 +856,7 @@ end
 function ClientPlayerActivityPlatformComponent:canReportRainbowPhotoStyle(eventId, shinyStyle)
 	local config = shinyStyle and PetShinyStyleData[shinyStyle]
 
-	if not config or shinyStyle == 0 or not PetShinyFunctionStyleData[shinyStyle] then
+	if not config or not PetShinyFunctionStyleData[shinyStyle] then
 		return false
 	end
 

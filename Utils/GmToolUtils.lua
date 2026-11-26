@@ -9,6 +9,7 @@ local logger = LoggerManager.getLogger("GmToolUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
+local CoreConst = require("Core.Common.Const")
 local ClientConst = require("Const.ClientConst")
 local SandboxConst = require("Common.Const.SandboxConst")
 local ClientSwitch = require("Common.ClientSwitch")
@@ -96,45 +97,45 @@ local GmToolUtils = {
 		ImageList = 4
 	},
 	FuncTabLabel = {
-		DialogueGraph = "GM_DIALOGUE_GRAPH",
-		AddItem = "GM_ADD_ITEM",
 		Performance = "GM_TAB_PERFORMANCE",
+		AddItem = "GM_ADD_ITEM",
+		DialogueGraph = "GM_DIALOGUE_GRAPH",
 		AddPet = "GM_ADD_PET",
 		Ark = "ARK",
-		Photo = "GM_TAB_PHOTO",
+		Temporary = "GM_TAB_TEMPORARY",
 		ChooseScene = "DEBUG_FUNC_CHOOSE_SCENE",
-		MultiCMD = "GM_TAB_MULTI_COMMAND",
+		Debug = "Debug",
 		Common = "GM_COMMON",
 		Ability = "Ability",
 		Favorite = "GM_FAVORITE",
+		Profile = "Profile",
+		RecentlyUse = "GM_RECENTLY_USE",
+		Photo = "GM_TAB_PHOTO",
+		Pandora = "GM_TAB_OPERATION_PLATFORM",
+		MultiCMD = "GM_TAB_MULTI_COMMAND",
+		Achievement = "GM_TAB_ACHIEVEMENT",
+		Render = "RENDER",
+		XboxAchievement = "GM_TAB_XBOX_ACHIEVEMENT",
 		PVHelper = "PV",
 		Avatar = "Avatar",
-		Profile = "Profile",
 		TeleportToSandbox = "GM_TAB_TELEPORT_SANDBOX",
-		Render = "RENDER",
 		AIClient = "AI_Client",
 		BugReport = "BugReport",
-		RecentlyUse = "GM_RECENTLY_USE",
 		Language = "GM_TAB_LOCALIZATION",
 		AddEnvObj = "GM_TAB_ADD_ENV_OBJ",
-		XboxAchievement = "GM_TAB_XBOX_ACHIEVEMENT",
-		AddPuppet = "GM_ADD_PUPPET",
-		Achievement = "GM_TAB_ACHIEVEMENT",
-		Temporary = "GM_TAB_TEMPORARY",
-		Debug = "Debug",
-		Pandora = "GM_TAB_OPERATION_PLATFORM"
+		AddPuppet = "GM_ADD_PUPPET"
 	},
 	obsoleteData = {
-		name = "obsolete",
 		id = 0,
 		iconName = "10011",
-		label = "obsolete"
+		label = "obsolete",
+		name = "obsolete"
 	},
 	StyleType = {
-		Cell2List = 2,
 		Cell3List = 1,
 		IconList = 4,
-		MutilParam = 3
+		MutilParam = 3,
+		Cell2List = 2
 	},
 	Cell3ListSubStyleType = {
 		ChoiceList = 1,
@@ -146,25 +147,25 @@ local GmToolUtils = {
 	},
 	obCameraSettingSubItems = {
 		MoveItem = {
-			style = 0,
-			paramType = "number",
-			defaultValue = "1",
 			saveKey = "obCameraSettingSubItemsMoveItem",
-			label = "GM_LABEL_L120"
+			defaultValue = "1",
+			label = "GM_LABEL_L120",
+			style = 0,
+			paramType = "number"
 		},
 		RotationItem = {
-			style = 0,
-			paramType = "number",
-			defaultValue = "1",
 			saveKey = "obCameraSettingSubItemsRotationItem",
-			label = "GM_LABEL_L121"
+			defaultValue = "1",
+			label = "GM_LABEL_L121",
+			style = 0,
+			paramType = "number"
 		},
 		FOVScollItem = {
-			style = 0,
-			paramType = "number",
-			defaultValue = "1",
 			saveKey = "obCameraSettingSubItemsFOVScollItem",
-			label = "GM_LABEL_L122"
+			defaultValue = "1",
+			label = "GM_LABEL_L122",
+			style = 0,
+			paramType = "number"
 		}
 	}
 }
@@ -225,153 +226,153 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.RecentlyUse,
 		funcList = {
 			{
-				style = 4,
 				subSearch = true,
-				func = "addPet",
 				dataFunc = "getPetRecentlyList",
-				subStyle = 0,
 				label = "GM_ADD_PET",
+				style = 4,
+				subStyle = 0,
+				func = "addPet",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
-						label = "LEVEL"
+						label = "LEVEL",
+						style = 0
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
 						label = "LABEL",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_ADD_PET_TIPS_L176")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
 						label = "ALLSKILL",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_ADD_PET_TIPS_L177")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
 						label = "isRareFeature",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_ADD_PET_TIPS_L178")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
 						label = "skipReport",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_ADD_PET_TIPS_L179")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
 						label = "shinyStyle",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_ADD_PET_TIPS_L180")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
 						label = "COUNT",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_ADD_PET_TIPS_L181")
 					}
 				}
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "createPuppet",
 				dataFunc = "getPuppetRecentlyList",
-				subStyle = 0,
 				label = "GM_ADD_PUPPET",
+				style = 4,
+				subStyle = 0,
+				func = "createPuppet",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
 						label = "level",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_CREATE_PUPPET_TIPS_L187")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "3",
 						label = "range",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_CREATE_PUPPET_TIPS_L188")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
 						label = "scale",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_CREATE_PUPPET_TIPS_L189")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
 						label = "isStopAi",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_CREATE_PUPPET_TIPS_L190")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
 						label = "label",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_CREATE_PUPPET_TIPS_L191")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "是否强制激活稀有特性（0不是，1是）",
-						label = "isRareFeature"
+						label = "isRareFeature",
+						style = 0,
+						tips = "是否强制激活稀有特性（0不是，1是）"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "闪光样式",
-						label = "shinyStyle"
+						label = "shinyStyle",
+						style = 0,
+						tips = "闪光样式"
 					}
 				}
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "addItem",
 				dataFunc = "getItemRecentlyList",
-				subStyle = 0,
 				label = "GM_ADD_ITEM",
+				style = 4,
+				subStyle = 0,
+				func = "addItem",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
-						label = "COUNT"
+						label = "COUNT",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "chooseScene",
 				dataFunc = "sceneRecently",
-				subStyle = 0,
 				label = "DEBUG_FUNC_CHOOSE_SCENE",
+				style = 4,
+				subStyle = 0,
+				func = "chooseScene",
 				subItems = {}
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "createEnvObj",
 				dataFunc = "envObjRecently",
-				subStyle = 0,
 				label = "创建EnvObj",
+				style = 4,
+				subStyle = 0,
+				func = "createEnvObj",
 				subItems = {}
 			}
 		}
@@ -386,999 +387,1077 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Common,
 		funcList = {
 			{
-				style = 1,
-				func = "refreshScript",
 				onBtnRelease = true,
 				subStyle = 2,
-				label = "DEBUG_FUNC_REFRESH_SCRIPT"
+				label = "DEBUG_FUNC_REFRESH_SCRIPT",
+				style = 1,
+				func = "refreshScript"
 			},
 			{
+				onBtnRelease = true,
+				searchKeywords = "类型 id 头像 头像框 名片 称号 社交配置 隐藏 显示 状态",
+				label = "平面资源显隐（当前集群）",
+				style = 3,
+				subStyle = 0,
+				func = "setSocialResourceVisibility",
+				buttonText = "执行",
+				subItems = {
+					{
+						saveKey = "gmSocialResourceType",
+						tips = "1~4",
+						label = "类型",
+						style = 0,
+						paramType = "string"
+					},
+					{
+						saveKey = "gmSocialResourceId",
+						tips = "社交配置ID",
+						label = "ID",
+						style = 0,
+						paramType = "string"
+					},
+					{
+						saveKey = "gmSocialResourceVisible",
+						tips = "0隐藏 1显示",
+						label = "显示",
+						style = 0,
+						paramType = "string"
+					}
+				}
+			},
+			{
+				onBtnRelease = true,
+				searchKeywords = "类型 id 头像 头像框 名片 称号 社交配置",
+				label = "平面资源使用说明",
 				style = 1,
-				func = "runNetworkDiagnosis",
+				subStyle = 2,
+				func = "showSocialResourceHelp",
+				buttonText = "说明"
+			},
+			{
+				onBtnRelease = true,
+				searchKeywords = "类型 id 头像 头像框 名片 称号 社交配置",
+				label = "查询平面资源隐藏名单（当前集群）",
+				style = 1,
+				subStyle = 2,
+				func = "querySocialResourceHide",
+				buttonText = "查询"
+			},
+			{
 				onBtnRelease = true,
 				subStyle = 2,
 				label = "网络检测",
+				style = 1,
+				func = "runNetworkDiagnosis",
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CONFIRM")
 			},
 			{
-				style = 1,
-				func = "copyPlayerInfo",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "copyPlayerInfo",
 				label = GmToolUtils.getGmGameString("GM_COPY_PLAYER_INFO"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_COPY")
 			},
 			{
-				style = 1,
-				func = "showGrabEggMasterName",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "showGrabEggMasterName",
 				label = GmToolUtils.getGmGameString("GM_SHOW_GRAB_EGG_MASTER_NAME"),
 				buttonText = GmToolUtils.getGmGameString("GM_SHOW_GRAB_EGG_MASTER_NAME_BUTTON")
 			},
 			{
-				style = 1,
-				func = "openDebugConsole",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "openDebugConsole",
 				label = GmToolUtils.getGmGameString("GM_OPEN_DEBUG_CONSOLE"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_OPEN")
 			},
 			{
-				style = 1,
-				func = "exportInvalidCustomMapMarks",
 				onBtnRelease = true,
-				buttonText = "导出",
 				subStyle = 2,
-				label = "导出可疑自定义标记到桌面"
+				label = "导出可疑自定义标记到桌面",
+				style = 1,
+				buttonText = "导出",
+				func = "exportInvalidCustomMapMarks"
 			},
 			{
-				style = 1,
-				func = "openXboxPermissionDebugOverlay",
 				onBtnRelease = true,
-				buttonText = "打开",
 				subStyle = 2,
+				style = 1,
+				buttonText = "打开",
+				func = "openXboxPermissionDebugOverlay",
 				showFunc = "isXboxPlatform",
 				label = GmToolUtils.getGmGameString("GM_OPEN_XBOX_PERMISSION_DEBUG_OVERLAY")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getShellActivityInviteDisabled",
 				style = 1,
 				func = "setShellActivityInviteDisabled",
-				checkFunc = "getShellActivityInviteDisabled",
-				subStyle = 0,
 				showFunc = "isXboxPlatform",
 				label = GmToolUtils.getGmGameString("GM_SET_SHELL_ACTIVITY_INVITE_DISABLED")
 			},
 			{
-				style = 1,
-				func = "triggerCrash",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "triggerCrash",
 				label = GmToolUtils.getGmGameString("GM_TRIGGER_CRASH"),
 				buttonText = GmToolUtils.getGmGameString("GM_TRIGGER_CRASH_BUTTON")
 			},
 			{
-				style = 1,
-				func = "reportCrashSightException",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "reportCrashSightException",
 				label = GmToolUtils.getGmGameString("GM_REPORT_CRASH_SIGHT_EXCEPTION"),
 				buttonText = GmToolUtils.getGmGameString("GM_REPORT_CRASH_SIGHT_EXCEPTION_BUTTON")
 			},
 			{
-				style = 1,
-				func = "getSceneEntityInfos",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "getSceneEntityInfos",
 				label = GmToolUtils.getGmGameString("GM_GET_SCENE_ENTITY_INFOS"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_QUERY")
 			},
 			{
-				style = 1,
-				func = "openPhotoIdentify",
 				onBtnRelease = true,
-				buttonText = "拍照",
 				subStyle = 2,
+				style = 1,
+				buttonText = "拍照",
+				func = "openPhotoIdentify",
 				label = GmToolUtils.getGmGameString("GM_OPEN_PHOTO_IDENTIFY")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableVitality",
 				style = 1,
 				func = "setVitalityEnable",
-				checkFunc = "getEnableVitality",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_VITALITY_ENABLE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getClosePhotoMark",
 				style = 1,
 				func = "setClosePhotoMark",
-				checkFunc = "getClosePhotoMark",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_CLOSE_PHOTO_MARK")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableShowId",
 				style = 1,
 				func = "debugShowId",
-				checkFunc = "getEnableShowId",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DEBUG_SHOW_ID")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableGuide",
 				style = 1,
 				func = "setGuideEnable",
-				checkFunc = "getEnableGuide",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_GUIDE_ENABLE")
 			},
 			{
-				style = 1,
-				func = "unlockAllHelp",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "unlockAllHelp",
 				label = GmToolUtils.getGmGameString("GM_UNLOCK_ALL_HELP"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CONFIRM")
 			},
 			{
-				style = 1,
-				func = "debugEntityInfo",
+				subStyle = 0,
 				checkFunc = "getEnableDebug",
-				subStyle = 0,
-				label = "DEBUG_FUNC_ENTITY_INFO"
+				label = "DEBUG_FUNC_ENTITY_INFO",
+				style = 1,
+				func = "debugEntityInfo"
 			},
 			{
-				style = 1,
-				func = "setWorldRaceDebugEnabled",
+				subStyle = 0,
 				checkFunc = "getWorldRaceDebugEnabled",
-				subStyle = 0,
-				label = "大世界竞速：赛道门与状态调试"
+				label = "大世界竞速：赛道门与状态调试",
+				style = 1,
+				func = "setWorldRaceDebugEnabled"
 			},
 			{
-				style = 1,
-				func = "debugEntityInfoSimple",
+				subStyle = 0,
 				checkFunc = "getEnableDebugSimple",
-				subStyle = 0,
-				label = "DEBUG_FUNC_ENTITY_INFO_SIMPLE"
+				label = "DEBUG_FUNC_ENTITY_INFO_SIMPLE",
+				style = 1,
+				func = "debugEntityInfoSimple"
 			},
 			{
-				style = 1,
-				func = "enablePlayableLog",
+				subStyle = 0,
 				checkFunc = "getEnablePlayableLog",
-				subStyle = 0,
-				label = "DEBUG_FUNC_PLAYABLE_INFO"
-			},
-			{
+				label = "DEBUG_FUNC_PLAYABLE_INFO",
 				style = 1,
-				func = "enableGamepadDebugCapture",
-				checkFunc = "getEnableGamepadDebugCapture",
-				subStyle = 0,
-				label = "DEBUG_ENABLE_GAMEPAD_CAPTURE"
+				func = "enablePlayableLog"
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableGamepadDebugCapture",
+				label = "DEBUG_ENABLE_GAMEPAD_CAPTURE",
+				style = 1,
+				func = "enableGamepadDebugCapture"
+			},
+			{
+				subStyle = 0,
+				checkFunc = "getTouchPointDebugEnabled",
+				label = "显示触摸点",
 				style = 1,
 				func = "setTouchPointDebugEnabled",
-				checkFunc = "getTouchPointDebugEnabled",
-				subStyle = 0,
-				showFunc = "canShowTouchPointDebug",
-				label = "显示触摸点"
+				showFunc = "canShowTouchPointDebug"
 			},
 			{
-				style = 1,
-				func = "debugDrawSpeedLine",
+				subStyle = 0,
 				checkFunc = "getEnableDrawSpeedLine",
-				subStyle = 0,
-				label = "DEBUG_FUNC_ENABLE_DRAW_SPEED_LINE"
+				label = "DEBUG_FUNC_ENABLE_DRAW_SPEED_LINE",
+				style = 1,
+				func = "debugDrawSpeedLine"
 			},
 			{
-				style = 1,
-				func = "cursorActInfo",
+				subStyle = 0,
 				checkFunc = "getIsCursorAct",
-				subStyle = 0,
-				label = "DEBUG_FUNC_USE_CURSOR_ACT"
+				label = "DEBUG_FUNC_USE_CURSOR_ACT",
+				style = 1,
+				func = "cursorActInfo"
 			},
 			{
-				style = 1,
-				func = "debugDrawHitBox",
+				subStyle = 0,
 				checkFunc = "getEnableDrawHitBox",
-				subStyle = 0,
-				label = "DEBUG_FUNC_ENABLE_DRAW_HIT_BOX"
+				label = "DEBUG_FUNC_ENABLE_DRAW_HIT_BOX",
+				style = 1,
+				func = "debugDrawHitBox"
 			},
 			{
-				style = 1,
-				func = "onBtDebugChange",
+				subStyle = 0,
 				checkFunc = "getBtDebug",
-				subStyle = 0,
-				label = "DEBUG_FUNC_BT_DEBUG"
+				label = "DEBUG_FUNC_BT_DEBUG",
+				style = 1,
+				func = "onBtDebugChange"
 			},
 			{
-				style = 1,
-				func = "onUseLockOnExtendCameraChange",
+				subStyle = 0,
 				checkFunc = "getIsUseLockOnExtendCamera",
-				subStyle = 0,
-				label = "DEBUG_FUNC_SWITCH_LOCK_ON_EXTEND"
-			},
-			{
+				label = "DEBUG_FUNC_SWITCH_LOCK_ON_EXTEND",
 				style = 1,
-				func = "onUseLockOnCameraChange",
-				checkFunc = "getIsUseLockOnCamera",
-				subStyle = 0,
-				label = "DEBUG_FUNC_SWITCH_LOCK_ON"
+				func = "onUseLockOnExtendCameraChange"
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getIsUseLockOnCamera",
+				label = "DEBUG_FUNC_SWITCH_LOCK_ON",
+				style = 1,
+				func = "onUseLockOnCameraChange"
+			},
+			{
+				subStyle = 1,
+				dataFunc = "getModeList",
+				label = "DEBUG_FUNC_KEYBOARD_LOCK_MODE",
 				style = 1,
 				func = "onKeyboardLockModeChange",
-				dataFunc = "getModeList",
-				subStyle = 1,
-				selectedFun = "getKeyboardLockModeSelected",
-				label = "DEBUG_FUNC_KEYBOARD_LOCK_MODE"
+				selectedFun = "getKeyboardLockModeSelected"
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getGamePadModeList",
+				label = "DEBUG_FUNC_GAMEPAD_LOCK_MODE",
 				style = 1,
 				func = "onGamepadLockModeChange",
-				dataFunc = "getGamePadModeList",
-				subStyle = 1,
-				selectedFun = "getGamepadLockModeSelected",
-				label = "DEBUG_FUNC_GAMEPAD_LOCK_MODE"
+				selectedFun = "getGamepadLockModeSelected"
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getIsShowLockEntDist",
 				style = 1,
 				func = "showLockEntDist",
-				checkFunc = "getIsShowLockEntDist",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SHOW_LOCK_ENT_DIST")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getIsShowLockEntHates",
 				style = 1,
 				func = "showLockEntHates",
-				checkFunc = "getIsShowLockEntHates",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SHOW_LOCK_ENT_HATES")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getIsShowEntityWindow",
 				style = 1,
 				func = "showEntityWindow",
-				checkFunc = "getIsShowEntityWindow",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SHOW_ENTITY_WINDOW")
 			},
 			{
-				style = 3,
-				func = "emptyFunc",
 				subStyle = 0,
 				label = "相机距离整体缩放",
-				subItems = {
-					{
-						style = 2,
-						func = "setGmCameraDistanceScaleEnabled",
-						checkFunc = "getGmCameraDistanceScaleEnabled",
-						label = "开启缩放"
-					},
-					{
-						style = 1,
-						func = "setGmCameraDistanceScale",
-						dataFunc = "getGmCameraDistanceScaleList",
-						selectedFun = "getGmCameraDistanceScaleSelected",
-						label = "距离倍率"
-					}
-				}
-			},
-			{
 				style = 3,
 				func = "emptyFunc",
-				subStyle = 0,
-				label = "相机最远档位",
 				subItems = {
 					{
-						style = 2,
-						func = "setGmCameraMaxZoomIndexEnabled",
-						checkFunc = "getGmCameraMaxZoomIndexEnabled",
-						label = "开启限制"
+						checkFunc = "getGmCameraDistanceScaleEnabled",
+						func = "setGmCameraDistanceScaleEnabled",
+						label = "开启缩放",
+						style = 2
 					},
 					{
+						dataFunc = "getGmCameraDistanceScaleList",
+						label = "距离倍率",
 						style = 1,
-						func = "setGmCameraMaxZoomIndex",
-						dataFunc = "getGmCameraMaxZoomIndexList",
-						selectedFun = "getGmCameraMaxZoomIndexSelected",
-						label = "最大档位"
+						func = "setGmCameraDistanceScale",
+						selectedFun = "getGmCameraDistanceScaleSelected"
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				label = "相机最远档位",
+				style = 3,
+				func = "emptyFunc",
+				subItems = {
+					{
+						checkFunc = "getGmCameraMaxZoomIndexEnabled",
+						func = "setGmCameraMaxZoomIndexEnabled",
+						label = "开启限制",
+						style = 2
+					},
+					{
+						dataFunc = "getGmCameraMaxZoomIndexList",
+						label = "最大档位",
+						style = 1,
+						func = "setGmCameraMaxZoomIndex",
+						selectedFun = "getGmCameraMaxZoomIndexSelected"
+					}
+				}
+			},
+			{
+				subStyle = 0,
+				checkFunc = "getShowCameraDebugInfo",
+				label = "显示相机信息",
 				style = 1,
 				func = "showCameraDebugInfo",
-				checkFunc = "getShowCameraDebugInfo",
-				subStyle = 0,
-				showFunc = "canShowCameraDebugInfo",
-				label = "显示相机信息"
+				showFunc = "canShowCameraDebugInfo"
 			},
 			{
-				style = 1,
-				func = "chooseScene",
+				subStyle = 1,
 				dataFunc = "getSceneList",
-				subStyle = 1,
-				label = "DEBUG_FUNC_CHOOSE_SCENE"
+				label = "DEBUG_FUNC_CHOOSE_SCENE",
+				style = 1,
+				func = "chooseScene"
 			},
 			{
-				style = 1,
-				func = "setFrame",
+				subStyle = 1,
 				dataFunc = "getFrameList",
-				subStyle = 1,
-				label = "DEBUG_FUNC_SET_FRAME"
-			},
-			{
+				label = "DEBUG_FUNC_SET_FRAME",
 				style = 1,
-				func = "setPhysicsFrame",
-				dataFunc = "getPhysicsFrameList",
-				subStyle = 1,
-				label = "设置物理帧率"
+				func = "setFrame"
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getPhysicsFrameList",
+				label = "设置物理帧率",
+				style = 1,
+				func = "setPhysicsFrame"
+			},
+			{
+				subStyle = 2,
 				style = 1,
 				func = "deleteAllPrefs",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_DELETE_ALL_PREFS"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CLEAN")
 			},
 			{
+				subStyle = 2,
+				buttonText = "清理",
 				style = 1,
 				func = "deleteGhostEyePrefs",
-				buttonText = "清理",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_DELETE_GHOST_EYE_PREFS")
 			},
 			{
+				subStyle = 2,
+				buttonText = "复制",
 				style = 1,
 				func = "copyCameraPos",
-				buttonText = "复制",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_COPY_CAMERA_POS")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "teleportCopyPos",
 				subStyle = 0,
+				style = 3,
+				func = "teleportCopyPos",
 				label = GmToolUtils.getGmGameString("GM_TELEPORT_COPY_POS"),
 				subItems = {
 					{
-						style = 0,
 						defaultValue = "",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_TELEPORT_COPY_POS_L264")
 					}
 				},
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_TELEPORT")
 			},
 			{
+				onBtnRelease = true,
+				subStyle = 0,
+				label = "绝对坐标传送（gotoByWorldPos）",
+				style = 3,
+				func = "teleportWorldPos",
+				subItems = {
+					{
+						paramType = "number",
+						defaultValue = "0",
+						label = "X",
+						style = 0
+					},
+					{
+						paramType = "number",
+						defaultValue = "0",
+						label = "Y",
+						style = 0
+					},
+					{
+						paramType = "number",
+						defaultValue = "0",
+						label = "Z",
+						style = 0
+					}
+				},
+				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_TELEPORT")
+			},
+			{
+				subStyle = 0,
+				checkFunc = "getUCurvedPanelForceEnabled",
 				style = 1,
 				func = "setUCurvedPanelForceEnabled",
-				checkFunc = "getUCurvedPanelForceEnabled",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_UCURVED_PANEL_FORCE_ENABLED")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkUIStatus",
 				style = 1,
 				func = "hiddenUI",
-				checkFunc = "checkUIStatus",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDDEN_UI")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getHideUISpecial",
 				style = 1,
 				func = "hideUISpecial",
-				checkFunc = "getHideUISpecial",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_UISPECIAL")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getHideMarqueeStatus",
 				style = 1,
 				func = "setMarqueeGMHide",
-				checkFunc = "getHideMarqueeStatus",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_MARQUEE_GMHIDE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkHideTownPet",
 				style = 1,
 				func = "setHideTownPet",
-				checkFunc = "checkHideTownPet",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_HIDE_TOWN_PET")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkHideVideo",
 				style = 1,
 				func = "setHideVideo",
-				checkFunc = "checkHideVideo",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_HIDE_VIDEO")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getGamepadInputModeList",
 				style = 1,
 				func = "onGamepadInputModeChange",
-				dataFunc = "getGamepadInputModeList",
-				subStyle = 1,
 				selectedFun = "getGamepadInputModeChange",
 				label = GmToolUtils.getGmGameString("GM_ON_GAMEPAD_INPUT_MODE_CHANGE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkTriggerBoardPhase",
 				style = 1,
 				func = "setTriggerBoardPhase",
-				checkFunc = "checkTriggerBoardPhase",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_TRIGGER_BOARD_PHASE")
 			},
 			{
-				style = 1,
-				func = "openTeamRoom",
 				onBtnRelease = true,
-				buttonText = "打开",
 				subStyle = 2,
+				style = 1,
+				buttonText = "打开",
+				func = "openTeamRoom",
 				label = GmToolUtils.getGmGameString("GM_OPEN_TEAM_ROOM")
 			},
 			{
-				style = 1,
-				func = "forceEntityCastShadow",
 				onBtnRelease = true,
-				buttonText = "关闭",
 				subStyle = 2,
-				label = "EntityCastShadow"
+				label = "EntityCastShadow",
+				style = 1,
+				buttonText = "关闭",
+				func = "forceEntityCastShadow"
 			},
 			{
-				style = 1,
-				func = "playBossReward",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "playBossReward",
 				label = GmToolUtils.getGmGameString("GM_PLAY_BOSS_REWARD"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_PLAY")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "showPetFirstMeeting",
 				subStyle = 0,
+				style = 3,
+				func = "showPetFirstMeeting",
 				label = GmToolUtils.getGmGameString("GM_SHOW_PET_FIRST_MEETING"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "petFirstMeetingTemplateId",
-						label = "templateId"
+						label = "templateId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "petFirstMeetingLabel",
-						label = "label"
+						label = "label",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "petFirstMeetingKeepShow",
-						label = "keepShow"
+						label = "keepShow",
+						style = 0
 					}
 				},
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_SHOW")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "mountVehicle",
-				buttonText = "显示",
 				subStyle = 0,
+				style = 3,
+				buttonText = "显示",
+				func = "mountVehicle",
 				label = GmToolUtils.getGmGameString("GM_MOUNT_VEHICLE"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "mountVehiclepetId",
-						label = "petId"
+						label = "petId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "mountVehiclefuId",
-						label = "fuId"
+						label = "fuId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "mountVehicleseatId",
-						label = "seatId"
+						label = "seatId",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "dismountVehicle",
-				buttonText = "显示",
 				subStyle = 0,
+				style = 3,
+				buttonText = "显示",
+				func = "dismountVehicle",
 				label = GmToolUtils.getGmGameString("GM_DISMOUNT_VEHICLE"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "dismountVehiclepetId",
-						label = "petId"
+						label = "petId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "dismountVehiclefuId",
-						label = "fuId"
+						label = "fuId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "dismountVehicleseatId",
-						label = "seatId"
+						label = "seatId",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "createBubbleVehicle",
 				subStyle = 0,
+				style = 3,
+				func = "createBubbleVehicle",
 				label = GmToolUtils.getGmGameString("GM_CREATE_TEST_BUBBLE_VEHICLE"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "createBubbleVehicleId",
 						defaultValue = "81",
-						label = "vehicleId"
+						label = "vehicleId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "createBubbleVehicleDistance",
 						defaultValue = "3",
-						label = "distance"
+						label = "distance",
+						style = 0
 					}
 				},
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CONFIRM")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "showAllOnlinePetFirstMeeting",
-				buttonText = "播放",
 				subStyle = 0,
+				style = 3,
+				buttonText = "播放",
+				func = "showAllOnlinePetFirstMeeting",
 				label = GmToolUtils.getGmGameString("GM_SHOW_ALL_ONLINE_PET_FIRST_MEETING"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "petFirstMeetingStartNumber",
-						label = "startNumber"
+						label = "startNumber",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "petFirstMeetingEndNumber",
-						label = "endNumber"
+						label = "endNumber",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "openResourceDownload",
-				buttonText = "打开",
 				subStyle = 0,
+				style = 3,
+				buttonText = "打开",
+				func = "openResourceDownload",
 				label = GmToolUtils.getGmGameString("GM_OPEN_RESOURCE_DOWNLOAD"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "packSize",
 						defaultValue = 1024,
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_OPEN_RESOURCE_DOWNLOAD_L298")
 					},
 					{
-						style = 0,
 						saveKey = "curPackSize",
 						defaultValue = 0,
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_OPEN_RESOURCE_DOWNLOAD_L299")
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkSettingPackDownload",
 				style = 1,
 				func = "setSettingPackDownload",
-				checkFunc = "checkSettingPackDownload",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_SETTING_PACK_DOWNLOAD")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getIsAimSkillSwitchMode",
 				style = 1,
 				func = "setAimSkillSwitchMode",
-				checkFunc = "getIsAimSkillSwitchMode",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_AIM_SKILL_SWITCH_MODE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getTopLogoUseCache",
 				style = 1,
 				func = "setTopLogoUseCache",
-				checkFunc = "getTopLogoUseCache",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_TOP_LOGO_USE_CACHE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getGmMoveMode",
 				style = 1,
 				func = "setGmMoveMode",
-				checkFunc = "getGmMoveMode",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_GM_MOVE_MODE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getSpecialAfk",
 				style = 1,
 				func = "setSpecialAfk",
-				checkFunc = "getSpecialAfk",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_SPECIAL_AFK")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getStunnedCheck",
 				style = 1,
 				func = "setStunnedCheck",
-				checkFunc = "getStunnedCheck",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_STUNNED_CHECK")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableEffectMpeLodDown",
 				style = 1,
 				func = "toggleEnableEffectMpeLodDown",
-				checkFunc = "getEnableEffectMpeLodDown",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_TOGGLE_ENABLE_EFFECT_MPE_LOD_DOWN")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableDrawRbCollider",
 				style = 1,
 				func = "debugDrawRbCollider",
-				checkFunc = "getEnableDrawRbCollider",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DEBUG_DRAW_RB_COLLIDER")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableDrawRbCatchCollider",
 				style = 1,
 				func = "debugDrawRbCatchCollider",
-				checkFunc = "getEnableDrawRbCatchCollider",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DEBUG_DRAW_RB_CATCH_COLLIDER")
 			},
 			{
-				style = 3,
-				func = "showTopLogoEmojiBubble",
 				subStyle = 0,
 				label = "GM_TOPLOGO_EMOJI_BUBBLE",
+				style = 3,
+				func = "showTopLogoEmojiBubble",
 				subItems = {
 					{
-						style = 0,
 						saveKey = "emojiBubbleActorId",
-						label = "actorId"
+						label = "actorId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "emojiBubbleEmojiName",
-						label = "emojiName"
+						label = "emojiName",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "emojiBubbleDuration",
-						label = "duration"
+						label = "duration",
+						style = 0
 					}
 				}
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "dumpEntityVisibleInfo",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DUMP_ENTITY_VISIBLE_INFO"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_PRINT"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "dumpVisibleEntityId",
-						label = "id"
+						label = "id",
+						style = 0
 					}
 				}
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "showPetListEmoji",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SHOW_PET_LIST_EMOJI"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "petListEmojiName",
-						label = "emojiName"
+						label = "emojiName",
+						style = 0
 					}
 				}
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "adjustNavAreaCost",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ADJUST_NAV_AREA_COST"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "navAreaCost",
-						label = "areaCost"
+						label = "areaCost",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "gcAndCount",
 				onBtnRelease = true,
-				buttonText = "打印",
 				subStyle = 2,
+				style = 1,
+				buttonText = "打印",
+				func = "gcAndCount",
 				label = GmToolUtils.getGmGameString("GM_GC_AND_COUNT")
 			},
 			{
-				style = 1,
-				func = "luaProfileTrigger",
 				onBtnRelease = true,
 				subStyle = 2,
 				label = "lua profile",
+				style = 1,
+				func = "luaProfileTrigger",
 				buttonText = GmToolUtils.getGmGameString("GM_LUA_PROFILE_TRIGGER_BUTTON")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkSample",
 				style = 1,
 				func = "toggleSample",
-				checkFunc = "checkSample",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_TOGGLE_SAMPLE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkSampleLuaMemory",
 				style = 1,
 				func = "toggleSampleLuaMemory",
-				checkFunc = "checkSampleLuaMemory",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_TOGGLE_SAMPLE_LUA_MEMORY")
 			},
 			{
-				style = 1,
-				func = "luaProfileTrigger",
 				onBtnRelease = true,
 				subStyle = 2,
 				label = "lua profile",
+				style = 1,
+				func = "luaProfileTrigger",
 				buttonText = GmToolUtils.getGmGameString("GM_LUA_PROFILE_TRIGGER_BUTTON_L343")
 			},
 			{
-				style = 1,
-				func = "luaProfileClear",
 				onBtnRelease = true,
-				buttonText = "打印",
 				subStyle = 2,
+				style = 1,
+				buttonText = "打印",
+				func = "luaProfileClear",
 				label = GmToolUtils.getGmGameString("GM_LUA_PROFILE_CLEAR")
 			},
 			{
-				style = 1,
-				func = "luaMemTrigger",
 				onBtnRelease = true,
-				buttonText = "开始或保存",
 				subStyle = 2,
+				style = 1,
+				buttonText = "开始或保存",
+				func = "luaMemTrigger",
 				label = GmToolUtils.getGmGameString("GM_LUA_MEM_TRIGGER")
 			},
 			{
-				style = 1,
-				func = "luaMemClear",
 				onBtnRelease = true,
 				subStyle = 2,
 				label = "lua内存统计",
+				style = 1,
+				func = "luaMemClear",
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CLEAR")
 			},
 			{
-				style = 1,
-				func = "luaMemSnap",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "luaMemSnap",
 				label = GmToolUtils.getGmGameString("GM_LUA_MEM_SNAP"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_SNAPSHOT")
 			},
 			{
-				style = 3,
-				func = "setLuaTickFrameInterval",
 				subStyle = 0,
 				label = "luaManager tick frame interval",
+				style = 3,
+				func = "setLuaTickFrameInterval",
 				buttonText = GmToolUtils.getGmGameString("GM_SET_LUA_TICK_INTERVAL_BUTTON"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
+						style = 0,
 						tips = "Lua Tick frame interval (1-10), default 1",
 						label = GmToolUtils.getGmGameString("GM_SET_LUA_TICK_INTERVAL")
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "csharpLeakSample",
-				checkFunc = "csharpLeakCheckSample",
 				subStyle = 0,
-				label = "c# leak sample"
+				checkFunc = "csharpLeakCheckSample",
+				label = "c# leak sample",
+				style = 1,
+				func = "csharpLeakSample"
 			},
 			{
-				style = 1,
-				func = "csharpLeakSave",
 				onBtnRelease = true,
 				subStyle = 2,
 				label = "c# leak save",
+				style = 1,
+				func = "csharpLeakSave",
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_SAVE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkRpcDebug",
 				style = 1,
 				func = "openRpcDebug",
-				checkFunc = "checkRpcDebug",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_RPC_DEBUG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkCreateUserDebug",
 				style = 1,
 				func = "openCreateUserDebug",
-				checkFunc = "checkCreateUserDebug",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_CREATE_USER_DEBUG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkPopupInfoDebug",
 				style = 1,
 				func = "closePopupInfoDebug",
-				checkFunc = "checkPopupInfoDebug",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_CLOSE_POPUP_INFO_DEBUG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getSkillTypeHide",
 				style = 1,
 				func = "setSkillTypeHide",
-				checkFunc = "getSkillTypeHide",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_SKILL_TYPE_HIDE")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "setResolution",
 				subStyle = 0,
+				style = 3,
+				func = "setResolution",
 				label = GmToolUtils.getGmGameString("GM_SET_RESOLUTION"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "tempResolutionWidth",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_SET_RESOLUTION_L367")
 					},
 					{
-						style = 0,
 						saveKey = "tempResolutionHeight",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_SET_RESOLUTION_L368")
 					}
 				},
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CONFIRM")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "forceAvatarLOD",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_FORCE_AVATAR_LOD"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_APPLY"),
 				subItems = {
 					{
+						saveKey = "forceAvatarLODLevel",
+						defaultValue = "-1",
 						style = 0,
 						paramType = "number",
-						defaultValue = "-1",
-						saveKey = "forceAvatarLODLevel",
 						label = GmToolUtils.getGmGameString("GM_FORCE_AVATAR_LOD_L373"),
 						tips = GmToolUtils.getGmGameString("GM_FORCE_AVATAR_LOD_TIPS_L373")
 					}
 				}
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "printVideoResFullPath",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_PRINT_VIDEO_RES_FULL_PATH"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "tempVideoResID",
-						label = "resID"
+						label = "resID",
+						style = 0
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkRpcSizeDebug",
 				style = 1,
 				func = "openRpcSizeDebug",
-				checkFunc = "checkRpcSizeDebug",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_RPC_SIZE_DEBUG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getAllHudArrowHide",
 				style = 1,
 				func = "setAllHudArrowHide",
-				checkFunc = "getAllHudArrowHide",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_ALL_HUD_ARROW_HIDE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getCatchRogueShopShow",
 				style = 1,
 				func = "setCatchRogueShopShow",
-				checkFunc = "getCatchRogueShopShow",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_CATCH_ROGUE_SHOP_SHOW")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "resetFriendshipRecord",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_RESET_FRIENDSHIP_RECORD"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "friendshipRecordUID",
-						label = "player UId"
+						label = "player UId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "friendshipRecordLevel",
-						label = "level"
+						label = "level",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "friendshipRecordSelfPos",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RESET_FRIENDSHIP_RECORD_L390")
 					},
 					{
-						style = 0,
 						saveKey = "friendshipRecordFriendPos",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RESET_FRIENDSHIP_RECORD_L391")
 					}
 				}
 			},
 			{
-				style = 3,
-				func = "setVegetationShow",
 				subStyle = 0,
 				label = "SetVegetationShow",
+				style = 3,
+				func = "setVegetationShow",
 				subItems = {
 					{
-						style = 0,
 						saveKey = "setVegetationShowTypeIndex",
-						label = "type Index"
+						label = "type Index",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "setVegetationShowShowFlag",
-						label = "show(1:true,0:false)"
+						label = "show(1:true,0:false)",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "setMeListenRange",
-				buttonText = "确定",
 				subStyle = 0,
+				style = 3,
+				buttonText = "确定",
+				func = "setMeListenRange",
 				label = GmToolUtils.getGmGameString("GM_SET_ME_LISTEN_RANGE"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "listenRange",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_SET_ME_LISTEN_RANGE_L402")
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getGamepadNavDebug",
 				style = 1,
 				func = "setGamepadNavDebug",
-				checkFunc = "getGamepadNavDebug",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_GAMEPAD_NAV_DEBUG")
 			},
 			{
+				subStyle = 2,
+				buttonText = "打开",
 				style = 1,
 				func = "showChainAttackByCurPetList",
-				buttonText = "打开",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_SHOW_CHAIN_ATTACK_BY_CUR_PET_LIST")
 			},
 			{
+				subStyle = 2,
+				buttonText = "打开",
 				style = 1,
 				func = "showChainAttackRespond",
-				buttonText = "打开",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_SHOW_CHAIN_ATTACK_RESPOND")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getSkipRobEggEnterCheck",
 				style = 1,
 				func = "setSkipRobEggEnterCheck",
-				checkFunc = "getSkipRobEggEnterCheck",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_SKIP_ROB_EGG_ENTER_CHECK")
 			},
 			{
@@ -1388,23 +1467,23 @@ GmToolUtils.gmFuncMap = {
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_REFRESH"),
 				subItems = {
 					{
-						style = 2,
-						func = "toggleEggScore",
 						checkFunc = "getEggScoreEnabled",
+						func = "toggleEggScore",
+						style = 2,
 						label = GmToolUtils.getGmGameString("GM_BUTTON_ENABLE")
 					},
 					{
-						style = 1,
 						dataFunc = "getGrabEggScore",
 						selectedFun = "getGrabEggScoreSelected",
+						style = 1,
 						label = GmToolUtils.getGmGameString("GM_GET_GRAB_EGG_SCORE")
 					}
 				}
 			},
 			{
+				subStyle = 2,
 				style = 1,
 				func = "refreshWaterRecovery",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_REFRESH_WATER_RECOVERY"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_ADJUST")
 			}
@@ -1415,126 +1494,126 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Ability,
 		funcList = {
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "playTemplateSkillEffectsByLod",
-				buttonText = "开始",
 				subStyle = 0,
 				label = "模板技能特效LOD轮询",
+				style = 3,
+				buttonText = "开始",
+				func = "playTemplateSkillEffectsByLod",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						saveKey = "gmSkillEffectTemplateId",
-						label = "宠物/怪物templateId"
+						label = "宠物/怪物templateId",
+						style = 0
 					},
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "5",
 						saveKey = "gmSkillEffectLodDuration",
-						label = "每组播放时长(秒)"
+						defaultValue = "5",
+						label = "每组播放时长(秒)",
+						style = 0,
+						paramType = "number"
 					},
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "1",
 						saveKey = "gmSkillEffectLodSpeed",
-						label = "播放速率"
+						defaultValue = "1",
+						label = "播放速率",
+						style = 0,
+						paramType = "number"
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "playSpecifiedEffectByLod",
-				buttonText = "播放",
 				subStyle = 0,
 				label = "指定特效四档LOD对比",
+				style = 3,
+				buttonText = "播放",
+				func = "playSpecifiedEffectByLod",
 				subItems = {
 					{
-						style = 0,
 						saveKey = "gmSpecifiedEffectLodName",
-						label = "特效名"
+						label = "特效名",
+						style = 0
 					},
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "5",
 						saveKey = "gmSpecifiedEffectLodSpacing",
-						label = "相邻间隔距离(米)"
-					},
-					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "1",
-						saveKey = "gmSpecifiedEffectLodScale",
-						label = "特效缩放倍率"
-					},
-					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "1",
-						saveKey = "gmSpecifiedEffectLodSpeed",
-						label = "播放速率"
-					},
-					{
-						style = 0,
-						paramType = "number",
 						defaultValue = "5",
+						label = "相邻间隔距离(米)",
+						style = 0,
+						paramType = "number"
+					},
+					{
+						saveKey = "gmSpecifiedEffectLodScale",
+						defaultValue = "1",
+						label = "特效缩放倍率",
+						style = 0,
+						paramType = "number"
+					},
+					{
+						saveKey = "gmSpecifiedEffectLodSpeed",
+						defaultValue = "1",
+						label = "播放速率",
+						style = 0,
+						paramType = "number"
+					},
+					{
 						saveKey = "gmSpecifiedEffectLodDuration",
-						label = "持续时间(秒)"
+						defaultValue = "5",
+						label = "持续时间(秒)",
+						style = 0,
+						paramType = "number"
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "rotateUltimatePetsAndCastUlt",
 				onBtnRelease = true,
-				buttonText = "开始/停止",
 				subStyle = 2,
-				label = "自动轮换宠物大招 (rotateUltimatePetsAndCastUlt)"
-			},
-			{
+				label = "自动轮换宠物大招 (rotateUltimatePetsAndCastUlt)",
 				style = 1,
-				func = "onDrawAbilityMeshChange",
-				checkFunc = "getIsDrawAbilityMesh",
-				subStyle = 0,
-				label = "DEBUG_FUNC_DRAW_ABILITY_MESH"
+				buttonText = "开始/停止",
+				func = "rotateUltimatePetsAndCastUlt"
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getIsDrawAbilityMesh",
+				label = "DEBUG_FUNC_DRAW_ABILITY_MESH",
+				style = 1,
+				func = "onDrawAbilityMeshChange"
+			},
+			{
+				subStyle = 0,
+				checkFunc = "getOnlyDrawLatestAttackBox",
 				style = 1,
 				func = "onlyDrawLatestAttackBox",
-				checkFunc = "getOnlyDrawLatestAttackBox",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ONLY_DRAW_LATEST_ATTACK_BOX")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getAbilityDataInspect",
 				style = 1,
 				func = "onAbilityDataInspectChange",
-				checkFunc = "getAbilityDataInspect",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ON_ABILITY_DATA_INSPECT_CHANGE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getAbilityAutoTestEnable",
 				style = 1,
 				func = "onAbilityAutoTestChange",
-				checkFunc = "getAbilityAutoTestEnable",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ON_ABILITY_AUTO_TEST_CHANGE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableHitCameraShake",
 				style = 1,
 				func = "onEnableHitCameraShakeChange",
-				checkFunc = "getEnableHitCameraShake",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ON_ENABLE_HIT_CAMERA_SHAKE_CHANGE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableHitRippleAll",
 				style = 1,
 				func = "onEnableHitRippleAllChange",
-				checkFunc = "getEnableHitRippleAll",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ON_ENABLE_HIT_RIPPLE_ALL_CHANGE")
 			}
 		}
@@ -1544,21 +1623,21 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.ChooseScene,
 		funcList = {
 			{
-				style = 4,
 				subSearch = true,
-				func = "chooseScene",
 				dataFunc = "sceneRecentlyLine",
-				subStyle = 0,
 				label = "DEBUG_FUNC_CHOOSE_SCENE",
+				style = 4,
+				subStyle = 0,
+				func = "chooseScene",
 				subItems = {}
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "chooseScene",
 				dataFunc = "getSceneList",
-				subStyle = 0,
 				label = "DEBUG_FUNC_CHOOSE_SCENE",
+				style = 4,
+				subStyle = 0,
+				func = "chooseScene",
 				subItems = {}
 			}
 		}
@@ -1568,216 +1647,216 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.AddPet,
 		funcList = {
 			{
-				style = 1,
-				func = "resetAndGetAllPet",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "resetAndGetAllPet",
 				label = GmToolUtils.getGmGameString("GM_RESET_AND_GET_ALL_PET")
 			},
 			{
-				style = 1,
-				func = "resetAndGetAllReleasePet",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "resetAndGetAllReleasePet",
 				label = GmToolUtils.getGmGameString("GM_RESET_AND_GET_ALL_RELEASE_PET")
 			},
 			{
-				style = 1,
-				func = "resetAndGetAllSuperPet",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "resetAndGetAllSuperPet",
 				label = GmToolUtils.getGmGameString("GM_RESET_AND_GET_ALL_SUPER_PET")
 			},
 			{
-				style = 1,
-				func = "resetAndGetAllFormPet",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "resetAndGetAllFormPet",
 				label = GmToolUtils.getGmGameString("GM_RESET_AND_GET_ALL_FORM_PET")
 			},
 			{
-				style = 1,
-				func = "resetAndGetAllReleaseBasePet",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "resetAndGetAllReleaseBasePet",
 				label = GmToolUtils.getGmGameString("GM_RESET_AND_GET_ALL_RELEASE_BASE_PET")
 			},
 			{
-				style = 1,
-				func = "resetAllPetAndBook",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "resetAllPetAndBook",
 				label = GmToolUtils.getGmGameString("GM_RESET_ALL_PET_AND_BOOK")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "removePetsByTemplateId",
 				subStyle = 0,
+				style = 3,
+				func = "removePetsByTemplateId",
 				label = GmToolUtils.getGmGameString("GM_REMOVE_PETS_BY_TEMPLATE_ID"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_DELETE"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						saveKey = "removePetsByTemplateIdTemplateId",
-						label = "templateId"
+						label = "templateId",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "spreadPetTransmogRainbow",
 				subStyle = 0,
+				style = 3,
+				func = "spreadPetTransmogRainbow",
 				label = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_SPREAD"),
 				subItems = {
 					{
+						saveKey = "petTransmogRainbowTemplateId",
+						defaultValue = "1021300",
+						label = "templateId",
 						style = 0,
 						paramType = "number",
-						defaultValue = "1021300",
-						saveKey = "petTransmogRainbowTemplateId",
-						label = "templateId",
 						tips = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW_TIPS_L467")
 					},
 					{
+						saveKey = "petTransmogRainbowColSpacing",
+						defaultValue = "3",
 						style = 0,
 						paramType = "number",
-						defaultValue = "3",
-						saveKey = "petTransmogRainbowColSpacing",
 						label = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW_L468"),
 						tips = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW_TIPS_L468")
 					},
 					{
+						saveKey = "petTransmogRainbowRowSpacing",
+						defaultValue = "4",
 						style = 0,
 						paramType = "number",
-						defaultValue = "4",
-						saveKey = "petTransmogRainbowRowSpacing",
 						label = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW_L469"),
 						tips = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW_TIPS_L469")
 					},
 					{
+						saveKey = "petTransmogRainbowScale",
+						defaultValue = "1",
 						style = 0,
 						paramType = "number",
-						defaultValue = "1",
-						saveKey = "petTransmogRainbowScale",
 						label = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW_L470"),
 						tips = GmToolUtils.getGmGameString("GM_SPREAD_PET_TRANSMOG_RAINBOW_TIPS_L470")
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
+				subStyle = 0,
+				style = 3,
 				buttonText = "铺开",
 				func = "spreadPetShinyStyles",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SPREAD_PET_SHINY_STYLES"),
 				subItems = {
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "1021300",
 						saveKey = "petShinyStylesTemplateId",
+						defaultValue = "1021300",
+						label = "petId",
+						style = 0,
 						tips = "宠物templateId",
-						label = "petId"
+						paramType = "number"
 					},
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "3",
 						saveKey = "petShinyStylesColSpacing",
+						defaultValue = "3",
+						label = "列间距",
+						style = 0,
 						tips = "同一行内相邻宠物间距，默认2.5",
-						label = "列间距"
+						paramType = "number"
 					},
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "4",
 						saveKey = "petShinyStylesRowSpacing",
-						tips = "相邻行（沿玩家前方）间距，默认3.0",
-						label = "行间距"
-					},
-					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "1",
-						saveKey = "petShinyStylesScale",
-						tips = "宠物模型缩放，默认1",
-						label = "缩放"
-					},
-					{
-						style = 0,
-						paramType = "number",
 						defaultValue = "4",
+						label = "行间距",
+						style = 0,
+						tips = "相邻行（沿玩家前方）间距，默认3.0",
+						paramType = "number"
+					},
+					{
+						saveKey = "petShinyStylesScale",
+						defaultValue = "1",
+						label = "缩放",
+						style = 0,
+						tips = "宠物模型缩放，默认1",
+						paramType = "number"
+					},
+					{
 						saveKey = "petShinyStylesMaxCols",
+						defaultValue = "4",
+						style = 0,
+						paramType = "number",
 						label = GmToolUtils.getGmGameString("GM_SPREAD_PET_SHINY_STYLES_L479"),
 						tips = GmToolUtils.getGmGameString("GM_SPREAD_PET_SHINY_STYLES_TIPS_L479")
 					}
 				}
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "addPet",
 				dataFunc = "getPetList",
-				subStyle = 0,
 				label = "DEBUG_FUNC_ADD_PET",
+				style = 4,
+				subStyle = 0,
+				func = "addPet",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
-						label = "LEVEL"
+						label = "LEVEL",
+						style = 0
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "标签：(0普通，1闪光，2Boss，4精英)",
-						label = "LABEL"
+						label = "LABEL",
+						style = 0,
+						tips = "标签：(0普通，1闪光，2Boss，4精英)"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "是否学习所有技能：(1/0)",
-						label = "ALLSKILL"
+						label = "ALLSKILL",
+						style = 0,
+						tips = "是否学习所有技能：(1/0)"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "是否强制激活稀有特性（0不是，1是）",
-						label = "isRareFeature"
+						label = "isRareFeature",
+						style = 0,
+						tips = "是否强制激活稀有特性（0不是，1是）"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "是否跳过汇报（0否，1是)",
-						label = "skipReport"
+						label = "skipReport",
+						style = 0,
+						tips = "是否跳过汇报（0否，1是)"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "闪光样式",
-						label = "shinyStyle"
+						label = "shinyStyle",
+						style = 0,
+						tips = "闪光样式"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
-						tips = "添加数量",
-						label = "COUNT"
+						label = "COUNT",
+						style = 0,
+						tips = "添加数量"
 					}
 				}
 			}
@@ -1788,19 +1867,19 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Ark,
 		funcList = {
 			{
-				style = 1,
-				func = "enableArkScreen",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "enableArkScreen",
 				label = GmToolUtils.getGmGameString("GM_ENABLE_ARK_SCREEN")
 			},
 			{
-				style = 1,
-				func = "disableArkScreen",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "disableArkScreen",
 				label = GmToolUtils.getGmGameString("GM_DISABLE_ARK_SCREEN")
 			}
 		}
@@ -1810,26 +1889,26 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.AddItem,
 		funcList = {
 			{
-				style = 4,
 				subSearch = true,
-				func = "addItem",
 				dataFunc = "getItemList",
-				subStyle = 0,
 				label = "DEBUG_FUNC_ADD_ITEM",
+				style = 4,
+				subStyle = 0,
+				func = "addItem",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
-						label = "COUNT"
+						label = "COUNT",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "clearItemById",
 				dataFunc = "getItemList",
+				style = 4,
 				subStyle = 0,
+				func = "clearItemById",
 				label = GmToolUtils.getGmGameString("GM_CLEAR_ITEM_BY_ID"),
 				subItems = {}
 			}
@@ -1840,61 +1919,61 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.AddPuppet,
 		funcList = {
 			{
-				style = 4,
 				subSearch = true,
-				func = "createPuppet",
 				dataFunc = "getPuppetList",
-				subStyle = 0,
 				label = "DEBUG_FUNC_CREATE_PUPPET",
+				style = 4,
+				subStyle = 0,
+				func = "createPuppet",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
-						tips = "怪物等级",
-						label = "level"
+						label = "level",
+						style = 0,
+						tips = "怪物等级"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "3",
-						tips = "默认值 3",
-						label = "range"
+						label = "range",
+						style = 0,
+						tips = "默认值 3"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
-						tips = "召唤出怪物的缩放尺寸",
-						label = "scale"
+						label = "scale",
+						style = 0,
+						tips = "召唤出怪物的缩放尺寸"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "召唤出来后是否立刻停止怪物的AI(0不停止，1停止)",
-						label = "isStopAi"
+						label = "isStopAi",
+						style = 0,
+						tips = "召唤出来后是否立刻停止怪物的AI(0不停止，1停止)"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "召唤的label(0普通，1闪光，2Boss，4精英)",
-						label = "label"
+						label = "label",
+						style = 0,
+						tips = "召唤的label(0普通，1闪光，2Boss，4精英)"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "是否强制激活稀有特性（0不是，1是）",
-						label = "isRareFeature"
+						label = "isRareFeature",
+						style = 0,
+						tips = "是否强制激活稀有特性（0不是，1是）"
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						tips = "闪光样式",
-						label = "shinyStyle"
+						label = "shinyStyle",
+						style = 0,
+						tips = "闪光样式"
 					}
 				}
 			}
@@ -1905,12 +1984,12 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.AddEnvObj,
 		funcList = {
 			{
-				style = 4,
 				subSearch = true,
-				func = "createEnvObj",
 				dataFunc = "getEnvObjList",
-				subStyle = 0,
 				label = "DEBUG_FUNC_CREATE_ENV_OBJ",
+				style = 4,
+				subStyle = 0,
+				func = "createEnvObj",
 				subItems = {}
 			}
 		}
@@ -1920,12 +1999,12 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.MultiCMD,
 		funcList = {
 			{
-				style = 4,
 				subSearch = true,
-				func = "execCmdList",
 				dataFunc = "getCmdListFileName",
-				subStyle = 0,
 				label = "批处理指令",
+				style = 4,
+				subStyle = 0,
+				func = "execCmdList",
 				subItems = {}
 			}
 		}
@@ -1935,29 +2014,29 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.BugReport,
 		funcList = {
 			{
-				style = 3,
-				func = "bugReport",
 				subStyle = 0,
 				label = "BugReport",
+				style = 3,
+				func = "bugReport",
 				subItems = {
 					{
+						subStyle = 1,
+						dataFunc = "getBugReportTypeList",
 						style = 1,
 						func = "setBugReportType",
-						dataFunc = "getBugReportTypeList",
-						subStyle = 1,
 						selectedFun = "getCurBugReportType",
 						label = GmToolUtils.getGmGameString("GM_SET_BUG_REPORT_TYPE")
 					},
 					{
-						style = 0,
 						saveKey = "BugReportUserName",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_SET_BUG_REPORT_TYPE_L568"),
 						tips = GmToolUtils.getGmGameString("GM_SET_BUG_REPORT_TYPE_TIPS_L568")
 					},
 					{
-						style = 4,
 						saveKey = "BugReportContent",
 						label = "content",
+						style = 4,
 						tips = GmToolUtils.getGmGameString("GM_SET_BUG_REPORT_TYPE_TIPS_L569")
 					},
 					{
@@ -1973,17 +2052,17 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Language,
 		funcList = {
 			{
+				subStyle = 0,
+				checkFunc = "getLocalizationTagEnable",
 				style = 1,
 				func = "setLocalizationTagEnable",
-				checkFunc = "getLocalizationTagEnable",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_LOCALIZATION_TAG_ENABLE")
 			},
 			{
-				style = 3,
-				func = "changeLanguage",
 				subStyle = 0,
 				label = "GM_LANGUAGE_REPLACE",
+				style = 3,
+				func = "changeLanguage",
 				subItems = {
 					{
 						style = 7,
@@ -1998,49 +2077,49 @@ GmToolUtils.gmFuncMap = {
 						label = GmToolUtils.getGmGameString("GM_CHANGE_LANGUAGE_L585")
 					},
 					{
+						checkFunc = "checkMaskState",
 						style = 2,
 						func = "setMaskState",
-						checkFunc = "checkMaskState",
 						actionPath = "Temp/FlipLanguageReplaceMask",
 						label = GmToolUtils.getGmGameString("GM_CHECK_MASK_STATE")
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getAllTextArkFontEnable",
 				style = 1,
 				func = "setAllTextArkFontEnable",
-				checkFunc = "getAllTextArkFontEnable",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_ALL_TEXT_ARK_FONT_ENABLE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getMachineTranslationHighlight",
 				style = 1,
 				func = "setMachineTranslationHighlight",
-				checkFunc = "getMachineTranslationHighlight",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_MACHINE_TRANSLATION_HIGHLIGHT")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getPlatformList",
 				style = 1,
 				func = "switchPlatform",
-				dataFunc = "getPlatformList",
-				subStyle = 1,
 				selectedFun = "getCurPlatformSelected",
 				label = GmToolUtils.getGmGameString("GM_SWITCH_PLATFORM")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getLanguageList",
 				style = 1,
 				func = "switchLanguage",
-				dataFunc = "getLanguageList",
-				subStyle = 1,
 				selectedFun = "getCurLanguageSelected",
 				label = GmToolUtils.getGmGameString("GM_SWITCH_LANGUAGE")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getAudioLanguageList",
 				style = 1,
 				func = "switchAudioLanguage",
-				dataFunc = "getAudioLanguageList",
-				subStyle = 1,
 				selectedFun = "getCurAudioLanguageSelected",
 				label = GmToolUtils.getGmGameString("GM_SWITCH_AUDIO_LANGUAGE")
 			}
@@ -2051,175 +2130,175 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.AIClient,
 		funcList = {
 			{
+				subStyle = 0,
+				checkFunc = "getIsShowUnitPhysicsTuningWindow",
 				style = 1,
 				func = "showUnitPhysicsTuningWindow",
-				checkFunc = "getIsShowUnitPhysicsTuningWindow",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SHOW_UNIT_PHYSICS_TUNING_WINDOW")
 			},
 			{
-				style = 2,
-				func = "setResPointLogActorId",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setResPointLogActorId",
 				label = GmToolUtils.getGmGameString("GM_SET_RES_POINT_LOG_ACTOR_ID")
 			},
 			{
-				style = 2,
-				func = "setResPointDrawActorId",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setResPointDrawActorId",
 				label = GmToolUtils.getGmGameString("GM_SET_RES_POINT_DRAW_ACTOR_ID")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkResPointLogState",
 				style = 1,
 				func = "openResPointLog",
-				checkFunc = "checkResPointLogState",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_RES_POINT_LOG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkAIGlobalTick",
 				style = 1,
 				func = "openAIGlobalTick",
-				checkFunc = "checkAIGlobalTick",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_AIGLOBAL_TICK")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkResPointDrawState",
 				style = 1,
 				func = "openResPointDraw",
-				checkFunc = "checkResPointDrawState",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_RES_POINT_DRAW")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkGroupBehaviourLogState",
 				style = 1,
 				func = "openGroupBehaviourLog",
-				checkFunc = "checkGroupBehaviourLogState",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_GROUP_BEHAVIOUR_LOG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkConditionTriggerLogState",
 				style = 1,
 				func = "openConditionTriggerLog",
-				checkFunc = "checkConditionTriggerLogState",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_CONDITION_TRIGGER_LOG")
 			},
 			{
-				style = 1,
-				func = "printCurrentAllStaticResPoint",
 				onBtnRelease = true,
-				buttonText = "打印",
 				subStyle = 2,
+				style = 1,
+				buttonText = "打印",
+				func = "printCurrentAllStaticResPoint",
 				label = GmToolUtils.getGmGameString("GM_PRINT_CURRENT_ALL_STATIC_RES_POINT")
 			},
 			{
-				style = 2,
-				func = "setDebugPerceptibility",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setDebugPerceptibility",
 				label = GmToolUtils.getGmGameString("GM_SET_DEBUG_PERCEPTIBILITY")
 			},
 			{
-				style = 2,
-				func = "setNoImpDebugPerceptibility",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setNoImpDebugPerceptibility",
 				label = GmToolUtils.getGmGameString("GM_SET_NO_IMP_DEBUG_PERCEPTIBILITY")
 			},
 			{
-				style = 1,
-				func = "setDebugPerceptibilityOff",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "setDebugPerceptibilityOff",
 				label = GmToolUtils.getGmGameString("GM_SET_DEBUG_PERCEPTIBILITY_OFF")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkPlayerPerceptibility",
 				style = 1,
 				func = "setPlayerPerceptibility",
-				checkFunc = "checkPlayerPerceptibility",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_PLAYER_PERCEPTIBILITY")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkPlayerNoImpPerceptibility",
 				style = 1,
 				func = "setPlayerNoImpPerceptibility",
-				checkFunc = "checkPlayerNoImpPerceptibility",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_PLAYER_NO_IMP_PERCEPTIBILITY")
 			},
 			{
-				style = 2,
-				func = "setDebugCalcQualifiedPos",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
-				label = "Debug CalcQualifiedPos"
+				label = "Debug CalcQualifiedPos",
+				style = 2,
+				buttonText = "确定",
+				func = "setDebugCalcQualifiedPos"
 			},
 			{
-				style = 2,
-				func = "setDebugCalcQualifiedPosOff",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setDebugCalcQualifiedPosOff",
 				label = GmToolUtils.getGmGameString("GM_SET_DEBUG_CALC_QUALIFIED_POS_OFF")
 			},
 			{
-				style = 1,
-				func = "openAIDebug",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "openAIDebug",
 				label = GmToolUtils.getGmGameString("GM_OPEN_AIDEBUG")
 			},
 			{
-				style = 1,
-				func = "startAIDebug",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 2,
+				style = 1,
+				buttonText = "确定",
+				func = "startAIDebug",
 				label = GmToolUtils.getGmGameString("GM_START_AIDEBUG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkAISelfieDrawState",
 				style = 1,
 				func = "openAISelfieDraw",
-				checkFunc = "checkAISelfieDrawState",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_OPEN_AISELFIE_DRAW")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkCaptureProbabilityHide",
 				style = 1,
 				func = "setCaptureProbabilityHide",
-				checkFunc = "checkCaptureProbabilityHide",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_CAPTURE_PROBABILITY_HIDE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkCatchDebugInfo",
 				style = 1,
 				func = "setCatchDebugInfo",
-				checkFunc = "checkCatchDebugInfo",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_CATCH_DEBUG_INFO")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkDebugAlertLog",
 				style = 1,
 				func = "setDebugAlertLog",
-				checkFunc = "checkDebugAlertLog",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_DEBUG_ALERT_LOG")
 			},
 			{
-				style = 1,
-				func = "setBotPlayerTopLogo",
-				checkFunc = "checkBotPlayerTopLogo",
 				subStyle = 0,
-				label = "BotPlayer 抬头显示"
+				checkFunc = "checkBotPlayerTopLogo",
+				label = "BotPlayer 抬头显示",
+				style = 1,
+				func = "setBotPlayerTopLogo"
 			}
 		}
 	},
@@ -2228,19 +2307,19 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.TeleportToSandbox,
 		funcList = {
 			{
-				style = 4,
 				subSearch = true,
-				func = "chooseSandbox",
 				dataFunc = "getSandboxList",
-				subStyle = 0,
 				label = "传送到sandbox",
+				style = 4,
+				subStyle = 0,
+				func = "chooseSandbox",
 				subItems = {}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getOceanHeight",
 				style = 1,
 				func = "setOceanHeight",
-				checkFunc = "getOceanHeight",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_OCEAN_HEIGHT")
 			}
 		}
@@ -2251,114 +2330,114 @@ GmToolUtils.gmFuncMap = {
 		sourceLabel = GmToolUtils.FuncTabLabel.PVHelper,
 		funcList = {
 			{
+				subStyle = 0,
+				checkFunc = "checkOBCamera",
 				style = 1,
 				func = "enableOBCamera",
-				checkFunc = "checkOBCamera",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ENABLE_OBCAMERA")
 			},
 			{
-				style = 1,
-				func = "hiddenUI",
-				checkFunc = "checkUIStatus",
 				subStyle = 0,
-				label = "隐藏UI"
+				checkFunc = "checkUIStatus",
+				label = "隐藏UI",
+				style = 1,
+				func = "hiddenUI"
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkMainPlayerEnable",
 				style = 1,
 				func = "enableMainPlayer",
-				checkFunc = "checkMainPlayerEnable",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ENABLE_MAIN_PLAYER")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkQuickMove",
 				style = 1,
 				func = "enableQuickMove",
-				checkFunc = "checkQuickMove",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ENABLE_QUICK_MOVE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkFps",
 				style = 1,
 				func = "hideFps",
-				checkFunc = "checkFps",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_FPS")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkPreAlpha",
 				style = 1,
 				func = "hidePreAlpha",
-				checkFunc = "checkPreAlpha",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_PRE_ALPHA")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkPhoto",
 				style = 1,
 				func = "hidePhoto",
-				checkFunc = "checkPhoto",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_PHOTO")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkRightPanel",
 				style = 1,
 				func = "hideRightPanel",
-				checkFunc = "checkRightPanel",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_RIGHT_PANEL")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkCatchKey",
 				style = 1,
 				func = "hideCatchKey",
-				checkFunc = "checkCatchKey",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_CATCH_KEY")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkUID",
 				style = 1,
 				func = "hideUID",
-				checkFunc = "checkUID",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_UID")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkFuseKey",
 				style = 1,
 				func = "hideFuseKey",
-				checkFunc = "checkFuseKey",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_FUSE_KEY")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkBossName",
 				style = 1,
 				func = "hideBossName",
-				checkFunc = "checkBossName",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_BOSS_NAME")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkTopLogo",
 				style = 1,
 				func = "hideTopLogo",
-				checkFunc = "checkTopLogo",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_TOP_LOGO")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkAIHelper",
 				style = 1,
 				func = "hideAIHelper",
-				checkFunc = "checkAIHelper",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_AIHELPER")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkMiniMapPlenty",
 				style = 1,
 				func = "hideMiniMapPlenty",
-				checkFunc = "checkMiniMapPlenty",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_MINI_MAP_PLENTY")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "changeOBCameraSetting",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_CHANGE_OBCAMERA_SETTING"),
 				subItems = {
 					GmToolUtils.obCameraSettingSubItems.MoveItem,
@@ -2367,161 +2446,161 @@ GmToolUtils.gmFuncMap = {
 				}
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getSlowRatio",
 				style = 1,
 				func = "setSlowRatio",
-				dataFunc = "getSlowRatio",
-				subStyle = 1,
 				selectedFun = "getSlowRatioSelected",
 				label = GmToolUtils.getGmGameString("GM_SET_SLOW_RATIO")
 			},
 			{
-				style = 2,
-				func = "obCameraFollowEntity",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "obCameraFollowEntity",
 				label = GmToolUtils.getGmGameString("GM_OB_CAMERA_FOLLOW_ENTITY")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "emptyFunc",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_EMPTY_FUNC"),
 				subItems = {
 					{
+						checkFunc = "checkGmDofState",
 						style = 2,
 						func = "setGmDofState",
-						checkFunc = "checkGmDofState",
 						actionPath = "Temp/FlipLanguageReplaceMask",
 						label = GmToolUtils.getGmGameString("GM_CHECK_GM_DOF_STATE")
 					},
 					{
-						style = 6,
-						getValueFunc = "getDofParam",
-						step = 0.1,
 						maxValue = 32,
 						minValue = 0,
-						func = "setDofParam",
+						label = "Aperture (F-stop)",
+						style = 6,
 						funcParam = "m_FStop",
-						label = "Aperture (F-stop)"
+						func = "setDofParam",
+						getValueFunc = "getDofParam",
+						step = 0.1
 					},
 					{
-						style = 6,
-						getValueFunc = "getDofParam",
-						step = 1,
 						maxValue = 1000,
 						minValue = 0,
-						func = "setDofParam",
+						label = "Sensor Width",
+						style = 6,
 						funcParam = "m_SensorWidth",
-						label = "Sensor Width"
+						func = "setDofParam",
+						getValueFunc = "getDofParam",
+						step = 1
 					},
 					{
-						style = 6,
-						getValueFunc = "getDofParam",
-						step = 1,
 						maxValue = 1000,
 						minValue = 0,
-						func = "setDofParam",
+						label = "Focal Distance",
+						style = 6,
 						funcParam = "m_FocalDistance",
-						label = "Focal Distance"
+						func = "setDofParam",
+						getValueFunc = "getDofParam",
+						step = 1
 					},
 					{
-						style = 6,
-						getValueFunc = "getDofParam",
-						step = 1,
 						maxValue = 2,
 						minValue = 0,
-						func = "setDofParam",
+						label = "Recombine Quality",
+						style = 6,
 						funcParam = "m_RecombineQuality",
-						label = "Recombine Quality"
+						func = "setDofParam",
+						getValueFunc = "getDofParam",
+						step = 1
 					}
 				}
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "emptyFunc",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_EMPTY_FUNC_L679"),
 				subItems = {
 					{
-						style = 6,
-						getValueFunc = "getPosAmplitudes",
-						step = 0.1,
 						maxValue = 1,
 						minValue = 0.2,
-						func = "setPosAmplitudes",
+						style = 6,
 						funcParam = "y",
+						func = "setPosAmplitudes",
+						getValueFunc = "getPosAmplitudes",
+						step = 0.1,
 						label = GmToolUtils.getGmGameString("GM_GET_POS_AMPLITUDES")
 					},
 					{
-						style = 6,
-						getValueFunc = "getPosAmplitudes",
-						step = 0.1,
 						maxValue = 1,
 						minValue = 0,
-						func = "setPosAmplitudes",
+						style = 6,
 						funcParam = "x",
+						func = "setPosAmplitudes",
+						getValueFunc = "getPosAmplitudes",
+						step = 0.1,
 						label = GmToolUtils.getGmGameString("GM_GET_POS_AMPLITUDES_L682")
 					}
 				}
 			},
 			{
-				style = 3,
 				fun = "emptyFunc",
 				subStyle = 0,
+				style = 3,
 				label = GmToolUtils.getGmGameString("GM_GET_POS_AMPLITUDES_L686"),
 				subItems = {
 					{
-						style = 6,
-						getValueFunc = "getGrassLoadDistance",
-						step = 100,
 						maxValue = 1000,
 						minValue = 100,
-						func = "setGrassLoadDistance",
+						style = 6,
 						funcParam = "m_GrassCullDistance",
+						func = "setGrassLoadDistance",
+						getValueFunc = "getGrassLoadDistance",
+						step = 100,
 						label = GmToolUtils.getGmGameString("GM_GET_GRASS_LOAD_DISTANCE")
 					},
 					{
-						style = 6,
-						getValueFunc = "getGrassLoadDistance",
-						step = 100,
 						maxValue = 1000,
 						minValue = 100,
-						func = "setGrassLoadDistance",
+						style = 6,
 						funcParam = "m_TreeCullDistance",
+						func = "setGrassLoadDistance",
+						getValueFunc = "getGrassLoadDistance",
+						step = 100,
 						label = GmToolUtils.getGmGameString("GM_GET_GRASS_LOAD_DISTANCE_L689")
 					},
 					{
-						style = 6,
-						getValueFunc = "getLodBias",
-						step = 0.1,
 						maxValue = 10,
 						minValue = 0.1,
-						func = "setLodBias",
+						label = "LOD Bias",
+						style = 6,
 						funcParam = "load bias",
-						label = "LOD Bias"
+						func = "setLodBias",
+						getValueFunc = "getLodBias",
+						step = 0.1
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableHideChest",
 				style = 1,
 				func = "onEnableHideChestChange",
-				checkFunc = "getEnableHideChest",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ON_ENABLE_HIDE_CHEST_CHANGE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableHidePuppet",
 				style = 1,
 				func = "onEnableHidePuppetChange",
-				checkFunc = "getEnableHidePuppet",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ON_ENABLE_HIDE_PUPPET_CHANGE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableHideECSTopLogo",
 				style = 1,
 				func = "onEnableHideECSTopLogoChange",
-				checkFunc = "getEnableHideECSTopLogo",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ON_ENABLE_HIDE_ECSTOP_LOGO_CHANGE")
 			}
 		}
@@ -2532,303 +2611,303 @@ GmToolUtils.gmFuncMap = {
 		sourceLabel = GmToolUtils.FuncTabLabel.Render,
 		funcList = {
 			{
-				style = 1,
-				func = "setRenderShowFlagScope",
-				subStyle = 1,
-				dataFunc = "getRenderShowFlagScopeList",
 				consoleFunc = "execGmCmd",
-				selectedFun = "getRenderShowFlagScopeSelected",
-				label = "Camera ShowFlag 作用域"
+				subStyle = 1,
+				label = "Camera ShowFlag 作用域",
+				style = 1,
+				dataFunc = "getRenderShowFlagScopeList",
+				func = "setRenderShowFlagScope",
+				selectedFun = "getRenderShowFlagScopeSelected"
 			},
 			{
-				style = 2,
-				func = "connectShaderPush",
 				onBtnRelease = true,
 				subStyle = 0,
+				style = 2,
+				func = "connectShaderPush",
 				label = GmToolUtils.getGmGameString("GM_CONNECT_SHADER_PUSH"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CONNECT")
 			},
 			{
+				subStyle = 2,
 				style = 1,
 				func = "disconnectShaderPush",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_DISCONNECT_SHADER_PUSH"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_DISCONNECT")
 			},
 			{
+				subStyle = 2,
+				buttonText = "查询",
 				style = 1,
 				func = "shaderPushStatus",
-				buttonText = "查询",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_SHADER_PUSH_STATUS")
 			},
 			{
-				style = 2,
-				func = "setCameraFov",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setCameraFov",
 				label = GmToolUtils.getGmGameString("GM_SET_CAMERA_FOV")
 			},
 			{
-				style = 2,
-				func = "setTreeCullDistance",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setTreeCullDistance",
 				label = GmToolUtils.getGmGameString("GM_SET_TREE_CULL_DISTANCE")
 			},
 			{
-				style = 2,
-				func = "setGrassCullDistance",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setGrassCullDistance",
 				label = GmToolUtils.getGmGameString("GM_SET_GRASS_CULL_DISTANCE")
 			},
 			{
-				style = 2,
-				func = "setImposterCullDistance",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setImposterCullDistance",
 				label = GmToolUtils.getGmGameString("GM_SET_IMPOSTER_CULL_DISTANCE")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getWeatherProfileList",
 				style = 1,
 				func = "setWeatherProfile",
-				dataFunc = "getWeatherProfileList",
-				subStyle = 1,
 				selectedFun = "getWeatherProfileSelected",
 				label = GmToolUtils.getGmGameString("GM_SET_WEATHER_PROFILE")
 			},
 			{
-				style = 2,
-				func = "setForce32Layer",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "setForce32Layer",
 				label = GmToolUtils.getGmGameString("GM_SET_FORCE32_LAYER")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "showEffectFieldsInfo",
-				buttonText = "查询",
 				subStyle = 0,
+				style = 3,
+				buttonText = "查询",
+				func = "showEffectFieldsInfo",
 				label = GmToolUtils.getGmGameString("GM_SHOW_EFFECT_FIELDS_INFO"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "showEffectFieldsInfo_vectorFields",
-						label = "vectorFields"
+						label = "vectorFields",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "showEffectFieldsInfo_waterShader",
-						label = "waterShader"
+						label = "waterShader",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "showEffectFieldsInfo_oceanFields",
-						label = "oceanFields"
+						label = "oceanFields",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "showEffectFieldsInfo_riverFields",
-						label = "riverFields"
+						label = "riverFields",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "setUIVirtualTextureEnabled",
+				subStyle = 0,
 				checkFunc = "checkUIVirtualTextureEnabled",
-				subStyle = 0,
-				label = "UI Virtual Texture"
+				label = "UI Virtual Texture",
+				style = 1,
+				func = "setUIVirtualTextureEnabled"
 			},
 			{
-				style = 1,
-				func = "setTextureStreamingGlobalHudEnabled",
+				subStyle = 0,
 				checkFunc = "checkTextureStreamingGlobalHudEnabled",
-				subStyle = 0,
-				label = "Texture Streaming Global HUD"
+				label = "Texture Streaming Global HUD",
+				style = 1,
+				func = "setTextureStreamingGlobalHudEnabled"
 			},
 			{
-				style = 1,
-				func = "setDisableUIScale",
+				subStyle = 0,
 				checkFunc = "checkDisableUIScale",
-				subStyle = 0,
-				label = "Disable UI Scale"
+				label = "Disable UI Scale",
+				style = 1,
+				func = "setDisableUIScale"
 			},
 			{
-				style = 1,
-				func = "set_m_EnableParticleSystem",
-				checkFunc = "get_m_EnableParticleSystem",
+				subStyle = 0,
 				cvarNamespace = "gm.render",
-				subStyle = 0,
-				showFunc = "isParticleSystemRuntimeSupported",
-				label = "ParticleSystem（全局 CPU 更新和渲染）"
+				label = "ParticleSystem（全局 CPU 更新和渲染）",
+				style = 1,
+				checkFunc = "get_m_EnableParticleSystem",
+				func = "set_m_EnableParticleSystem",
+				showFunc = "isParticleSystemRuntimeSupported"
 			},
 			{
-				style = 1,
-				func = "setDynamicBatchEnabled",
+				subStyle = 0,
 				checkFunc = "checkDynamicBatchEnabled",
-				subStyle = 0,
-				label = "Dynamic Batch"
+				label = "Dynamic Batch",
+				style = 1,
+				func = "setDynamicBatchEnabled"
 			},
 			{
-				style = 1,
-				func = "setPostTaa5TapSharpenEnabled",
+				subStyle = 0,
 				checkFunc = "getPostTaa5TapSharpenEnabled",
-				subStyle = 0,
-				label = "Post-TAA 5-Tap Sharpen"
-			},
-			{
+				label = "Post-TAA 5-Tap Sharpen",
 				style = 1,
-				func = "setStaticBlurEnabled",
-				checkFunc = "getStaticBlurEnabled",
-				subStyle = 0,
-				label = "StaticBlur"
+				func = "setPostTaa5TapSharpenEnabled"
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getStaticBlurEnabled",
+				label = "StaticBlur",
+				style = 1,
+				func = "setStaticBlurEnabled"
+			},
+			{
+				subStyle = 0,
+				checkFunc = "getEffectParticleRenderingEnabled",
 				style = 1,
 				func = "setEffectParticleRenderingEnabled",
-				checkFunc = "getEffectParticleRenderingEnabled",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_EFFECT_PARTICLE_RENDERING_ENABLED")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEffectParticleVisibleEnabled",
 				style = 1,
 				func = "setEffectParticleVisibleEnabled",
-				checkFunc = "getEffectParticleVisibleEnabled",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_EFFECT_PARTICLE_VISIBLE_ENABLED")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEffectActive",
 				style = 1,
 				func = "setEffectActive",
-				checkFunc = "getEffectActive",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_EFFECT_ACTIVE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getVSyncEnabled",
 				style = 1,
 				func = "setVSyncEnabled",
-				checkFunc = "getVSyncEnabled",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_VSYNC_ENABLED")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getLowResolutionEnabled",
 				style = 1,
 				func = "setLowResolutionEnabled",
-				checkFunc = "getLowResolutionEnabled",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_LOW_RESOLUTION_ENABLED")
 			},
 			{
-				style = 1,
-				func = "setTransparentInOnePassEnabled",
+				subStyle = 0,
 				checkFunc = "getTransparentInOnePassEnabled",
-				subStyle = 0,
-				label = "Transparent OnePass"
+				label = "Transparent OnePass",
+				style = 1,
+				func = "setTransparentInOnePassEnabled"
 			},
 			{
-				style = 1,
-				func = "setTransparentInIndependentPassEnabled",
+				subStyle = 0,
 				checkFunc = "getTransparentInIndependentPassEnabled",
-				subStyle = 0,
-				label = "Transparent Independent Pass"
-			},
-			{
+				label = "Transparent Independent Pass",
 				style = 1,
-				func = "setGUIEnabled",
-				checkFunc = "getGUIEnabled",
-				subStyle = 0,
-				label = "IMGUI"
+				func = "setTransparentInIndependentPassEnabled"
 			},
 			{
-				style = 3,
-				buttonText = "Apply",
-				func = "setDlssNrParameters",
 				subStyle = 0,
+				checkFunc = "getGUIEnabled",
+				label = "IMGUI",
+				style = 1,
+				func = "setGUIEnabled"
+			},
+			{
+				subStyle = 0,
+				buttonText = "Apply",
 				label = "DLSS NR",
+				style = 3,
+				func = "setDlssNrParameters",
 				subItems = {
 					{
-						style = 2,
-						func = "setDlssNrOverride",
 						checkFunc = "getDlssNrOverride",
-						label = "Override DLSS NR"
+						func = "setDlssNrOverride",
+						label = "Override DLSS NR",
+						style = 2
 					},
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "1",
 						saveKey = "dlssNrMode",
-						label = "Mode (0=Off, 1=On)"
+						defaultValue = "1",
+						label = "Mode (0=Off, 1=On)",
+						style = 0,
+						paramType = "number"
 					},
 					{
-						style = 6,
-						getValueFunc = "getDlssNrParam",
-						step = 0.1,
 						maxValue = 1,
 						minValue = 0,
-						func = "setDlssNrParam",
+						label = "Intensity",
+						style = 6,
 						funcParam = "intensity",
-						label = "Intensity"
+						func = "setDlssNrParam",
+						getValueFunc = "getDlssNrParam",
+						step = 0.1
 					},
 					{
-						style = 6,
-						getValueFunc = "getDlssNrParam",
-						step = 0.1,
 						maxValue = 1,
 						minValue = 0,
-						func = "setDlssNrParam",
+						label = "Local Tone",
+						style = 6,
 						funcParam = "localToneStrength",
-						label = "Local Tone"
+						func = "setDlssNrParam",
+						getValueFunc = "getDlssNrParam",
+						step = 0.1
 					},
 					{
-						style = 6,
-						getValueFunc = "getDlssNrParam",
-						step = 0.1,
 						maxValue = 2,
 						minValue = 0,
-						func = "setDlssNrParam",
+						label = "Global Tone",
+						style = 6,
 						funcParam = "globalToneStrength",
-						label = "Global Tone"
+						func = "setDlssNrParam",
+						getValueFunc = "getDlssNrParam",
+						step = 0.1
 					},
 					{
-						style = 6,
-						getValueFunc = "getDlssNrParam",
-						step = 0.1,
 						maxValue = 1,
 						minValue = 0,
-						func = "setDlssNrParam",
+						label = "Local Structure",
+						style = 6,
 						funcParam = "localStructureStrength",
-						label = "Local Structure"
-					},
-					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "0",
-						saveKey = "dlssNrStyle",
-						label = "Style (0-20)"
-					},
-					{
-						style = 2,
-						func = "setDlssNrAutoMask",
-						checkFunc = "getDlssNrAutoMask",
-						label = "Auto Mask"
-					},
-					{
-						style = 6,
+						func = "setDlssNrParam",
 						getValueFunc = "getDlssNrParam",
-						step = 0.1,
+						step = 0.1
+					},
+					{
+						saveKey = "dlssNrStyle",
+						defaultValue = "0",
+						label = "Style (0-20)",
+						style = 0,
+						paramType = "number"
+					},
+					{
+						checkFunc = "getDlssNrAutoMask",
+						func = "setDlssNrAutoMask",
+						label = "Auto Mask",
+						style = 2
+					},
+					{
 						maxValue = 1,
 						minValue = 0,
-						func = "setDlssNrParam",
+						label = "Skin Structure",
+						style = 6,
 						funcParam = "skinStructureStrength",
-						label = "Skin Structure"
+						func = "setDlssNrParam",
+						getValueFunc = "getDlssNrParam",
+						step = 0.1
 					}
 				}
 			}
@@ -2839,14 +2918,14 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Photo,
 		funcList = {
 			{
+				subStyle = 0,
 				style = 3,
 				func = "savePhotoPreset",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SAVE_PHOTO_PRESET"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "photoPresetSaveKey",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_SAVE_PHOTO_PRESET_L736")
 					}
 				}
@@ -2858,165 +2937,165 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Profile,
 		funcList = {
 			{
+				subStyle = 0,
 				style = 3,
 				func = "startProfile",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_START_PROFILE"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_START"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "string",
 						defaultValue = "3000",
+						style = 0,
 						tips = "",
 						label = GmToolUtils.getGmGameString("GM_START_PROFILE_L747")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = 96,
+						style = 0,
 						tips = "",
 						label = GmToolUtils.getGmGameString("GM_START_PROFILE_L748")
 					},
 					{
-						style = 0,
 						paramType = "string",
 						defaultValue = "(0,0,0,0)",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_START_PROFILE_L749"),
 						tips = GmToolUtils.getGmGameString("GM_START_PROFILE_TIPS_L749")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = 0,
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_START_PROFILE_L750"),
 						tips = GmToolUtils.getGmGameString("GM_START_PROFILE_TIPS_L750")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = 0,
+						style = 0,
 						tips = "",
 						label = GmToolUtils.getGmGameString("GM_START_PROFILE_L751")
 					}
 				}
 			},
 			{
+				subStyle = 2,
 				style = 1,
 				func = "continueProfile",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_CONTINUE_PROFILE"),
 				buttonText = GmToolUtils.getGmGameString("GM_CONTINUE_PROFILE_BUTTON")
 			},
 			{
+				subStyle = 2,
 				style = 1,
 				func = "endProfile",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_END_PROFILE"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_END")
 			},
 			{
+				subStyle = 2,
+				buttonText = "开始",
 				style = 1,
 				func = "startProfileTimeline",
-				buttonText = "开始",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_START_PROFILE_TIMELINE")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "launchProfileRecord",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_LAUNCH_PROFILE_RECORD"),
 				buttonText = GmToolUtils.getGmGameString("GM_LAUNCH_PROFILE_RECORD_BUTTON"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "20",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_LAUNCH_PROFILE_RECORD_L760"),
 						tips = GmToolUtils.getGmGameString("GM_LAUNCH_PROFILE_RECORD_TIPS_L760")
 					}
 				}
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "finishProfileRecord",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_FINISH_PROFILE_RECORD"),
 				buttonText = GmToolUtils.getGmGameString("GM_FINISH_PROFILE_RECORD_BUTTON"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_FINISH_PROFILE_RECORD_L766"),
 						tips = GmToolUtils.getGmGameString("GM_FINISH_PROFILE_RECORD_TIPS_L766")
 					}
 				}
 			},
 			{
+				subStyle = 2,
 				style = 1,
 				func = "getProfileInfo",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_GET_PROFILE_INFO"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_COLLECT")
 			},
 			{
+				subStyle = 2,
+				buttonText = "开始",
 				style = 1,
 				func = "teleportAndCollectProfileByPosList",
-				buttonText = "开始",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_TELEPORT_AND_COLLECT_PROFILE_BY_POS_LIST")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "startTopLogoProfile",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_START_TOP_LOGO_PROFILE"),
 				buttonText = GmToolUtils.getGmGameString("GM_START_TOP_LOGO_PROFILE_BUTTON"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "10",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_START_TOP_LOGO_PROFILE_L774"),
 						tips = GmToolUtils.getGmGameString("GM_START_TOP_LOGO_PROFILE_TIPS_L774")
 					},
 					{
-						style = 0,
 						paramType = "string",
 						defaultValue = "toplogo_profile.log",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_START_TOP_LOGO_PROFILE_L775"),
 						tips = GmToolUtils.getGmGameString("GM_START_TOP_LOGO_PROFILE_TIPS_L775")
 					}
 				}
 			},
 			{
+				subStyle = 2,
+				buttonText = "结束",
 				style = 1,
 				func = "stopTopLogoProfile",
-				buttonText = "结束",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_STOP_TOP_LOGO_PROFILE")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "runTopLogoBridgeBench",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_RUN_TOP_LOGO_BRIDGE_BENCH"),
 				buttonText = GmToolUtils.getGmGameString("GM_RUN_TOP_LOGO_BRIDGE_BENCH_BUTTON"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1000",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RUN_TOP_LOGO_BRIDGE_BENCH_L782"),
 						tips = GmToolUtils.getGmGameString("GM_RUN_TOP_LOGO_BRIDGE_BENCH_TIPS_L782")
 					},
 					{
-						style = 0,
 						paramType = "string",
 						defaultValue = "toplogo_bridge_bench.log",
 						label = "输出文件名",
+						style = 0,
 						tips = GmToolUtils.getGmGameString("GM_RUN_TOP_LOGO_BRIDGE_BENCH_TIPS_L783")
 					}
 				}
@@ -3028,236 +3107,236 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Debug,
 		funcList = {
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "setBatchRecycleFault",
-				buttonText = "设置（一次）",
 				subStyle = 0,
 				label = "下一轮回收异常测试（Editor）",
+				style = 3,
+				buttonText = "设置（一次）",
+				func = "setBatchRecycleFault",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						label = "模式：0关闭 1失败 2超时 3断线"
+						label = "模式：0关闭 1失败 2超时 3断线",
+						style = 0
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						label = "批次：0随机，或指定序号"
+						label = "批次：0随机，或指定序号",
+						style = 0
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "-1",
-						label = "重试：-1不指定；0首次发送；N第N次重试（回收默认最多3）"
+						label = "重试：-1不指定；0首次发送；N第N次重试（回收默认最多3）",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "useServerBatchItem",
-				buttonText = "发送",
 				subStyle = 0,
 				label = "并行使用道具测试（Editor）",
+				style = 3,
+				buttonText = "发送",
+				func = "useServerBatchItem",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "560401",
-						label = "道具 ID"
+						label = "道具 ID",
+						style = 0
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1000",
-						label = "使用数量"
+						label = "使用数量",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "setServerBatchItemFault",
-				buttonText = "执行",
 				subStyle = 0,
 				label = "并行使用道具弱网模拟 (Editor)",
+				style = 3,
+				buttonText = "执行",
+				func = "setServerBatchItemFault",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
-						label = "模式：0清空，1断线（保留等待），2超时，3关闭等待窗"
+						label = "模式：0清空，1断线（保留等待），2超时，3关闭等待窗",
+						style = 0
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "3",
-						label = "断线恢复秒数"
+						label = "断线恢复秒数",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "serverBatchItemStats",
 				onBtnRelease = true,
-				buttonText = "查询",
 				subStyle = 2,
-				label = "查询并行道具请求状态（Editor）"
+				label = "查询并行道具请求状态（Editor）",
+				style = 1,
+				buttonText = "查询",
+				func = "serverBatchItemStats"
 			},
 			{
-				style = 1,
-				func = "loadIFix",
 				onBtnRelease = true,
+				subStyle = 2,
+				label = "加载本地 InjectFix 补丁",
+				style = 1,
 				buttonText = "加载",
-				subStyle = 2,
-				showFunc = "canLoadIFix",
-				label = "加载本地 InjectFix 补丁"
+				func = "loadIFix",
+				showFunc = "canLoadIFix"
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "queryCoreCarryCertifyInfo",
-				buttonText = "查询",
 				subStyle = 0,
 				label = "查询核心携带物认证数据",
+				style = 3,
+				buttonText = "查询",
+				func = "queryCoreCarryCertifyInfo",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						saveKey = "gmQueryCoreCarryCertifyInvId",
-						label = "invId"
+						label = "invId",
+						style = 0
 					},
 					{
-						style = 0,
 						paramType = "number",
 						saveKey = "gmQueryCoreCarryCertifyGenId",
-						label = "genId"
+						label = "genId",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "setPetHatchReproMode",
-				buttonText = "设置（一次）",
 				subStyle = 0,
 				label = "孵化异常复现（Editor）",
+				style = 3,
+				buttonText = "设置（一次）",
+				func = "setPetHatchReproMode",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "0",
-						label = "模式：0关闭 1盒子满 2宠物数据未同步"
+						label = "模式：0关闭 1盒子满 2宠物数据未同步",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "debugEntityInfo",
-				checkFunc = "getEnableDebug",
 				subStyle = 0,
-				label = "DEBUG_FUNC_ENTITY_INFO"
+				checkFunc = "getEnableDebug",
+				label = "DEBUG_FUNC_ENTITY_INFO",
+				style = 1,
+				func = "debugEntityInfo"
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableDebugHomelandBaseInfo",
 				style = 1,
 				func = "debugHomelandBaseInfo",
-				checkFunc = "getEnableDebugHomelandBaseInfo",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DEBUG_HOMELAND_BASE_INFO")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableDebugHomelandEnvInfo",
 				style = 1,
 				func = "debugHomelandEnvInfo",
-				checkFunc = "getEnableDebugHomelandEnvInfo",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DEBUG_HOMELAND_ENV_INFO")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableHomeLinkDebug",
 				style = 1,
 				func = "debugHomeLinkInfo",
-				checkFunc = "getEnableHomeLinkDebug",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DEBUG_HOME_LINK_INFO")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getHomeDemoMode",
 				style = 1,
 				func = "setHomeDemoMode",
-				checkFunc = "getHomeDemoMode",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_HOME_DEMO_MODE")
 			},
 			{
+				subStyle = 2,
 				style = 1,
 				func = "resetHomeDemoProgress",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_RESET_HOME_DEMO_PROGRESS"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_RESET")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getHomePetCollisionMode",
 				style = 1,
 				func = "setHomePetCollisionMode",
-				checkFunc = "getHomePetCollisionMode",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_HOME_PET_COLLISION_MODE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getHomePetLargeAvoidance",
 				style = 1,
 				func = "setHomePetLargeAvoidance",
-				checkFunc = "getHomePetLargeAvoidance",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_HOME_PET_LARGE_AVOIDANCE")
 			},
 			{
+				subStyle = 2,
+				buttonText = "打印",
 				style = 1,
 				func = "printAllHomeVehiclePetSeatWorldPositions",
-				buttonText = "打印",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_PRINT_ALL_HOME_VEHICLE_PET_SEAT_WORLD_POSITIONS")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getHomeLinkPresetFilterList",
 				style = 1,
 				func = "setHomeLinkPresetFilter",
-				dataFunc = "getHomeLinkPresetFilterList",
-				subStyle = 1,
 				label = GmToolUtils.getGmGameString("GM_SET_HOME_LINK_PRESET_FILTER")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getHomeLinkDirFilterList",
 				style = 1,
 				func = "setHomeLinkDirFilter",
-				dataFunc = "getHomeLinkDirFilterList",
-				subStyle = 1,
 				label = GmToolUtils.getGmGameString("GM_SET_HOME_LINK_DIR_FILTER")
 			},
 			{
-				style = 1,
-				func = "setUWAGPMDebugMode",
-				checkFunc = "getDebugMode",
 				subStyle = 0,
-				label = "UWAGPM DebugMode"
+				checkFunc = "getDebugMode",
+				label = "UWAGPM DebugMode",
+				style = 1,
+				func = "setUWAGPMDebugMode"
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "hideHudAreaTip",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_HIDE_HUD_AREA_TIP"),
 				buttonText = GmToolUtils.getGmGameString("GM_HIDE_HUD_AREA_TIP_BUTTON"),
 				subItems = {
 					{
-						style = 7,
 						func = "parseHudAreaTip",
+						style = 7,
 						label = GmToolUtils.getGmGameString("GM_PARSE_HUD_AREA_TIP")
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "addCommonSystemNotice",
-				buttonText = "Send",
 				subStyle = 0,
+				style = 3,
+				buttonText = "Send",
+				func = "addCommonSystemNotice",
 				label = GmToolUtils.getGmGameString("GM_ADD_COMMON_SYSTEM_NOTICE"),
 				subItems = {
 					{
@@ -3271,76 +3350,76 @@ GmToolUtils.gmFuncMap = {
 				}
 			},
 			{
+				subStyle = 2,
+				buttonText = "打开",
 				style = 1,
 				func = "showCreateCarWnd",
-				buttonText = "打开",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_SHOW_CREATE_CAR_WND")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getEnableDebugTrySkipNew",
 				style = 1,
 				func = "trySkipNew",
-				checkFunc = "getEnableDebugTrySkipNew",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_TRY_SKIP_NEW")
 			},
 			{
-				style = 1,
-				func = "openAnimationRecord",
 				onBtnRelease = true,
-				buttonText = "开始",
 				subStyle = 2,
+				style = 1,
+				buttonText = "开始",
+				func = "openAnimationRecord",
 				label = GmToolUtils.getGmGameString("GM_OPEN_ANIMATION_RECORD")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "isNogoParmonEnabled",
 				style = 1,
 				func = "enableNogoParmon",
-				checkFunc = "isNogoParmonEnabled",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ENABLE_NOGO_PARMON")
 			},
 			{
+				subStyle = 1,
+				dataFunc = "getLogLevelList",
 				style = 1,
 				func = "setLogLevel",
-				dataFunc = "getLogLevelList",
-				subStyle = 1,
 				label = GmToolUtils.getGmGameString("GM_SET_LOG_LEVEL")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getLogEnable",
 				style = 1,
 				func = "enableLog",
-				checkFunc = "getLogEnable",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ENABLE_LOG")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getConsoleLogSaveEnable",
 				style = 1,
 				func = "enableConsoleLogSave",
-				checkFunc = "getConsoleLogSaveEnable",
-				subStyle = 0,
 				showFunc = "isMobilePlatformOrEditor",
 				label = GmToolUtils.getGmGameString("GM_ENABLE_CONSOLE_LOG_SAVE")
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getCaptureCloseupEnable",
 				style = 1,
 				func = "setCaptureCloseupEnable",
-				checkFunc = "getCaptureCloseupEnable",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_CAPTURE_CLOSEUP_ENABLE")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
+				subStyle = 0,
+				style = 3,
 				buttonText = "保存",
 				func = "saveCaptureCloseupParams",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SAVE_CAPTURE_CLOSEUP_PARAMS"),
 				subItems = {
 					{
-						style = 0,
-						paramType = "number",
 						defaultValue = "4",
 						label = "distance",
+						style = 0,
+						paramType = "number",
 						saveKey = CaptureConst.CLOSEUP_CAMERA.PREF_KEY_DISTANCE
 					}
 				}
@@ -3352,9 +3431,9 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Pandora,
 		funcList = {
 			{
+				subStyle = 2,
 				style = 3,
 				func = "setGameTimeScaleParam",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_SET_GAME_TIME_SCALE_PARAM"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_CONFIRM_ALT"),
 				subItems = {
@@ -3363,23 +3442,23 @@ GmToolUtils.gmFuncMap = {
 						label = GmToolUtils.getGmGameString("GM_SET_GAME_TIME_SCALE_PARAM_L835")
 					},
 					{
-						style = 6,
-						getValueFunc = "getGameTimeScaleParam",
-						step = 0.1,
 						maxValue = 2,
 						minValue = 0.1,
+						label = "缩放值",
+						style = 6,
 						func = "modifyGameTimeScaleParam",
-						label = "缩放值"
+						getValueFunc = "getGameTimeScaleParam",
+						step = 0.1
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "dumpGameTimeStopInfo",
 				onBtnRelease = true,
-				buttonText = "Dump",
 				subStyle = 2,
-				label = "打印时停源(卡时停排查)"
+				label = "打印时停源(卡时停排查)",
+				style = 1,
+				buttonText = "Dump",
+				func = "dumpGameTimeStopInfo"
 			}
 		}
 	},
@@ -3388,26 +3467,26 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.DialogueGraph,
 		funcList = {
 			{
-				style = 1,
-				func = "setDialogueGraphPerformanceEnabled",
-				checkFunc = "getDialogueGraphPerformanceEnabled",
 				subStyle = 0,
-				label = "性能统计"
+				checkFunc = "getDialogueGraphPerformanceEnabled",
+				label = "性能统计",
+				style = 1,
+				func = "setDialogueGraphPerformanceEnabled"
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				buttonText = "Play",
-				func = "playDialogueGraph",
 				subStyle = 0,
 				label = "Play Dialogue Graph",
+				style = 3,
+				buttonText = "Play",
+				func = "playDialogueGraph",
 				subItems = {
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "80372966",
 						saveKey = "worldXGraphDialogueGraphId",
-						label = "dialogueGraphId"
+						defaultValue = "80372966",
+						label = "dialogueGraphId",
+						style = 0,
+						paramType = "number"
 					}
 				}
 			}
@@ -3418,394 +3497,394 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Performance,
 		funcList = {
 			{
-				style = 1,
-				func = "setPowerSaveEnterBlocked",
+				subStyle = 0,
 				checkFunc = "getPowerSaveEnterBlocked",
-				subStyle = 0,
-				label = "禁止进入省电待机"
-			},
-			{
+				label = "禁止进入省电待机",
 				style = 1,
-				func = "applyLowestDeviceCountLimit",
-				onBtnRelease = true,
-				buttonText = "切换",
-				subStyle = 2,
-				label = "切换为最低端移动端数量限制"
+				func = "setPowerSaveEnterBlocked"
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "playGmEffectByInput",
-				buttonText = "播放",
+				subStyle = 2,
+				label = "切换为最低端移动端数量限制",
+				style = 1,
+				buttonText = "切换",
+				func = "applyLowestDeviceCountLimit"
+			},
+			{
+				onBtnRelease = true,
 				subStyle = 0,
+				style = 3,
+				buttonText = "播放",
+				func = "playGmEffectByInput",
 				label = GmToolUtils.getGmGameString("GM_PLAY_GM_EFFECT_BY_INPUT"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "gmEffectName",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_PLAY_GM_EFFECT_BY_INPUT_L872")
 					},
 					{
-						style = 0,
 						saveKey = "gmEffectDuration",
 						defaultValue = "5",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_PLAY_GM_EFFECT_BY_INPUT_L873")
 					},
 					{
-						style = 0,
 						saveKey = "gmEffectLoopCount",
 						defaultValue = "0",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_PLAY_GM_EFFECT_BY_INPUT_L874")
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "stopAllGmEffects",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "stopAllGmEffects",
 				label = GmToolUtils.getGmGameString("GM_STOP_ALL_GM_EFFECTS"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_STOP")
 			},
 			{
-				style = 1,
-				func = "perfSnapshot",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "perfSnapshot",
 				label = GmToolUtils.getGmGameString("GM_PERF_SNAPSHOT"),
 				buttonText = GmToolUtils.getGmGameString("GM_PERF_SNAPSHOT_BUTTON")
 			},
 			{
-				style = 1,
-				func = "destroyOneFarthestEntity",
 				onBtnRelease = true,
 				subStyle = 2,
 				label = "DESTROY_FARTHEST_ENTITY",
+				style = 1,
+				func = "destroyOneFarthestEntity",
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_START")
 			},
 			{
-				style = 1,
-				func = "beginXChunkProfiler",
 				onBtnRelease = true,
+				subStyle = 2,
+				label = "BeginXChunkProfiler",
+				style = 1,
 				buttonText = "Begin",
-				subStyle = 2,
-				label = "BeginXChunkProfiler"
+				func = "beginXChunkProfiler"
 			},
 			{
-				style = 1,
-				func = "endXChunkProfiler",
 				onBtnRelease = true,
+				subStyle = 2,
+				label = "EndXChunkProfiler",
+				style = 1,
 				buttonText = "End",
-				subStyle = 2,
-				label = "EndXChunkProfiler"
+				func = "endXChunkProfiler"
 			},
 			{
+				onBtnRelease = true,
+				subStyle = 2,
+				label = "DumpXChunkProfiler",
 				style = 1,
-				func = "dumpXChunkProfiler",
-				onBtnRelease = true,
 				buttonText = "Dump",
-				subStyle = 2,
-				label = "DumpXChunkProfiler"
+				func = "dumpXChunkProfiler"
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "startPerfRecording",
-				buttonText = "开始",
 				subStyle = 0,
+				style = 3,
+				buttonText = "开始",
+				func = "startPerfRecording",
 				label = GmToolUtils.getGmGameString("GM_START_PERF_RECORDING"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "gmPerfInterval",
 						defaultValue = "5",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_START_PERF_RECORDING_L886")
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "stopPerfRecording",
 				onBtnRelease = true,
-				buttonText = "停止",
 				subStyle = 2,
+				style = 1,
+				buttonText = "停止",
+				func = "stopPerfRecording",
 				label = GmToolUtils.getGmGameString("GM_STOP_PERF_RECORDING")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "runEffectBatchPerfTestFromFeishu",
-				buttonText = "开始",
 				subStyle = 0,
+				style = 3,
+				buttonText = "开始",
+				func = "runEffectBatchPerfTestFromFeishu",
 				label = GmToolUtils.getGmGameString("GM_RUN_EFFECT_BATCH_PERF_TEST_FROM_FEISHU"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "gmBatchFeishuSheet",
 						defaultValue = "0",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RUN_EFFECT_BATCH_PERF_TEST_FROM_FEISHU_L894")
 					},
 					{
-						style = 0,
 						saveKey = "gmBatchFeishuTime",
 						defaultValue = "10",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RUN_EFFECT_BATCH_PERF_TEST_FROM_FEISHU_L895")
 					},
 					{
-						style = 0,
 						saveKey = "gmBatchFeishuInterval",
 						defaultValue = "5",
-						label = "采样间隔(帧,默认5)"
+						label = "采样间隔(帧,默认5)",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmBatchFeishuStack",
 						defaultValue = "1",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RUN_EFFECT_BATCH_PERF_TEST_FROM_FEISHU_L897")
 					},
 					{
-						style = 0,
 						saveKey = "gmBatchFeishuUploadEveryN",
 						defaultValue = "500",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RUN_EFFECT_BATCH_PERF_TEST_FROM_FEISHU_L898")
 					},
 					{
-						style = 0,
 						saveKey = "gmBatchFeishuAutoParent",
 						defaultValue = "Vvcmw2aMNiTYnlkFn2RctTfhnOc",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RUN_EFFECT_BATCH_PERF_TEST_FROM_FEISHU_L899")
 					},
 					{
-						style = 0,
 						saveKey = "gmBatchFeishuAutoTitle",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RUN_EFFECT_BATCH_PERF_TEST_FROM_FEISHU_L900")
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "stopEffectBatchPerfTest",
 				onBtnRelease = true,
-				buttonText = "停止",
 				subStyle = 2,
+				style = 1,
+				buttonText = "停止",
+				func = "stopEffectBatchPerfTest",
 				label = GmToolUtils.getGmGameString("GM_STOP_EFFECT_BATCH_PERF_TEST")
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "runParmonBatchGpuPerfTest",
-				buttonText = "开始",
 				subStyle = 0,
 				label = "批量 Parmon GPU 采集（真机）",
+				style = 3,
+				buttonText = "开始",
+				func = "runParmonBatchGpuPerfTest",
 				subItems = {
 					{
-						style = 0,
 						saveKey = "gmParmonPerfIds",
-						label = "指定 Parmon ID（逗号分隔，留空按范围）"
+						label = "指定 Parmon ID（逗号分隔，留空按范围）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfStartIndex",
 						defaultValue = "1",
-						label = "起始序号（从1开始）"
+						label = "起始序号（从1开始）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfCount",
 						defaultValue = "20",
-						label = "测试数量（0=全部）"
+						label = "测试数量（0=全部）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfWarmup",
 						defaultValue = "2",
-						label = "单只预热时长（秒）"
+						label = "单只预热时长（秒）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfDuration",
 						defaultValue = "10",
-						label = "单只采样时长（秒）"
+						label = "单只采样时长（秒）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfInterval",
 						defaultValue = "5",
-						label = "采样间隔（帧）"
+						label = "采样间隔（帧）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfFov",
 						defaultValue = "35",
-						label = "固定镜头 FOV"
+						label = "固定镜头 FOV",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfDistanceV4",
 						defaultValue = "4.2",
-						label = "固定镜头距离（米，默认4.2）"
+						label = "固定镜头距离（米，默认4.2）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfAutoUpload",
 						defaultValue = "1",
-						label = "结束后上传飞书（1=是，0=仅本地CSV）"
+						label = "结束后上传飞书（1=是，0=仅本地CSV）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfTitle",
-						label = "飞书标题前缀（留空自动生成）"
+						label = "飞书标题前缀（留空自动生成）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonPerfNotifyEmail",
 						defaultValue = "bincong.wu@funplus.com",
-						label = "XRobot 通知邮箱（留空不通知）"
+						label = "XRobot 通知邮箱（留空不通知）",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "runParmonCompositeBatchGpuPerfTest",
-				buttonText = "开始",
 				subStyle = 0,
 				label = "批量动态幻化 Parmon GPU 采集（真机）",
+				style = 3,
+				buttonText = "开始",
+				func = "runParmonCompositeBatchGpuPerfTest",
 				subItems = {
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeTemplateId",
 						defaultValue = "1021300",
-						label = "幻化模板 ID"
+						label = "幻化模板 ID",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeWarmup",
 						defaultValue = "2",
-						label = "单只预热时长（秒）"
+						label = "单只预热时长（秒）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeDuration",
 						defaultValue = "10",
-						label = "单只采样时长（秒）"
+						label = "单只采样时长（秒）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeInterval",
 						defaultValue = "5",
-						label = "采样间隔（帧）"
+						label = "采样间隔（帧）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeFov",
 						defaultValue = "35",
-						label = "固定镜头 FOV"
+						label = "固定镜头 FOV",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeDistanceV4",
 						defaultValue = "4.2",
-						label = "固定镜头距离（米，默认4.2）"
+						label = "固定镜头距离（米，默认4.2）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeVerticalOffsetV3",
 						defaultValue = "0.5",
-						label = "模型画面上移（米，默认0.5）"
+						label = "模型画面上移（米，默认0.5）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeAutoUpload",
 						defaultValue = "1",
-						label = "结束后上传飞书（1=是，0=仅本地CSV）"
+						label = "结束后上传飞书（1=是，0=仅本地CSV）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeTitle",
-						label = "飞书标题前缀（留空自动生成）"
+						label = "飞书标题前缀（留空自动生成）",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "gmParmonCompositeNotifyEmail",
 						defaultValue = "bincong.wu@funplus.com",
-						label = "XRobot 通知邮箱（留空不通知）"
+						label = "XRobot 通知邮箱（留空不通知）",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "stopParmonBatchGpuPerfTest",
 				onBtnRelease = true,
-				buttonText = "停止",
 				subStyle = 2,
-				label = "停止 Parmon GPU 采集"
+				label = "停止 Parmon GPU 采集",
+				style = 1,
+				buttonText = "停止",
+				func = "stopParmonBatchGpuPerfTest"
 			},
 			{
+				subStyle = 2,
+				buttonText = "开启",
 				style = 1,
 				func = "openHierarchy",
-				buttonText = "开启",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_OPEN_HIERARCHY")
 			},
 			{
+				subStyle = 2,
+				buttonText = "开启",
 				style = 1,
 				func = "openInspector",
-				buttonText = "开启",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_OPEN_INSPECTOR")
 			},
 			{
+				subStyle = 2,
+				buttonText = "开启",
 				style = 1,
 				func = "openSrDebugger",
-				buttonText = "开启",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_OPEN_SR_DEBUGGER")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "debugTimeline",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DEBUG_TIMELINE"),
 				subItems = {
 					{
-						style = 0,
 						saveKey = "debugTimelineResId",
-						label = "resId"
+						label = "resId",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "debugTimelineTime",
-						label = "time"
+						label = "time",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "debugTimelineDuration",
-						label = "stopTime"
+						label = "stopTime",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "playTimelineInfoDataSequential",
 				onBtnRelease = true,
-				buttonText = "开始",
 				subStyle = 2,
+				style = 1,
+				buttonText = "开始",
+				func = "playTimelineInfoDataSequential",
 				label = GmToolUtils.getGmGameString("GM_PLAY_TIMELINE_INFO_DATA_SEQUENTIAL")
 			},
 			{
-				style = 2,
-				func = "teleportRandomInactiveNTimes",
 				onBtnRelease = true,
-				buttonText = "确定",
 				subStyle = 0,
+				style = 2,
+				buttonText = "确定",
+				func = "teleportRandomInactiveNTimes",
 				label = GmToolUtils.getGmGameString("GM_TELEPORT_RANDOM_INACTIVE_NTIMES")
 			},
 			{
-				style = 3,
-				buttonText = "开始",
-				func = "openUIListNTimes",
 				subStyle = 0,
+				buttonText = "开始",
+				style = 3,
+				func = "openUIListNTimes",
 				label = GmToolUtils.getGmGameString("GM_OPEN_UILIST_NTIMES"),
 				subItems = {
 					{
@@ -3813,18 +3892,18 @@ GmToolUtils.gmFuncMap = {
 						label = GmToolUtils.getGmGameString("GM_OPEN_UILIST_NTIMES_L920")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_OPEN_UILIST_NTIMES_L921")
 					}
 				}
 			},
 			{
-				style = 3,
-				buttonText = "开始",
-				func = "randomCastPetSkillsNTimes",
 				subStyle = 0,
+				buttonText = "开始",
+				style = 3,
+				func = "randomCastPetSkillsNTimes",
 				label = GmToolUtils.getGmGameString("GM_RANDOM_CAST_PET_SKILLS_NTIMES"),
 				subItems = {
 					{
@@ -3832,75 +3911,75 @@ GmToolUtils.gmFuncMap = {
 						label = GmToolUtils.getGmGameString("GM_RANDOM_CAST_PET_SKILLS_NTIMES_L926")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RANDOM_CAST_PET_SKILLS_NTIMES_L927")
 					},
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RANDOM_CAST_PET_SKILLS_NTIMES_L928")
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "rotatePetsAndCastUlt",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "rotatePetsAndCastUlt",
 				label = GmToolUtils.getGmGameString("GM_ROTATE_PETS_AND_CAST_ULT"),
 				buttonText = GmToolUtils.getGmGameString("GM_ROTATE_PETS_AND_CAST_ULT_BUTTON")
 			},
 			{
+				subStyle = 0,
 				style = 3,
 				func = "addAllItems",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_ADD_ALL_ITEMS"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_EXECUTE"),
 				subItems = {
 					{
-						style = 0,
 						defaultValue = "1,2,3,4,5,8,11",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_ADD_ALL_ITEMS_L934")
 					}
 				}
 			},
 			{
+				subStyle = 2,
+				buttonText = "开始",
 				style = 1,
 				func = "recordCameraPosEveryT",
-				buttonText = "开始",
-				subStyle = 2,
 				label = GmToolUtils.getGmGameString("GM_RECORD_CAMERA_POS_EVERY_T")
 			},
 			{
-				style = 3,
-				buttonText = "执行",
-				func = "randomCreatePuppetsAndFight",
 				subStyle = 0,
+				buttonText = "执行",
+				style = 3,
+				func = "randomCreatePuppetsAndFight",
 				label = GmToolUtils.getGmGameString("GM_RANDOM_CREATE_PUPPETS_AND_FIGHT"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_RANDOM_CREATE_PUPPETS_AND_FIGHT_L940")
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
+				subStyle = 0,
+				style = 3,
 				buttonText = "开始",
 				func = "autoPathFindByFeiShuPoints",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_AUTO_PATH_FIND_BY_FEI_SHU_POINTS"),
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "101",
+						style = 0,
 						label = GmToolUtils.getGmGameString("GM_AUTO_PATH_FIND_BY_FEI_SHU_POINTS_L945")
 					}
 				}
@@ -3912,35 +3991,35 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Avatar,
 		funcList = {
 			{
-				style = 3,
 				onBtnRelease = true,
-				buttonText = "导出",
-				func = "exportShopAvatarStainPart",
 				subStyle = 0,
 				label = "商城染色：导出当前服装部件",
+				style = 3,
+				buttonText = "导出",
+				func = "exportShopAvatarStainPart",
 				subItems = {
 					{
+						saveKey = "shopAvatarStainExportName",
+						defaultValue = "",
+						label = "搭配名称",
 						style = 0,
 						paramType = "string",
-						defaultValue = "",
-						saveKey = "shopAvatarStainExportName",
-						tips = "同一搭配的各部件填写相同名称；修改名称可导出另一搭配",
-						label = "搭配名称"
+						tips = "同一搭配的各部件填写相同名称；修改名称可导出另一搭配"
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "checkDisablePlayerFirstInit",
 				style = 1,
 				func = "disablePlayerFirstInit",
-				checkFunc = "checkDisablePlayerFirstInit",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_DISABLE_PLAYER_FIRST_INIT")
 			},
 			{
-				style = 2,
-				func = "changePlayerAppearance",
 				onBtnRelease = true,
 				subStyle = 0,
+				style = 2,
+				func = "changePlayerAppearance",
 				label = GmToolUtils.getGmGameString("GM_CHANGE_PLAYER_APPEARANCE"),
 				buttonText = GmToolUtils.getGmGameString("GM_BUTTON_SWITCH")
 			}
@@ -3951,80 +4030,80 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Temporary,
 		funcList = {
 			{
-				style = 1,
-				func = "openHomeCampReportPreview",
 				onBtnRelease = true,
-				buttonText = "打开",
 				subStyle = 2,
-				label = "打开驿站举报界面（预览）"
+				label = "打开驿站举报界面（预览）",
+				style = 1,
+				buttonText = "打开",
+				func = "openHomeCampReportPreview"
 			},
 			{
-				style = 3,
-				buttonText = "打开",
-				func = "openRankBase",
 				subStyle = 0,
+				buttonText = "打开",
 				label = "打开排行榜",
+				style = 3,
+				func = "openRankBase",
 				subItems = {
 					{
-						style = 0,
 						paramType = "number",
 						defaultValue = "1",
-						label = "rankId"
+						label = "rankId",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
-				buttonText = "Run",
-				func = "debugSimulateCafePetIvUp",
 				subStyle = 0,
+				buttonText = "Run",
 				label = "Cafe pet IV up sim",
+				style = 3,
+				func = "debugSimulateCafePetIvUp",
 				subItems = {
 					{
-						style = 0,
 						saveKey = "cafePetIvUpPropIndex",
 						defaultValue = "1",
-						label = "propIndex"
+						label = "propIndex",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "cafePetIvUpAddValue",
 						defaultValue = "1",
-						label = "addValue"
+						label = "addValue",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "cafePetIvUpOpenNow",
 						defaultValue = "0",
-						label = "openNow(1/0)"
+						label = "openNow(1/0)",
+						style = 0
 					}
 				}
 			},
 			{
+				subStyle = 0,
+				checkFunc = "getNvidiaVoiceTest",
 				style = 1,
 				func = "setNvidiaVoiceTest",
-				checkFunc = "getNvidiaVoiceTest",
-				subStyle = 0,
 				label = GmToolUtils.getGmGameString("GM_SET_NVIDIA_VOICE_TEST")
 			},
 			{
-				style = 3,
-				buttonText = "Ping",
-				func = "connectLocalASRServer",
 				subStyle = 0,
+				buttonText = "Ping",
 				label = "ASR local server",
+				style = 3,
+				func = "connectLocalASRServer",
 				subItems = {
 					{
-						style = 0,
 						saveKey = "nvidiaASRIP",
 						defaultValue = "127.0.0.1",
-						label = "IP"
+						label = "IP",
+						style = 0
 					},
 					{
-						style = 0,
 						saveKey = "nvidiaASRPort",
 						defaultValue = "8000",
-						label = "Port"
+						label = "Port",
+						style = 0
 					}
 				}
 			}
@@ -4035,27 +4114,27 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.Achievement,
 		funcList = {
 			{
-				style = 1,
-				func = "showAchievements",
 				onBtnRelease = true,
-				buttonText = "打开",
 				subStyle = 2,
-				label = "打开 Google 成就页"
+				label = "打开 Google 成就页",
+				style = 1,
+				buttonText = "打开",
+				func = "showAchievements"
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				func = "clearPlatformAchievement",
-				buttonText = "清除",
 				subStyle = 0,
 				label = "Steam Clear Achievement",
+				style = 3,
+				buttonText = "清除",
+				func = "clearPlatformAchievement",
 				subItems = {
 					{
-						style = 0,
-						paramType = "number",
-						defaultValue = "1",
 						saveKey = "platformClearAchievementId",
-						label = "Achievement ID"
+						defaultValue = "1",
+						label = "Achievement ID",
+						style = 0,
+						paramType = "number"
 					}
 				}
 			}
@@ -4066,25 +4145,25 @@ GmToolUtils.gmFuncMap = {
 		label = GmToolUtils.FuncTabLabel.XboxAchievement,
 		funcList = {
 			{
-				style = 1,
-				func = "unlockAllAchievements",
 				onBtnRelease = true,
 				subStyle = 2,
+				style = 1,
+				func = "unlockAllAchievements",
 				label = GmToolUtils.getGmGameString("GM_UNLOCK_ALL_ACHIEVEMENTS"),
 				buttonText = GmToolUtils.getGmGameString("GM_UNLOCK_ALL_ACHIEVEMENTS_BUTTON")
 			},
 			{
-				style = 4,
 				subSearch = true,
-				func = "unlockAchievement",
 				dataFunc = "getAchievementList",
+				style = 4,
 				subStyle = 0,
+				func = "unlockAchievement",
 				label = GmToolUtils.getGmGameString("GM_UNLOCK_ACHIEVEMENT"),
 				subItems = {
 					{
+						defaultValue = "1",
 						style = 0,
 						paramType = "number",
-						defaultValue = "1",
 						label = GmToolUtils.getGmGameString("GM_UNLOCK_ACHIEVEMENT_L1000"),
 						tips = GmToolUtils.getGmGameString("GM_UNLOCK_ACHIEVEMENT_TIPS_L1000")
 					}
@@ -4094,83 +4173,174 @@ GmToolUtils.gmFuncMap = {
 	},
 	{
 		type = 2,
+		label = "雷蛇 SDK",
+		funcList = {
+			{
+				onBtnRelease = true,
+				subStyle = 2,
+				label = "初始化 SDK",
+				style = 1,
+				buttonText = "初始化",
+				func = "initRazerWyvrn"
+			},
+			{
+				onBtnRelease = true,
+				subStyle = 0,
+				label = "发送雷蛇 SDK 事件名",
+				style = 3,
+				buttonText = "发送",
+				func = "setRazerWyvrnEventName",
+				subItems = {
+					{
+						paramType = "string",
+						defaultValue = "",
+						label = "事件名称",
+						style = 0
+					}
+				}
+			},
+			{
+				onBtnRelease = true,
+				subStyle = 0,
+				label = "发送雷蛇 SDK 事件类型和后缀",
+				style = 3,
+				buttonText = "发送",
+				func = "triggerRazerWyvrnEvent",
+				subItems = {
+					{
+						paramType = "number",
+						defaultValue = 0,
+						label = "类型id",
+						style = 0
+					},
+					{
+						paramType = "number",
+						defaultValue = -1,
+						label = "数字后缀（负数表示不传）",
+						style = 0
+					}
+				}
+			},
+			{
+				onBtnRelease = true,
+				subStyle = 2,
+				label = "注销 SDK",
+				style = 1,
+				buttonText = "注销 SDK",
+				func = "unInitRazerWyvrn"
+			}
+		}
+	},
+	{
+		type = 2,
 		label = "宠物仓库",
 		funcList = {
 			{
-				style = 1,
-				func = "petWarehouseDump",
 				onBtnRelease = true,
-				buttonText = "查询",
 				subStyle = 2,
-				label = "仓库查询快照"
+				label = "仓库查询快照",
+				style = 1,
+				buttonText = "查询",
+				func = "petWarehouseDump"
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				buttonText = "同步",
-				func = "petWarehouseSyncDetails",
 				subStyle = 0,
 				label = "仓库同步详情",
+				style = 3,
+				buttonText = "同步",
+				func = "petWarehouseSyncDetails",
 				subItems = {
 					{
-						style = 0,
 						paramType = "string",
 						defaultValue = "",
-						label = "宠物ID列表（逗号/空格分隔）"
+						label = "宠物ID列表（逗号/空格分隔）",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				buttonText = "移入",
-				func = "petWarehouseMoveIn",
 				subStyle = 0,
 				label = "仓库批量移入",
+				style = 3,
+				buttonText = "移入",
+				func = "petWarehouseMoveIn",
 				subItems = {
 					{
-						style = 0,
 						paramType = "string",
 						defaultValue = "",
-						label = "宠物ID列表（逗号/空格分隔）"
+						label = "宠物ID列表（逗号/空格分隔）",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 3,
 				onBtnRelease = true,
-				buttonText = "移出",
-				func = "petWarehouseMoveOut",
 				subStyle = 0,
 				label = "仓库批量移出",
+				style = 3,
+				buttonText = "移出",
+				func = "petWarehouseMoveOut",
 				subItems = {
 					{
-						style = 0,
 						paramType = "string",
 						defaultValue = "",
-						label = "宠物ID列表（逗号/空格分隔）"
+						label = "宠物ID列表（逗号/空格分隔）",
+						style = 0
 					}
 				}
 			},
 			{
-				style = 1,
-				func = "petWarehouseMoveInAll",
 				onBtnRelease = true,
-				buttonText = "移入全部",
 				subStyle = 2,
-				label = "全部背包宠移入仓库"
+				label = "全部背包宠移入仓库",
+				style = 1,
+				buttonText = "移入全部",
+				func = "petWarehouseMoveInAll"
 			},
 			{
-				style = 1,
-				func = "petWarehouseMoveOutAll",
 				onBtnRelease = true,
-				buttonText = "移出全部",
 				subStyle = 2,
-				label = "全部仓库宠移出背包"
+				label = "全部仓库宠移出背包",
+				style = 1,
+				buttonText = "移出全部",
+				func = "petWarehouseMoveOutAll"
 			}
 		}
 	}
 }
+
+function GmToolUtils.initRazerWyvrn()
+	return require("SDK.RazerWyvrnUtils").init()
+end
+
+function GmToolUtils.setRazerWyvrnEventName(params)
+	local eventName = GmToolUtils.getInputValue(params, 0)
+
+	if type(eventName) ~= "string" or eventName:match("^%s*$") then
+		ClientUtils.showBubbleMessageRaw("请输入雷蛇 SDK 事件名称", 3)
+
+		return
+	end
+
+	return require("SDK.RazerWyvrnUtils").SetEventName(eventName)
+end
+
+function GmToolUtils.triggerRazerWyvrnEvent(params)
+	local typeId = GmToolUtils.getInputValue(params, 0)
+	local postfix = tonumber(GmToolUtils.getInputValue(params, 1))
+
+	if postfix == nil or postfix < 0 then
+		return require("SDK.RazerWyvrnUtils").triggerEvent(tonumber(typeId))
+	end
+
+	return require("SDK.RazerWyvrnUtils").triggerEvent(tonumber(typeId), postfix)
+end
+
+function GmToolUtils.unInitRazerWyvrn()
+	return require("SDK.RazerWyvrnUtils").UnInit()
+end
 
 function GmToolUtils.exportShopAvatarStainPart(buttons)
 	local name = GmToolUtils.getInputValue(buttons, 0)
@@ -4245,6 +4415,133 @@ function GmToolUtils.getInputValue(inputs, index)
 	logger:error("Failed to read GM input at index %s: %s", tostring(index), tostring(value))
 
 	return nil
+end
+
+function GmToolUtils.setSocialResourceHidden(params, hidden)
+	if not pg.me or not Utils.enableClientUseGm(pg.me) then
+		pg.global.ui.tips:showTextTip("当前角色不可使用GM")
+
+		return
+	end
+
+	local typeInput = GmToolUtils.getInputValue(params, 0)
+	local idInput = GmToolUtils.getInputValue(params, 1)
+
+	if type(typeInput) ~= "string" or type(idInput) ~= "string" or #typeInput > 64 or #idInput > 64 or type(hidden) ~= "boolean" then
+		pg.global.ui.tips:showTextTip("请分别填写类型和ID：1头像 2头像框 3名片 4称号")
+
+		return
+	end
+
+	local resourceType = tonumber(typeInput:match("^%s*(%d+)%s*$"))
+	local resourceId = tonumber(idInput:match("^%s*(%d+)%s*$"))
+	local tableNames = {
+		"Data.player_head_icon_data",
+		"Data.player_head_frame_data",
+		"Data.card_background_data",
+		"Data.show_title_data"
+	}
+	local tableName = tableNames[resourceType]
+	local config = tableName and require(tableName)
+
+	if not config or not resourceId or resourceId <= 0 or resourceId > 9007199254740991 or not config[resourceId] then
+		pg.global.ui.tips:showTextTip("类型须为1至4，ID须存在于对应社交配置表（不是道具ID）")
+
+		return
+	end
+
+	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "updateSocialResourceHide", {
+		GMTYPE = CoreConst.GMTYPE_CLUSTER,
+		resourceType = tostring(resourceType),
+		resourceId = string.format("%.0f", resourceId),
+		visible = hidden and "0" or "1"
+	})
+	pg.global.ui.tips:showTextTip("平面资源请求已发送到当前集群，等待服务端确认")
+end
+
+function GmToolUtils.showSocialResourceHelp()
+	local ui = pg.global.ui
+
+	for _, uiId in ipairs({
+		UIConst.UI_ID_CONFIG,
+		UIConst.UI_ID_CONFIG_TOPPING
+	}) do
+		if ui:checkUIOpen(uiId) then
+			ui:close(uiId)
+		end
+	end
+
+	local description = "分别填写类型、ID和显示状态（0隐藏，1显示）\nID使用对应社交配置ID\n" .. "1 头像    2 头像框    3 名片    4 称号\n\n" .. "作用范围：当前集群；请固定同一Game入口串行操作。\n" .. "隐藏：从列表中隐藏；显示：恢复社交配置规则，不解锁。"
+
+	pg.global.showConfirmMsgRaw("平面资源使用说明", description, nil, true, nil, nil, nil, {
+		okBtnDesc = "知道了",
+		textLocalized = true
+	})
+end
+
+function GmToolUtils.setSocialResourceVisibility(params)
+	local input = GmToolUtils.getInputValue(params, 2)
+	local visible = type(input) == "string" and #input <= 64 and input:match("^%s*([01])%s*$")
+
+	if not visible then
+		pg.global.ui.tips:showTextTip("显示状态请输入0或1：0隐藏，1显示")
+
+		return
+	end
+
+	GmToolUtils.setSocialResourceHidden(params, visible == "0")
+end
+
+function GmToolUtils.hideSocialResource(params)
+	GmToolUtils.setSocialResourceHidden(params, true)
+end
+
+function GmToolUtils.showSocialResource(params)
+	GmToolUtils.setSocialResourceHidden(params, false)
+end
+
+function GmToolUtils.querySocialResourceHide()
+	if not pg.me or not Utils.enableClientUseGm(pg.me) then
+		pg.global.ui.tips:showTextTip("当前角色不可使用GM")
+
+		return
+	end
+
+	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "getSocialResourceHide", {
+		GMTYPE = CoreConst.GMTYPE_CLUSTER
+	})
+	pg.global.ui.tips:showTextTip("正在查询当前集群的平面资源隐藏名单")
+end
+
+function GmToolUtils.showSocialResourceGmResult(result, info)
+	if info.status ~= "success" then
+		pg.global.ui.tips:showTextTip("平面资源操作未确认：" .. tostring(info.reason or info.errorMsg or result) .. "；请查询名单核对后再重试")
+
+		return
+	end
+
+	if type(info.resourceIds) == "table" then
+		local ids = {}
+
+		for key, hidden in pairs(info.resourceIds) do
+			if hidden == true then
+				ids[#ids + 1] = key
+			end
+		end
+
+		table.sort(ids)
+
+		local list = #ids > 0 and table.concat(ids, "；") or "无"
+
+		logger:info("Social resource hide list: %s", list)
+		pg.global.ui.tips:showTextTip("当前集群平面资源隐藏名单：" .. list)
+
+		return
+	end
+
+	local action = info.hidden and "隐藏" or "恢复配置显示"
+
+	pg.global.ui.tips:showTextTip("已确认" .. action .. "平面资源 " .. tostring(info.resourceType) .. "," .. tostring(info.resourceId) .. "，等待集群同步")
 end
 
 local function getPetWarehouseManagerForGm()
@@ -4494,8 +4791,8 @@ function GmToolUtils.petWarehouseMoveInAll()
 	end
 
 	local operation, reason = manager:startTransfer(PetWarehouseConst.ACTION.MOVE_IN, petIds, {
-		allowOverflow = true,
 		ignoreTransferCountLimit = true,
+		allowOverflow = true,
 		targetBoxId = getFirstWarehouseBoxId(player)
 	})
 
@@ -5110,20 +5407,20 @@ end
 function GmToolUtils.getSlowRatio()
 	local frameList = {
 		{
-			value = 1,
-			label = "正常"
+			label = "正常",
+			value = 1
 		},
 		{
-			value = 0.5,
-			label = "1档(2)"
+			label = "1档(2)",
+			value = 0.5
 		},
 		{
-			value = 0.25,
-			label = "2档(4)"
+			label = "2档(4)",
+			value = 0.25
 		},
 		{
-			value = 0.1,
-			label = "3档(10)"
+			label = "3档(10)",
+			value = 0.1
 		}
 	}
 
@@ -5418,9 +5715,9 @@ function GmToolUtils.randomCastPetSkillsNTimes(params)
 	end
 
 	local map = {
-		Q = "Hud/SkillQ",
 		R = "Hud/SkillR",
-		E = "Hud/SkillE"
+		E = "Hud/SkillE",
+		Q = "Hud/SkillQ"
 	}
 	local paths = {}
 
@@ -6271,40 +6568,40 @@ end
 function GmToolUtils.getFrameList()
 	local frameList = {
 		{
-			value = 5,
-			label = "5"
+			label = "5",
+			value = 5
 		},
 		{
-			value = 10,
-			label = "10"
+			label = "10",
+			value = 10
 		},
 		{
-			value = 15,
-			label = "15"
+			label = "15",
+			value = 15
 		},
 		{
-			value = 20,
-			label = "20"
+			label = "20",
+			value = 20
 		},
 		{
-			value = 25,
-			label = "25"
+			label = "25",
+			value = 25
 		},
 		{
-			value = 30,
-			label = "30"
+			label = "30",
+			value = 30
 		},
 		{
-			value = 60,
-			label = "60"
+			label = "60",
+			value = 60
 		},
 		{
-			value = 90,
-			label = "90"
+			label = "90",
+			value = 90
 		},
 		{
-			value = 120,
-			label = "120"
+			label = "120",
+			value = 120
 		}
 	}
 
@@ -6314,20 +6611,20 @@ end
 function GmToolUtils.getPhysicsFrameList()
 	return {
 		{
-			value = 0.02,
-			label = "50 Hz (0.02s)"
+			label = "50 Hz (0.02s)",
+			value = 0.02
 		},
 		{
-			value = 0.04,
-			label = "25 Hz (0.04s)"
+			label = "25 Hz (0.04s)",
+			value = 0.04
 		},
 		{
-			value = 0.06,
-			label = "16.67 Hz (0.06s)"
+			label = "16.67 Hz (0.06s)",
+			value = 0.06
 		},
 		{
-			value = 0.08,
-			label = "12.5 Hz (0.08s)"
+			label = "12.5 Hz (0.08s)",
+			value = 0.08
 		}
 	}
 end
@@ -6609,9 +6906,9 @@ end
 function GmToolUtils.setTestTeamInfo()
 	pg.me.teamId = "test"
 	pg.me.teamInfo = {
-		rtcRoomId = 1.75513902000005e+18,
-		createTime = 1755139019.005,
 		isMatchTeam = false,
+		createTime = 1755139019.005,
+		rtcRoomId = 1.75513902000005e+18,
 		teamId = "aJ1LxQ97grTY0DGd",
 		status = 1,
 		prepareInfos = {},
@@ -6619,20 +6916,20 @@ function GmToolUtils.setTestTeamInfo()
 		leaderUid = pg.me.uid,
 		membersInfo = {
 			[pg.me.uid] = {
+				starTitle = 6,
+				teamMembers = 1,
+				entityId = "aGyI39ptMvwZSvjc",
+				teamId = "aJ1LxQ97grTY0DGd",
+				teamHintId = "aJ1LxQ97grTY0DGd",
 				playerName = "cdsvfbgrt",
+				level = 50,
 				online = true,
 				headIcon = 1,
 				headFrame = 1,
 				enterTeamTime = 1755139019.005,
-				teamId = "aJ1LxQ97grTY0DGd",
 				curShow = "eJwskc1ugzAQhF+lytmJdv0D9sGXqJf00EtUKWmUA6JOQCUYAVFUId69u5jTfDOyh108lc9hjI/P4hH8ZiMuCHj1UzGORVntY0vhvu4A8O3Y1W3AjejjePIyNztprEGtQSvOzt66nXPOKolGKcnZt9/CDgByyJ3TlKMDjaKMTew/wis0/d/hxwMF7a2+E1rMADLRxeHk6WYmMyp0SGqV4fi8NJIHhKXY5JLzby9pHmmMtZChtjpswYmhLJpARWYWactjFV9+upgrffSCtGiO1GOJJbNMrJhVYs2sExtms7CEq+erKJEMrkazkUu5VGuGnOnVKCUuCpYDCpOk40ol0UnSgCpLc/KLrH+GDF+YRT3wLvvi7sf+GUTZxLEKw3sY6ns7+GkWj+I3fHWH9hbZVUXdJ14m44fmqReFVeWqmnWe/wEAAP//",
-				clientMsGateId = "h**'R**h]7**",
-				teamMembers = 1,
-				level = 50,
-				entityId = "aGyI39ptMvwZSvjc",
 				clientMsSessionId = "h*JFR**h]7**",
-				teamHintId = "aJ1LxQ97grTY0DGd",
-				starTitle = 6,
+				clientMsGateId = "h**'R**h]7**",
 				avatarPresetKey = 110001,
 				avatarConfig = "eJzsU8tu2zAQ/Bee1YDLXZJL34qmBYL21NwaBIUi0SkRyRJEuYhr+N9LvdwkTgp/QHighCU5O5wZ7kXv67bKe39VihVmou189P1XvxMrACklZOKuKXeftrFv6su8z8VqL37WTRnWwZffQuzF6ub2kIl1Xvg3dn3sujzh3XyAC5m9T9M0aFbnD37bPldtHR59eemLvIpJsr0IyRdAIzNRNFXTDVvSJBOKuJ+/d/M3nU/AA67v86oKxVzvmu39r42PcV6fQbU9ATXGMQBKRkZHYJcezjoikAicqCjQc09Aks6QRdKalJM8ckgwCGhVwncONBg4m5I5paSNkWitJcnaOdZHSkjkjFLolNFEapHhtD5SIk1OgjNIVqExiP/lJC9QjgPAKekUO3O4zUS52JL+e//Yb9NjOZqk0nM536TlykriuS4QICcqqNGyIcOLC6/UlyaJZ3wImyckJbxoBzNJmEnCm0kyTKMkWmm27OCli5nwdYgx/PZXm95vYuh3450HFn73RCmAdDZ0If4zecyLBgcsVQrbfOPhVtakeCltLBG9QjAWle/yIxCjBGbjUuiM1IwzkFVEKY6c+ijt2M3KnZaPuAO96/DHjzFncMMwKEmDkilT7bYN1Y+mqYf9MGVFIROw5unwl6bYTkmyalxmVkBsaVr+3vTXrfflpNCSf1DvwjwTZnh0u01eh+LzlKDbw+EvAAAA//8=",
 				exploreAbilityIds = {
@@ -6640,52 +6937,52 @@ function GmToolUtils.setTestTeamInfo()
 				},
 				petInfoList = {
 					{
-						cp = 161,
 						level = 1,
-						petAppearance = "eJyqTi4tLsnP9UvMTbVVUtKB8AJSS2yra2GcotTi1JJihEBwRn45kFcLAAAA//8=",
 						templateId = 1001100,
-						label = 0
+						label = 0,
+						petAppearance = "eJyqTi4tLsnP9UvMTbVVUtKB8AJSS2yra2GcotTi1JJihEBwRn45kFcLAAAA//8=",
+						cp = 161
 					},
 					{
-						cp = 622,
 						level = 15,
-						petAppearance = "",
 						templateId = 1032300,
-						label = 0
+						label = 0,
+						petAppearance = "",
+						cp = 622
 					},
 					{
-						cp = 182,
 						level = 1,
-						petAppearance = "",
 						templateId = 1001201,
-						label = 0
+						label = 0,
+						petAppearance = "",
+						cp = 182
 					},
 					{
-						cp = 169,
 						level = 1,
-						petAppearance = "",
 						templateId = 1002200,
-						label = 0
+						label = 0,
+						petAppearance = "",
+						cp = 169
 					}
 				},
 				uid = pg.me.uid
 			},
 			["51205"] = {
+				starTitle = 0,
+				teamMembers = 1,
+				uid = "51205",
+				entityId = "aJr1zTuM7RZm2Alc",
+				teamId = "aJ1LxQ97grTY0DGd",
+				teamHintId = "aJ1LxQ97grTY0DGd",
 				playerName = "vdfvdcdg",
+				level = 1,
 				online = true,
 				headIcon = 1,
 				headFrame = 1,
-				uid = "51205",
 				enterTeamTime = 1755139019.074,
-				teamId = "aJ1LxQ97grTY0DGd",
 				curShow = "eJwsjjEOwyAMRe/CzIBxaCeWqkuXLlWnKAOKaEBtQhUSdYi4e2Oc6T/sh+2tX/OSxrsbvRVCxvwI6Xdxg13m1UtuUsluremski1AZ88alIKdNbFmRmJkbogbZkNsKmtVR2jg0Bz7R9hnGCCjqTVkEVlEFhE5DoXPwRNfpeBIcovsP2kJPl99jsOU7Vbk6N7++b1Nr0Sv4OLMXPcLUcofAAD//w==",
-				clientMsGateId = "h**'R**h]7**",
-				teamMembers = 1,
-				level = 1,
-				entityId = "aJr1zTuM7RZm2Alc",
 				clientMsSessionId = "h*JgR**h]7**",
-				teamHintId = "aJ1LxQ97grTY0DGd",
-				starTitle = 0,
+				clientMsGateId = "h**'R**h]7**",
 				avatarPresetKey = 210001,
 				avatarConfig = "eJzsU0tPhDAQ/i8946ZPoNyMj8ToSW8aYyrMro1ACS1G3PDfbaHZoFET79vD9PV9M9NvpnvkoOlq5eCqQgVPUNeDBXcNIyoowRiTBD2bajwbrDPNuXIKFXv01JhKbzVUN9o6VDw8TgnaqhJ+QZ32vfL+Hk7IBidHs5igWaNeYei+qrbV71CdQ6lqG5RNULVaO3h3g6+Q3+2R9hUjjOIElaY2fSB7g71/tIvzc5y9Zx9ympKFlX8nkUgikUTWJB/Xvup2FfQfbP9IcKqudRlT6c2we2nB2oiDRlur3+CqddBa7cYZF4LCuHoo942oe21jSL6heRoaNMWEyJTKOQG2oVIIKlkqBPMrMqfzw+khOVvW0KuDdAJLzpjMeSZSnsosKskpFpQxLniGOfW3Udkfzg+eQ7J3+gMCjmKKw8gw8+gc5/6fDZ2u741pAp7gVIbBGOU0k/nCvjTlYAOdSDnTsRQszTijy/2tcXcdQLUIFkvL6VGnP3UKP2psVaPLi6W/HqfpEwAA//8=",
 				exploreAbilityIds = {
@@ -6907,9 +7204,9 @@ function GmToolUtils.copyCameraPos()
 			w = rot.w
 		},
 		scale = {
-			x = 1,
+			y = 1,
 			z = 1,
-			y = 1
+			x = 1
 		},
 		playerPosition = {
 			x = playerPos.x,
@@ -6979,6 +7276,32 @@ end
 function GmToolUtils.deleteAllPrefs()
 	pg.global.prefsCacheUtils:deleteAll()
 	pg.global.ui.tips:showTextTip("清理完成")
+end
+
+function GmToolUtils.gotoByWorldPos(x, y, z)
+	local player = pg.me
+
+	if not player or not player.space then
+		return
+	end
+
+	local pos = ClientUtils.getProfileRuntimePos(Vector3(x, y, z), player.space.sceneId)
+
+	return player:doGmCmd("gotoByPos", pos.x, pos.y, pos.z)
+end
+
+function GmToolUtils.teleportWorldPos(params)
+	local x = tonumber(GmToolUtils.getInputValue(params, 0))
+	local y = tonumber(GmToolUtils.getInputValue(params, 1))
+	local z = tonumber(GmToolUtils.getInputValue(params, 2))
+
+	if not x or not y or not z then
+		pg.global.ui.tips:showTextTip("无效坐标")
+
+		return
+	end
+
+	return GmToolUtils.gotoByWorldPos(x, y, z)
 end
 
 function GmToolUtils.teleportCopyPos(params)
@@ -7098,26 +7421,16 @@ function GmToolUtils.startProfile(params)
 	GmToolUtils.setGmMoveMode(true)
 	GmToolUtils.enableOBCamera(true)
 
-	local sceneIdListStr = params[0]:GetChild("InputField"):GetComponent("UTMPInputField").text
-	local chunckSize = params[1]:GetChild("InputField"):GetComponent("UTMPInputField").text
-	local testVecor4Str = params[2]:GetChild("InputField"):GetComponent("UTMPInputField").text
-	local isEightDirectionFlag = params[3]:GetChild("InputField"):GetComponent("UTMPInputField").text
-	local isLocalTestS = params[4]:GetChild("InputField"):GetComponent("UTMPInputField").text
-	local useGmArea = false
-	local testVecor4 = {}
+	local sceneIdListStr = GmToolUtils.getInputValue(params, 0)
+	local chunckSize = GmToolUtils.getInputValue(params, 1)
+	local testVecor4Str = GmToolUtils.getInputValue(params, 2)
+	local isEightDirectionFlag = GmToolUtils.getInputValue(params, 3)
+	local isLocalTestS = GmToolUtils.getInputValue(params, 4)
+	local gmAreas = string.gsub(testVecor4Str or "(0,0,0,0)", "%s", "")
+	local useGmArea = gmAreas ~= "(0,0,0,0)"
 	local profileAreaBoundsDic
 
-	if testVecor4Str ~= "(0,0,0,0)" then
-		useGmArea = true
-		testVecor4Str = string.gsub(testVecor4Str, "[%(%) ]", "")
-		testVecor4Str = string.gsub(testVecor4Str, "[%(%) ]", "")
-
-		local testVecor4Items = string.split(testVecor4Str, ",")
-
-		for idx, testVector4ItemStr in ipairs(testVecor4Items) do
-			testVecor4[idx] = tonumber(testVector4ItemStr)
-		end
-	else
+	if not useGmArea then
 		local profileAreaBoundsStr = pg.global.worldXProfileMgr:GetRealProfileAreaBounds()
 
 		if profileAreaBoundsStr and profileAreaBoundsStr ~= "" then
@@ -7132,13 +7445,11 @@ function GmToolUtils.startProfile(params)
 					local items = string.split(line_, ",")
 					local sceneId = tonumber(items[1])
 
-					if sceneId then
-						profileAreaBoundsDic[sceneId] = {
-							tonumber(items[2]),
-							tonumber(items[3]),
-							tonumber(items[4]),
-							tonumber(items[5])
-						}
+					if sceneId and #items == 5 then
+						local area = "(" .. table.concat(items, ",", 2, 5) .. ")"
+						local previous = profileAreaBoundsDic[sceneId]
+
+						profileAreaBoundsDic[sceneId] = previous and previous .. "," .. area or area
 					end
 				end
 			end
@@ -7165,33 +7476,14 @@ function GmToolUtils.startProfile(params)
 			local mapBPosition = sceneData.MapBPosition
 			local pointAPosition = editorPointAPosition
 			local pointBPosition = editorPointBPosition
-
-			if useGmArea then
-				pointAPosition = {
-					testVecor4[1],
-					testVecor4[2]
-				}
-				pointBPosition = {
-					testVecor4[3],
-					testVecor4[4]
-				}
-			elseif profileAreaBoundsDic and profileAreaBoundsDic[sceneIdNum] then
-				pointAPosition = {
-					profileAreaBoundsDic[sceneIdNum][1],
-					profileAreaBoundsDic[sceneIdNum][2]
-				}
-				pointBPosition = {
-					profileAreaBoundsDic[sceneIdNum][3],
-					profileAreaBoundsDic[sceneIdNum][4]
-				}
-			end
-
+			local samplingAreas = useGmArea and gmAreas or profileAreaBoundsDic and profileAreaBoundsDic[sceneIdNum]
 			local sceneName = sceneData.name
 
 			sceneDataList[sceneIdNum] = {}
 			sceneDataList[sceneIdNum].isEightDirection = isEightDirection
 			sceneDataList[sceneIdNum].pointAPosition = pointAPosition
 			sceneDataList[sceneIdNum].pointBPosition = pointBPosition
+			sceneDataList[sceneIdNum].samplingAreas = samplingAreas
 			sceneDataList[sceneIdNum].editorPointAPosition = editorPointAPosition
 			sceneDataList[sceneIdNum].editorPointBPosition = editorPointBPosition
 			sceneDataList[sceneIdNum].mapPointAPosition = mapPointAPosition
@@ -7607,12 +7899,12 @@ end
 
 function GmToolUtils.luaDelegateUnityRefSnapFull(onlyNull)
 	require("Core.Profiler.UnityObjectRef").DumpDelegateUnityRefsFormat("lua_delegate_unity_ref_full_%s.log", {
+		includeRegistryPools = false,
 		maxDepth = 64,
 		includeGlobalObjects = true,
 		includeEnv = true,
 		includeWeak = false,
 		includeMetatable = true,
-		includeRegistryPools = false,
 		onlyNull = onlyNull and true or false
 	})
 end
@@ -8436,14 +8728,14 @@ end
 local function getDlssNrValues()
 	if not GmToolUtils._dlssNrValues or GmToolUtils._dlssNrValues.mode == nil then
 		GmToolUtils._dlssNrValues = {
-			mode = 1,
-			skinStructureStrength = 1,
-			globalToneStrength = 1,
-			style = 0,
-			localToneStrength = 1,
-			useAutoMask = false,
 			intensity = 1,
-			localStructureStrength = 1
+			localToneStrength = 1,
+			style = 0,
+			mode = 1,
+			useAutoMask = false,
+			localStructureStrength = 1,
+			skinStructureStrength = 1,
+			globalToneStrength = 1
 		}
 	end
 
@@ -9352,12 +9644,12 @@ function GmToolUtils.getPlatformList()
 			label = GmToolUtils.getGmGameString("GM_MOBILE_WIDE_SCREEN")
 		},
 		{
-			value = "standalone",
-			label = "Standalone"
+			label = "Standalone",
+			value = "standalone"
 		},
 		{
-			value = "console",
-			label = "Console"
+			label = "Console",
+			value = "console"
 		}
 	}
 end
@@ -9442,56 +9734,56 @@ end
 function GmToolUtils.getLanguageList()
 	return {
 		{
-			value = "zh_CN",
-			label = "zh_CN"
+			label = "zh_CN",
+			value = "zh_CN"
 		},
 		{
-			value = "zh_TW",
-			label = "zh_TW"
+			label = "zh_TW",
+			value = "zh_TW"
 		},
 		{
-			value = "en",
-			label = "en"
+			label = "en",
+			value = "en"
 		},
 		{
-			value = "ko_KR",
-			label = "ko_KR"
+			label = "ko_KR",
+			value = "ko_KR"
 		},
 		{
-			value = "ja_JP",
-			label = "ja_JP"
+			label = "ja_JP",
+			value = "ja_JP"
 		},
 		{
-			value = "vi_VN",
-			label = "vi_VN"
+			label = "vi_VN",
+			value = "vi_VN"
 		},
 		{
-			value = "ru_RU",
-			label = "ru_RU"
+			label = "ru_RU",
+			value = "ru_RU"
 		},
 		{
-			value = "de_DE",
-			label = "de_DE"
+			label = "de_DE",
+			value = "de_DE"
 		},
 		{
-			value = "fr_FR",
-			label = "fr_FR"
+			label = "fr_FR",
+			value = "fr_FR"
 		},
 		{
-			value = "es_ES",
-			label = "es_ES"
+			label = "es_ES",
+			value = "es_ES"
 		},
 		{
-			value = "pt_PT",
-			label = "pt_PT"
+			label = "pt_PT",
+			value = "pt_PT"
 		},
 		{
-			value = "id_ID",
-			label = "id_ID"
+			label = "id_ID",
+			value = "id_ID"
 		},
 		{
-			value = "th_TH",
-			label = "th_TH"
+			label = "th_TH",
+			value = "th_TH"
 		}
 	}
 end
@@ -9520,20 +9812,20 @@ end
 function GmToolUtils.getAudioLanguageList()
 	return {
 		{
-			value = "zh_CN",
-			label = "zh_CN"
+			label = "zh_CN",
+			value = "zh_CN"
 		},
 		{
-			value = "en",
-			label = "en"
+			label = "en",
+			value = "en"
 		},
 		{
-			value = "ja",
-			label = "ja"
+			label = "ja",
+			value = "ja"
 		},
 		{
-			value = "ko",
-			label = "ko"
+			label = "ko",
+			value = "ko"
 		}
 	}
 end
@@ -10149,12 +10441,12 @@ end
 function GmToolUtils.getBugReportTypeList()
 	local reportTypeList = {
 		{
-			value = "bug",
-			label = "Bug"
+			label = "Bug",
+			value = "bug"
 		},
 		{
-			value = "suggestion",
-			label = "建议"
+			label = "建议",
+			value = "suggestion"
 		}
 	}
 
@@ -10686,17 +10978,50 @@ end
 function GmToolUtils.getBoolChoice()
 	return {
 		{
-			value = "true",
-			label = "true"
+			label = "true",
+			value = "true"
 		},
 		{
-			value = "false",
-			label = "false"
+			label = "false",
+			value = "false"
 		}
 	}
 end
 
 function GmToolUtils.recvGmCmdExecRes(result, info)
+	if type(info) == "table" and info.socialResourceGmResult == true then
+		GmToolUtils.showSocialResourceGmResult(result, info)
+
+		return
+	end
+
+	if type(info) == "table" and info.homelandDecorationImportChunkAccepted == true then
+		return
+	end
+
+	if type(info) == "table" and info.refreshHomelandZonePresentation == true then
+		TimerManager.addTimer(0.1, GmToolUtils.refreshHomelandDecorationZonePresentation)
+	end
+
+	if type(info) == "table" and type(info.homelandDecorationJsonFileText) == "string" then
+		local exportFilePath = GmToolUtils.pendingHomelandDecorationExportFilePath
+
+		GmToolUtils.pendingHomelandDecorationExportFilePath = nil
+
+		local success, filePathOrError = GmToolUtils.saveHomelandDecorationDataFile(info.homelandDecorationJsonFileText, exportFilePath)
+
+		if not success then
+			pg.global.ui.tips:showTextTip("家园装饰 JSON 文件保存失败：" .. filePathOrError)
+
+			return
+		end
+
+		CS.FunPlus.WorldX.Utils.UIUtils.ClipboardWriter(filePathOrError)
+		pg.global.ui.tips:showTextTip((info.tipText or "家园装饰 JSON 文件导出完成") .. "\n文件路径已复制：" .. filePathOrError)
+
+		return
+	end
+
 	if type(info) == "table" and type(info.homePlanFurnitureConfigFileText) == "string" then
 		local exportFilePath = GmToolUtils.getHomePlanFurnitureConfigFilePath(info.homePlanFurnitureConfigCode)
 
@@ -11066,9 +11391,9 @@ function GmToolUtils.handleRenderSetting()
 		GmToolUtils.GmRenderSetting[flagName] = value
 
 		local data = {
-			style = 1,
-			cvarNamespace = "gm.render",
 			subStyle = 0,
+			cvarNamespace = "gm.render",
+			style = 1,
 			label = flagName,
 			func = "set_" .. flagName,
 			checkFunc = "get_" .. flagName
@@ -11097,8 +11422,8 @@ function GmToolUtils.handleRenderSetting()
 	for k, _ in pairs(ClientConst.ModuleKey) do
 		local moduleName = k
 		local data = {
-			style = 1,
 			subStyle = 0,
+			style = 1,
 			label = GmToolUtils.getGmGameString("GM_DYNAMIC_HIDE_PREFIX") .. moduleName,
 			func = "hide_" .. moduleName,
 			checkFunc = "check_" .. moduleName
@@ -11367,12 +11692,42 @@ function GmToolUtils.checkRightPanel()
 	return pg.global.ui.hudV2.RU.funcList.rootPanel.renderOpacity < 1
 end
 
-function GmToolUtils.hideCatchKey(isSelected)
-	pg.global.ui.hudV2.LD.ballBarUWidget.renderOpacity:SetActiveQuickly(not isSelected)
+function GmToolUtils.getCatchKeyWidget()
+	local hud = pg.global and pg.global.ui and pg.global.ui.hudV2
+
+	if not hud then
+		return nil
+	end
+
+	local widget = hud.LD and hud.LD.ballBarUWidget
+
+	if widget and not IsNil(widget) then
+		return widget
+	end
+
+	local ballBtn = hud.RD and hud.RD.ballBtn
+
+	widget = ballBtn and ballBtn.curBallBtn
+
+	if widget and not IsNil(widget) then
+		return widget
+	end
+
+	return nil
 end
 
-function GmToolUtils.checkCatchKey(isSelected)
-	return pg.global.ui.hudV2.LD.ballBarUWidget.renderOpacity < 1
+function GmToolUtils.hideCatchKey(isSelected)
+	local widget = GmToolUtils.getCatchKeyWidget()
+
+	if widget then
+		widget:SetActiveQuickly(not isSelected)
+	end
+end
+
+function GmToolUtils.checkCatchKey()
+	local widget = GmToolUtils.getCatchKeyWidget()
+
+	return widget ~= nil and widget.renderOpacity < 1
 end
 
 function GmToolUtils.hideUID(isSelected)
@@ -11515,8 +11870,8 @@ function GmToolUtils.getWeatherProfileList()
 	local ret = {
 		{
 			tIndex = 0,
-			value = "",
-			label = "None"
+			label = "None",
+			value = ""
 		}
 	}
 
@@ -13349,11 +13704,11 @@ function GmToolUtils.runEffectBatchPerfTestFromFeishu(buttons)
 	local summaryPath = CSGmPerfSampler.OpenBatchSummary()
 
 	_batchState = {
-		uwaSampleActive = false,
-		uploadPartIdx = 0,
-		idx = 1,
-		lastUploadedRow = 0,
 		cancelled = false,
+		lastUploadedRow = 0,
+		uwaSampleActive = false,
+		idx = 1,
+		uploadPartIdx = 0,
 		uploadFailedCount = 0,
 		list = list,
 		interval = interval,
@@ -13430,16 +13785,16 @@ end
 
 local PARMON_PERF_FEISHU_TARGETS = {
 	PC = {
-		token = "LQPFwFpXJiU9Pdko6jPcCdxqn5b",
-		label = "PC"
+		label = "PC",
+		token = "LQPFwFpXJiU9Pdko6jPcCdxqn5b"
 	},
 	Android = {
-		token = "L0kTwY6BjioJ7fkq5NscXTylngf",
-		label = "Android"
+		label = "Android",
+		token = "L0kTwY6BjioJ7fkq5NscXTylngf"
 	},
 	iOS = {
-		token = "JVP1wukLCiDFr7kyGy0cvnYInTe",
-		label = "iOS"
+		label = "iOS",
+		token = "JVP1wukLCiDFr7kyGy0cvnYInTe"
 	}
 }
 
@@ -14671,13 +15026,13 @@ function GmToolUtils.runParmonBatchGpuPerfTest(buttons)
 	end
 
 	_parmonPerfState = {
-		index = 1,
-		afkRestorePending = false,
-		uploadAttempted = false,
-		completed = 0,
 		cancelled = false,
 		uploadFailureCount = 0,
 		uploadSucceeded = false,
+		index = 1,
+		uploadAttempted = false,
+		afkRestorePending = false,
+		completed = 0,
 		list = list,
 		warmup = warmup,
 		duration = duration,
@@ -14800,14 +15155,14 @@ function GmToolUtils.runParmonCompositeBatchGpuPerfTest(buttons)
 	end
 
 	_parmonPerfState = {
-		index = 1,
-		completed = 0,
-		mode = "composite",
-		afkRestorePending = false,
 		cancelled = false,
+		mode = "composite",
+		index = 1,
+		afkRestorePending = false,
 		uploadFailureCount = 0,
 		uploadSucceeded = false,
 		uploadAttempted = false,
+		completed = 0,
 		list = list,
 		entries = entries,
 		warmup = warmup,
@@ -14876,8 +15231,8 @@ function GmToolUtils.getGrabEggScore()
 	if not GmToolUtils._eggScoreDebug then
 		return {
 			{
-				value = 0,
-				label = "---"
+				label = "---",
+				value = 0
 			}
 		}
 	end

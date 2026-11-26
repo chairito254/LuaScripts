@@ -10,6 +10,7 @@ local Version = require("Core.Common.Version")
 local GateClient = class.Class("GateClient")
 local ClientRepo = require("Core.Client.ClientRepo")
 local Time = require("Core.Common.Time")
+local CommonSwitch = require("Common.CommonSwitch")
 local CLIENT_INIT = 1
 local CLIENT_CONNECTING = 2
 local CLIENT_RECONNECTING = 3
@@ -30,6 +31,8 @@ function GateClient:ctor(owner, ip, port, deviceid, isSoul, config, useKcp)
 	self.connectionStageStartedAt = Time.getTickSecond()
 	self.connectionStartedAt = self.connectionStageStartedAt
 	self.kcpFallbackAttempted = false
+	self.gameBound = false
+	self.gameBinding = false
 	self.connectCb = nil
 	self.disconnectCb = nil
 	self.bindInfo = nil
@@ -141,6 +144,51 @@ function GateClient:connect(action, bindInfo)
 	self.session:connect()
 end
 
+function GateClient:rebind(action, bindInfo)
+	if not self.soulFlag or self.status ~= CLIENT_CONNECTED or self.session == nil or self.handler == nil then
+		return false
+	end
+
+	self.gameBound = false
+	self.gameBinding = true
+	self.connectAction = action
+	self.bindInfo = bindInfo
+
+	self:setConnectionStage("bind_soul")
+
+	local auth = bindInfo and bindInfo.auth or ""
+	local mb = bindInfo and bindInfo.mb or ""
+
+	if self.handler:connectServer(action, auth, mb, Version.ver .. "_" .. phonestcore.version()) == false then
+		self.gameBinding = false
+
+		return false
+	end
+
+	return true
+end
+
+function GateClient:canReuseSoulBinding()
+	return self.soulFlag and self.status == CLIENT_CONNECTED and self.session ~= nil and self.handler ~= nil and not self.handler.destroyed
+end
+
+function GateClient:setGameBound(isBound)
+	self.gameBound = isBound == true
+	self.gameBinding = false
+end
+
+function GateClient:isGameBound()
+	return self.gameBound == true
+end
+
+function GateClient:canReceiveGamePayload()
+	if CommonSwitch.ReuseSoulGateConnection ~= true or not self.soulFlag then
+		return true
+	end
+
+	return self.gameBound == true or self.gameBinding == true
+end
+
 function GateClient:close()
 	if self.status == CLIENT_CLOSED then
 		return
@@ -162,6 +210,8 @@ function GateClient:close()
 	self:unregAll()
 
 	self.status = CLIENT_CLOSED
+	self.gameBound = false
+	self.gameBinding = false
 	self.reconnectInfo = nil
 	self.connectAction = nil
 	self.useTcpRetrying = false
@@ -263,6 +313,8 @@ function GateClient:onRpcSessionEstablished()
 		end
 	end
 
+	self.gameBinding = self.soulFlag == true
+
 	self.handler:connectServer(self.connectAction, auth, mb, codeVersion)
 end
 
@@ -312,6 +364,11 @@ function GateClient:SessionDisconnectCallback(connType)
 end
 
 function GateClient:handleConnectResponse(respType, recoveryMode)
+	if self.status ~= CLIENT_CONNECTED then
+		return
+	end
+
+	self.gameBinding = false
 	recoveryMode = recoveryMode or ProtobufConst.CONNECT_RECOVERY_MODE_FULLSYNC
 
 	if self.soulFlag and recoveryMode == ProtobufConst.CONNECT_RECOVERY_MODE_FULLSYNC then
@@ -325,6 +382,7 @@ function GateClient:handleConnectResponse(respType, recoveryMode)
 
 		self:close()
 	elseif respType == ProtobufConst.CONNECT_RESPONSE_TYPE_CONNECTED or respType == ProtobufConst.CONNECT_RESPONSE_TYPE_RECONNECTED then
+		self:setGameBound(true)
 		self:setConnectionStage("connected")
 
 		if self.connectCb ~= nil then
@@ -340,6 +398,8 @@ function GateClient:handleBindSoul(soulInfo)
 end
 
 function GateClient:handleUnbindSoul()
+	self:setGameBound(false)
+
 	if self.unbindSoulHandler then
 		self.unbindSoulHandler()
 	end

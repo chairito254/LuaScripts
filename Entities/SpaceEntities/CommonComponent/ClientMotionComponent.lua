@@ -22,11 +22,38 @@ local InputCommand = require("GameApp.Input.InputCommand")
 local MessageName = require("Const.MessageName")
 local AiConst = require("Common.Const.AiConst")
 local EModelUtils = require("Entities.Utils.EModelUtils")
+local TimerManager = require("Core.Timer.TimerManager")
 local Vector3 = Vector3
 local Quaternion = Quaternion
 local ClientMotionComponent = class.Component("ClientMotionComponent")
 local ControllerType = Const.EntityControllerType
 local Wait_Water_Splash_Frame = 5
+
+local function overrideCloudParameters(entity)
+	local controller = entity:getEModelComponent(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER)
+
+	if not controller then
+		return
+	end
+
+	local field = controller:GetType():GetField("parmonCtx", 52)
+	local context = field and field:GetValue(controller)
+
+	if not context then
+		return
+	end
+
+	context.cloud_height = 10
+	context.cloud_speed_horizental = 24
+	context.cloud_speed_vertical = 10
+	context.cloud_steering_time = 0.5
+
+	local motor = context.motor
+
+	motor:AlwaysForceUnGround(true)
+	motor:SetGroundSolvingActivation(false)
+	entity.eModel:SetSteering(Const.COMPONENT_MOTION, context.cloud_steering_time, true)
+end
 
 function ClientMotionComponent:start()
 	if self.actorCombatAttribute then
@@ -874,6 +901,18 @@ function ClientMotionComponent:EVENT_OnCharacterStateChange(oldState, newState)
 	if CharacterStateConst.isChildOfState(oldState, CharacterStateConst.FALLEN) or CharacterStateConst.isChildOfState(newState, CharacterStateConst.FALLEN) then
 		self:refreshStepHeight()
 		self:refreshSteeringTime()
+	end
+
+	if newState == CharacterStateConst.CLOUD then
+		local model = self.eModel
+
+		TimerManager.addNextFrameCb(function()
+			if self ~= pg.pawn or not model or self.eModel ~= model or self.characterState ~= CharacterStateConst.CLOUD then
+				return
+			end
+
+			overrideCloudParameters(self)
+		end)
 	end
 end
 

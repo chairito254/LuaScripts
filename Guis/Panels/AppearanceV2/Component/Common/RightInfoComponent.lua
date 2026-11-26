@@ -1,5 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\RightInfoComponent.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
+local Time = require("Core.Common.Time")
 local MessageName = require("Const.MessageName")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local AppearanceOptionComponent = require("Guis.Panels.AppearanceV2.Component.Common.AppearanceOptionComponent")
@@ -19,14 +22,19 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIConst = require("Const.UIConst")
+local HotkeyConst = require("Const.HotkeyConst")
 local ItemData = require("Data.item_data")
+local ItemUtils = require("Common.Utils.ItemUtils")
+local AppearanceActionData = require("Data.appearance_action_data")
 local AppearanceFacePresetService = require("Guis.Utils.AppearanceFacePresetService")
 local AppearancePurchaseUtils = require("Utils.AppearancePurchaseUtils")
-local AppearanceFunctionData = require("Data.appearance_function_data")
-local AttributeEntryData = require("Data.attribute_entry_data")
-local Utils = require("Common.Utils.Utils")
-local EMPTY_TABLE = require("Core.Common.EmptyTable")
+local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local AppearancePrivilegeComponent = require("Guis.Panels.AppearanceV2.Component.Common.AppearancePrivilegeComponent")
 local AddressDataConst = require("Const.AddressDataConst")
+local AppearanceRightInfoConfig = require("Guis.Panels.AppearanceV2.Component.Common.AppearanceRightInfoConfig")
+local AppearanceRightInfoContentComponent = require("Guis.Panels.AppearanceV2.Component.Common.AppearanceRightInfoContentComponent")
+local AppearanceRightInfoPresentationComponent = require("Guis.Panels.AppearanceV2.Component.Common.AppearanceRightInfoPresentationComponent")
+local AppearanceWardrobeNewDetailLayout = require("Guis.Panels.AppearanceV2.Component.Common.AppearanceWardrobeNewDetailLayout")
 local RightInfoComponent = Class.LightClass("RightInfoComponent", UIComponent)
 
 local function getAppearanceSuitId(config, body)
@@ -40,6 +48,10 @@ local function getAppearanceSuitId(config, body)
 end
 
 RightInfoComponent.messages = {
+	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
+		"onSuitFormSwitchChanged",
+		true
+	},
 	[MessageName.ON_PART_MODEL_ALL_LOADED] = {
 		"onPartModelLoaded",
 		true
@@ -51,18 +63,14 @@ RightInfoComponent.DETAIL_PAGE_INDEX = {
 	setting = 0
 }
 RightInfoComponent.BTN_TYPE_PAGE_INDEX = {
-	none = 3,
 	accessoryAdjust = 2,
 	accessory = 1,
-	normal = 0
+	normal = 0,
+	none = 3
 }
 RightInfoComponent.TAB_PAGE_INDEX = {
 	form = 2,
 	info = 1
-}
-RightInfoComponent.STATE_PAGE_INDEX = {
-	form = 3,
-	info = 0
 }
 RightInfoComponent.INFO_KIND = {
 	HAIR = 3,
@@ -70,16 +78,6 @@ RightInfoComponent.INFO_KIND = {
 	CLOTH = 1
 }
 RightInfoComponent.TEXT_KEY = AppearanceFacePresetService.TEXT_KEY
-
-local function getAppearanceSuitId(appearance, body)
-	for _, suitId in ipairs(appearance and appearance.suit or EMPTY_TABLE) do
-		local suit = AppearanceSuitData[suitId]
-
-		if suit and (not body or not Utils.isTable(suit.body) or table.contains(suit.body, body)) then
-			return suitId
-		end
-	end
-end
 
 function RightInfoComponent:onCtor()
 	self._visible = true
@@ -105,6 +103,8 @@ end
 
 function RightInfoComponent:initView()
 	self.optionComponent = AppearanceOptionComponent.new(self)
+	self.contentComponent = AppearanceRightInfoContentComponent.new()
+	self.presentationComponent = AppearanceRightInfoPresentationComponent.new(self, nil, self)
 end
 
 function RightInfoComponent:setupButtonTexts(btnPresetUButton, btnDesignUButton, btnColorfulUButton, btnAdjustUButton, btnBuyUButton)
@@ -137,29 +137,154 @@ function RightInfoComponent:setupButtonTexts(btnPresetUButton, btnDesignUButton,
 	ClientTextUtils.setText(txtNameUText, pg.getGameString("SHOP_BUY"))
 end
 
-function RightInfoComponent:setBtnGroupPage(newCmp, detailPage, btnTypePage)
+function RightInfoComponent:isAccessoryInfo()
+	if self.faceOption or not self.extra then
+		return false
+	end
+
+	if self.extra.accessoryId then
+		return true
+	end
+
+	local config = AppearanceData[self.itemId]
+
+	return config ~= nil and config.type == AppearancePurchaseUtils.APPEARANCE_TYPE.JEWELRY
+end
+
+function RightInfoComponent:setupAccessoryActions(showThumbnail)
+	local refs = self.view:getWardrobeRefs()
+	local buyButton, sources = refs.btnBuyUButton, refs.listUList
+	local prices = buyButton:GetComponent("ObjectReference"):GetRefValue("listUList")
+
+	buyButton.luaClick = nil
+
+	prices:SetList({})
+
+	sources.luaClick = nil
+
+	sources:SetList({})
+	self.view:setWardrobeSourceVisible(false)
+
+	local isPet = self.extra.accessoryId ~= nil
+	local config = not isPet and AppearanceData[self.itemId]
+	local canAdjust = isPet or config and config.noAdjust ~= 1
+
+	self.view:setWardrobeAccessoryAdjust(canAdjust and refs.btnAdjustUButton.luaClick or nil)
+
+	local canBuy = showThumbnail and not self.extra.claimed and self:setupBuyButton(buyButton)
+
+	self.acquisitionMode = canBuy and "purchase" or "normal"
+
+	local hasDye = not isPet and self.accessoryBtnTypePage == self.BTN_TYPE_PAGE_INDEX.accessory
+
+	self.view:setWardrobeButtonGroup(canBuy and 3 or hasDye and 1 or 5)
+
+	if canBuy then
+		self:setupRequiredItemsList(buyButton)
+	elseif not self.extra.claimed then
+		local sourceData = isPet and self.extra.sourceList or AppearancePurchaseUtils.getItemSourceData(self.itemId)
+
+		if sourceData and #sourceData > 0 then
+			if isPet then
+				function sources.luaRenderItem(button, _, data)
+					local rowRefs = button:GetComponent("ObjectReference")
+
+					ClientTextUtils.setText(rowRefs:GetRefValue("txtNameUSDFText"), data.text)
+					rowRefs:GetRefValue("arrowUImage").gameObject:SetActiveEx(true)
+
+					button.luaClick = data.func
+				end
+
+				sources:SetList(sourceData)
+			else
+				AppearancePurchaseUtils.renderAppearanceItemSourceList(sources, sourceData)
+			end
+
+			self.acquisitionMode = "sources"
+
+			self.view:setWardrobeSourceVisible(true)
+		end
+	end
+end
+
+function RightInfoComponent:setupAcquisitionRows(wardrobe, detailPage, btnTypePage, extra)
+	self.accessoryBtnTypePage = btnTypePage
+
+	if self:isAccessoryInfo() then
+		self:setupAccessoryActions(not self.presentationComponent.expanded)
+
+		return
+	end
+
+	local refs = self.view:getWardrobeRefs()
+	local buyButton = refs.btnBuyUButton
+	local sources = refs.listUList
+	local prices = buyButton:GetComponent("ObjectReference"):GetRefValue("listUList")
+
+	buyButton.luaClick = nil
+
+	sources:SetList({})
+
+	sources.luaClick = nil
+
+	prices:SetList({})
+	self.view:setWardrobeSourceVisible(false)
+
+	self.acquisitionMode = "normal"
+
+	local unclaimed = extra and not extra.claimed or self.itemId == self.itemIdHolder and self.extra and not self.extra.claimed
+
+	if not unclaimed then
+		return
+	end
+
+	if self:setupBuyButton(buyButton) then
+		self.acquisitionMode = "purchase"
+
+		local withAdjust = detailPage == RightInfoComponent.DETAIL_PAGE_INDEX.source and btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.accessoryAdjust
+
+		self.view:setWardrobeButtonGroup(withAdjust and 4 or 3)
+		self:setupRequiredItemsList(buyButton)
+	else
+		local sourceData = AppearancePurchaseUtils.getItemSourceData(self.itemId)
+
+		if sourceData and #sourceData > 0 then
+			self.acquisitionMode = "sources"
+
+			self.view:setWardrobeSourceVisible(true)
+
+			if self.isClothesSuit then
+				self.view:setWardrobeButtonGroup(5)
+			end
+
+			AppearancePurchaseUtils.renderAppearanceItemSourceList(sources, sourceData)
+		end
+	end
+end
+
+function RightInfoComponent:setBtnGroupPage(wardrobe, detailPage, btnTypePage)
 	if detailPage == RightInfoComponent.DETAIL_PAGE_INDEX.setting then
 		if btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.normal then
-			newCmp:TryChangePage("BtnGroup", 0)
+			self.view:setWardrobeButtonGroup(0)
 		elseif btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.accessory then
-			newCmp:TryChangePage("BtnGroup", 1)
+			self.view:setWardrobeButtonGroup(1)
 		elseif btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.accessoryAdjust then
-			newCmp:TryChangePage("BtnGroup", 2)
+			self.view:setWardrobeButtonGroup(2)
 		else
-			newCmp:TryChangePage("BtnGroup", 5)
+			self.view:setWardrobeButtonGroup(5)
 		end
 	elseif detailPage == RightInfoComponent.DETAIL_PAGE_INDEX.source then
 		if btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.normal then
-			newCmp:TryChangePage("BtnGroup", 0)
+			self.view:setWardrobeButtonGroup(0)
 		elseif btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.accessory then
-			newCmp:TryChangePage("BtnGroup", 1)
+			self.view:setWardrobeButtonGroup(1)
 		elseif btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.accessoryAdjust then
-			newCmp:TryChangePage("BtnGroup", 2)
+			self.view:setWardrobeButtonGroup(2)
 		else
-			newCmp:TryChangePage("BtnGroup", 5)
+			self.view:setWardrobeButtonGroup(5)
 		end
 	else
-		newCmp:TryChangePage("BtnGroup", 3)
+		self.view:setWardrobeButtonGroup(3)
 	end
 end
 
@@ -209,13 +334,35 @@ function RightInfoComponent:onBuyButtonClick(purchaseInfo)
 		return
 	end
 
-	local requiredItems = AppearancePurchaseUtils.GetRequiredItems(self.itemId)
+	local selectedCoupon = self.discountCommodityId == commodityId and self.discountCoupon or nil
+	local couponUniqueId = selectedCoupon and tostring(selectedCoupon.genId) or "0"
+	local valid, coupon = ClientCashShopUtils.checkPurchaseDiscountCoupon(commodityId, 1, couponUniqueId)
+
+	if not valid then
+		self:refreshDiscountCoupon()
+		pg.global.ui.tips:showTextTip(pg.getGameString("APPEARANCE_PAY_FAIL"))
+
+		return
+	end
+
+	local requiredItems = self:getPurchaseRequiredItems(commodityId, coupon)
 
 	if not requiredItems or #requiredItems == 0 then
 		return
 	end
 
 	local mainCost = requiredItems[1]
+
+	if coupon then
+		for _, cost in ipairs(requiredItems) do
+			if cost.itemId == coupon.currencyId then
+				mainCost = cost
+
+				break
+			end
+		end
+	end
+
 	local costItemId = mainCost.itemId
 	local costCount = mainCost.count
 	local ownNum = ClientUtils.getItemCountById(costItemId)
@@ -232,7 +379,7 @@ function RightInfoComponent:onBuyButtonClick(purchaseInfo)
 		data = rewardItems,
 		costId = costItemId,
 		confirmCb = function()
-			self:doPurchase(commodityId)
+			self:doPurchase(commodityId, couponUniqueId)
 		end,
 		cancelCb = function()
 			pg.global.ui.commonUseConfirm:close()
@@ -243,8 +390,16 @@ function RightInfoComponent:onBuyButtonClick(purchaseInfo)
 	})
 end
 
-function RightInfoComponent:doPurchase(commodityId)
-	pg.me:serverMsg("RPC_CS_ShopMallBuyCommodity", commodityId, 1, {}, function(retStatus, _)
+function RightInfoComponent:doPurchase(commodityId, couponUniqueId)
+	if not ClientCashShopUtils.checkPurchaseDiscountCoupon(commodityId, 1, couponUniqueId) then
+		pg.global.ui.commonUseConfirm:close()
+		self:refreshDiscountCoupon()
+		pg.global.ui.tips:showTextTip(pg.getGameString("APPEARANCE_PAY_FAIL"))
+
+		return
+	end
+
+	pg.me:serverMsg("RPC_CS_ShopMallBuyCommodity", commodityId, 1, {}, couponUniqueId or "0", function(retStatus, _)
 		if retStatus == 0 then
 			if self.refreshCallback then
 				self.refreshCallback()
@@ -256,42 +411,67 @@ function RightInfoComponent:doPurchase(commodityId)
 	pg.global.ui.commonUseConfirm:close()
 end
 
-function RightInfoComponent:setupRequiredItemsList(btnBuyUButton)
-	local requiredItems = AppearancePurchaseUtils.GetRequiredItems(self.itemId)
+function RightInfoComponent:getPurchaseRequiredItems(commodityId, coupon)
+	local costs = ClientCashShopUtils.getCommodityCostList(commodityId, 1)
 
-	if not requiredItems then
-		return
+	if not costs then
+		return nil
 	end
 
+	local amounts = ClientCashShopUtils.genMallCostIdNums(costs)
+	local discountCost = coupon and ClientCashShopUtils.getCommodityDiscountPrice(commodityId, coupon)
+	local requiredItems = {}
+
+	for _, cost in ipairs(costs) do
+		if amounts[cost.itemId] ~= nil then
+			local item = {
+				itemId = cost.itemId,
+				count = amounts[cost.itemId]
+			}
+
+			if discountCost and item.itemId == discountCost[1] then
+				item.count = discountCost[2]
+				item.originalCount = discountCost[3]
+			end
+
+			requiredItems[#requiredItems + 1] = item
+			amounts[cost.itemId] = nil
+		end
+	end
+
+	return requiredItems
+end
+
+function RightInfoComponent:setupRequiredItemsList(btnBuyUButton)
+	local purchaseInfo = AppearancePurchaseUtils.GetPurchaseInfo(self.itemId)
+	local commodityId = purchaseInfo and purchaseInfo.commodityId
+	local coupon = self.discountCommodityId == commodityId and self.discountCoupon or nil
+	local requiredItems = commodityId and self:getPurchaseRequiredItems(commodityId, coupon) or {}
 	local objectReference2 = btnBuyUButton:GetComponent("ObjectReference")
 	local listUList = objectReference2:GetRefValue("listUList")
 
 	function listUList.luaRenderItem(button, _, data)
+		ClientCashShopUtils.refreshDiscountMoney(button, {
+			data.itemId,
+			data.count,
+			data.originalCount
+		})
+
 		local objectReference3 = button:GetComponent("ObjectReference")
-		local imgIcon = objectReference3:GetRefValue("imgIcon")
 		local txtNum = objectReference3:GetRefValue("txtNum")
-		local btnClick = objectReference3:GetRefValue("btnClick")
-
-		imgIcon.url = LuaUIUtils.getIconByItemId(data.itemId)
-
 		local ownNum = ClientUtils.getItemCountById(data.itemId)
 
 		ClientTextUtils.setText(txtNum, LuaUIUtils.formatStyledItemNum(nil, data.count, nil, ownNum < data.count))
-
-		btnClick.enabledTooltip = false
-
-		function btnClick.luaClick()
-			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				id = data.itemId,
-				targetRect = btnClick
-			})
-		end
 	end
 
 	listUList:SetList(requiredItems)
 end
 
-function RightInfoComponent:selectSingleTab(newCmp)
+function RightInfoComponent:selectSingleTab(wardrobe)
+	if self.selectedPage == RightInfoComponent.TAB_PAGE_INDEX.form then
+		self:resetPrivilegePreview()
+	end
+
 	if not self.selectedPage then
 		return
 	end
@@ -300,31 +480,19 @@ function RightInfoComponent:selectSingleTab(newCmp)
 		return
 	end
 
-	for page, tabBtn in pairs(self.tabGroup) do
-		if page == self.selectedPage then
-			tabBtn.isSelected = true
-		else
-			tabBtn.isSelected = false
-		end
-	end
-
-	local statePage = self.selectedPage == RightInfoComponent.TAB_PAGE_INDEX.form and RightInfoComponent.STATE_PAGE_INDEX.form or RightInfoComponent.STATE_PAGE_INDEX.info
-
-	newCmp:TryChangePage("State", statePage)
+	self.presentationComponent:refreshTabSelection()
+	self.view:setWardrobeFormVisible(self.selectedPage == RightInfoComponent.TAB_PAGE_INDEX.form)
 
 	if self.itemId then
-		local refs = newCmp:GetComponent("ObjectReference")
-		local setList = refs:GetRefValue("sourceListUList")
+		local refs = self.view:getWardrobeRefs()
+		local setList = refs.sourceListUList
 
 		setList.gameObject:SetActiveEx(self.selectedPage == RightInfoComponent.TAB_PAGE_INDEX.info and (self.isClothesSuit or self.isClothesPart) or false)
-
-		if self.ctrl.wardrobeScrollComponent then
-			self.ctrl.wardrobeScrollComponent:fit(setList, newCmp)
-		end
+		self.ctrl.wardrobeScrollComponent:fit(setList, wardrobe)
 	end
 end
 
-function RightInfoComponent:setTabBtnsEvent(newCmp)
+function RightInfoComponent:setTabBtnsEvent(wardrobe)
 	if not self.tabGroup or not self.tabGroup[RightInfoComponent.TAB_PAGE_INDEX.info] then
 		return
 	end
@@ -338,41 +506,59 @@ function RightInfoComponent:setTabBtnsEvent(newCmp)
 			self.selectedPage = page
 
 			if page == RightInfoComponent.TAB_PAGE_INDEX.form then
-				self:refreshCutFormList(newCmp)
+				self:refreshCutFormList(wardrobe)
 			end
 
-			self:selectSingleTab(newCmp)
+			self:selectSingleTab(wardrobe)
+			self.presentationComponent:setExpanded(true)
 		end
 	end
 
-	self.tabGroup[self.selectedPage].luaClick()
+	self:selectSingleTab(wardrobe)
+	self.presentationComponent:refresh(wardrobe)
 end
 
-function RightInfoComponent:setupFormPage(newCmp, tab02UButton)
-	local forms = self.optionComponent:buildForms(self.itemId, AppearanceData, AppearanceSuitData)
+function RightInfoComponent:onSuitFormSwitchChanged()
+	if self.optionsSuspended or not self.itemId or not AppearanceSuitData[self.itemId] then
+		return
+	end
+
+	local wardrobe = self.presentationComponent and self.presentationComponent.wardrobe
+
+	if not NotNil(wardrobe) or self.formSwitchEnabled == self.optionComponent:isSuitFormSwitchEnabled(self.itemId) then
+		return
+	end
+
+	self:setupFormPage(wardrobe, self.view:getWardrobeRefs().tab02UButton)
+	self:setTabBtnsEvent(wardrobe)
+end
+
+function RightInfoComponent:setupFormPage(wardrobe, tab02UButton)
+	self.formSwitchEnabled = self.optionComponent:isSuitFormSwitchEnabled(self.itemId)
+
+	local isPetAccessory = self.extra and self.extra.accessoryId ~= nil
+	local forms = not isPetAccessory and self.optionComponent:buildForms(self.itemId, AppearanceData, AppearanceSuitData) or nil
 
 	if forms and #forms <= 1 then
 		forms = nil
 	end
 
-	local cropRows = self.optionComponent:buildCropRows(self.itemId, AppearanceData, AppearanceSuitData) or {}
-	local refs = newCmp:GetComponent("ObjectReference")
-	local formList = refs:GetRefValue("formListUList")
-	local entity = self.avatarScene and self.avatarScene:getCurEntity()
-	local customization = entity and entity.appearanceCustomization
-	local hasOptions = customization ~= nil and not customization.disposed and (forms ~= nil or #cropRows > 0)
+	local cropRows = not isPetAccessory and self.optionComponent:buildCropRows(self.itemId, AppearanceData, AppearanceSuitData) or {}
+	local refs = self.view:getWardrobeRefs()
+	local formList = refs.formListUList
+	local hasOptions = forms ~= nil or #cropRows > 0
+	local showFormTab = hasOptions
 
-	tab02UButton.gameObject:SetActiveEx(hasOptions)
+	tab02UButton.gameObject:SetActiveEx(showFormTab)
 
 	tab02UButton.luaClick = nil
+	self.tabGroup[RightInfoComponent.TAB_PAGE_INDEX.form] = showFormTab and tab02UButton or nil
+
+	self.view:setWardrobeTabsVisible(showFormTab)
 
 	if not hasOptions then
 		self.optionWidget = nil
-		self.tabGroup[RightInfoComponent.TAB_PAGE_INDEX.form] = nil
 		self.selectedPage = RightInfoComponent.TAB_PAGE_INDEX.info
-
-		newCmp:TryChangePage("Tab", 0)
-
 		self.cutUIState = nil
 
 		self.optionComponent:renderSections(formList, {})
@@ -380,16 +566,13 @@ function RightInfoComponent:setupFormPage(newCmp, tab02UButton)
 		return
 	end
 
-	self.tabGroup[RightInfoComponent.TAB_PAGE_INDEX.form] = tab02UButton
-
-	newCmp:TryChangePage("Tab", 1)
-	self:refreshCutFormList(newCmp, forms, cropRows)
+	self:refreshCutFormList(wardrobe, forms, cropRows)
 end
 
-function RightInfoComponent:refreshCutFormList(newCmp, forms, cropRows)
-	self.optionWidget = newCmp
+function RightInfoComponent:refreshCutFormList(wardrobe, forms, cropRows)
+	self.optionWidget = wardrobe
 
-	local formList = newCmp:GetComponent("ObjectReference"):GetRefValue("formListUList")
+	local formList = self.view:getWardrobeRefs().formListUList
 	local entity = self.avatarScene and self.avatarScene:getCurEntity()
 	local appearanceCustomizationComponent = entity and entity.appearanceCustomization
 
@@ -425,7 +608,7 @@ function RightInfoComponent:refreshCutFormList(newCmp, forms, cropRows)
 				local applied = self:onCutFormSelected(form)
 
 				if applied and selectedIndex ~= form.index then
-					self:refreshCutFormList(newCmp)
+					self:refreshCutFormList(wardrobe)
 				end
 
 				return applied
@@ -490,7 +673,7 @@ function RightInfoComponent:onCropSelected(option, itemId, parentItemId, entity,
 end
 
 function RightInfoComponent:onCutFormSelected(form)
-	if not form or form.itemId ~= self.itemId or not AppearanceSuitData[self.itemId] then
+	if not form or form.itemId ~= self.itemId or not AppearanceSuitData[self.itemId] or not self.optionComponent:isSuitFormSwitchEnabled(self.itemId) then
 		return false
 	end
 
@@ -547,11 +730,11 @@ function RightInfoComponent:isClothesPartInSuit(itemId)
 		return false
 	end
 
-	return getAppearanceSuitId(config, self:getCurrentBody()) ~= nil
+	return config.suit ~= nil
 end
 
-function RightInfoComponent:setupFaceDesignButton(newCmp, data, openEditor)
-	local button = newCmp:GetComponent("ObjectReference"):GetRefValue("btnFaceUButton")
+function RightInfoComponent:setupFaceDesignButton(wardrobe, data, openEditor)
+	local button = self.view:getWardrobeRefs().btnFaceUButton
 
 	if not button then
 		return
@@ -564,7 +747,7 @@ function RightInfoComponent:setupFaceDesignButton(newCmp, data, openEditor)
 	button.luaClick = nil
 	button.interactable = canEdit
 
-	button:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, not canEdit)
+	self.view:setWardrobeButtonBlocked(button, not canEdit)
 
 	if canEdit then
 		function button.luaClick()
@@ -580,9 +763,9 @@ function RightInfoComponent:setupFaceDesignButton(newCmp, data, openEditor)
 	ClientTextUtils.setText(txtNameUText, pg.getGameString(self.TEXT_KEY.ENTER_PINCH_FACE))
 end
 
-function RightInfoComponent:setupFacePresetButtons(newCmp, data, extra)
-	local refs = newCmp:GetComponent("ObjectReference")
-	local canManage = data ~= nil and data.unlocked == true and data.state == 1 and (data.category == "face" or data.category == "makeupCustom")
+function RightInfoComponent:setupFacePresetButtons(wardrobe, data, extra)
+	local refs = self.view:getWardrobeRefs()
+	local canManage = data ~= nil and data.unlocked == true and (data.state == 1 or data.state == 3) and (data.category == "face" or data.category == "makeupCustom")
 
 	for _, action in ipairs({
 		{
@@ -596,7 +779,7 @@ function RightInfoComponent:setupFacePresetButtons(newCmp, data, extra)
 			callback = extra and extra.renameFacePreset
 		}
 	}) do
-		local button = refs:GetRefValue(action.ref)
+		local button = refs[action.ref]
 
 		if button then
 			self[action.field] = button
@@ -606,7 +789,7 @@ function RightInfoComponent:setupFacePresetButtons(newCmp, data, extra)
 			button.luaClick = nil
 			button.interactable = enabled
 
-			button:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, not enabled)
+			self.view:setWardrobeButtonBlocked(button, not enabled)
 
 			if enabled then
 				local callback = action.callback
@@ -621,7 +804,64 @@ function RightInfoComponent:setupFacePresetButtons(newCmp, data, extra)
 	end
 end
 
-function RightInfoComponent:showFaceOption(newCmp, data, extra)
+function RightInfoComponent:restoreFaceDescriptionLayout()
+	if self.faceLayoutFrame then
+		self:killFrameTimer(self.faceLayoutFrame)
+
+		self.faceLayoutFrame = nil
+	end
+
+	local state = self.faceDescriptionLayout
+
+	self.faceDescriptionLayout = nil
+
+	if state and self.presentationComponent then
+		self.presentationComponent:restoreNativeLayout(state.scroll, state.layout)
+	end
+end
+
+function RightInfoComponent:layoutFaceDescription()
+	local refs = self.view:getWardrobeRefs()
+	local scroll, title, buttons = refs.nativeScroll, refs.titleContainer, refs.buttonLayout
+
+	if not NotNil(scroll) or not NotNil(title) or not NotNil(buttons) then
+		return
+	end
+
+	if not self.faceDescriptionLayout then
+		self.faceDescriptionLayout = {
+			scroll = scroll,
+			layout = self.presentationComponent:captureNativeLayout(scroll)
+		}
+	end
+
+	CS.XGUI.LayoutMgr.ForceRebuildLayoutImmediate(title)
+	CS.XGUI.LayoutMgr.ForceRebuildLayoutImmediate(buttons)
+
+	local rect, titleRect, buttonRect = scroll.rectTransform, title.rectTransform, buttons.rectTransform
+	local parent = rect.parent
+
+	if not NotNil(parent) then
+		return
+	end
+
+	local top = parent:InverseTransformPoint(titleRect:TransformPoint(CS.UnityEngine.Vector3(titleRect.rect.xMin, titleRect.rect.yMin, 0)))
+	local bottom = parent:InverseTransformPoint(buttonRect:TransformPoint(CS.UnityEngine.Vector3(buttonRect.rect.xMin, buttonRect.rect.yMax, 0)))
+
+	rect.anchorMin = CS.UnityEngine.Vector2(0, 0)
+	rect.anchorMax = rect.anchorMin
+	rect.pivot = rect.anchorMin
+	rect.anchoredPosition = CS.UnityEngine.Vector2(top.x - parent.rect.xMin, bottom.y - parent.rect.yMin)
+
+	scroll:SetSizeY(math.max(1, top.y - bottom.y))
+	CS.XGUI.LayoutMgr.ForceRebuildLayoutImmediate(refs.detailContent)
+	CS.XGUI.LayoutMgr.ForceRebuildLayoutImmediate(scroll)
+	scroll:SetNormalizedScrollPositionEx(0, 1)
+end
+
+function RightInfoComponent:showFaceOption(wardrobe, data, extra)
+	self.presentationComponent:clearView()
+
 	self.faceOption = data
 	self.itemId = nil
 	self.itemIdHolder = nil
@@ -633,7 +873,13 @@ function RightInfoComponent:showFaceOption(newCmp, data, extra)
 	self.selectedPage = RightInfoComponent.TAB_PAGE_INDEX.info
 	self.tabGroup = {}
 
-	local refs = newCmp:GetComponent("ObjectReference")
+	local refs = self.view:getWardrobeRefs()
+
+	refs.thumbnailLayoutULayoutBox.gameObject:SetActiveEx(true)
+	refs.titleContainer.gameObject:SetActiveEx(true)
+	refs.nativeScroll.transform.parent.parent.gameObject:SetActiveEx(true)
+	refs.nativeScroll.gameObject:SetActiveEx(true)
+	refs.thumbnailLogoGroupUWidget.gameObject:SetActiveEx(false)
 
 	for _, name in ipairs({
 		"tab01UButton",
@@ -645,16 +891,16 @@ function RightInfoComponent:showFaceOption(newCmp, data, extra)
 		"btnAdjustUButton",
 		"btnBuyUButton"
 	}) do
-		refs:GetRefValue(name).luaClick = nil
+		refs[name].luaClick = nil
 	end
 
-	refs:GetRefValue("btnFashionValueIconUButton").luaRenderTooltip = nil
+	refs.btnDetailFashionUButton.luaRenderTooltip = nil
 
-	ClientTextUtils.setText(refs:GetRefValue("itemName"), extra.name)
-	ClientTextUtils.setText(refs:GetRefValue("fashionValue"), "")
-	ClientTextUtils.setText(refs:GetRefValue("itemDesc"), extra.desc)
+	ClientTextUtils.setText(refs.itemName, extra.name)
+	ClientTextUtils.setText(refs.fashionValue, "")
+	ClientTextUtils.setText(refs.itemDesc, extra.desc)
 
-	local productDetails = refs:GetRefValue("productDetailsObjectReference")
+	local productDetails = refs.productDetailsObjectReference
 	local isMakeupSuit = data.category == "makeupSuit"
 
 	ClientTextUtils.setText(productDetails:GetRefValue("textNameUSDFText"), extra.name)
@@ -667,12 +913,12 @@ function RightInfoComponent:showFaceOption(newCmp, data, extra)
 	fashionValue.gameObject:SetActiveEx(isMakeupSuit)
 	ClientTextUtils.setText(fashionValue, isMakeupSuit and extra.fashion or "")
 
-	local setList = refs:GetRefValue("sourceListUList")
+	local setList = refs.sourceListUList
 
 	setList:SetList({})
 	setList.gameObject:SetActiveEx(false)
 
-	local sourceList = refs:GetRefValue("listUList")
+	local sourceList = refs.listUList
 
 	sourceList:SetList({})
 
@@ -682,29 +928,113 @@ function RightInfoComponent:showFaceOption(newCmp, data, extra)
 		AppearancePurchaseUtils.renderAppearanceItemSourceList(sourceList, sourceData)
 	end
 
-	self.optionComponent:render(refs:GetRefValue("formListUList"), nil, {})
+	self.optionComponent:render(refs.formListUList, nil, {})
 	self.ctrl.wardrobeScrollComponent:clear()
-	newCmp:TryChangePage("State", RightInfoComponent.STATE_PAGE_INDEX.info)
-	newCmp:TryChangePage("BtnState", #sourceData > 0 and 2 or 0)
-	newCmp:TryChangePage("BtnGroup", 6)
-	newCmp:TryChangePage("Tab", 0)
-	newCmp:TryChangePage("TitleState", 1)
-	self:setupFaceDesignButton(newCmp, data, extra.openFaceEditor)
-	self:setupFacePresetButtons(newCmp, data, extra)
+	self.view:setWardrobeFormVisible(false)
+	self.view:setWardrobeSourceVisible(#sourceData > 0)
+	self.view:setWardrobeButtonGroup(6)
+	self.view:setWardrobeTabsVisible(false)
+	self:setupFaceDesignButton(wardrobe, data, extra.openFaceEditor)
+	self:setupFacePresetButtons(wardrobe, data, extra)
+	self:layoutFaceDescription()
+
+	self.faceLayoutFrame = self:startFrameTimer(function()
+		self.faceLayoutFrame = nil
+
+		if self.faceOption == data then
+			self:layoutFaceDescription()
+		end
+	end, 1)
 end
 
-function RightInfoComponent:dealPassedControllers(detailPage, btnTypePage, newCmp, rolePanelObjectReference, extra)
+function RightInfoComponent:clearTemporaryCountDown(keepSelection)
+	local state = self._temporaryCountDown
+
+	self._temporaryCountDown = nil
+
+	if not keepSelection then
+		self._temporaryCountDownSelection = nil
+	end
+
+	if not state then
+		return
+	end
+
+	if NotNil(state.countDown) then
+		state.countDown.luaFinished = nil
+
+		state.countDown:Stop()
+	end
+
+	if NotNil(state.widget) then
+		state.widget.gameObject:SetActiveEx(false)
+	end
+end
+
+function RightInfoComponent:refreshTemporaryCountDown(widget, countDown, data)
+	self:clearTemporaryCountDown()
+
+	if not NotNil(widget) or not NotNil(countDown) then
+		return
+	end
+
+	countDown.luaFinished = nil
+
+	countDown:Stop()
+	widget.gameObject:SetActiveEx(false)
+
+	local selection = {
+		widget = widget,
+		countDown = countDown,
+		data = data
+	}
+
+	self._temporaryCountDownSelection = selection
+
+	local now = Time.getSecond()
+	local expiry = AppearanceOwnershipUIUtils.getTemporaryOptionExpireTime(pg.me, data, now)
+
+	if expiry <= now then
+		return
+	end
+
+	self._temporaryCountDown = selection
+	countDown.positiveTiming = false
+	countDown.formatText = AppearanceOwnershipUIUtils.getText("APPEARANCE_TEMPORARY_EXPIRES")
+
+	function countDown.luaFinished()
+		if self._temporaryCountDown ~= selection then
+			return
+		end
+
+		self:refreshTemporaryCountDown(widget, countDown, data)
+	end
+
+	widget.gameObject:SetActiveEx(true)
+	countDown.gameObject:SetActiveEx(true)
+	countDown:Play(expiry - now)
+end
+
+function RightInfoComponent:dealPassedControllers(detailPage, btnTypePage, wardrobe, rolePanelObjectReference, extra)
+	self:restoreFaceDescriptionLayout()
+	self:resetPrivilegePreview()
+	self.view:setWardrobeAccessoryAdjust(nil)
+
 	if extra and extra.faceOption then
-		self:showFaceOption(newCmp, extra.faceOption, extra)
+		local objectReference = self.view:getWardrobeRefs()
+		local option = extra.faceOption
+
+		self:refreshTemporaryCountDown(objectReference.countDownIfonUWidget, objectReference.countDownUCountDown, option.category == "makeupSuit" and option or nil)
+		self:showFaceOption(wardrobe, option, extra)
+		self:refreshDiscountCoupon(option.itemId)
 
 		return
 	end
 
 	self.faceOption = nil
 
-	self:setupFaceDesignButton(newCmp)
-	self:setupFacePresetButtons(newCmp)
-	newCmp:TryChangePage("TitleState", 0)
+	self:setupFaceDesignButton(wardrobe)
+	self:setupFacePresetButtons(wardrobe)
 
 	if extra and extra.id then
 		self.itemId = extra.id
@@ -723,29 +1053,23 @@ function RightInfoComponent:dealPassedControllers(detailPage, btnTypePage, newCm
 	local workshopUButton = rightTransformObjectReference:GetRefValue("workshopUButton")
 	local colorAccessoryUButton = rightTransformObjectReference:GetRefValue("colorAccessoryUButton")
 	local designUButton = rightTransformObjectReference:GetRefValue("designUButton")
-	local objectReference = newCmp:GetComponent("ObjectReference")
-	local btnPresetUButton = objectReference:GetRefValue("btnPresetUButton")
-	local btnDesignUButton = objectReference:GetRefValue("btnDesignUButton")
-	local btnColorfulUButton = objectReference:GetRefValue("btnColorfulUButton")
-	local btnAdjustUButton = objectReference:GetRefValue("btnAdjustUButton")
-	local btnBuyUButton = objectReference:GetRefValue("btnBuyUButton")
-	local itemName = objectReference:GetRefValue("itemName")
-	local fashionValue = objectReference:GetRefValue("fashionValue")
-	local itemDesc = objectReference:GetRefValue("itemDesc")
-	local listUList = objectReference:GetRefValue("listUList")
-	local tab01UButton = objectReference:GetRefValue("tab01UButton")
-	local tab02UButton = objectReference:GetRefValue("tab02UButton")
-	local tab03UButton = objectReference:GetRefValue("tab03UButton")
-	local setUList = objectReference:GetRefValue("sourceListUList")
-	local btnFashionValueIconUButton = objectReference:GetRefValue("btnFashionValueIconUButton")
+	local objectReference = self.view:getWardrobeRefs()
+	local btnPresetUButton = objectReference.btnPresetUButton
+	local btnDesignUButton = objectReference.btnDesignUButton
+	local btnColorfulUButton = objectReference.btnColorfulUButton
+	local btnAdjustUButton = objectReference.btnAdjustUButton
+	local btnBuyUButton = objectReference.btnBuyUButton
+	local itemName = objectReference.itemName
+	local fashionValue = objectReference.fashionValue
+	local itemDesc = objectReference.itemDesc
+	local tab01UButton = objectReference.tab01UButton
+	local tab02UButton = objectReference.tab02UButton
+	local tab03UButton = objectReference.tab03UButton
+	local setUList = objectReference.sourceListUList
+	local countDownIfonUWidget = objectReference.countDownIfonUWidget
+	local countDownUCountDown = objectReference.countDownUCountDown
 
-	if extra and extra.fashion then
-		function btnFashionValueIconUButton.luaRenderTooltip(_, prop)
-			self.view:renderFashionTips(prop, extra.fashion)
-		end
-	else
-		btnFashionValueIconUButton.luaRenderTooltip = nil
-	end
+	self:refreshTemporaryCountDown(countDownIfonUWidget, countDownUCountDown, extra)
 
 	tab03UButton.luaClick = nil
 
@@ -755,109 +1079,308 @@ function RightInfoComponent:dealPassedControllers(detailPage, btnTypePage, newCm
 		tab01UButton
 	}
 
-	newCmp:TryChangePage("Tab", 0)
+	self.view:setWardrobeTabsVisible(false)
 	tab01UButton:TryChangePage("Bg", 0)
 	tab02UButton:TryChangePage("Bg", 2)
 
-	self.isClothesSuit = AppearancePurchaseUtils.isItemClothesSuit(self.itemId)
-	self.isClothesPart = self:isClothesPartInSuit(self.itemId)
+	local isPetAccessory = self.extra and self.extra.accessoryId ~= nil
+
+	self.isClothesSuit = not isPetAccessory and AppearancePurchaseUtils.isItemClothesSuit(self.itemId)
+	self.isClothesPart = not isPetAccessory and not self.isClothesSuit and self.contentComponent:resolveSuitId(self.itemId, self:getCurrentBody()) ~= nil
 
 	setUList.gameObject:SetActiveEx(self.isClothesSuit or self.isClothesPart)
 
 	if self.isClothesSuit or self.isClothesPart then
-		self:renderSetList(setUList, self.itemId, newCmp)
+		self:renderSetList(setUList, self.itemId, wardrobe)
 	else
 		setUList:SetList({})
 	end
 
-	self:setupFormPage(newCmp, tab02UButton)
-	self:setTabBtnsEvent(newCmp)
+	self:setupFormPage(wardrobe, tab02UButton)
+	self:setTabBtnsEvent(wardrobe)
 
-	btnPresetUButton.luaClick = presetUButton.luaClick
-	btnDesignUButton.luaClick = workshopUButton.luaClick
-	btnColorfulUButton.luaClick = colorAccessoryUButton.luaClick
-	btnAdjustUButton.luaClick = designUButton.luaClick
+	btnPresetUButton.luaClick = self.ctrl:withWardrobeReturnFocus(not isPetAccessory and presetUButton.luaClick or nil)
+	btnDesignUButton.luaClick = self.ctrl:withWardrobeReturnFocus(not isPetAccessory and workshopUButton.luaClick or nil)
+	btnColorfulUButton.luaClick = self.ctrl:withWardrobeReturnFocus(not isPetAccessory and colorAccessoryUButton.luaClick or nil)
+
+	local petComponent = extra and extra.accessoryId and self.ctrl.components.pet
+
+	btnAdjustUButton.luaClick = self.ctrl:withWardrobeReturnFocus(petComponent and petComponent.designUButton.luaClick or designUButton.luaClick)
 
 	self:setupButtonTexts(btnPresetUButton, btnDesignUButton, btnColorfulUButton, btnAdjustUButton, btnBuyUButton)
-	self:setBtnGroupPage(newCmp, detailPage, btnTypePage)
+	self:setBtnGroupPage(wardrobe, detailPage, btnTypePage)
 	self:setupTextInfo(itemName, fashionValue, itemDesc, extra)
+	self:setupAcquisitionRows(wardrobe, detailPage, btnTypePage, extra)
 
-	if extra and not extra.claimed or self.itemId == self.itemIdHolder and self.extra and not self.extra.claimed then
-		newCmp:TryChangePage("BtnState", 0)
+	local appearanceConfig = not isPetAccessory and AppearanceData[self.itemId]
 
-		local canSetupBuy = self:setupBuyButton(btnBuyUButton)
+	self.view:setWardrobeButtonBlocked(btnAdjustUButton, self:isAccessoryInfo() or appearanceConfig and appearanceConfig.noAdjust == 1 or false)
+	self:refreshDiscountCoupon()
+	self.presentationComponent:update(wardrobe)
 
-		if canSetupBuy then
-			if detailPage == RightInfoComponent.DETAIL_PAGE_INDEX.source and btnTypePage == RightInfoComponent.BTN_TYPE_PAGE_INDEX.accessoryAdjust then
-				newCmp:TryChangePage("BtnGroup", 4)
-			else
-				newCmp:TryChangePage("BtnGroup", 3)
-			end
+	if not isPetAccessory then
+		self:refreshClothesDesignButtons(self.avatarScene:getCurEntity())
+	end
+end
 
-			self:setupRequiredItemsList(btnBuyUButton)
-		else
-			local sourceData = AppearancePurchaseUtils.getItemSourceData(self.itemId)
+function RightInfoComponent:refreshDiscountCoupon(appearanceId)
+	local button = self.view:getWardrobeRefs().discountBtnUButton
 
-			if sourceData and #sourceData > 0 then
-				newCmp:TryChangePage("BtnState", 2)
-				AppearancePurchaseUtils.renderAppearanceItemSourceList(listUList, sourceData)
+	appearanceId = appearanceId or self.itemId
+
+	local purchaseInfo = appearanceId and AppearancePurchaseUtils.GetPurchaseInfo(appearanceId)
+	local commodityId = purchaseInfo and purchaseInfo.commodityId
+
+	if not commodityId and appearanceId then
+		local commodityIds = ClientCashShopUtils.getCommodityIdsByAppearanceItemId(appearanceId)
+
+		for _, id in ipairs(commodityIds or {}) do
+			local info = ClientCashShopUtils.getCommodityData(id)
+
+			if info and tonumber(info.itemId) == tonumber(appearanceId) then
+				commodityId = id
+
+				break
 			end
 		end
-	elseif extra then
-		newCmp:TryChangePage("BtnState", 0)
 	end
 
-	local appearanceConfig = AppearanceData[self.itemId]
+	self.discountCommodityId = commodityId
 
-	btnAdjustUButton:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, appearanceConfig and appearanceConfig.noAdjust == 1 or false)
+	local coupon = ClientCashShopUtils.refreshDiscountCoupon(button, commodityId, function(selectedCoupon)
+		self:onDiscountCouponChanged(commodityId, selectedCoupon)
+	end)
 
-	if self.ctrl.wardrobeScrollComponent then
-		self.ctrl.wardrobeScrollComponent:fit(setUList, newCmp)
+	self:onDiscountCouponChanged(commodityId, coupon)
+end
+
+function RightInfoComponent:onDiscountCouponChanged(commodityId, coupon)
+	if self.discountCommodityId ~= commodityId then
+		return
+	end
+
+	self.discountCoupon = coupon
+
+	local availableCoupon = ClientCashShopUtils.getCommodityDiscountCoupon(commodityId)
+
+	self.view:getWardrobe():TryChangePage("Discount", availableCoupon and 1 or 0)
+
+	if not self.faceOption and self.acquisitionMode == "purchase" then
+		self:setupRequiredItemsList(self.view:getWardrobeRefs().btnBuyUButton)
+		self.presentationComponent:scheduleWardrobeLayout(false)
 	end
 end
 
 function RightInfoComponent:getAffinitySection(itemId)
-	local functionData = AppearanceFunctionData[itemId]
+	local entries = AppearancePrivilegeComponent.buildEntries(itemId)
 
-	if not AppearancePurchaseUtils.isItemClothesSuit(itemId) or not functionData or not functionData.suitPowerType or not LuaUIUtils.tableContains(functionData.suitPowerType, 4) then
-		return nil
+	if #entries > 0 then
+		return {
+			kind = "affinity",
+			tIndex = 1,
+			data = entries
+		}
 	end
+end
 
-	local entries = {}
-
-	if Utils.isTable(functionData.Affinity) then
-		for _, entryId in ipairs(functionData.Affinity) do
-			entries[#entries + 1] = {
-				entryId = entryId
-			}
-		end
+function RightInfoComponent:resetPrivilegePreview()
+	if self.privilegeComponent then
+		self.privilegeComponent:reset()
 	end
-
-	return {
-		tIndex = 1,
-		kind = "affinity",
-		data = entries
-	}
 end
 
 function RightInfoComponent:renderAffinitySection(row, entries)
 	local refs = row:GetComponent("ObjectReference")
 	local title = refs and refs:GetRefValue("titleUSDFText") or row.transform:Find("Title"):GetComponent("USDFText")
-	local affinityListUList = refs and refs:GetRefValue("listUList") or row.transform:Find("List"):GetComponent("UList")
+	local list = refs and refs:GetRefValue("listUList") or row.transform:Find("List"):GetComponent("UList")
 
 	ClientTextUtils.setText(title, pg.getGameString("APPEARANCE_PLAYER_PET_PRIVILEGE"))
 
 	row.luaClick = nil
-	affinityListUList.luaClick = nil
+	list.luaClick = nil
 
-	function affinityListUList.luaRenderItem(button, _, data)
-		local entry = AttributeEntryData[data.entryId]
-		local desc = ""
+	if not self.privilegeComponent then
+		self.privilegeComponent = AppearancePrivilegeComponent.new(self, nil, {})
+	end
 
-		if entry and entry.desc then
-			desc = pg.getLocalizationText(entry.desc)
+	local component = self.privilegeComponent
+
+	if component.listInteraction and component.listInteraction ~= list then
+		component.listInteraction.luaRenderItem = nil
+		component.listInteraction.luaCheckCanSelected = nil
+	end
+
+	component.listInteraction = list
+
+	component:registerObjects()
+	component:setInteractionList(entries)
+end
+
+function RightInfoComponent:refreshContentListWidthIfNeeded()
+	if not self.itemId or self.faceOption or self.extra and self.extra.accessoryId then
+		return false
+	end
+
+	local refs = self.view:getWardrobeRefs()
+	local list = refs and refs.sourceListUList
+
+	if not NotNil(list) then
+		return false
+	end
+
+	local width = list.rectTransform.rect.width
+
+	if width <= 0 or self.contentListWidth and math.abs(width - self.contentListWidth) < 0.1 then
+		return false
+	end
+
+	self:renderSetList(list, self.itemId, self.presentationComponent.wardrobe)
+
+	return true
+end
+
+function RightInfoComponent:forceRenderSetList(wardrobe)
+	if not self.itemId or not NotNil(wardrobe) or self.faceOption or self.extra and self.extra.accessoryId then
+		return
+	end
+
+	local objectReference = self.view:getWardrobeRefs()
+	local setUList = objectReference.sourceListUList
+
+	self:renderSetList(setUList, self.itemId, wardrobe)
+	self.presentationComponent:refresh(wardrobe)
+end
+
+function RightInfoComponent:isContentOwned(data)
+	if data.kind == "hairSuit" then
+		return LuaUIUtils.isHairSuitClaimed(pg.me, data.itemId)
+	end
+
+	if data.kind == "makeup" then
+		return pg.me.avatarSuitUnlockMap and pg.me.avatarSuitUnlockMap[data.itemId] == true or ItemUtils.getItemCountById(pg.me, data.itemId, true) > 0
+	end
+
+	if data.kind == "action" then
+		local action = AppearanceActionData[data.actionId]
+
+		return pg.game.social.interactGestureComponent:isActionUnlocked({
+			index = data.actionId,
+			initialClaim = action and action.initialClaim,
+			homeTemplateId = action and action.homeTemplateId
+		})
+	end
+
+	return pg.me.appearanceInfo and pg.me.appearanceInfo[data.itemId] ~= nil
+end
+
+function RightInfoComponent:isContentEquipped(entity, data)
+	if not entity or not entity.getAppearanceConfigId then
+		return false
+	end
+
+	if data.kind == "hairSuit" then
+		local component = self.ctrl.components.player.suitWearComponent
+		local selection = {
+			entity = entity,
+			hairId = data.itemId,
+			slots = {}
+		}
+
+		return component:buildHairSelection(selection) and component:isEquipped(selection, true)
+	end
+
+	if data.kind == "accessory" then
+		return self:checkAccessoryExists(entity, data.itemId)
+	end
+
+	local config = AppearanceData[data.itemId]
+	local point = config and config.points and config.points[1]
+
+	return point ~= nil and entity:getAppearanceConfigId(point, true, true) == data.itemId
+end
+
+function RightInfoComponent:refreshAfterSuitEdit()
+	local component = self.ctrl.components.player.curComponent
+
+	if component then
+		if component.refreshSlotList then
+			component:refreshSlotList()
 		end
 
+		if component.refreshOptionList then
+			component:refreshOptionList()
+		end
+	end
+
+	self:forceRenderSetList(self.presentationComponent.wardrobe)
+end
+
+function RightInfoComponent:onContentClicked(data)
+	local entity = self.avatarScene:getCurEntity()
+
+	if not entity then
+		return
+	end
+
+	if data.kind == "peripheral" then
+		self.ctrl.components.player:toggleSuitItem(data.itemId, function()
+			if not self.avatarScene then
+				return
+			end
+
+			self:refreshAfterSuitEdit()
+		end)
+	elseif data.kind == "hairSuit" then
+		self.ctrl.components.player:toggleSuitHair(data.itemId, function()
+			if not self.avatarScene then
+				return
+			end
+
+			self:refreshAfterSuitEdit()
+		end)
+	else
+		self:handleItemWearOrPreview(data.itemId, data.resId)
+	end
+end
+
+function RightInfoComponent:renderContentItem(button, data, tipsOnly, entity, wardrobe)
+	local refs = button:GetComponent("ObjectReference")
+
+	refs:GetRefValue("itemIconUImage").url = data.icon or LuaUIUtils.getIconByItemId(data.itemId)
+
+	ClientTextUtils.setText(refs:GetRefValue("txtNumUText"), "")
+
+	local item = ItemData[data.itemId]
+
+	button:TryChangePage("Quality", item and item.quality or 0)
+
+	local locked = not self:isContentOwned(data)
+	local mask = refs:GetRefValue("imgMaskLockUWidget")
+
+	mask:SetForceActive(CS.XGUI.ForceActiveSource.Business, locked)
+	mask:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, not locked)
+	mask:SetActive(locked)
+
+	local equipped = self:isContentEquipped(entity, data)
+
+	button:SetSelected(false)
+	refs:GetRefValue("imgBatchUImage").gameObject:SetActiveEx(equipped)
+
+	button.enabledLongPress = not tipsOnly
+	button.luaLongPress = nil
+	button.luaPress = nil
+	button.luaBeginLongPress = nil
+	button.luaRenderTooltip = nil
+	button.enabledTooltip = false
+
+	local function showDetails()
+		pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+			id = data.itemId,
+			targetRect = button
+		})
+	end
+
+	if tipsOnly and data.kind == "action" and not ItemData[data.itemId] then
 		button.enabledTooltip = true
 
 		function button.luaRenderTooltip(_, tooltip)
@@ -867,264 +1390,181 @@ function RightInfoComponent:renderAffinitySection(row, entries)
 
 			tooltip:TryChangePage("headTitle", 0)
 			tooltip:TryChangePage("Btn", 0)
-
-			local tooltipObjectReference = tooltip:GetComponent("ObjectReference")
-			local txtDesc = tooltipObjectReference:GetRefValue("txtDesc")
-
-			ClientTextUtils.setText(txtDesc, desc)
+			ClientTextUtils.setText(tooltip:GetComponent("ObjectReference"):GetRefValue("txtDesc"), pg.getLocalizationText(data.name))
 		end
 
-		function button.luaClick()
+		function showDetails()
 			button:OpenTooltipWithUrl(AddressDataConst.UI_TOOLTIP_SKILL_INFO_WITH_TITLE)
 		end
 	end
 
-	affinityListUList:SetList(entries)
-end
+	local function gamepadDetails()
+		showDetails()
 
-function RightInfoComponent:forceRenderSetList(newCmp)
-	if not self.itemId then
+		return false
+	end
+
+	if tipsOnly then
+		button:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth, nil, gamepadDetails)
+	else
+		button:SetGamepadLongPress(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth, nil, 0, gamepadDetails)
+	end
+
+	button:SetHotkeyActiveOnlyInCurrentItem(true)
+	button:SetHotkeyConsoleBar(AppearanceRightInfoConfig.TEXT_KEY.detailsTab, 0)
+
+	self.ctrl._wardrobeDetailsOnlyButtons = self.ctrl._wardrobeDetailsOnlyButtons or setmetatable({}, {
+		__mode = "k"
+	})
+	self.ctrl._wardrobeDetailsOnlyButtons[button] = tipsOnly == true
+
+	self.ctrl:refreshConsoleBarState()
+
+	if tipsOnly then
+		button.luaClick = showDetails
+
 		return
 	end
 
-	local objectReference = newCmp:GetComponent("ObjectReference")
-	local setUList = objectReference:GetRefValue("sourceListUList")
+	local longPressFired = false
 
-	self:renderSetList(setUList, self.itemId, newCmp)
+	function button.luaPress()
+		longPressFired = false
+	end
 
-	if self.ctrl.wardrobeScrollComponent then
-		self.ctrl.wardrobeScrollComponent:fit(setUList, newCmp)
+	function button.luaBeginLongPress()
+		longPressFired = true
+
+		showDetails()
+	end
+
+	function button.luaClick()
+		if longPressFired then
+			longPressFired = false
+
+			return
+		end
+
+		self:onContentClicked(data)
+		self:forceRenderSetList(wardrobe)
 	end
 end
 
-function RightInfoComponent:renderSetList(list, itemId, newCmp)
+function RightInfoComponent:openRelatedSuit(suitId)
+	if not AppearanceSuitData[suitId] then
+		return
+	end
+
+	local player = self.ctrl.components.player
+
+	player:focusTab("APPEARANCE_CLOTHES")
+	player.components.clothes:selectRelatedSuit(suitId)
+end
+
+function RightInfoComponent:renderSetList(list, itemId, wardrobe)
 	local sets = {}
-	local clothesSuitId, hairSuitId
+	local content = self.contentComponent
+	local suitId = content:resolveSuitId(itemId)
+
+	if suitId then
+		local section = content:buildSection(itemId, content.SECTION_KIND.suit, content:buildSuitItems(suitId), self.isClothesSuit)
+
+		section.title = not self.isClothesSuit and AppearanceRightInfoConfig.getText("belongingSuit") or nil
+		section.suitId = not self.isClothesSuit and suitId or nil
+		section.tipsOnly = self.isClothesSuit
+		sets[#sets + 1] = section
+	end
+
+	if self.isClothesSuit then
+		local peripherals = content:buildPeripheralItems(suitId)
+
+		if #peripherals > 0 then
+			local section = content:buildSection(itemId, content.SECTION_KIND.peripheral, peripherals, true)
+
+			section.title = AppearanceRightInfoConfig.getText("peripherals")
+			section.tipsOnly = true
+			sets[#sets + 1] = section
+		end
+
+		local affinitySection = self:getAffinitySection(itemId)
+
+		if affinitySection then
+			sets[#sets + 1] = affinitySection
+		end
+	end
+
 	local entity = self.avatarScene:getCurEntity()
 
-	if AppearancePurchaseUtils.isItemClothesSuit(itemId) then
-		clothesSuitId = itemId
-
-		local suitInfo = AppearanceSuitData[itemId]
-
-		if suitInfo and suitInfo.hair then
-			hairSuitId = suitInfo.hair
-		end
-	elseif AppearancePurchaseUtils.isItemHairSuit(itemId) then
-		hairSuitId = itemId
-
-		for suitId, suitInfo in pairs(AppearanceSuitData) do
-			if suitInfo.hair == itemId then
-				clothesSuitId = suitId
-
-				break
-			end
-		end
-	elseif AppearanceData[itemId] then
-		local appearanceInfo = AppearanceData[itemId]
-
-		if appearanceInfo.type == 2 and appearanceInfo.suit then
-			clothesSuitId = getAppearanceSuitId(appearanceInfo, self:getCurrentBody())
-
-			local suitInfo = AppearanceSuitData[clothesSuitId]
-
-			if suitInfo and suitInfo.hair then
-				hairSuitId = suitInfo.hair
-			end
-		elseif appearanceInfo.type == 3 and appearanceInfo.hairId then
-			hairSuitId = appearanceInfo.hairId
-
-			for suitId, suitInfo in pairs(AppearanceSuitData) do
-				if suitInfo.hair == hairSuitId then
-					clothesSuitId = suitId
-
-					break
-				end
-			end
-		end
-	elseif AppearanceJewelryPetData[itemId] then
-		for suitId, suitInfo in pairs(AppearanceSuitData) do
-			if suitInfo.jewelryList then
-				for _, jewelryId in ipairs(suitInfo.jewelryList) do
-					if jewelryId == itemId then
-						clothesSuitId = suitId
-
-						if suitInfo.hair then
-							hairSuitId = suitInfo.hair
-						end
-
-						break
-					end
-				end
-			end
-
-			if clothesSuitId then
-				break
-			end
-		end
-	end
-
-	local clothes = {}
-
-	if clothesSuitId then
-		local suitInfo = AppearanceSuitData[clothesSuitId]
-
-		if suitInfo and suitInfo.appearanceList then
-			for _, appearanceId in ipairs(suitInfo.appearanceList) do
-				table.insert(clothes, {
-					itemId = appearanceId,
-					resId = AppearanceData[appearanceId] and AppearanceData[appearanceId].res or nil,
-					kind = RightInfoComponent.INFO_KIND.CLOTH
-				})
-			end
-		end
-	end
-
-	if #clothes > 0 then
-		table.insert(sets, {
-			title = pg.getGameString("APPEARANCE_CLOTHES"),
-			data = clothes
-		})
-	end
-
-	local accessories = {}
-
-	if clothesSuitId then
-		local suitInfo = AppearanceSuitData[clothesSuitId]
-
-		if suitInfo and suitInfo.jewelryList then
-			for _, jewelryId in ipairs(suitInfo.jewelryList) do
-				table.insert(accessories, {
-					itemId = jewelryId,
-					resId = AppearanceData[jewelryId] and AppearanceData[jewelryId].res or nil,
-					kind = RightInfoComponent.INFO_KIND.ACCESSORY
-				})
-			end
-		end
-	end
-
-	if #accessories > 0 then
-		table.insert(sets, {
-			title = pg.getGameString("APPEARANCE_ACCESSORY"),
-			data = accessories
-		})
-	end
-
-	local hairs = {}
-
-	if hairSuitId then
-		local hairSuitInfo = AvatarHairSuitData[hairSuitId]
-
-		if hairSuitInfo and hairSuitInfo.appearanceList then
-			for _, hairPartId in ipairs(hairSuitInfo.appearanceList) do
-				table.insert(hairs, {
-					itemId = hairPartId,
-					resId = AppearanceData[hairPartId] and AppearanceData[hairPartId].res or nil,
-					kind = RightInfoComponent.INFO_KIND.HAIR
-				})
-			end
-		end
-	end
-
-	if #hairs > 0 then
-		table.insert(sets, {
-			title = pg.getGameString("APPEARANCE_HAIR"),
-			data = hairs
-		})
-	end
-
-	local affinitySection = self:getAffinitySection(itemId)
-
-	if affinitySection then
-		sets[#sets + 1] = affinitySection
-	end
+	self.contentListWidth = list.rectTransform.rect.width
 
 	function list.luaRenderItem(button, _, data)
 		if data.kind == "affinity" then
+			AppearanceWardrobeNewDetailLayout.privilege(button, list.rectTransform.rect.width)
 			self:renderAffinitySection(button, data.data)
 
 			return
 		end
 
-		local objectReference = button:GetComponent("ObjectReference")
-		local listUList = objectReference:GetRefValue("listUList")
-		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+		local refs = button:GetComponent("ObjectReference")
+		local items = refs:GetRefValue("listUList")
+		local hasTitle = data.title ~= nil and data.title ~= ""
 
-		ClientTextUtils.setText(txtNameUSDFText, data.title)
+		items.colSpacing = content.CONTENT_COLUMN_SPACING
 
-		function listUList.luaRenderItem(b, _, d)
-			local objectReference1 = b:GetComponent("ObjectReference")
-			local itemIconUImage = objectReference1:GetRefValue("itemIconUImage")
-			local txtNumUText = objectReference1:GetRefValue("txtNumUText")
-			local imgBatchUImage = objectReference1:GetRefValue("imgBatchUImage")
+		local itemSize, columns, templateSize, template = AppearanceWardrobeNewDetailLayout.content(button, items, list.rectTransform.rect.width, hasTitle, data.suitId ~= nil)
 
-			ClientTextUtils.setText(txtNumUText, "")
+		columns = columns or content.CONTENT_COLUMNS
 
-			itemIconUImage.url = LuaUIUtils.getIconByItemId(d.itemId)
+		local section = content:buildSection(itemId, data.kind, data.allItems, data.allowCollapse, columns)
 
-			local itemConfig = ItemData[d.itemId]
+		data.data, data.collapsible, data.expanded = section.data, section.collapsible, section.expanded
 
-			if itemConfig then
-				b:TryChangePage("Quality", itemConfig.quality or 0)
-			end
+		local drop = button.transform:Find("BtnDrop"):GetComponent("UButton")
 
-			local appearanceConfig = AppearanceData[d.itemId]
-			local jewelryConfig = AppearanceJewelryPetData[d.itemId]
+		drop.luaClick = nil
 
-			if appearanceConfig and appearanceConfig.type == 1 or jewelryConfig then
-				imgBatchUImage.gameObject:SetActiveEx(self:checkAccessoryExists(entity, d.itemId))
-			else
-				local appearanceCustomizationComponent = entity and entity.appearanceCustomization
-				local resource = appearanceConfig and appearanceConfig.type == 2 and appearanceCustomizationComponent and not appearanceCustomizationComponent.disposed and appearanceCustomizationComponent.formModelComponent:resolveResource(d.itemId, appearanceConfig) or d.resId
+		drop.gameObject:SetActiveEx(data.collapsible)
 
-				imgBatchUImage.gameObject:SetActiveEx(self.avatarScene:checkPartItemExists(entity, resource))
-			end
+		local openSuit = data.suitId and function()
+			self:openRelatedSuit(data.suitId)
+		end or nil
 
-			if self.isClothesSuit then
-				b.enabledLongPress = false
-				b.luaLongPress = nil
-				b.luaPress = nil
-				b.luaBeginLongPress = nil
+		button.luaClick = openSuit
+		button.transform:Find("Line/ImgBtn"):GetComponent("UButton").luaClick = openSuit
 
-				function b.luaClick()
-					pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-						id = d.itemId,
-						targetRect = b
-					})
-				end
-			else
-				b.enabledLongPress = true
-				b.luaLongPress = nil
+		button:TryChangePage("BtnDrop", data.expanded and 0 or 1)
 
-				local longPressFired = false
+		drop.transform:Find("Arrow").localEulerAngles = CS.UnityEngine.Vector3(0, 0, data.expanded and 180 or 0)
 
-				function b.luaPress()
-					longPressFired = false
-				end
-
-				function b.luaBeginLongPress()
-					longPressFired = true
-
-					pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-						id = d.itemId,
-						targetRect = b
-					})
-				end
-
-				function b.luaClick()
-					if longPressFired then
-						longPressFired = false
-
-						return
-					end
-
-					self:handleItemWearOrPreview(d.itemId, d.resId)
-					self:forceRenderSetList(newCmp)
-				end
+		if data.collapsible then
+			function drop.luaClick()
+				content:toggleSection(itemId, data.kind)
+				self:forceRenderSetList(wardrobe)
 			end
 		end
 
-		listUList:SetList(data.data)
+		local title = refs:GetRefValue("txtNameUSDFText")
+
+		title.gameObject:SetActiveEx(hasTitle)
+		ClientTextUtils.setText(title, data.title)
+
+		items.luaClick = nil
+		items.colCount = columns
+		items.ScrollType = CS.XGUI.EScrollType.None
+		items.EnableDrag = false
+
+		function items.luaRenderItem(itemButton, _, item)
+			if template then
+				AppearanceWardrobeNewDetailLayout.sizeContentItem(itemButton, itemSize, template, templateSize)
+			else
+				itemButton:SetSizeX(itemSize)
+				itemButton:SetSizeY(itemSize)
+			end
+
+			self:renderContentItem(itemButton, item, data.tipsOnly, entity, wardrobe)
+		end
+
+		items:SetList(data.data)
 	end
 
 	list:SetList(sets)
@@ -1163,6 +1603,49 @@ function RightInfoComponent:hasOtherHairPartsEquipped(entity)
 	return false
 end
 
+function RightInfoComponent:refreshClothesDesignButtons(entity)
+	local suit = AppearanceSuitData[self.itemId]
+	local config = AppearanceData[self.itemId]
+	local clothes = suit and suit.appearanceList or config and config.type == 2 and {
+		self.itemId
+	}
+
+	if not clothes and not self.designButtonsHiddenForClothes then
+		return
+	end
+
+	local canDesign = not clothes or #clothes > 0 and entity ~= nil
+
+	for _, clothesId in ipairs(clothes or {}) do
+		local data = AppearanceData[clothesId]
+		local slot = data and LuaUIUtils.getClothesPrimarySlot(clothesId)
+
+		if not slot or not entity or entity:getAppearanceConfigId(slot, true, true) ~= clothesId then
+			canDesign = false
+
+			break
+		end
+	end
+
+	local refs = self.view:getWardrobeRefs()
+
+	for _, button in ipairs({
+		refs.btnPresetUButton,
+		refs.btnDesignUButton
+	}) do
+		local state = self.view.wardrobeButtonStates[button]
+
+		state.designBlocked = not canDesign
+
+		self.view:applyWardrobeButtonState(button)
+		button.gameObject:SetActiveEx(canDesign and state.allowed and not state.blocked or false)
+	end
+
+	self.designButtonsHiddenForClothes = not canDesign
+
+	self.view:refreshWardrobeDivider()
+end
+
 function RightInfoComponent:handleItemWearOrPreview(itemId, resId)
 	if not itemId then
 		return
@@ -1176,19 +1659,21 @@ function RightInfoComponent:handleItemWearOrPreview(itemId, resId)
 		return
 	end
 
-	local isClaimed = pg.me.appearanceInfo[itemId] ~= nil
+	local isClaimed = AppearanceOwnershipUtils.isOwned(pg.me, itemId)
 	local appearanceConfig = AppearanceData[itemId]
 	local jewelryConfig = AppearanceJewelryPetData[itemId]
 	local ignoreSelectFirst = true
+	local cameraPointId, cameraAppearanceId
 
 	if appearanceConfig then
 		local appearanceType = appearanceConfig.type
 
 		if appearanceType == 1 then
-			self:handleJewelryWearOrPreview(entity, itemId, isClaimed)
+			cameraPointId, cameraAppearanceId = self:handleJewelryWearOrPreview(entity, itemId, isClaimed)
 		elseif appearanceType == 2 then
 			self:handleClothesWearOrPreview(entity, itemId, isClaimed, appearanceConfig, function()
-				self.ctrl:refreshPage(ignoreSelectFirst, itemId)
+				self.ctrl:refreshPage(true, itemId)
+				self:refreshClothesDesignButtons(entity)
 			end)
 
 			return
@@ -1201,13 +1686,27 @@ function RightInfoComponent:handleItemWearOrPreview(itemId, resId)
 				return
 			end
 
-			self:handleHairWearOrPreview(entity, itemId, isClaimed, appearanceConfig)
+			cameraPointId, cameraAppearanceId = self:handleHairWearOrPreview(entity, itemId, isClaimed, appearanceConfig)
 		end
 	elseif jewelryConfig then
 		self:handleJewelryWearOrPreview(entity, itemId, isClaimed)
 	end
 
 	self.ctrl:refreshPage(ignoreSelectFirst, itemId)
+
+	if cameraPointId then
+		self:focusAppearanceCamera(cameraPointId, cameraAppearanceId, appearanceConfig.type == 3)
+	end
+end
+
+function RightInfoComponent:focusAppearanceCamera(pointId, appearanceId, isHair)
+	if not self.avatarScene:applyAppearanceCamera(pointId, appearanceId) then
+		if isHair then
+			self.avatarScene:setAvatarCameraModeCloseHead()
+		else
+			self.avatarScene:setAvatarCameraModeFar()
+		end
+	end
 end
 
 function RightInfoComponent:handleClothesWearOrPreview(entity, itemId, isClaimed, config, onComplete)
@@ -1222,13 +1721,17 @@ function RightInfoComponent:handleClothesWearOrPreview(entity, itemId, isClaimed
 	local slotId = LuaUIUtils.getClothesPrimarySlot(itemId) or config.points[1]
 	local isPreview = not isClaimed
 
-	local function finishWear(didChange)
+	local function finishWear(didChange, cameraAppearanceId)
 		if didChange then
 			self:refreshClothes(entity, isPreview)
 		end
 
 		if onComplete then
 			onComplete()
+		end
+
+		if didChange then
+			self:focusAppearanceCamera(slotId, cameraAppearanceId)
 		end
 	end
 
@@ -1250,7 +1753,7 @@ function RightInfoComponent:handleClothesWearOrPreview(entity, itemId, isClaimed
 		finishWear(true)
 	elseif isPreview then
 		entity:setCustomShowPreview(itemId, true)
-		finishWear(true)
+		finishWear(true, itemId)
 	else
 		AvatarUtils.tryEquipClothesWithConflictConfirm(entity, itemId, false, function()
 			local data = AppearanceData[itemId] or {}
@@ -1262,7 +1765,7 @@ function RightInfoComponent:handleClothesWearOrPreview(entity, itemId, isClaimed
 			end
 
 			entity:setCustomShow(itemId, true)
-			finishWear(true)
+			finishWear(true, itemId)
 		end)
 	end
 end
@@ -1355,13 +1858,11 @@ function RightInfoComponent:handleHairWearOrPreview(entity, itemId, isClaimed, c
 		self:refreshHair(entity, isPreview)
 	end
 
-	if modifyCurrentHairSuit then
-		return
-	end
-
-	if not isPreview then
+	if not modifyCurrentHairSuit and not isPreview then
 		AvatarUtils.applyHairPresetOrRuntimeDefault(hairSuitId, CallbackHandler(self, "refreshHairByCustom"))
 	end
+
+	return slotId, not isEquipped and itemId or nil
 end
 
 function RightInfoComponent:unEquipHair(entity, configId, slotId, isPreview)
@@ -1500,47 +2001,61 @@ function RightInfoComponent:handleJewelryWearOrPreview(entity, itemId, isClaimed
 	local isEquipped, equippedSlotId = self:isAccessoryEquipped(entity, itemId)
 
 	if isEquipped then
+		isPreview = isPreview or entity:getAppearanceConfigId(equippedSlotId, false, true) ~= itemId
+
 		self:unEquipAccessory(entity, equippedSlotId, itemId, isPreview)
 
+		return equippedSlotId
+	end
+
+	local suitId = self.avatarScene:getCurSuitId(self.presetKey)
+	local suit = suitId and AppearanceSuitData[suitId]
+	local suitJewelry = {}
+
+	for _, id in ipairs(suit and suit.jewelryList or {}) do
+		suitJewelry[id] = true
+	end
+
+	local previewSlotId, emptySlotId, replaceSlotId
+
+	for slotId = AppearancePointEnum.Jewelry1, AppearancePointEnum.Jewelry10 do
+		if pg.me.curShow.customShow[slotId] ~= nil and not LuaUIUtils.isAppearancePointHidden(slotId) then
+			local equippedId = entity:getAppearanceConfigId(slotId, false, true)
+			local shownId = entity:getAppearanceConfigId(slotId, true, true)
+			local hasEquipped = equippedId and equippedId ~= 0
+			local hasShown = shownId and shownId ~= 0
+			local previewId = entity.customShowPreview and entity.customShowPreview[slotId]
+			local protected = suitJewelry[equippedId] or suitJewelry[shownId]
+
+			if not protected and previewId and previewId ~= 0 and previewId ~= equippedId then
+				previewSlotId = slotId
+
+				break
+			elseif not hasEquipped and not hasShown then
+				emptySlotId = emptySlotId or slotId
+			elseif not protected then
+				replaceSlotId = replaceSlotId or slotId
+			end
+		end
+	end
+
+	local targetSlotId = previewSlotId or emptySlotId or replaceSlotId
+
+	if not targetSlotId then
 		return
 	end
 
-	local targetSlotId
-
-	for slotId = AppearancePointEnum.Jewelry1, AppearancePointEnum.Jewelry10 do
-		if not LuaUIUtils.isAppearancePointHidden(slotId) then
-			local currentJewelryId = entity:getAppearanceConfigId(slotId)
-			local unlocked = pg.me.curShow.customShow[slotId] ~= nil
-
-			if (not currentJewelryId or currentJewelryId == 0) and unlocked then
-				targetSlotId = slotId
-
-				break
-			end
-		end
+	if isPreview then
+		entity:setCustomShowPreview(itemId, true, targetSlotId)
+	else
+		entity:cancelCustomShowPreview(targetSlotId)
+		entity:setCustomShow(itemId, true, targetSlotId)
 	end
 
-	if not targetSlotId then
-		for slotId = AppearancePointEnum.Jewelry1, AppearancePointEnum.Jewelry10 do
-			if not LuaUIUtils.isAppearancePointHidden(slotId) then
-				targetSlotId = slotId
+	self:refreshAccessory(entity)
+	entity:refreshAppearanceFunction()
 
-				break
-			end
-		end
-	end
-
-	if targetSlotId then
-		if isPreview then
-			entity:setCustomShowPreview(itemId, true, targetSlotId)
-		else
-			entity:cancelCustomShowPreview(targetSlotId)
-			entity:setCustomShow(itemId, true, targetSlotId)
-		end
-
-		self:refreshAccessory(entity)
-		entity:refreshAppearanceFunction()
-	end
+	return targetSlotId, itemId
 end
 
 function RightInfoComponent:isAccessoryEquipped(entity, accessoryId)
@@ -1635,11 +2150,19 @@ function RightInfoComponent:checkAccessoryExists(entity, itemId)
 end
 
 function RightInfoComponent:onShow()
+	local selection = self._temporaryCountDownSelection
+
+	if selection then
+		self:refreshTemporaryCountDown(selection.widget, selection.countDown, selection.data)
+	end
+
 	if not self.optionsSuspended then
 		return
 	end
 
 	self.optionsSuspended = false
+
+	self:onSuitFormSwitchChanged()
 
 	if NotNil(self.optionWidget) then
 		self:refreshCutFormList(self.optionWidget)
@@ -1659,6 +2182,9 @@ function RightInfoComponent:onVisibleChange(visible)
 end
 
 function RightInfoComponent:onHide()
+	self:resetPrivilegePreview()
+	self:clearTemporaryCountDown(true)
+
 	self.optionsSuspended = true
 
 	if self.optionComponent then
@@ -1667,6 +2193,9 @@ function RightInfoComponent:onHide()
 end
 
 function RightInfoComponent:onDestroy()
+	self:restoreFaceDescriptionLayout()
+	self:clearTemporaryCountDown()
+
 	self.optionWidget = nil
 
 	if NotNil(self.faceDesignButton) then
@@ -1697,6 +2226,8 @@ function RightInfoComponent:onDestroy()
 	self.tabGroup = nil
 	self.cutUIState = nil
 	self.refreshCallback = nil
+	self.discountCommodityId = nil
+	self.discountCoupon = nil
 	self.avatarScene = nil
 
 	UIComponent.onDestroy(self)

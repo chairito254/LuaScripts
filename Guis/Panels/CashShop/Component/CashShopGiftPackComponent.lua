@@ -98,9 +98,8 @@ function CashShopGiftPackComponent:findObjects()
 	self.btnBuyUButton = objectReference:GetRefValue("btnBuyUButton")
 	self.btnSoldOutUButton = objectReference:GetRefValue("btnSoldOutUButton")
 	self.btnLevelLockUWidget = objectReference:GetRefValue("btnLevelLockUWidget")
-	self.optionalCostUBaseText = objectReference:GetRefValue("optionalCostUBaseText")
+	self.moneyUButton = objectReference:GetRefValue("moneyUButton")
 	self.titleTextUBaseText = objectReference:GetRefValue("titleTextUBaseText")
-	self.optionalCostUImage = objectReference:GetRefValue("optionalCostUImage")
 	self.buyUBaseText = objectReference:GetRefValue("buyUBaseText")
 	self.soldOutUBaseText = objectReference:GetRefValue("soldOutUBaseText")
 	self.giftIconUImage = objectReference:GetRefValue("giftIconUImage")
@@ -109,6 +108,7 @@ function CashShopGiftPackComponent:findObjects()
 	self.topRewardUButton = objectReference:GetRefValue("topRewardUButton")
 	self.rewardNumUSDFText = objectReference:GetRefValue("rewardNumUSDFText")
 	self.rightDownUComponent = objectReference:GetRefValue("rightDownUComponent")
+	self.discountBtnUComponent = objectReference:GetRefValue("discountBtnUComponent")
 	self.timeCustomizablePackUCountDown = objectReference:GetRefValue("timeCustomizablePackUCountDown")
 	self.txtCustomTipsUSDFText = objectReference:GetRefValue("txtCustomTipsUSDFText")
 	self.growupUContainer = objectReference:GetRefValue("growupUContainer")
@@ -141,8 +141,10 @@ function CashShopGiftPackComponent:addListener()
 			self.fixTabButton = button
 
 			pg.global.setPreViewRedDot(redDotPath, button, CashShopRedDotUtils.getCashShopGIFTPACK_FIX_RedDotStyle)
-		elseif data.id == CashShopConst.GiftPackTabType.Optional then
-			pg.global.setPreViewRedDot(redDotPath, button, CashShopRedDotUtils.getCashShopGIFTPACK_OPTIONAL_RedDotStyle)
+		elseif CashShopRedDotUtils.isFirstViewGiftPackTab(data.id) then
+			pg.global.setPreViewRedDot(redDotPath, button, function()
+				return CashShopRedDotUtils.getCashShopGIFTPACK_OPTIONAL_RedDotStyle(data.id)
+			end)
 		elseif data.id == CashShopConst.GiftPackTabType.Weekly then
 			pg.global.setPreViewRedDot(redDotPath, button, CashShopRedDotUtils.getCashShopGIFTPACK_WEEKLY_RedDotStyle)
 		elseif self.model:isLinkGiftPackTab(data.id) then
@@ -299,6 +301,8 @@ function CashShopGiftPackComponent:addListener()
 
 		self.lastBuyCommodityId = self.optionalCommodityId
 
+		local couponUniqueId = self.discountCoupon and tostring(self.discountCoupon.genId) or "0"
+
 		ClientCashShopUtils.openBuyConfirm(self.optionalCommodityId, self.optionalCommodityCost, 1, selectItems, rewards, function(retStatus)
 			if retStatus == 0 then
 				local commodityData = ShopMallCommodityData[self.optionalCommodityId]
@@ -311,8 +315,10 @@ function CashShopGiftPackComponent:addListener()
 					ClientTextUtils.setText(self.soldOutUBaseText, pg.getGameString("CASH_SHOP_SOLD_OUT"))
 					self.rightDownUComponent:TryChangePage("Kind", 2)
 				end
+
+				self:refreshDiscountCoupon(self.optionalCommodityId)
 			end
-		end)
+		end, couponUniqueId)
 	end
 end
 
@@ -320,6 +326,10 @@ function CashShopGiftPackComponent:markGiftPackCommodityRead(button, commodityId
 	local commodityData = ShopMallCommodityData[commodityId]
 
 	if not commodityData then
+		return
+	end
+
+	if commodityData.tabGroupId == CashShopConst.GiftPackTabType.Additional then
 		return
 	end
 
@@ -392,7 +402,17 @@ function CashShopGiftPackComponent:refreshPage()
 	self.selectItems = {}
 
 	local tabData = self.model:getGiftPackTabData(self._completedLinkGiftPackTabs)
-	local tabIndex = self:getGiftPackTabIndex(tabData, self.curTabId)
+	local targetTabId = self.curTabId
+	local pendingNav = self.ctrl._pendingNav
+
+	if pendingNav then
+		local commodityData = ShopMallCommodityData[pendingNav.commodityId]
+
+		targetTabId = pendingNav.groupId or commodityData and commodityData.tabGroupId or targetTabId
+		self.ctrl._pendingNav = nil
+	end
+
+	local tabIndex = self:getGiftPackTabIndex(tabData, targetTabId)
 	local targetTab = tabData[tabIndex]
 
 	self.listTabUList.gameObject:SetActiveEx(#tabData > 1)
@@ -402,8 +422,13 @@ function CashShopGiftPackComponent:refreshPage()
 	self:updateLinkGiftPackList(self.listTabUList, tabData, noListAnim)
 
 	if not targetTab then
-		self.curTabId = nil
+		self:refreshDiscountCoupon(nil)
+		self:cancelLinkGiftPackFocus()
 
+		self.curTabId = nil
+		self.btnBuyUButton.interactable = false
+
+		self.uiRoot:TryChangePage("Panel", 0)
 		self.ctrl:refreshGroupCurrency(nil, self)
 		self.fixUList:SetList({})
 
@@ -416,6 +441,16 @@ function CashShopGiftPackComponent:refreshPage()
 
 	self.listTabUList:SelectItem(tabIndex - 1, false)
 	self:switchTabPage(targetTab.id)
+end
+
+function CashShopGiftPackComponent:selectCommodity(commodityId)
+	self.ctrl._pendingNav = {
+		commodityId = commodityId
+	}
+
+	if self:checkContentLoaded() then
+		self:refreshPage()
+	end
 end
 
 function CashShopGiftPackComponent:markCurrentTabRead()
@@ -431,6 +466,8 @@ function CashShopGiftPackComponent:switchTabPage(tabId)
 end
 
 function CashShopGiftPackComponent:refreshTabPage(tabId)
+	self:refreshDiscountCoupon(nil)
+
 	if self.curTabId ~= tabId then
 		self:cancelLinkGiftPackFocus()
 
@@ -456,11 +493,13 @@ function CashShopGiftPackComponent:refreshTabPage(tabId)
 		self:refreshOptionalPage(giftPackData)
 
 		self.btnBuyUButton.interactable = false
-
-		CashShopRedDotUtils.markGiftPackTabRead(tabId)
 	else
 		self.uiRoot:TryChangePage("Panel", 0)
 		self.fixUList:SetList(giftPackData)
+	end
+
+	if tabId == CashShopConst.GiftPackTabType.Optional then
+		CashShopRedDotUtils.markGiftPackTabRead(tabId)
 	end
 end
 
@@ -1023,8 +1062,30 @@ function CashShopGiftPackComponent:removeOptionalSelectedItem(groupIndex)
 	self:_onOptionalSelectionChanged(groupIndex)
 end
 
+function CashShopGiftPackComponent:refreshDiscountCoupon(commodityId)
+	local coupon = self.discountBtnUComponent and ClientCashShopUtils.refreshDiscountCoupon(self.discountBtnUComponent, commodityId, function(selectedCoupon)
+		self:onDiscountCouponChanged(commodityId, selectedCoupon)
+	end)
+
+	self:onDiscountCouponChanged(commodityId, coupon)
+end
+
+function CashShopGiftPackComponent:onDiscountCouponChanged(commodityId, coupon)
+	self.discountCoupon = coupon
+
+	local availableCoupon = self.discountBtnUComponent and ClientCashShopUtils.getCommodityDiscountCoupon(commodityId)
+
+	self.rightDownUComponent:TryChangePage("StateBiscountBtn", availableCoupon and 1 or 0)
+
+	if self.moneyUButton then
+		ClientCashShopUtils.refreshDiscountMoney(self.moneyUButton, ClientCashShopUtils.getCommodityDiscountPrice(commodityId, coupon))
+	end
+end
+
 function CashShopGiftPackComponent:refreshOptionalPage(giftPackData)
 	local giftPackOptionalData = giftPackData[#giftPackData]
+
+	self:refreshDiscountCoupon(giftPackOptionalData and giftPackOptionalData.id)
 
 	if not giftPackOptionalData then
 		self.customizableUWidget.gameObject:SetActiveEx(false)
@@ -1106,16 +1167,12 @@ function CashShopGiftPackComponent:refreshOptionalPage(giftPackData)
 	local cost = ClientCashShopUtils.getCommodityPrimaryCost(giftPackOptionalData.id, 1, {
 		isInDiscount = isInDiscount
 	})
-	local costItemId = cost and cost[1] or commodityData.cost[1][1]
-	local costItemCount = cost and cost[2] or commodityData.cost[1][2]
 
 	self.optionalCommodityCost = cost
 	self.btnBuyUButton.interactable = false
-	self.optionalCostUImage.url = ItemData[costItemId].icon
 	self.giftIconUImage.url = giftData.giftPackIcon
 
 	ClientTextUtils.setText(self.titleTextUBaseText, pg.getGameString("SHOPMALL_BUNDLECUSTOMIZE_TITLE"))
-	ClientTextUtils.setText(self.optionalCostUBaseText, costItemCount)
 	ClientTextUtils.setText(self.buyUBaseText, pg.getGameString("SHOP_BUY"))
 	ClientTextUtils.setText(self.textOptionalUBaseText, pg.getLocalizationText(giftData.giftPackName))
 	ClientTextUtils.setText(self.textBuyInfoUBaseText, pg.getGameString("SHOPMALL_CHOICEGIFT_SELECTED"))
@@ -1360,8 +1417,7 @@ function CashShopGiftPackComponent:renderFixTabItem(button, data)
 	local freeUWidget = objectReference:GetRefValue("freeUWidget")
 	local greatValue3UWidget = objectReference:GetRefValue("greatValue3UWidget")
 	local limitedTextUBaseText = objectReference:GetRefValue("limitedTextUBaseText")
-	local costIconUImage = objectReference:GetRefValue("costIconUImage")
-	local costTextUBaseText = objectReference:GetRefValue("costTextUBaseText")
+	local moneyUButton = objectReference:GetRefValue("moneyUButton")
 	local txtGreatValue3USDFText = objectReference:GetRefValue("txtGreatValue3USDFText")
 	local freeTextUBaseText = objectReference:GetRefValue("freeTextUBaseText")
 	local freeGetTextUBaseText = objectReference:GetRefValue("freeGetTextUBaseText")
@@ -1370,6 +1426,7 @@ function CashShopGiftPackComponent:renderFixTabItem(button, data)
 	local gift1UImage = objectReference:GetRefValue("gift1UImage")
 	local definitiveUWidget = objectReference:GetRefValue("definitiveUWidget")
 	local getTxt = objectReference:GetRefValue("getTxt")
+	local discountTagUComponent = objectReference:GetRefValue("discountTagUComponent")
 	local commodityData = ShopMallCommodityData[data.id]
 	local giftData = ShopmallGiftData[commodityData.itemId]
 	local showLimitTag = giftData.limitType and giftData.limitType == 1
@@ -1387,24 +1444,26 @@ function CashShopGiftPackComponent:renderFixTabItem(button, data)
 		local weeklyRedDotPath = string.format(RedDotConst.RedDotPath.CASH_SHOP_GIFTPACK_WEEKLY_ITEM, data.id)
 
 		pg.global.setRedDot(weeklyRedDotPath, button, CashShopRedDotUtils.isWeeklyGiftPackNew(data.id), RedDotConst.RedDotStyle.NEW)
+	elseif commodityData.tabGroupId == CashShopConst.GiftPackTabType.Additional then
+		local redDotPath = string.format(RedDotConst.RedDotPath.CASH_SHOP_GIFTPACK_ADDITIONAL_ITEM, data.id)
+
+		pg.global.setPreViewRedDot(redDotPath, button, function()
+			if ClientCashShopUtils.getCommodityLeftLimit(data.id) <= 0 then
+				return RedDotConst.RedDotStyle.NONE
+			end
+
+			return CashShopRedDotUtils.getCashShopGIFTPACK_OPTIONAL_RedDotStyle(commodityData.tabGroupId)
+		end)
 	elseif showLimitTag then
 		local seasonRedDotPath = string.format(RedDotConst.RedDotPath.CASH_SHOP_GIFTPACK_SEASON_ITEM, data.id)
 
 		pg.global.setRedDot(seasonRedDotPath, button, CashShopRedDotUtils.isSeasonGiftPackNew(data.id), RedDotConst.RedDotStyle.NEW)
 	end
 
-	local specialStartTime = Utils.getConfigTimeOfArea(commodityData, "specialStartTime")
-	local specialEndTime = Utils.getConfigTimeOfArea(commodityData, "specialEndTime")
 	local endTime = Utils.getConfigTimeOfArea(commodityData, "endTime")
-	local isInDiscount = specialStartTime and specialEndTime and TimeUtils.isInRangeTimestamp(specialStartTime, specialEndTime)
 
 	LuaUIUtils.setCountDownTime(countDownUCountDown, endTime, UIConst.TimeType.Short)
 
-	local currentCost = ClientCashShopUtils.getCommodityPrimaryCost(data.id, 1, {
-		isInDiscount = isInDiscount
-	})
-	local costItemId = currentCost and currentCost[1] or commodityData.cost[1][1]
-	local costItemCount = currentCost and currentCost[2] or commodityData.cost[1][2]
 	local hasSpecialCost = commodityData.specialCostText and commodityData.specialCostText ~= ""
 
 	if greatValue3UWidget then
@@ -1415,9 +1474,6 @@ function CashShopGiftPackComponent:renderFixTabItem(button, data)
 		ClientTextUtils.setText(txtGreatValue3USDFText, pg.getLocalizationText(commodityData.specialCostText))
 	end
 
-	costIconUImage.url = ItemData[costItemId].icon
-
-	ClientTextUtils.setText(costTextUBaseText, costItemCount)
 	freeUWidget.gameObject:SetActiveEx(giftData.giftPackType == 3)
 
 	if giftData.giftPackType == 3 then
@@ -1427,10 +1483,9 @@ function CashShopGiftPackComponent:renderFixTabItem(button, data)
 
 	if commodityData.limitNum and commodityData.limitNum > 0 then
 		local leftLimit = ClientCashShopUtils.getCommodityLeftLimit(data.id)
-		local limitText = string.format("%d/%d", leftLimit, commodityData.limitNum)
 		local limitTypeText = LuaUIUtils.getLimitTitleString(commodityData.limitType)
 
-		ClientTextUtils.setText(limitedTextUBaseText, limitTypeText .. limitText)
+		ClientTextUtils.setText(limitedTextUBaseText, ClientCashShopUtils.getItemLimitText(limitTypeText, leftLimit, commodityData.limitNum))
 		limitedTextUBaseText.gameObject:SetActiveEx(true)
 
 		if leftLimit <= 0 then
@@ -1460,6 +1515,24 @@ function CashShopGiftPackComponent:renderFixTabItem(button, data)
 
 	if getTxt then
 		ClientTextUtils.setText(getTxt, showLimitTag and pg.getGameString("CASH_LIMIT_TITLE") or "")
+	end
+
+	local coupon = ClientCashShopUtils.getCommodityDiscountCoupon(data.id)
+
+	if moneyUButton then
+		ClientCashShopUtils.refreshDiscountMoney(moneyUButton, ClientCashShopUtils.getCommodityDiscountPrice(data.id, coupon))
+	end
+
+	root:TryChangePage("DiscountState", coupon and 1 or 0)
+
+	if discountTagUComponent then
+		local discountReference = discountTagUComponent:GetComponent("ObjectReference")
+		local txtName = discountReference:GetRefValue("txtName")
+		local imgIcon = discountReference:GetRefValue("imgIcon")
+
+		ClientTextUtils.setText(txtName, pg.getGameString("CASH_DISCOUNT"))
+
+		imgIcon.url = coupon and LuaUIUtils.getIconByItemId(coupon.id, nil, true) or ""
 	end
 end
 

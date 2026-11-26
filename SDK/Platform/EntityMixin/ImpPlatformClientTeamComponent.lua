@@ -183,6 +183,7 @@ function M:onLeaveTeam()
 end
 
 function M:handleSyncTeamInfo()
+	PlatformShellJoinService.onPlayStationTeamInfoSynced(self.teamInfo)
 	PlatformShellActivityService:refreshCurrentTeamActivity("team_sync")
 
 	local recentPlayerService = M.getPlatformRecentPlayerService()
@@ -197,6 +198,8 @@ function M:handleSyncTeamInfo()
 end
 
 function M:RPC_SC_TeamNoticeId(playerInfo, noticeId)
+	PlatformShellJoinService.onTeamInvitationNotice(noticeId)
+
 	if self:isInTeam() then
 		return
 	end
@@ -253,11 +256,9 @@ function M.consumeTeamInviteWhenMissingPlatformFamily(uid, playerInfo, context, 
 		return false
 	end
 
-	if M.isKnownPlatformFamily(PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo)) then
-		return false
-	end
+	local targetFamily = PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo)
 
-	return true
+	return targetFamily ~= PlatformIdentityUtils.Family.Other and not M.isKnownPlatformFamily(targetFamily)
 end
 
 function M.sendTeamInvite(playerInfo, extraInfo)
@@ -312,7 +313,7 @@ function M:finishEnterWorldInviteIdentityQuery(queryContext, queriedPlayerInfo, 
 		return
 	end
 
-	if M.isKnownPlatformFamily(targetFamily) and targetFamily ~= currentFamily then
+	if targetFamily ~= currentFamily and (targetFamily == PlatformIdentityUtils.Family.Other or M.isKnownPlatformFamily(targetFamily)) then
 		M.sendInGameEnterWorldInvite(self, queryContext.uid, queryContext.inviteType)
 
 		return

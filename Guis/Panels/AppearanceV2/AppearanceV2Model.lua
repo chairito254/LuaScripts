@@ -1,5 +1,8 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2Model.lua
 
+local Time = require("Core.Common.Time")
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local Class = require("Core.Framework.Class")
 local lume = require("Core.Common.lume")
 local UIModel = require("Guis.UIModel")
@@ -51,51 +54,7 @@ local function clampToRange(value, rangeA, rangeB)
 end
 
 local function isPlayerOwnAppearanceItem(itemId)
-	if not itemId or not pg.me then
-		return false
-	end
-
-	if pg.me.itemCountBindMap and ItemUtils.getItemCountById(pg.me, itemId, true) > 0 then
-		return true
-	end
-
-	local appearanceInfo = pg.me.appearanceInfo
-
-	if AppearanceData[itemId] then
-		return appearanceInfo and appearanceInfo[itemId] ~= nil
-	end
-
-	local suitData = AppearanceSuitData[itemId]
-
-	if suitData then
-		if not appearanceInfo then
-			return false
-		end
-
-		local partList = suitData.appearanceList or {}
-
-		if #partList == 0 then
-			return false
-		end
-
-		for _, partId in ipairs(partList) do
-			if not appearanceInfo[partId] then
-				return false
-			end
-		end
-
-		return true
-	end
-
-	if AvatarHairSuitData[itemId] then
-		return LuaUIUtils.isHairSuitClaimed(pg.me, itemId)
-	end
-
-	if AppearanceJewelryPetData[itemId] then
-		return ItemUtils.getItemCountById(pg.me, itemId, true) > 0
-	end
-
-	return false
+	return AppearanceOwnershipUtils.isOwned(pg.me, itemId)
 end
 
 AppearanceV2Model.RIGHT_INFO_CMP_STATE_PAGE_INDEX = {
@@ -317,8 +276,11 @@ function AppearanceV2Model:getSuitList(bodyType, forceFirstSuitId, filterFunc, d
 	end
 
 	table.sort(res, function(a, b)
-		if a.equipped ~= b.equipped then
-			return a.equipped
+		local aWorn = a.claimed and a.equipped and true or false
+		local bWorn = b.claimed and b.equipped and true or false
+
+		if aWorn ~= bWorn then
+			return aWorn
 		elseif a.claimed ~= b.claimed then
 			return a.claimed
 		end
@@ -340,7 +302,7 @@ function AppearanceV2Model:getSuitList(bodyType, forceFirstSuitId, filterFunc, d
 		local index, info
 
 		for i, clothesInfo in ipairs(res) do
-			if clothesInfo.suitId == forceFirstSuitId then
+			if clothesInfo.suitId == forceFirstSuitId and clothesInfo.claimed then
 				index = i
 				info = clothesInfo
 
@@ -362,12 +324,19 @@ function AppearanceV2Model:getSuitList(bodyType, forceFirstSuitId, filterFunc, d
 end
 
 function AppearanceV2Model:getClothesInfoList(slotId, bodyType, forceFirstClothesId, filterFunc)
+	if forceFirstClothesId and not isPlayerOwnAppearanceItem(forceFirstClothesId) then
+		forceFirstClothesId = nil
+	end
+
 	local params = {
 		slotId = slotId,
 		bodyType = bodyType,
 		orderBy = function(a, b)
-			if a.equipped ~= b.equipped then
-				return a.equipped
+			local aWorn = a.claimed and a.equipped and true or false
+			local bWorn = b.claimed and b.equipped and true or false
+
+			if aWorn ~= bWorn then
+				return aWorn
 			elseif a.claimed ~= b.claimed then
 				return a.claimed
 			end
@@ -418,14 +387,18 @@ function AppearanceV2Model:getAccessoryEquipInfoList()
 		if LuaUIUtils.isAppearancePointHidden(slotId) then
 			-- block empty
 		elseif pg.me.curShow.customShow[slotId] == nil then
-			slotList[#slotList + 1] = {
-				state = LuaUIUtils.SLOT_STATE.LOCKED,
-				costItemId = AppearancePointData[slotId].costType,
-				costNum = AppearancePointData[slotId].costNum,
-				slotId = slotId
-			}
+			local pointData = AppearancePointData[slotId]
 
-			break
+			if pointData and pointData.costType and pointData.costNum and pointData.costNum > 0 then
+				slotList[#slotList + 1] = {
+					state = LuaUIUtils.SLOT_STATE.LOCKED,
+					costItemId = pointData.costType,
+					costNum = pointData.costNum,
+					slotId = slotId
+				}
+
+				break
+			end
 		else
 			local accessoryId = pg.me.curShow.customShow[slotId]
 
@@ -450,6 +423,16 @@ function AppearanceV2Model:getAccessoryEquipInfoList()
 	return slotList
 end
 
+function AppearanceV2Model:isAccessoryFormallyEquipped(entity, accessoryId)
+	for slotId = AppearancePointEnum.Jewelry1, AppearancePointEnum.Jewelry10 do
+		if entity:getAppearanceConfigId(slotId, false) == accessoryId then
+			return true
+		end
+	end
+
+	return false
+end
+
 function AppearanceV2Model:getAccessoryInfoList(bodyType, forceFirstAccessoryId, filterFunc)
 	local res = {}
 	local avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
@@ -462,6 +445,8 @@ function AppearanceV2Model:getAccessoryInfoList(bodyType, forceFirstAccessoryId,
 			if showStatus ~= 2 and AvatarUtils.isValid(appearanceData, bodyType) and self:isAppearanceVisible(id) then
 				local accessoryInfo = LuaUIUtils.getAccessoryInfo(entity, id)
 
+				accessoryInfo.equipped = self:isAccessoryFormallyEquipped(entity, id)
+				accessoryInfo.state = LuaUIUtils.getAccessorySelectState(accessoryInfo.claimed, accessoryInfo.equipped)
 				accessoryInfo.reactionKey, accessoryInfo.kindKey = self:getReactionKeyAndKindKey(id, entity.eModel.modelViewModelInfo)
 
 				if (showStatus ~= 3 or accessoryInfo.claimed) and (filterFunc == nil or filterFunc(accessoryInfo) == true) then
@@ -472,8 +457,11 @@ function AppearanceV2Model:getAccessoryInfoList(bodyType, forceFirstAccessoryId,
 	end
 
 	table.sort(res, function(a, b)
-		if a.equipped ~= b.equipped then
-			return a.equipped
+		local aWorn = a.claimed and a.equipped and true or false
+		local bWorn = b.claimed and b.equipped and true or false
+
+		if aWorn ~= bWorn then
+			return aWorn
 		elseif a.claimed ~= b.claimed then
 			return a.claimed
 		end
@@ -495,7 +483,7 @@ function AppearanceV2Model:getAccessoryInfoList(bodyType, forceFirstAccessoryId,
 		local index, info
 
 		for i, accessoryInfo in ipairs(res) do
-			if accessoryInfo.accessoryId == forceFirstAccessoryId then
+			if accessoryInfo.accessoryId == forceFirstAccessoryId and accessoryInfo.claimed then
 				index = i
 				info = accessoryInfo
 
@@ -730,8 +718,11 @@ function AppearanceV2Model:getHairSuitList(bodyType, forceFirstSuitId, filterFun
 	end
 
 	table.sort(res, function(a, b)
-		if a.equipped ~= b.equipped then
-			return a.equipped
+		local aWorn = a.claimed and a.equipped and true or false
+		local bWorn = b.claimed and b.equipped and true or false
+
+		if aWorn ~= bWorn then
+			return aWorn
 		elseif a.claimed ~= b.claimed then
 			return a.claimed
 		end
@@ -753,7 +744,7 @@ function AppearanceV2Model:getHairSuitList(bodyType, forceFirstSuitId, filterFun
 		local index, info
 
 		for i, clothesInfo in ipairs(res) do
-			if clothesInfo.suitId == forceFirstSuitId then
+			if clothesInfo.suitId == forceFirstSuitId and clothesInfo.claimed then
 				index = i
 				info = clothesInfo
 
@@ -797,8 +788,11 @@ function AppearanceV2Model:getHairPartList(slotId, equippedHairId, bodyType, for
 	end
 
 	table.sort(res, function(a, b)
-		if a.equipped ~= b.equipped then
-			return a.equipped
+		local aWorn = a.claimed and a.equipped and true or false
+		local bWorn = b.claimed and b.equipped and true or false
+
+		if aWorn ~= bWorn then
+			return aWorn
 		elseif a.claimed ~= b.claimed then
 			return a.claimed
 		end
@@ -820,7 +814,7 @@ function AppearanceV2Model:getHairPartList(slotId, equippedHairId, bodyType, for
 		local index, info
 
 		for i, hairInfo in ipairs(res) do
-			if hairInfo.id == forceFirstClothesId then
+			if hairInfo.id == forceFirstClothesId and hairInfo.claimed then
 				index = i
 				info = hairInfo
 
@@ -849,25 +843,25 @@ AppearanceV2Model.Operation = {
 			displayName = 55295756,
 			subOps = {
 				{
-					tIndex = 0,
 					maxValue = 200,
-					minValue = -200,
 					opName = 1,
-					displayName = 59381762
+					tIndex = 0,
+					displayName = 59381762,
+					minValue = -200
 				},
 				{
-					tIndex = 0,
 					maxValue = 200,
-					minValue = -200,
 					opName = 2,
-					displayName = 56026640
+					tIndex = 0,
+					displayName = 56026640,
+					minValue = -200
 				},
 				{
-					tIndex = 0,
 					maxValue = 200,
-					minValue = -200,
 					opName = 3,
-					displayName = 47151758
+					tIndex = 0,
+					displayName = 47151758,
+					minValue = -200
 				}
 			}
 		},
@@ -875,25 +869,25 @@ AppearanceV2Model.Operation = {
 			displayName = 41352984,
 			subOps = {
 				{
-					tIndex = 0,
 					maxValue = 200,
-					minValue = -200,
 					opName = 5,
-					displayName = 57605298
+					tIndex = 0,
+					displayName = 57605298,
+					minValue = -200
 				},
 				{
-					tIndex = 0,
 					maxValue = 200,
-					minValue = -200,
 					opName = 6,
-					displayName = 35417729
+					tIndex = 0,
+					displayName = 35417729,
+					minValue = -200
 				},
 				{
-					tIndex = 0,
 					maxValue = 200,
-					minValue = -200,
 					opName = 7,
-					displayName = 41352984
+					tIndex = 0,
+					displayName = 41352984,
+					minValue = -200
 				}
 			}
 		},
@@ -901,11 +895,11 @@ AppearanceV2Model.Operation = {
 			displayName = 65641329,
 			subOps = {
 				{
-					tIndex = 0,
 					maxValue = 0.1,
-					minValue = 5,
 					opName = 8,
-					displayName = 65641329
+					tIndex = 0,
+					displayName = 65641329,
+					minValue = 5
 				}
 			}
 		}
@@ -957,9 +951,9 @@ function AppearanceV2Model:buildPetAccessoryPointList()
 	local sourceList = AppearanceJewelryPointData[self.adjustPetProId]
 	local pointList = {
 		{
-			name = "APPEARANCE_PET_ACCESSORY_DEFAULT_POINT",
+			isDefault = true,
 			index = 1,
-			isDefault = true
+			name = "APPEARANCE_PET_ACCESSORY_DEFAULT_POINT"
 		}
 	}
 
@@ -1221,6 +1215,10 @@ function AppearanceV2Model:refreshTabInfo(tabInfo)
 		if tabInfo.isPreview then
 			local data = self:getAccessDataInDataListWithInstId(tabInfo.previewInstId)
 
+			if tryData and tryData.isTry and tryData.tabIndex == tabInfo.tabIndex then
+				data = tryData
+			end
+
 			if data then
 				if tryData then
 					if tryData.tabIndex == tabInfo.tabIndex then
@@ -1287,8 +1285,10 @@ function AppearanceV2Model:initAccessDataList(vitalityPhase, vitalityThemeId)
 	for i, v in ipairs(allAccess) do
 		local cfg = AccessoryData[v.id] or {}
 		local showStatus = cfg.showStatus or 1
+		local expiry = v:getValidEndTime()
+		local valid = v:getValidStartTime() <= Time.secondCache and (expiry == 0 or expiry > Time.secondCache)
 
-		if showStatus ~= 2 and self:isAppearanceVisible(v.id) then
+		if valid and showStatus ~= 2 and self:isAppearanceVisible(v.id) then
 			local item = self:getAccessoryInfo(v.id)
 
 			item.genId = v.genID
@@ -1376,6 +1376,90 @@ function AppearanceV2Model:initAccessDataList(vitalityPhase, vitalityThemeId)
 	self:orderByAccesses()
 
 	return res
+end
+
+function AppearanceV2Model:refreshPetAccessoryOwnershipData(vitalityPhase, vitalityThemeId)
+	local previousSelection = self.selectItemData
+	local previousByInstance = {}
+
+	for _, data in ipairs(self.accessDataList or {}) do
+		if data.instanceId and (data.isPreview or not previousByInstance[data.instanceId]) then
+			previousByInstance[data.instanceId] = data
+		end
+	end
+
+	self:initAccessDataList(vitalityPhase, vitalityThemeId)
+
+	local byGenId, byAccessoryId = {}, {}
+
+	for _, data in ipairs(self.accessDataList) do
+		if data.genId and data.genId ~= 0 then
+			byGenId[data.genId] = data
+		end
+
+		byAccessoryId[data.accessoryId] = byAccessoryId[data.accessoryId] or data
+	end
+
+	local function findSameItem(data, allowFallback)
+		if not data then
+			return nil
+		end
+
+		if data.genId and data.genId ~= 0 then
+			local same = byGenId[data.genId]
+
+			if same or not allowFallback then
+				return same
+			end
+		end
+
+		return byAccessoryId[data.accessoryId]
+	end
+
+	local changedSlots, expiredSlots = {}, {}
+
+	for _, tab in ipairs(self.tabDataList or {}) do
+		local slot = tab.tabIndex
+
+		if tab.genId and tab.genId ~= 0 and not byGenId[tab.genId] then
+			expiredSlots[slot] = true
+			tab.genId = nil
+		end
+
+		if tab.isPreview then
+			local activityTrial = self.tryTabDataList and self.tryTabDataList[slot]
+
+			if not activityTrial or not activityTrial.isTry or activityTrial.tabIndex ~= slot then
+				local preview = findSameItem(previousByInstance[tab.previewInstId], false)
+
+				if preview then
+					preview.isPreview = true
+
+					if tab.previewInstId ~= preview.instanceId then
+						changedSlots[slot] = true
+					end
+
+					tab.previewInstId = preview.instanceId
+				else
+					tab.isPreview = false
+					tab.previewInstId = nil
+					changedSlots[slot] = true
+				end
+			end
+		end
+
+		if expiredSlots[slot] and not tab.isPreview then
+			changedSlots[slot] = true
+		end
+	end
+
+	self:refreshTabDataList()
+
+	local selected = findSameItem(previousSelection, true)
+
+	self:setSelectAccessData(selected)
+
+	return selected, changedSlots, expiredSlots
 end
 
 function AppearanceV2Model:getAccessoryRateIcon(quality, tagMatchCount)
@@ -2489,7 +2573,7 @@ function AppearanceV2Model:checkCanReplacePetAccessory(genId)
 		return true
 	end
 
-	pg.global.showBubbleMessageRaw(string.format(pg.getGameString("PET_ACCESSORY_APPLY_FAIL_1"), 1), 3)
+	pg.global.showBubbleMessageRaw(pg.getGameString("ACCESSORY_IN_INVENTORY"), 3)
 
 	return false
 end
@@ -2511,6 +2595,14 @@ function AppearanceV2Model:equipAccess2Server(setInfo, callback)
 end
 
 function AppearanceV2Model:adjustAccessTrans(callback)
+	if not self.selectItemData or not AppearanceOwnershipUIUtils.checkCanCustomizePet(pg.me, self.selectItemData) then
+		if callback then
+			callback(false)
+		end
+
+		return
+	end
+
 	local petId = self.adjustPetCurId
 	local itemData = self.selectItemData
 	local item = self:parseServerJewelryInfo(itemData)

@@ -2,6 +2,7 @@
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
+local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local ShopView = Class.LightClass("ShopView", UIView)
 
 function ShopView:findObjects()
@@ -54,50 +55,7 @@ local buyPropItemsComs = {}
 
 function ShopView:getBuyPropItemComs(btn)
 	if buyPropItemsComs[btn] == nil then
-		buyPropItemsComs[btn] = {}
-
-		local objectReference = btn.transform:GetComponent("ObjectReference")
-
-		buyPropItemsComs[btn].icon = objectReference:GetRefValue("itemIcon")
-		buyPropItemsComs[btn].txtName = objectReference:GetRefValue("nameTxt")
-		buyPropItemsComs[btn].txtInfo = objectReference:GetRefValue("infoTxt")
-		buyPropItemsComs[btn].txtCoinNumber_1 = objectReference:GetRefValue("coinNumberTxt_1")
-		buyPropItemsComs[btn].imgCoinIcon_1 = objectReference:GetRefValue("coinIcon_1")
-		buyPropItemsComs[btn].txtCoinNumber_2 = objectReference:GetRefValue("coinNumberTxt_2")
-		buyPropItemsComs[btn].imgCoinIcon_2 = objectReference:GetRefValue("coinIcon_2")
-		buyPropItemsComs[btn].numCoinUSDFText = objectReference:GetRefValue("numCoinUSDFText")
-		buyPropItemsComs[btn].imgLockTxtName = objectReference:GetRefValue("lockTxt")
-		buyPropItemsComs[btn].imgRedTxtName = objectReference:GetRefValue("redTxt")
-		buyPropItemsComs[btn].imgYellowTxtName = objectReference:GetRefValue("yellowTxt")
-		buyPropItemsComs[btn].imgGreenTxtName = objectReference:GetRefValue("greenTxt")
-		buyPropItemsComs[btn].imgSellOut = objectReference:GetRefValue("sellOutImg")
-		buyPropItemsComs[btn].imgLock = objectReference:GetRefValue("lockImg")
-		buyPropItemsComs[btn].txtLock = objectReference:GetRefValue("lockNameTxt")
-		buyPropItemsComs[btn].originalPriceTxt = objectReference:GetRefValue("originalPriceTxt")
-		buyPropItemsComs[btn].countDown = objectReference:GetRefValue("cdCountDown")
-		buyPropItemsComs[btn].cDTxtName = objectReference:GetRefValue("cdNameTxt")
-		buyPropItemsComs[btn].buffIconUImage = objectReference:GetRefValue("buffIconUImage")
-		buyPropItemsComs[btn].buffTagIconUImage = objectReference:GetRefValue("buffTagIconUImage")
-		buyPropItemsComs[btn].buffTagIconUWidget = objectReference:GetRefValue("buffTagIconUWidget")
-		buyPropItemsComs[btn].itemLevelUWidget = objectReference:GetRefValue("itemLevelUWidget")
-		buyPropItemsComs[btn].exclusiveUContainer = objectReference:GetRefValue("exclusiveUContainer")
-		buyPropItemsComs[btn].seasonTagUWidget = objectReference:GetRefValue("seasonTagUWidget")
-
-		if buyPropItemsComs[btn].seasonTagUWidget then
-			local seasonTagObjectReference = buyPropItemsComs[btn].seasonTagUWidget.transform:GetComponent("ObjectReference")
-
-			buyPropItemsComs[btn].seasonTagUImage = seasonTagObjectReference:GetRefValue("seasonTagUImage")
-			buyPropItemsComs[btn].seasonTagTitleUSDFText = seasonTagObjectReference:GetRefValue("titleUSDFText")
-		end
-
-		buyPropItemsComs[btn].itemLevelSubItems = {}
-		buyPropItemsComs[btn].itemLevelSubItems[1] = objectReference:GetRefValue("lv1UWidget")
-		buyPropItemsComs[btn].itemLevelSubItems[2] = objectReference:GetRefValue("lv2UWidget")
-		buyPropItemsComs[btn].itemLevelSubItems[3] = objectReference:GetRefValue("lv3UWidget")
-		buyPropItemsComs[btn].txtNew = objectReference:GetRefValue("txtNew")
-		buyPropItemsComs[btn].iconRecommendUImage = objectReference:GetRefValue("iconRecommendUImage")
-		buyPropItemsComs[btn].textDiscountUSDFText = objectReference:GetRefValue("textDiscountUSDFText")
-		buyPropItemsComs[btn].guideUnlockUWidget = objectReference:GetRefValue("guideUnlockUWidget")
+		buyPropItemsComs[btn] = ClientCashShopUtils.getBuyPropItemComs(btn)
 	end
 
 	return buyPropItemsComs[btn]

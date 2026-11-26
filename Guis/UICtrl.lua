@@ -87,12 +87,6 @@ function UICtrl:ctor()
 	self._blurDelayFrameTimerId = nil
 end
 
-function UICtrl.validateHotkeyOpacity(opacity, source)
-	if type(opacity) ~= "number" or opacity ~= opacity or opacity < 0 or opacity > 1 then
-		error(string.format("%s must be a number in [0, 1], got %s", source, tostring(opacity)))
-	end
-end
-
 function UICtrl:initCtrl(uiConfig, uid, adapter)
 	self.adapter = adapter
 	self.uiConfig = uiConfig
@@ -112,30 +106,8 @@ function UICtrl:initCtrl(uiConfig, uid, adapter)
 
 	local hotkeyOpacity = self.uiConfig.hotkeyOpacity
 
-	if hotkeyOpacity ~= nil then
-		UICtrl.validateHotkeyOpacity(hotkeyOpacity, string.format("UIConst.UI_CONFIGS[%s].hotkeyOpacity", tostring(self.uid)))
-
-		if panelConfig.hotkeyOpacity ~= nil then
-			panelConfig.hotkeyOpacity = hotkeyOpacity
-		end
-	end
-
-	local hotkeyOpacityScopes = self.uiConfig.hotkeyOpacityScopes
-
-	if hotkeyOpacityScopes ~= nil then
-		local source = string.format("UIConst.UI_CONFIGS[%s].hotkeyOpacityScopes", tostring(self.uid))
-
-		if type(hotkeyOpacityScopes) ~= "table" then
-			error(source .. " must map ObjectReference keys to opacity values")
-		end
-
-		for refKey, opacity in pairs(hotkeyOpacityScopes) do
-			if type(refKey) ~= "string" or refKey == "" then
-				error(source .. " requires non-empty ObjectReference keys, got " .. tostring(refKey))
-			end
-
-			UICtrl.validateHotkeyOpacity(opacity, source .. "[" .. refKey .. "]")
-		end
+	if hotkeyOpacity ~= nil and panelConfig.hotkeyOpacity ~= nil then
+		panelConfig.hotkeyOpacity = hotkeyOpacity
 	end
 
 	local isModel = self.uiConfig.isModel
@@ -1364,27 +1336,12 @@ function UICtrl:applyHotkeyOpacityScopes(widget)
 		return
 	end
 
-	local source = string.format("UIConst.UI_CONFIGS[%s].hotkeyOpacityScopes", tostring(self.uid))
 	local objectReference = widget.transform:GetComponent("ObjectReference")
-
-	if IsNil(objectReference) then
-		error(source .. " requires ObjectReference on the panel root")
-	end
-
 	local scopeWidgets = {}
 
 	for refKey, opacity in pairs(scopes) do
 		local reference = objectReference:GetRefValue(refKey)
-
-		if IsNil(reference) then
-			error(source .. "[" .. refKey .. "] references a missing ObjectReference entry")
-		end
-
 		local scopeWidget = reference.gameObject:GetComponent("UWidget")
-
-		if IsNil(scopeWidget) then
-			error(source .. "[" .. refKey .. "] requires UWidget on the referenced object")
-		end
 
 		scopeWidgets[#scopeWidgets + 1] = {
 			widget = scopeWidget,

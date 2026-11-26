@@ -16,13 +16,14 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local TimerManager = require("Core.Timer.TimerManager")
+local ClientUtils = require("Utils.ClientUtils")
 
 CommonUseConfirmCtrl.ShowType = {
-	RogueExchangeReward = 2,
 	CommonUse = 1,
 	CashShop = 5,
 	OnlyText = 4,
-	OpenChest = 3
+	OpenChest = 3,
+	RogueExchangeReward = 2
 }
 CommonUseConfirmCtrl.messages = {
 	[MessageName.ITEM_CONDITION_CONVERT_CHANGED] = {
@@ -46,6 +47,10 @@ CommonUseConfirmCtrl.messages = {
 		true
 	},
 	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"refreshCurrency",
+		true
+	},
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
 		"refreshCurrency",
 		true
 	}
@@ -394,18 +399,29 @@ function CommonUseConfirmCtrl:instantiateItem(item, data)
 	local objectReference = item:GetComponent("ObjectReference")
 	local iconUImage = objectReference:GetRefValue("itemIconUImage")
 	local txtNameUText = objectReference:GetRefValue("txtNumUBaseText")
+	local isRefundPreview = data.hideOwnNum and not data.showLack
 
-	function item.luaClick()
-		pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-			skipConditionConvert = true,
-			id = data.id,
-			num = data.num,
-			targetRect = item,
-			hideSource = self.iData.hideSource == true,
-			closeOnJumpToSource = function()
+	if isRefundPreview then
+		function item.luaClick()
+			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+				skipConditionConvert = true,
+				id = data.id,
+				num = data.num,
+				targetRect = item,
+				hideSource = self.iData.hideSource == true,
+				closeOnJumpToSource = function()
+					self:close()
+				end
+			})
+		end
+	else
+		function item.luaClick()
+			LuaUIUtils.toggleConsumeItemTip(item, data.id, data.num, function()
+				self:refreshCurrency()
+			end, function()
 				self:close()
-			end
-		})
+			end, self.iData.hideSource == true)
+		end
 	end
 
 	item:TryChangePage("Quality", data.quality)
@@ -434,6 +450,12 @@ function CommonUseConfirmCtrl:instantiateItem(item, data)
 		item:TryChangePage("isEnough", isEnough and 0 or 1)
 	else
 		ClientTextUtils.setText(txtNameUText, data.num)
+	end
+
+	if isRefundPreview then
+		LuaUIUtils.refreshConsumeItemLock(item, data.id, 0, data.ownNum)
+	else
+		LuaUIUtils.refreshConsumeItemLock(item, data.id, data.num, data.ownNum)
 	end
 end
 
@@ -501,7 +523,14 @@ function CommonUseConfirmCtrl:commonUseConfirm()
 		if self.iData.notEnoughCallback then
 			self.iData.notEnoughCallback(lackItem.sourceItemId or lackItem.id, lackItem.num)
 		else
-			pg.global.showBubbleMessageById(NoticeDef.ITEM_COUNT_LACK)
+			local group = consumeGroups[lackItem.id]
+			local kind = ClientUtils.getConsumeShortageKind(lackItem.id, group and group.needNum or lackItem.num, group and group.ownNum or lackItem.ownNum)
+
+			if kind == "locked" then
+				pg.global.showBubbleMessageById(NoticeDef.ITEM_LOCKED)
+			else
+				pg.global.showBubbleMessageById(NoticeDef.ITEM_COUNT_LACK)
+			end
 		end
 
 		if lackItem.id == Const.CommonEnergyType_Stamina then

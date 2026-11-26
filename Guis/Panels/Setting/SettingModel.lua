@@ -19,42 +19,42 @@ local ClientLogUploadUtils = require("Utils.ClientLogUploadUtils")
 
 SettingModel.testData = {
 	{
-		tab = "game",
 		label = "游戏设置",
+		tab = "game",
 		items = {
 			{
 				tIndex = 0,
-				tab = "game",
 				cate = "ui",
 				label = "界面设置",
+				tab = "game",
 				settingList = {
 					{
-						tIndex = 2,
 						label = "界面帮助说明",
+						tIndex = 2,
 						info = {
-							funcParam = "help",
-							funcType = "showUI"
+							funcType = "showUI",
+							funcParam = "help"
 						}
 					},
 					{
-						tIndex = 2,
 						label = "显示罗盘",
+						tIndex = 2,
 						info = {
-							funcParam = "compass",
-							funcType = "showUI"
+							funcType = "showUI",
+							funcParam = "compass"
 						}
 					}
 				}
 			},
 			{
 				tIndex = 0,
-				tab = "game",
 				cate = "function",
 				label = "功能设置",
+				tab = "game",
 				settingList = {
 					{
-						tIndex = 2,
 						label = "攻击时自动锁定目标",
+						tIndex = 2,
 						info = {
 							funcType = "autoLock"
 						}
@@ -64,18 +64,18 @@ SettingModel.testData = {
 		}
 	},
 	{
-		tab = "video",
 		label = "显示设置",
+		tab = "video",
 		items = {
 			{
 				tIndex = 0,
-				tab = "video",
 				cate = "video",
 				label = "显示设置",
+				tab = "video",
 				settingList = {
 					{
-						tIndex = 7,
 						label = "亮度",
+						tIndex = 7,
 						info = {
 							buttonFunc = {
 								"setLightLv"
@@ -90,18 +90,18 @@ SettingModel.testData = {
 		}
 	},
 	{
-		tab = "audio",
 		label = "音频",
+		tab = "audio",
 		items = {
 			{
 				tIndex = 0,
-				tab = "audio",
 				cate = "mainVol",
 				label = "主音量",
+				tab = "audio",
 				settingList = {
 					{
-						tIndex = 6,
 						label = "主音量",
+						tIndex = 6,
 						info = {
 							funcType = "mainVol",
 							widgetParam = {
@@ -114,13 +114,13 @@ SettingModel.testData = {
 			},
 			{
 				tIndex = 0,
-				tab = "audio",
 				cate = "volBalance",
 				label = "音量平衡",
+				tab = "audio",
 				settingList = {
 					{
-						tIndex = 6,
 						label = "音乐",
+						tIndex = 6,
 						info = {
 							funcType = "musicVol",
 							widgetParam = {
@@ -130,8 +130,8 @@ SettingModel.testData = {
 						}
 					},
 					{
-						tIndex = 6,
 						label = "音效",
+						tIndex = 6,
 						info = {
 							funcType = "soundVol",
 							widgetParam = {
@@ -141,8 +141,8 @@ SettingModel.testData = {
 						}
 					},
 					{
-						tIndex = 6,
 						label = "语音",
+						tIndex = 6,
 						info = {
 							funcType = "voiceVol",
 							widgetParam = {
@@ -156,21 +156,21 @@ SettingModel.testData = {
 		}
 	},
 	{
-		tab = "language",
 		label = "语言",
+		tab = "language",
 		items = {
 			{
 				tIndex = 0,
-				tab = "language",
 				cate = "language",
 				label = "语言",
+				tab = "language",
 				settingList = {
 					{
-						tIndex = 4,
 						label = "选择语言",
+						tIndex = 4,
 						info = {
-							widgetDefaultValue = "zh_CN",
 							funcType = "language",
+							widgetDefaultValue = "zh_CN",
 							widgetParam = {
 								"zh_CN",
 								"en"
@@ -189,14 +189,14 @@ SettingModel.testData = {
 
 function SettingModel:addTestData()
 	self.settingData[#self.settingData + 1] = {
-		tab = "key",
 		label = "按键设置",
+		tab = "key",
 		items = {
 			{
 				tIndex = 0,
-				tab = "key",
 				cate = "keyReplace",
 				label = "按键替换",
+				tab = "key",
 				settingList = {
 					{
 						tIndex = 6,
@@ -225,8 +225,8 @@ function SettingModel:addTestData()
 end
 
 SettingModel.PlatformType = {
-	PC = 2,
-	Mobile = 1
+	Mobile = 1,
+	PC = 2
 }
 SettingModel.OPEN_SOURCE = {
 	Login = 1
@@ -508,8 +508,8 @@ function SettingModel:addVideoSetting()
 				label = pg.getLocalizationText(config.name),
 				desc = pg.getLocalizationText(config.desc),
 				info = {
-					tab = "video",
 					cate = "video",
+					tab = "video",
 					order = config.order,
 					funcParam = {
 						config.key
@@ -578,8 +578,8 @@ function SettingModel:getSettingInfosByFuncType(funcType)
 
 		self.funcType2SettingInfos.setVideoQuality = {
 			{
-				tab = "video",
-				cate = "video"
+				cate = "video",
+				tab = "video"
 			}
 		}
 	end
@@ -660,6 +660,11 @@ function SettingModel:checkSettingCanOpen(settingInfo)
 
 	if settingInfo.funcType == ClientConst.SettingFuncType.AccountUnbind then
 		local unbindType = settingInfo.funcParam and settingInfo.funcParam[1]
+		local platform = pg.global.platform
+
+		if unbindType == "psn" and platform:isPS() or unbindType == "xbox" and (platform:isXbox() or platform:isXboxPC()) then
+			return false
+		end
 
 		if not pg.global.sdkManager:isAccountUnbindTypeSupported(unbindType) then
 			return false

@@ -241,18 +241,22 @@ function PetShinySelectComponent:initPetTemplate(content)
 		end,
 		selectPetId = self.browsePetId,
 		ctrlConfig = {
-			isForbidUBtnDrag = true,
-			isForbidFavoriteBtn = true
+			isForbidFavoriteBtn = true,
+			isForbidUBtnDrag = true
 		}
 	})
 
 	if self.browsePetId then
 		self.petPreviewScene:previewPet(self.browsePetId)
+	else
+		PetManagementUtils.showPetInfo({
+			isEmpty = true
+		})
+		self.view.detailUContainerUContainer:SetActiveFastest(true)
 	end
 
 	self:refreshConfirmButton()
 	listReference:GetRefValue("midPanelUComponent"):SetActiveFastest(true)
-	self.view.detailUContainerUContainer:SetActiveFastest(true)
 end
 
 function PetShinySelectComponent:renderPetListItem(button, data)
@@ -278,6 +282,10 @@ function PetShinySelectComponent:onSelectedPetChanged(data, button)
 	end
 
 	self.browsePetId = data and not data.isEmpty and data.id or nil
+
+	if data then
+		self.view.detailUContainerUContainer:SetActiveFastest(true)
+	end
 
 	if button and self.browsePetId then
 		button:TryChangePage("button", 5)

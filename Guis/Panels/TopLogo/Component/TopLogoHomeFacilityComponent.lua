@@ -19,6 +19,7 @@ local Utils = require("Common.Utils.Utils")
 local AddressDataConst = require("Const.AddressDataConst")
 local HomeObjectData = require("Data.home_object_data")
 local HomelandConfigData = require("Data.homeland_config_data")
+local HomelandWeatherOperationData = require("Data.homeland_weather_operation_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local NoticeDef = require("Common.NoticeDef")
 local TopLogoWorkHomeFacilityComponent = Class.LightClass("TopLogoWorkHomeFacilityComponent", TopLogoItemComponent)
@@ -28,10 +29,10 @@ local DistanceState = {
 	Near = 0
 }
 local WorkState = {
+	High = 3,
 	Low = 2,
 	Stop = 1,
-	Normal = 0,
-	High = 3
+	Normal = 0
 }
 
 function TopLogoWorkHomeFacilityComponent:ctor(refUContainer, topLogoItem)
@@ -182,12 +183,45 @@ function TopLogoWorkHomeFacilityComponent:checkHasEntDoingOper(operId)
 	return false
 end
 
+function TopLogoWorkHomeFacilityComponent:checkHasWeatherDoingOper(operId)
+	local space = pg.space or pg.me and pg.me.space
+	local facilityInfo = self.entity.facilityInfo
+
+	if not space or string.isNilOrEmpty(space.ownerPlayerId) or not Utils.checkHomeFacilityStateValid(facilityInfo) or not HomeLandUtils.isHomelandFormulaTimeValid(facilityInfo.formulaId) then
+		return false
+	end
+
+	local weatherId = HomeLandUtils.getCurrentHomelandWeatherId(space.homelandWeatherInfoForecast)
+
+	if not HomeLandUtils.isWeatherAutoOperation(HomelandWeatherOperationData, weatherId, operId) or not HomeLandUtils.isFacilityOperationActive(facilityInfo, operId) then
+		return false
+	end
+
+	local relatedPets = space.facilityAllocationInfo[self.entity.ornamentId]
+
+	if relatedPets then
+		for _, petId in ipairs(relatedPets) do
+			local allocation = space.allocation[petId]
+
+			if allocation and allocation.manual and allocation.opId == Const.HOMELAND_FACILITY_OP_TYPE.MOVING then
+				local petInfo = space.pets[petId]
+
+				if petInfo and HomeLandUtils.innerGetPetWorkOperId(petInfo.templateId, facilityInfo) == operId then
+					return false
+				end
+			end
+		end
+	end
+
+	return true
+end
+
 function TopLogoWorkHomeFacilityComponent:tryRefreshTimerOper()
 	local facilityInfo = self.entity.facilityInfo
 	local timerStateMap = facilityInfo.timerStateMap or {}
 
 	for operId, _ in pairs(timerStateMap) do
-		if self:checkHasEntDoingOper(operId) then
+		if self:checkHasEntDoingOper(operId) or self:checkHasWeatherDoingOper(operId) then
 			self.widget:TryChangePage("MainState", 1)
 
 			local facilityState = facilityInfo.facilityState
@@ -816,7 +850,7 @@ function TopLogoWorkHomeFacilityComponent:refreshWaterLoosenToplogo(facilityInfo
 	end
 
 	for operId, timerStateInfo in pairs(timerStateMap) do
-		if self:checkHasEntDoingOper(operId) then
+		if self:checkHasEntDoingOper(operId) or self:checkHasWeatherDoingOper(operId) then
 			if self.operationStateRoot then
 				self.operationStateRoot:SetActive(true)
 			end
@@ -1505,8 +1539,8 @@ function TopLogoWorkHomeFacilityComponent:refreshDetailInfos(facilityInfo)
 	if (self.workloadState ~= WorkState.Stop or self.envNotSatisfied) and Utils.checkNeedEnvRequire(facilityInfo) then
 		if (self.entity.homeFacilityType == Const.HOMELAND_FACILITY_TYPE.ElectricReq or self.entity.homeFacilityType == Const.HOMELAND_FACILITY_TYPE.ElectricReqSwitch) and facilityInfo.envWorkRatio < 1 then
 			local requireInfo = {
-				tIndex = 0,
 				isElectric = true,
+				tIndex = 0,
 				electricWorkRatio = facilityInfo.envWorkRatio
 			}
 
@@ -1529,8 +1563,8 @@ function TopLogoWorkHomeFacilityComponent:refreshDetailInfos(facilityInfo)
 
 			if temperatureRequire then
 				local requireInfo = {
-					tIndex = 0,
 					isTemperature = true,
+					tIndex = 0,
 					requireRate = temperatureRequire
 				}
 

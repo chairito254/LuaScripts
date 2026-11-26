@@ -36,22 +36,7 @@ local Client = require("Network.Client")
 
 Client.preInit()
 
-local WorldXEnv = require("Utils.WorldXEnv")
-
-WorldXEnv.init()
-WorldXEnv.posInit()
-Client.init()
-
-local ConsoleUtils = require("Utils.ConsoleUtils")
-
-globalDeclare("ConsoleUtils", ConsoleUtils)
-
-local CmdSocketBridge = require("GameApp.CmdSocket.CmdSocketBridge")
-
-globalDeclare("CmdSocketBridge", CmdSocketBridge)
-
 local LoggerManager = require("Core.Log.LoggerManager")
-local LoggerHelper = require("Common.LoggerHelper")
 local suc, phonestcore = xpcall(require, debug.traceback, "phonestcore")
 
 if not suc then
@@ -70,17 +55,28 @@ local Time = require("Core.Common.Time")
 
 local function loggerHook(level, msg)
 	local levelStr = level and level2Name[level] or tostring(level)
-	local realMsg
 	local timeStr = os.date("%Y-%m-%d.%H:%M:%S", Time.secondCache)
-
-	realMsg = string.format("[%s][%s]%s", timeStr, levelStr, msg)
-
+	local realMsg = string.format("[%s][%s]%s", timeStr, levelStr, msg)
 	local len = #realMsg
 
 	CS.FunPlus.WorldX.Utils.LuaUtils.LogForLua(level, realMsg, len)
 end
 
 LoggerManager.setHook(loggerHook)
+
+local WorldXEnv = require("Utils.WorldXEnv")
+
+WorldXEnv.init()
+WorldXEnv.posInit()
+Client.init()
+
+local ConsoleUtils = require("Utils.ConsoleUtils")
+
+globalDeclare("ConsoleUtils", ConsoleUtils)
+
+local CmdSocketBridge = require("GameApp.CmdSocket.CmdSocketBridge")
+
+globalDeclare("CmdSocketBridge", CmdSocketBridge)
 
 local ClientAbilityManager = require("GameApp.Ability.ClientAbilityManager")
 
@@ -394,6 +390,22 @@ function cmd.onLaunchOptions(code, data)
 	end
 
 	pg.global.sdkManager:onLaunchOptions(code, data)
+end
+
+function cmd.onCheckFeedSubscribeStatus(code, status)
+	if pg.global == nil or pg.global.sdkManager == nil then
+		return
+	end
+
+	pg.global.sdkManager:onCheckFeedSubscribeStatus(code, status)
+end
+
+function cmd.onRequestFeedSubscribe(code)
+	if pg.global == nil or pg.global.sdkManager == nil then
+		return
+	end
+
+	pg.global.sdkManager:onRequestFeedSubscribe(code)
 end
 
 function cmd.onClientIPInfo()

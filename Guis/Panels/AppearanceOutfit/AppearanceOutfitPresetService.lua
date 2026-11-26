@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitPresetService.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
+local AppearanceFacePresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
 local AppearanceData = require("Data.appearance_data")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
 local AppearanceJewelryInfo = require("CustomTypes.AppearanceJewelryInfo")
@@ -21,6 +23,14 @@ end
 
 function AppearanceOutfitPresetService.setApplyMakeupState(enabled)
 	pg.game.avatar.outfitApplyMakeup = enabled == true
+end
+
+function AppearanceOutfitPresetService.getApplyFaceState()
+	return pg.game.avatar.outfitApplyFace == true
+end
+
+function AppearanceOutfitPresetService.setApplyFaceState(enabled)
+	pg.game.avatar.outfitApplyFace = enabled == true
 end
 
 local SLOT_RANGES = {
@@ -113,12 +123,14 @@ function AppearanceOutfitPresetService.syncAppliedOutfitToEntity(entity, outfitI
 		return false
 	end
 
-	local customShow = AppearanceOutfitPresetService.resolveCustomShow(entity, outfitId)
+	local customShow = pg.me and pg.me.curShow and pg.me.curShow.customShow or {}
 
 	entity.customShow = entity.customShow or {}
 
 	forEachSlot(function(slotId)
-		entity.customShow[slotId] = customShow[slotId] or 0
+		local configId = customShow[slotId] or 0
+
+		entity.customShow[slotId] = AppearanceOwnershipUtils.isOwned(pg.me, configId) and configId or 0
 	end)
 
 	entity.customShowPreview = entity.customShowPreview or {}
@@ -126,6 +138,50 @@ function AppearanceOutfitPresetService.syncAppliedOutfitToEntity(entity, outfitI
 	table.clear(entity.customShowPreview)
 
 	return true
+end
+
+function AppearanceOutfitPresetService.currentShowMatchesOutfit(slotId)
+	local curShow = pg.me and pg.me.curShow and pg.me.curShow.customShow
+	local outfit = getOutfit(slotId)
+	local outfitShow = outfit and outfit.customShow
+
+	if not curShow or not outfitShow then
+		return false
+	end
+
+	for _, range in ipairs(SLOT_RANGES) do
+		for slot = range[1], range[2] do
+			if (outfitShow[slot] or 0) ~= (curShow[slot] or 0) then
+				return false
+			end
+		end
+	end
+
+	return true
+end
+
+function AppearanceOutfitPresetService.notePendingAppliedOutfit(slotId)
+	AppearanceOutfitPresetService.pendingAppliedSlotId = slotId
+end
+
+function AppearanceOutfitPresetService.clearPendingAppliedOutfit()
+	AppearanceOutfitPresetService.pendingAppliedSlotId = nil
+end
+
+function AppearanceOutfitPresetService.onPlayerCurShowSlotChanged(player)
+	local slotId = AppearanceOutfitPresetService.pendingAppliedSlotId
+
+	if not slotId or player ~= pg.me or not AppearanceOutfitPresetService.currentShowMatchesOutfit(slotId) then
+		return
+	end
+
+	AppearanceOutfitPresetService.pendingAppliedSlotId = nil
+
+	local ctrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_APPEARANCE_OUTFIT)
+
+	if ctrl and ctrl.onAppliedOutfitCurShowReady and ctrl:checkUIOpen() then
+		ctrl:onAppliedOutfitCurShowReady(slotId)
+	end
 end
 
 local function decodeMakeupSnapshot(snapshot)
@@ -177,12 +233,16 @@ function AppearanceOutfitPresetService.captureMakeupSnapshot(avatarConfig)
 	return compressToStr(encoded)
 end
 
-local function buildAvatarConfigWithMakeup(snapshot)
+local function buildPreviewAvatarConfig(makeupSnapshot, faceSnapshot)
 	if not pg.me or string.isNilOrEmpty(pg.me.avatarConfig) then
 		return nil
 	end
 
-	local decompressOk, raw = pcall(decompressFromStr, pg.me.avatarConfig)
+	local avatarConfig = pg.me.avatarConfig
+
+	avatarConfig = not string.isNilOrEmpty(faceSnapshot) and AppearanceFacePresetUtils.mergeBoneConfig(avatarConfig, faceSnapshot) or avatarConfig
+
+	local decompressOk, raw = pcall(decompressFromStr, avatarConfig)
 
 	if not decompressOk or string.isNilOrEmpty(raw) then
 		return nil
@@ -194,7 +254,7 @@ local function buildAvatarConfigWithMakeup(snapshot)
 		return nil
 	end
 
-	local makeup = decodeMakeupSnapshot(snapshot)
+	local makeup = decodeMakeupSnapshot(makeupSnapshot)
 
 	if makeup then
 		config.makeupCustomData = makeup.makeupCustomData
@@ -288,6 +348,12 @@ function AppearanceOutfitPresetService.buildSavePayload(player, entity)
 		return nil, nil, err
 	end
 
+	local faceSnapshot, faceErr = AppearanceFacePresetUtils.buildBoneSnapshot(player.avatarConfig)
+
+	if not faceSnapshot then
+		return nil, nil, faceErr
+	end
+
 	local customShow = AppearanceOutfitPresetService.resolveCustomShow(entity or player)
 	local customInfo = {}
 
@@ -318,7 +384,18 @@ function AppearanceOutfitPresetService.buildSavePayload(player, entity)
 
 	return customInfo, {
 		schemaVersion = AppearanceOutfitPresetService.SCHEMA_VERSION,
-		makeupSnapshot = makeupSnapshot
+		makeupSnapshot = makeupSnapshot,
+		faceSnapshot = faceSnapshot
+	}
+end
+
+local function makeContentItem(configId, icon, quality)
+	return {
+		state = "Have",
+		id = configId,
+		itemId = configId,
+		icon = icon,
+		quality = quality or UIConst.QUALITY.GREEN
 	}
 end
 
@@ -326,13 +403,7 @@ local function makeGenericContent(configId)
 	local appearance = AppearanceData[configId] or {}
 	local item = ItemData[configId] or {}
 
-	return {
-		state = "Have",
-		id = configId,
-		itemId = configId,
-		icon = appearance.icon or item.icon,
-		quality = item.quality or UIConst.QUALITY.GREEN
-	}
+	return makeContentItem(configId, appearance.icon or item.icon, item.quality)
 end
 
 function AppearanceOutfitPresetService.getContentList(entity, outfitId)
@@ -352,13 +423,7 @@ function AppearanceOutfitPresetService.getContentList(entity, outfitId)
 
 			local info = LuaUIUtils.getClothesInfo(pg.me, configId, customShow)
 
-			result[#result + 1] = {
-				state = "Have",
-				id = configId,
-				itemId = configId,
-				icon = info.icon,
-				quality = info.quality
-			}
+			result[#result + 1] = makeContentItem(configId, info.icon, info.quality)
 		end
 	end
 
@@ -369,13 +434,7 @@ function AppearanceOutfitPresetService.getContentList(entity, outfitId)
 			if configId and configId ~= 0 then
 				local info = LuaUIUtils.getAccessoryInfo(pg.me, configId)
 
-				result[#result + 1] = {
-					state = "Have",
-					id = configId,
-					itemId = configId,
-					icon = info.icon,
-					quality = info.quality
-				}
+				result[#result + 1] = makeContentItem(configId, info.icon, info.quality)
 			end
 		end
 	end
@@ -386,13 +445,7 @@ function AppearanceOutfitPresetService.getContentList(entity, outfitId)
 		if configId and configId ~= 0 then
 			local info = LuaUIUtils.getHairPartInfo(pg.me, configId, customShow)
 
-			result[#result + 1] = {
-				state = "Have",
-				id = configId,
-				itemId = configId,
-				icon = info.icon,
-				quality = info.quality
-			}
+			result[#result + 1] = makeContentItem(configId, info.icon, info.quality)
 		end
 	end
 
@@ -407,14 +460,89 @@ function AppearanceOutfitPresetService.getContentList(entity, outfitId)
 	return result
 end
 
+local function getOutfitEditorModel(entity)
+	local scene = entity.outfitPreviewScene
+
+	if not scene or scene.expire or not scene.getCurEntity then
+		return nil
+	end
+
+	local current = scene:getCurEntity()
+
+	if current and current.avatarManager == entity.avatarManager then
+		return current.eModel
+	end
+end
+
 local function restoreAvatarInstance(avatarMgr, previousModel)
-	if not IsNil(previousModel) and previousModel ~= avatarMgr.avatarEntity and not IsNil(previousModel.modelModelView) then
+	if not IsNil(previousModel) and not IsNil(previousModel.modelModelView) then
 		avatarMgr:SetAvatarInstance(previousModel)
 		avatarMgr:InitAvatarPart()
 	end
 end
 
-function AppearanceOutfitPresetService.refreshMakeupPreview(entity)
+local function prepareBonePreview(entity, avatarConfig, previousAvatarConfig)
+	if not avatarConfig then
+		return false
+	end
+
+	local compressedConfig = compressToStr(avatarConfig)
+	local bones = AppearanceFacePresetUtils.buildBoneSnapshot(compressedConfig)
+
+	if not bones then
+		return false
+	end
+
+	local previousBones = previousAvatarConfig and AppearanceFacePresetUtils.buildBoneSnapshot(compressToStr(previousAvatarConfig))
+
+	if bones == previousBones and entity.outfitPreviewBoneModel == entity.eModel then
+		return false
+	end
+
+	local modelInfo = entity.eModel.modelModelViewModelInfo
+	local presetKey = pg.game.avatar:getPresetKey({
+		avatarConfig = compressedConfig,
+		avatarPresetKey = pg.me.avatarPresetKey,
+		templateId = entity.templateId,
+		eModel = entity.eModel
+	})
+
+	if not presetKey or presetKey <= 0 then
+		return false
+	end
+
+	local avatarMgr = entity.avatarManager or pg.global.avatarMgr
+	local previousModel = getOutfitEditorModel(entity)
+
+	avatarMgr:SetAvatarInstance(entity.eModel)
+	avatarMgr:InitAvatarPart()
+	modelInfo:ParseAvatarRuntimeData(presetKey)
+	modelInfo:ParseCustomData(avatarConfig)
+	modelInfo:ApplyCustomPartAssetIds()
+	modelInfo:ProcessCustomData()
+	modelInfo:ParseToModelInfo()
+	avatarMgr:SetAvatarInstance(entity.eModel)
+	avatarMgr:InitAvatarPart()
+	restoreAvatarInstance(avatarMgr, previousModel)
+
+	entity.outfitPreviewBoneModel = entity.eModel
+
+	return true
+end
+
+local FACE_PART_ID = 2
+
+local function modelViewOf(entity)
+	local eModel = entity and entity.eModel
+
+	if not eModel or IsNil(eModel.modelModelView) then
+		return nil
+	end
+
+	return eModel.modelModelView
+end
+
+local function applyMakeupPreview(entity)
 	local avatarConfig = entity and entity.outfitPreviewAvatarConfig
 
 	if not avatarConfig or not entity.eModel then
@@ -428,7 +556,7 @@ function AppearanceOutfitPresetService.refreshMakeupPreview(entity)
 		return false
 	end
 
-	local previousModel = avatarMgr.avatarEntity
+	local previousModel = getOutfitEditorModel(entity)
 
 	avatarMgr:SetAvatarInstance(entity.eModel)
 	avatarMgr:InitAvatarPart()
@@ -443,6 +571,63 @@ function AppearanceOutfitPresetService.refreshMakeupPreview(entity)
 	restoreAvatarInstance(avatarMgr, previousModel)
 
 	return true
+end
+
+function AppearanceOutfitPresetService.refreshMakeupPreview(entity)
+	local modelView = modelViewOf(entity)
+
+	if not modelView or not modelView.partModel or not entity.addTimer then
+		return applyMakeupPreview(entity)
+	end
+
+	local token = (entity._outfitMakeupToken or 0) + 1
+
+	entity._outfitMakeupToken = token
+
+	local function applyNow()
+		if entity._outfitMakeupToken ~= token or not entity.eModel then
+			return false
+		end
+
+		entity._outfitMakeupToken = nil
+
+		return applyMakeupPreview(entity)
+	end
+
+	local previous = entity.modelPartModelAllLoaded
+	local hook
+
+	function hook(...)
+		if entity.modelPartModelAllLoaded == hook then
+			entity.modelPartModelAllLoaded = previous
+		end
+
+		if previous then
+			previous(...)
+		end
+
+		applyNow()
+	end
+
+	entity.modelPartModelAllLoaded = hook
+
+	entity:addTimer(0, function()
+		if entity._outfitMakeupToken ~= token then
+			return
+		end
+
+		local view = modelViewOf(entity)
+
+		if view and view.partModel and view.partModel:IsPartModelLoaded(FACE_PART_ID) then
+			if entity.modelPartModelAllLoaded == hook then
+				entity.modelPartModelAllLoaded = previous
+			end
+
+			applyNow()
+		end
+	end)
+
+	return false
 end
 
 local function clearPartRange(entity, firstSlot, lastSlot)
@@ -564,7 +749,7 @@ local function applyDeferredCustomData(entity, outfitId, customShow, hairInfo, g
 	end
 
 	local avatarMgr = entity.avatarManager or pg.global.avatarMgr
-	local previousModel = avatarMgr.avatarEntity
+	local previousModel = getOutfitEditorModel(entity)
 
 	avatarMgr:SetAvatarInstance(entity.eModel)
 
@@ -607,7 +792,7 @@ local function applyDeferredCustomData(entity, outfitId, customShow, hairInfo, g
 	restoreAvatarInstance(avatarMgr, previousModel)
 end
 
-function AppearanceOutfitPresetService.preview(avatarScene, entityId, outfitId, applyMakeup)
+function AppearanceOutfitPresetService.preview(avatarScene, entityId, outfitId, applyMakeup, applyFace)
 	local entity = avatarScene and avatarScene:getEntity(entityId)
 
 	if not entity or not entity.eModel then
@@ -618,12 +803,22 @@ function AppearanceOutfitPresetService.preview(avatarScene, entityId, outfitId, 
 	local customShow = AppearanceOutfitPresetService.resolveCustomShow(entity, outfitId)
 	local hairInfo = getHairInfo(entity, isV2(outfit) and outfit or nil)
 	local makeupSnapshot = applyMakeup and outfit and outfit.makeupSnapshot or nil
+	local faceSnapshot = applyFace and outfit and outfit.faceSnapshot or nil
 
-	entity.outfitPreviewAvatarConfig = buildAvatarConfigWithMakeup(makeupSnapshot)
+	entity.outfitPreviewScene = avatarScene
 	entity.previewOutfitId = outfitId
 	entity.outfitPreviewGeneration = (entity.outfitPreviewGeneration or 0) + 1
 
+	if entity.customShowPreview and next(entity.customShowPreview) then
+		table.clear(entity.customShowPreview)
+	end
+
 	local generation = entity.outfitPreviewGeneration
+	local previousAvatarConfig = entity.outfitPreviewAvatarConfig
+
+	entity.outfitPreviewAvatarConfig = buildPreviewAvatarConfig(makeupSnapshot, faceSnapshot)
+
+	local rebuildBones = prepareBonePreview(entity, entity.outfitPreviewAvatarConfig, previousAvatarConfig)
 
 	AppearanceOutfitPresetService.refreshMakeupPreview(entity)
 	applyPartRange(entity, customShow, AppearancePointEnum.Coat, AppearancePointEnum.Shoes)
@@ -652,7 +847,17 @@ function AppearanceOutfitPresetService.preview(avatarScene, entityId, outfitId, 
 
 	entity.modelPartModelAllLoaded = onModelPartLoaded
 
+	local previousForceLoadPart = modelView.forceLoadPart
+
+	if rebuildBones then
+		modelView.forceLoadPart = true
+	end
+
 	ClientModelUtils.refreshModels(entity, modelView)
+
+	modelView.forceLoadPart = previousForceLoadPart
+
+	entity:setModelScale(require("Const.ClientConst").MODEL_SCALE_KEY.AVATAR, modelView.modelInfo:GetBodySize())
 	applyDeferredCustomData(entity, outfitId, customShow, hairInfo, generation)
 
 	if entity.addTimer then

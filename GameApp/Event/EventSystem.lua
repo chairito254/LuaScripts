@@ -44,6 +44,10 @@ function EventSystem:onSceneLoaded(sceneId, sceneName)
 	self:refreshStagePets(sceneId)
 end
 
+function EventSystem:onLogin()
+	self.loginPopRecords = {}
+end
+
 function EventSystem:onSceneUnloaded(sceneId, sceneName)
 	if self.stageTimer then
 		TimerManager.removeTimer(self.stageTimer)

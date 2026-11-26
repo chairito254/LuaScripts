@@ -63,6 +63,19 @@ function PetTransmogView:findObjects()
 	self.txtCashUSDFText = objectReference:GetRefValue("txtCashUSDFText")
 	self.btnCheck = objectReference:GetRefValue("btnCheck")
 	self.txtBtnCheck = objectReference:GetRefValue("txtBtnCheck")
+	self.btnCashShopGiftUButton = objectReference:GetRefValue("btnCashShopGiftUButton")
+
+	if self.btnCashShopGiftUButton then
+		local btnCashShopGiftTransform = self.btnCashShopGiftUButton:GetComponent("ObjectReference")
+
+		self.cashShopGiftUSDFText = btnCashShopGiftTransform and btnCashShopGiftTransform:GetRefValue("txtNameUText")
+	end
+end
+
+function PetTransmogView:setCashShopGiftVisible(visible)
+	if self.btnCashShopGiftUButton then
+		self.btnCashShopGiftUButton:SetActive(visible)
+	end
 end
 
 function PetTransmogView:registerObjects()
@@ -80,6 +93,7 @@ function PetTransmogView:initView()
 	ClientTextUtils.setText(self.txtNameView, pg.getGameString("PETTRANSMOGRIFY_PREVIEW_ONLY"))
 	ClientTextUtils.setText(self.txtNameDef, pg.getGameString("PETTRANSMOGRIFY_DEFAULT_FIXED"))
 	ClientTextUtils.setText(self.txtNameNow, pg.getGameString("PETTRANSMOGRIFY_APPLICATION"))
+	ClientTextUtils.setText(self.cashShopGiftUSDFText, pg.getGameString("PETTRANSMOGRIFY_CASH_GIFT"))
 end
 
 return PetTransmogView

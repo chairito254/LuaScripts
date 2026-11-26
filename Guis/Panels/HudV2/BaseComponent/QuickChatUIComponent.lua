@@ -4,6 +4,7 @@ local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
+local HotkeyConst = require("Const.HotkeyConst")
 local QuickChatIUIComponent = Class.LightClass("QuickChatIUIComponent", HudBaseComponent)
 local SysConfigData = require("Data.sys_config_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -40,6 +41,7 @@ function QuickChatIUIComponent:findObjects()
 	self.chatExpandHotKey = objectReference:GetRefValue("chatExpandHotKey")
 	self.chatExpandCloseHotKey = objectReference:GetRefValue("chatExpandCloseHotKey")
 	self.btnVioceUButton = objectReference:GetRefValue("btnVioceUButton")
+	self.keyUContainer = objectReference:GetRefValue("keyUContainer")
 	self.btnChat = self.ctrl.btnChat
 
 	self.gameObject:SetActiveEx(false)
@@ -113,6 +115,21 @@ function QuickChatIUIComponent:initView()
 		end
 	end
 
+	local selectPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect
+	local hud = self.ctrl.ctrl
+
+	self.btnChatBubbleUComponent:SetGamepadAction(selectPath, nil, function()
+		hud:tryOpenMapByHotKey()
+
+		return false
+	end)
+	self.btnChatSend:SetGamepadLongPress(selectPath, self.keyUContainer.gameObject, 0, function()
+		hud:performFunctionHotKey(Const.FUNCTION_IDS.CHAT, Const.FUNCTION_NAME.CHAT, function()
+			self.ctrl:openChat()
+		end)
+
+		return false
+	end)
 	self.chatExpandHotKey:SetHotKeyPaths("Common/TabSwitch")
 	self.chatExpandCloseHotKey:SetHotKeyPaths("Hud/QuitQuickChat")
 	self:bindHotKeyPerform("Common/TabSwitch", self.btnChatExpand.luaClick, self.btnChatExpand.gameObject)

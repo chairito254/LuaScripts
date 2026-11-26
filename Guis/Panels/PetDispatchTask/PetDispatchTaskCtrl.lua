@@ -17,9 +17,9 @@ local SysConfigData = require("Data.sys_config_data")
 local EventTaskData = require("Data.event_task_data")
 local PetDispatchUtils = require("GameApp.PetDispatch.PetDispatchUtils")
 local RATING_TO_ACCESS = {
+	S = 2,
 	A = 1,
-	B = 0,
-	S = 2
+	B = 0
 }
 local PetDispatchTaskCtrl = Class.LightClass("PetDispatchTaskCtrl", UICtrl)
 
@@ -494,6 +494,9 @@ function PetDispatchTaskCtrl:refreshMainAction()
 	end
 
 	if self.view.btnDark then
+		self.view.btnDark.visualInteractable = enable
+		self.view.btnDark.interactable = enable
+
 		self.view.btnDark:TryChangePage("button", enable and 0 or 4)
 	end
 

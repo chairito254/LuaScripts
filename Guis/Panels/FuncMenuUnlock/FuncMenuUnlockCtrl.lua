@@ -14,6 +14,7 @@ local FuncMenuUnlockCtrl = Class.LightClass("FuncMenuUnlockCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
+local CdnCacheConst = require("Const.CdnCacheConst")
 local Utils = require("Common.Utils.Utils")
 
 FuncMenuUnlockCtrl.messages = {}
@@ -270,7 +271,7 @@ function FuncMenuUnlockCtrl:refreshFuncDetail(index)
 	self.view.uIPbFunctionUnlockUComponent:TryChangePage("Save", index == #helpCfg.helpId and 1 or 0)
 
 	if hasPic then
-		self.view.guideUImage:SetTextureByUrl(picCdn)
+		self.view.guideUImage:SetTextureByUrlWithDiskCache(picCdn, CdnCacheConst.GROUP.UI, CdnCacheConst.UI_ROOT)
 	end
 
 	self.view.guideUVideoPlayer:SetActive(false)
@@ -280,7 +281,7 @@ function FuncMenuUnlockCtrl:refreshFuncDetail(index)
 
 		self.view.guideUVideoPlayer.videoLoop = true
 
-		self.view.guideUVideoPlayer:SetVideoUrlWithCallback(videoCdn, nil, nil)
+		self.view.guideUVideoPlayer:SetVideoUrlWithDiskCache(videoCdn, CdnCacheConst.GROUP.UI, nil, nil, CdnCacheConst.UI_ROOT)
 	end
 
 	ClientTextUtils.setText(self.view.funcDetailNameUBaseText, pg.getLocalizationText(helpCfg.name))

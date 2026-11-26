@@ -50,12 +50,12 @@ local STAR_PART_STATE = {
 	UNLIGHT = 0
 }
 local RumblePhase = {
-	RESULT_VARIANT = 5,
 	RESULT_NORMAL = 4,
 	SILENCE = 3,
 	SWITCH = 2,
 	WAIT = 1,
-	OFF = 0
+	OFF = 0,
+	RESULT_VARIANT = 5
 }
 local BTN_CONFIRM_BIND_NAME = "BtnConfirmDynamic"
 local PET_MANAGEMENT_ATTRIBUTE_EXTRA_INFO = {
@@ -288,9 +288,7 @@ function PetExchangeWaitCtrl:getExchangeCost()
 	local targetUid, targetPetInfo
 
 	for uid, playerInfo in pairs(pg.me:getExchangeSocialInfo().players) do
-		local petInfo = self:generatePetDetailData(pg.game.chat:getPlayerInfo(uid), playerInfo.petInfo)
-
-		if petInfo and petInfo.quality and petInfo.quality >= 3 then
+		if Utils.isExchangePetShinyStar(playerInfo.petInfo) then
 			hasShinyStar = true
 		end
 
@@ -737,6 +735,7 @@ function PetExchangeWaitCtrl:initBottomBaseInfo(widget, info, hasExchange, playe
 	local petTypeUImage = objectReference:GetRefValue("petTypeUImage")
 	local petTypeNameUSDFText = objectReference:GetRefValue("petTypeNameUSDFText")
 	local starUContainer = objectReference:GetRefValue("starUContainer")
+	local iconGenderUImage = objectReference:GetRefValue("iconGenderUImage")
 
 	petNameUComponent:SetActive(true)
 
@@ -745,6 +744,14 @@ function PetExchangeWaitCtrl:initBottomBaseInfo(widget, info, hasExchange, playe
 	end
 
 	avatarUImage.url = info.avatarIcon
+
+	local hasGender = petInfo.gender ~= Const.GENDER_TYPE_NONE
+
+	iconGenderUImage:SetActive(hasGender)
+
+	if hasGender then
+		iconGenderUImage.url = petInfo.gender == Const.GENDER_TYPE_MALE and AddressDataConst.UI_PET_INFO_GENDER_MALE or AddressDataConst.UI_PET_INFO_GENDER_FEMALE
+	end
 
 	petNameUComponent:TryChangePage("isChange", hasExchange and 1 or 0)
 
@@ -950,30 +957,30 @@ end
 local RUMBLE_TICK_INTERVAL = 1
 local PHASE_RUMBLE_PARAM = {
 	[RumblePhase.WAIT] = {
-		highFreq = 0.05,
 		lowFreq = 0.15,
 		tickInterval = 1.3,
-		duration = 0.3
+		duration = 0.3,
+		highFreq = 0.05
 	},
 	[RumblePhase.SWITCH] = {
-		rampMax = 1,
 		rampStep = 0.1,
 		tickInterval = 0.3,
 		duration = 0.3,
 		highFreq = 0.2,
-		lowFreq = 0.3
+		lowFreq = 0.3,
+		rampMax = 1
 	},
 	[RumblePhase.RESULT_NORMAL] = {
-		highFreq = 0.9,
 		lowFreq = 1,
 		oneShot = true,
-		duration = 0.3
+		duration = 0.3,
+		highFreq = 0.9
 	},
 	[RumblePhase.RESULT_VARIANT] = {
-		highFreq = 1,
 		lowFreq = 1,
 		oneShot = true,
-		duration = 0.6
+		duration = 0.6,
+		highFreq = 1
 	}
 }
 

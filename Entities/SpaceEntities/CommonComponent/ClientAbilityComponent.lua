@@ -70,6 +70,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local BuffUIUtils = require("Utils.BuffUIUtils")
 local EModelUtils = require("Entities.Utils.EModelUtils")
 local EnumAbilityType = AbilityConst.EnumAbilityType
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local PhysxComponent = CS.FunPlus.WorldX.Entities.Components.PhysxComponent
 local VineRigComponent = CS.FunPlus.WorldX.Animations.VineAbilityComponent
 local HookAbilityComponent = CS.FunPlus.WorldX.Animations.HookAbilityComponent
@@ -585,8 +586,12 @@ end
 function ClientAbilityComponent:onEnterCombat()
 	ClientAbilityUtils.preloadBattleCutScenes(self)
 
-	if self == pg.me and Utils.isSpaceRogueDungeon(self.space.spaceType) then
-		facade:sendMsgToUI(MessageName.REFRESH_SKILL_GRAY)
+	if self == pg.me then
+		if Utils.isSpaceRogueDungeon(self.space.spaceType) then
+			facade:sendMsgToUI(MessageName.REFRESH_SKILL_GRAY)
+		end
+
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_On)
 	end
 
 	if Utils.isPuppet(self) then
@@ -611,6 +616,7 @@ function ClientAbilityComponent:onLeaveCombat()
 		end
 
 		pg.game.controller.lockHelper:resetLockDis()
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Off)
 	end
 
 	facade:sendMsgToUI(MessageName.ENT_COMBAT_STATUS_CHANGED, {
@@ -2931,7 +2937,27 @@ function ClientAbilityComponent:onAbilityStart(abilityId, combatCasterInfo, cast
 		pg.game.camera.playerCameraMode:onNormalAttackStart(targetEntity)
 	end
 
+	if self == pg.pawn then
+		self:SendRazerEvnet(abilityId)
+	end
+
 	self:consumeClientCost(abilityId, castSource, extraInfo)
+end
+
+function ClientAbilityComponent:SendRazerEvnet(abilityId)
+	if not RazerWyvrnUtils.checkSDKEnabled() then
+		return
+	end
+
+	if AbilityUtils.isNormalAttack(abilityId) then
+		local elementType = pg.global.abilityMgr:getAbilityParamData(abilityId).elementType or 0
+
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Attack, elementType)
+	elseif AbilityUtils.isUltimateAbility(abilityId) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_ExSkill, abilityId)
+	else
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Skill, abilityId)
+	end
 end
 
 function ClientAbilityComponent:onAblityStartInNpcDuel(abilityId)
@@ -3257,6 +3283,12 @@ function ClientAbilityComponent:RPC_SC_SetHitActionTimeline(timelineId, playRate
 	ActionTimelineParams.HitActionTimelineParam.convert(hitActionTimelineParam)
 
 	local beHitEntity = beHitActorId == 0 and self or pg.getEntityByActorId(beHitActorId)
+
+	if beHitEntity and beHitEntity.tryHandleHugeEggHitKnockback and beHitEntity:tryHandleHugeEggHitKnockback(hitActionTimelineParam.attackerActorId, hitActionTimelineParam.isFromThorns) then
+		pg.global.abilityMgr.hitParamsPool:returnObject(hitActionTimelineParam)
+
+		return
+	end
 
 	if not beHitEntity or not beHitEntity.actorTimeline:setTimeline(timelineId, playRate, hitActionTimelineParam) then
 		pg.global.abilityMgr.hitParamsPool:returnObject(hitActionTimelineParam)
@@ -4070,6 +4102,10 @@ function ClientAbilityComponent:onBuffTagChange(oldValue, newValue)
 			end
 
 			self.subject:notify(AbilityConst.COMBAT_EVENT_ON_BUFF_TAG_CHANGE, tagId, newVal)
+
+			if newVal and self == pg.pawn then
+				self:sendRazerEventOnDebuff(tagId)
+			end
 		end
 	end
 
@@ -4391,6 +4427,16 @@ function ClientAbilityComponent:onBreakStateChange(inBreak)
 		self.eventEmitter:emit(EventConst.TOPLOGO_CATCH_LOCK, false)
 	else
 		self:stopBurrowByHit()
+	end
+
+	if inBreak and RazerWyvrnUtils.checkSDKEnabled() then
+		if Utils.isSemanticallyBoss(self) then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Break_Enemy_Boss)
+		elseif self == pg.pawn then
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Break_Self)
+		else
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Break_Enemy_Normal)
+		end
 	end
 end
 
@@ -4944,6 +4990,10 @@ function ClientAbilityComponent:EVENT_OnCharacterStateChange(oldState, newState)
 
 	if Utils.isPet(self) then
 		self.lastStartDashTime = newState == CharacterStateConst.DASH and self:getGameTime() or nil
+	end
+
+	if self == pg.pawn then
+		self:sendRazerEventOnStateChange(oldState, newState)
 	end
 end
 
@@ -6013,10 +6063,10 @@ function ClientAbilityComponent:setAbilityIndicatorMobileAxis(x, y, len)
 
 	if not axis then
 		axis = {
-			active = false,
-			x = 0,
 			y = 0,
+			x = 0,
 			len = 0,
+			active = false,
 			aimPos = Vector3.zero
 		}
 		self.abilityIndicatorMobileAxis = axis
@@ -6859,7 +6909,16 @@ end
 
 function ClientAbilityComponent:RPC_CS_MoveByDirectionEnd(nodeId, dynamicInfo)
 	local combatContext = CombatContext.convert(self, dynamicInfo)
+
+	if not combatContext then
+		return
+	end
+
 	local actionData = combatContext.nodeMap[nodeId]
+
+	if not actionData then
+		return
+	end
 
 	pg.global.abilityMgr.combatAction:doActionIds(actionData.endActionIds, combatContext)
 end
@@ -7190,6 +7249,65 @@ function ClientAbilityComponent:getInterruptFastForwardTarget(event)
 	end
 
 	return combatContext, clientTimelineTime
+end
+
+function ClientAbilityComponent:sendRazerEventOnHit(timelineId)
+	local event
+
+	if timelineId == AbilitySettingGlobalConstData.hitTimelineIdHitH or timelineId == AbilitySettingGlobalConstData.hitTimelineIdHitBack then
+		event = RazerWyvrnUtils.EventType.Combat_Hit_H
+	elseif timelineId == AbilitySettingGlobalConstData.hitTimelineIdHitThrow then
+		event = RazerWyvrnUtils.EventType.Combat_Hit_Fly
+	end
+
+	if event then
+		RazerWyvrnUtils.triggerEvent(event)
+	end
+end
+
+function ClientAbilityComponent:sendRazerEventOnDebuff(tagId)
+	self.buffTagId2EventType = self.buffTagId2EventType or {
+		[AbilityConst.BUFF_TAG_STUN] = RazerWyvrnUtils.EventType.Combat_Debuff_Stun,
+		[AbilityConst.BUFF_TAG_FROZEN] = RazerWyvrnUtils.EventType.Combat_Debuff_Freeze,
+		[AbilityConst.BUFF_TAG_SLEEP] = RazerWyvrnUtils.EventType.Combat_Debuff_Sleep,
+		[AbilityConst.BUFF_TAG_SILENT] = RazerWyvrnUtils.EventType.Combat_Debuff_Silence,
+		[AbilityConst.BUFF_TAG_PALSY] = RazerWyvrnUtils.EventType.Combat_Debuff_Paralysis,
+		[AbilityConst.BUFF_TAG_CHARM] = RazerWyvrnUtils.EventType.Combat_Debuff_Charm,
+		[AbilityConst.BUFF_TAG_CONFUSE] = RazerWyvrnUtils.EventType.Combat_Debuff_Confused,
+		[AbilityConst.BUFF_TAG_FORBIDDEN_SWITCH_PET] = RazerWyvrnUtils.EventType.Combat_Debuff_Lockdown
+	}
+
+	local eventType = self.buffTagId2EventType[tagId]
+
+	if eventType then
+		RazerWyvrnUtils.triggerEvent(eventType)
+	end
+end
+
+function ClientAbilityComponent:sendRazerEventOnStateChange(oldState, newState)
+	if newState == CharacterStateConst.DASH then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Dash)
+	elseif newState == CharacterStateConst.JUMP then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Jump)
+	elseif CharacterStateConst.isFirstEnterState(oldState, newState, CharacterStateConst.SWIMMING) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Swim_On)
+	elseif CharacterStateConst.isFirstEnterState(oldState, newState, CharacterStateConst.FLYING) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Fly_On)
+	elseif CharacterStateConst.isFirstEnterState(oldState, newState, CharacterStateConst.SPEEDBURST) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.SpeedBurst_On)
+	elseif CharacterStateConst.isFirstEnterState(oldState, newState, CharacterStateConst.SURF) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Surf_On)
+	end
+
+	if CharacterStateConst.isFirstEnterState(newState, oldState, CharacterStateConst.SWIMMING) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Swim_Off)
+	elseif CharacterStateConst.isFirstEnterState(newState, oldState, CharacterStateConst.FLYING) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Fly_Off)
+	elseif CharacterStateConst.isFirstEnterState(newState, oldState, CharacterStateConst.SPEEDBURST) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.SpeedBurst_Off)
+	elseif CharacterStateConst.isFirstEnterState(newState, oldState, CharacterStateConst.SURF) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Surf_Off)
+	end
 end
 
 return ClientAbilityComponent

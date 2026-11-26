@@ -12,21 +12,21 @@ local ShopCommonHelper = require("Utils.ShopCommonHelper")
 local ClientConst = require("Const.ClientConst")
 local CashShopConst = require("Const.CashShopConst")
 local GachaEntryData = require("Data.gacha_entry_data")
-local GachaBaseData = require("Data.gacha_base_data")
 local GachaTimesData = require("Data.gacha_times_data")
 local GachaPoolData = require("Data.gacha_pool_data")
 local GachaSuitData = require("Data.gacha_suit_data")
 local DropData = require("Data.drop_data")
+local ShopClassifyData = require("Data.shop_classify_data")
 local ShopTagMappingData = require("Common.Data.shop_tag_mapping_data")
 local ShopCommodityData = require("Data.shop_commodity_data")
 local ShopMallCommodityData = require("Data.shopmall_commodity_data")
 local ShopMallRecommendationData = require("Data.shopmall_recommendation_data")
 local ShopMallAppearance = require("Data.shopmall_appearance")
 local ShopConstantData = require("Data.shopmall_constant_data")
-local AvatarPresetData = require("Data.avatar_preset_data")
 local AppearanceData = require("Data.appearance_data")
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local AvatarHairSuitData = require("Data.avatar_hair_suit_data")
+local AvatarAccessoryClassifyData = require("Data.Avatar.avatar_accessory_classify_data")
 local AppearanceMakeupPresetData = require("Data.appearance_makeup_preset_data")
 local AppearanceFunctionData = require("Data.appearance_function_data")
 local ItemData = require("Data.item_data")
@@ -70,6 +70,59 @@ function LotteryModel:getGiftShareCount(openInfo)
 	end
 
 	return LotteryModel.DEFAULT_GIFT_SHARE_COUNT
+end
+
+function LotteryModel:getEntranceVideoUrl(entryConfig)
+	if not entryConfig then
+		return nil
+	end
+
+	local configuredUrl
+
+	if Utils.isOverseas() then
+		configuredUrl = entryConfig.videoUrlINT
+	else
+		configuredUrl = entryConfig.videoUrl
+	end
+
+	if string.isNilOrEmpty(configuredUrl) then
+		return nil
+	end
+
+	configuredUrl = string.gsub(configuredUrl, "\\", "/")
+
+	if string.match(configuredUrl, "^https?://") then
+		return configuredUrl
+	end
+
+	configuredUrl = string.gsub(configuredUrl, "^/+", "")
+	configuredUrl = string.gsub(configuredUrl, "^public/video/m/", "")
+	configuredUrl = string.gsub(configuredUrl, "^public/video/", "")
+
+	local host = Utils.isOverseas() and ClientConst.SERVER_LIST.GLOBAL_HOST or ClientConst.SERVER_LIST.CN_HOST
+	local videoPath = IS_MOBILE and "/public/video/m/" or "/public/video/"
+
+	return "https://" .. host .. videoPath .. configuredUrl
+end
+
+function LotteryModel:getAvatarVideoUrl(entryConfig)
+	if not entryConfig then
+		return nil
+	end
+
+	local configuredUrl
+
+	if Utils.isOverseas() then
+		configuredUrl = entryConfig.avatarVideoUrlINT
+	else
+		configuredUrl = entryConfig.avatarVideoUrl
+	end
+
+	if string.isNilOrEmpty(configuredUrl) then
+		return nil
+	end
+
+	return self:getSuitVideoUrl(configuredUrl)
 end
 
 function LotteryModel:getCurCanShareCount(drawId)
@@ -221,8 +274,8 @@ function LotteryModel:getDrawCostInfo(entryConfig, drawCount, drawId)
 	}
 end
 
-function LotteryModel:getDrawItemCommodityId()
-	local commodityId = tonumber(GachaBaseData.shop_Item_id)
+function LotteryModel:getDrawItemCommodityId(entryConfig)
+	local commodityId = Utils.isTable(entryConfig) and tonumber(entryConfig.needShopItemId) or nil
 
 	return commodityId and commodityId > 0 and commodityId or nil
 end
@@ -313,18 +366,18 @@ function LotteryModel:getTimesRewardList(drawId, drawCount)
 
 	for index, config in ipairs(sourceList) do
 		local requiredNum = tonumber(config.num) or 0
-		local previousConfig = sourceList[index - 1]
-		local previousRequiredNum = Utils.isTable(previousConfig) and tonumber(previousConfig.num) or nil
+		local nextConfig = sourceList[index + 1]
+		local nextRequiredNum = Utils.isTable(nextConfig) and tonumber(nextConfig.num) or nil
 		local rewardItemId, rewardItemNum = self:getTimesRewardItem(config.awardId)
 		local progress = 0
 
-		if previousRequiredNum then
-			local interval = requiredNum - previousRequiredNum
+		if nextRequiredNum then
+			local interval = nextRequiredNum - requiredNum
 
 			if interval <= 0 then
-				progress = requiredNum <= drawCount and 1 or 0
+				progress = nextRequiredNum <= drawCount and 1 or 0
 			else
-				progress = math.max(0, math.min(1, (drawCount - previousRequiredNum) / interval))
+				progress = math.max(0, math.min(1, (drawCount - requiredNum) / interval))
 			end
 		end
 
@@ -396,7 +449,79 @@ function LotteryModel:isRewardShowItemMatchGender(itemId, gender)
 	return false
 end
 
-function LotteryModel:getRewardShowItemList(entryConfig)
+function LotteryModel:appendRewardShowSourceItemIds(itemIds, itemId, gender)
+	itemId = tonumber(itemId)
+
+	if not itemId then
+		return
+	end
+
+	local convertedItemId = ClientCashShopUtils.getGenderConvertedItemId(itemId, gender) or itemId
+
+	if itemIds[convertedItemId] then
+		return
+	end
+
+	itemIds[convertedItemId] = true
+
+	local dropConfig = DropData[convertedItemId] or DropData[itemId]
+
+	if Utils.isTable(dropConfig) and Utils.isTable(dropConfig.fixedDrop) then
+		for _, dropInfo in ipairs(dropConfig.fixedDrop) do
+			if Utils.isTable(dropInfo) then
+				self:appendRewardShowSourceItemIds(itemIds, dropInfo[1], gender)
+			end
+		end
+	end
+end
+
+function LotteryModel:getRewardShowSourceItemSets(drawId, entryConfig)
+	local sources = {
+		gacha = {},
+		times = {},
+		shop = {}
+	}
+	local gender = ClientCashShopUtils.getPlayerGender()
+	local poolIdSet = self:getEntryPoolIdSet(entryConfig)
+
+	for _, poolConfig in pairs(GachaPoolData) do
+		if Utils.isTable(poolConfig) and poolIdSet[poolConfig.awardPool] then
+			self:appendRewardShowSourceItemIds(sources.gacha, poolConfig.itemId, gender)
+		end
+	end
+
+	for _, config in ipairs(GachaTimesData[tonumber(drawId)] or {}) do
+		self:appendRewardShowSourceItemIds(sources.times, config.awardId, gender)
+	end
+
+	local shopId = tonumber(entryConfig.shopId)
+	local shopClassifyConfig = shopId and ShopClassifyData[shopId] or nil
+	local shopTagIds = Utils.isTable(shopClassifyConfig) and shopClassifyConfig.classify or nil
+
+	for _, shopTagId in ipairs(shopTagIds or {}) do
+		local shopConfig = ShopTagMappingData[tonumber(shopTagId)]
+
+		if Utils.isTable(shopConfig) and Utils.isTable(shopConfig.goodsList) then
+			for _, commodityId in ipairs(shopConfig.goodsList) do
+				local config = ShopCommodityData[commodityId]
+
+				if Utils.isTable(config) and config.onSale ~= 0 and not ShopCommonHelper.isShopItemHiddenByCondition(config, pg.me) and self:isRewardShowItemMatchGender(config.itemId, gender) then
+					local itemIds = {}
+
+					self:appendRewardShowSourceItemIds(itemIds, config.itemId, gender)
+
+					for itemId in pairs(itemIds) do
+						sources.shop[itemId] = sources.shop[itemId] or commodityId
+					end
+				end
+			end
+		end
+	end
+
+	return sources
+end
+
+function LotteryModel:getRewardShowItemList(entryConfig, drawId)
 	local itemList = {}
 	local gender = ClientCashShopUtils.getPlayerGender()
 	local poolIdSet = self:getEntryPoolIdSet(entryConfig)
@@ -442,6 +567,24 @@ function LotteryModel:getRewardShowItemList(entryConfig)
 				itemList[#itemList + 1] = itemData
 			end
 		end
+	end
+
+	local sources = self:getRewardShowSourceItemSets(drawId, entryConfig)
+
+	for _, itemData in ipairs(itemList) do
+		local itemId = ClientCashShopUtils.getGenderConvertedItemId(itemData.itemId, gender) or itemData.itemId
+		local fromGacha = sources.gacha[itemId] == true
+		local fromTimes = sources.times[itemId] == true
+		local shopCommodityId = sources.shop[itemId]
+		local fromShop = shopCommodityId ~= nil or tonumber(itemData.onlyExchange) == 1
+
+		itemData.sourceInfo = {
+			onlyShop = fromShop and not fromGacha and not fromTimes,
+			fromShop = fromShop,
+			fromGacha = fromGacha,
+			fromTimes = fromTimes,
+			shopCommodityId = shopCommodityId
+		}
 	end
 
 	table.sort(itemList, function(left, right)
@@ -577,10 +720,63 @@ function LotteryModel:getRewardShowAppearanceItemIds(selectedItems)
 	return itemIds
 end
 
-function LotteryModel:appendRewardShowPreviewItemIds(targetIds, addedIds, itemData)
-	local itemIds = self:getRewardShowAppearanceItemIds({
+function LotteryModel:getRewardShowWearItemIds(itemData)
+	if tonumber(itemData.showType) == 5 then
+		local hairId = ClientCashShopUtils.getGenderConvertedItemId(itemData.itemId, ClientCashShopUtils.getPlayerGender())
+
+		if AvatarHairSuitData[hairId] then
+			return {
+				hairId
+			}
+		end
+	end
+
+	return self:getRewardShowAppearanceItemIds({
 		itemData
 	})
+end
+
+function LotteryModel:getRewardShowWearParts(itemData)
+	local parts = {}
+	local showType = tonumber(itemData.showType) or 1
+
+	if showType == 4 then
+		return parts
+	end
+
+	if showType == 2 then
+		return {
+			makeup = true
+		}
+	end
+
+	for _, id in ipairs(self:getRewardShowWearItemIds(itemData)) do
+		local appearance = AppearanceData[id]
+
+		if AvatarHairSuitData[id] or appearance and appearance.hairId then
+			parts.hair = true
+		elseif appearance then
+			if appearance.partId then
+				parts[appearance.partId] = true
+			end
+
+			for _, point in ipairs(appearance.points or {}) do
+				parts[point] = true
+			end
+
+			if appearance.optionalPoints then
+				local classify = AvatarAccessoryClassifyData[appearance.res]
+
+				parts[classify and classify.kind or id] = true
+			end
+		end
+	end
+
+	return parts
+end
+
+function LotteryModel:appendRewardShowPreviewItemIds(targetIds, addedIds, itemData)
+	local itemIds = self:getRewardShowWearItemIds(itemData)
 
 	for _, itemId in ipairs(itemIds) do
 		if not addedIds[itemId] then
@@ -789,12 +985,14 @@ function LotteryModel:isRewardShowItemOwned(itemData)
 end
 
 function LotteryModel:buildRewardShowViewData(drawId, entryConfig)
+	local _, closeTime = LotteryUtils.getScheduleTimes(drawId)
+
 	return {
 		drawId = drawId,
-		itemList = self:getRewardShowItemList(entryConfig),
+		itemList = self:getRewardShowItemList(entryConfig, drawId),
 		makeupId = self:getRewardShowMakeupId(drawId),
 		furniturePos = self:getFurnitureCameraPose(entryConfig),
-		closeTime = Utils.isTable(entryConfig) and Utils.getConfigTimeOfArea(entryConfig, "closeTime") or nil
+		closeTime = closeTime
 	}
 end
 
@@ -883,22 +1081,22 @@ function LotteryModel:getRewardViewData(drawId, acquiredCount, totalCount, suitN
 
 	local tabDefinitions = {
 		{
-			field = "specShow",
-			mediaType = "video",
 			type = 1,
-			titleKey = "LOTTERY_REWARD_TAB_1"
+			titleKey = "LOTTERY_REWARD_TAB_1",
+			field = "specShow",
+			mediaType = "video"
 		},
 		{
-			field = "roleAndPet",
-			mediaType = "video",
 			type = 2,
-			titleKey = "LOTTERY_REWARD_TAB_2"
+			titleKey = "LOTTERY_REWARD_TAB_2",
+			field = "roleAndPet",
+			mediaType = "video"
 		},
 		{
-			field = "scenepic",
-			mediaType = "image",
 			type = 3,
-			titleKey = "LOTTERY_REWARD_TAB_3"
+			titleKey = "LOTTERY_REWARD_TAB_3",
+			field = "scenepic",
+			mediaType = "image"
 		}
 	}
 	local tabList = {}
@@ -975,13 +1173,13 @@ function LotteryModel:getShopTemplatePresetKey(commodityConfig, body)
 
 	presetKey = presetConfig and tonumber(presetConfig.number) or nil
 
-	if presetKey and AvatarPresetData[presetKey] then
+	if presetKey and pg.game.avatar:getAvatarPresetData(presetKey) then
 		return presetKey
 	end
 
 	local fallbackKey = body * 10000 + 1
 
-	if AvatarPresetData[fallbackKey] then
+	if pg.game.avatar:getAvatarPresetData(fallbackKey) then
 		return fallbackKey
 	end
 
@@ -995,10 +1193,16 @@ function LotteryModel:getDefaultShopAction(body)
 	return actionConfig and actionConfig.number or nil
 end
 
-function LotteryModel:getSuitDisplayInfo(drawId, preferredCommodityId, entryConfig)
+function LotteryModel:getSuitDisplayInfo(drawId, preferredCommodityId, entryConfig, displaySceneRes)
 	local commodityId = self:getLotteryCommodityId(drawId, preferredCommodityId)
 	local commodityConfig = commodityId and ShopMallCommodityData[commodityId] or nil
-	local suitItemId = commodityConfig and commodityConfig.itemId or nil
+	local sourceSuitItemId = commodityConfig and commodityConfig.itemId or nil
+
+	if displaySceneRes and displaySceneRes == entryConfig.changeScene and Utils.isPositiveInteger(entryConfig.changeSuit) then
+		sourceSuitItemId = entryConfig.changeSuit
+	end
+
+	local suitItemId = sourceSuitItemId
 
 	suitItemId = suitItemId and (ClientCashShopUtils.getGenderConvertedItemId(suitItemId, ClientCashShopUtils.getPlayerGender()) or suitItemId)
 
@@ -1016,7 +1220,7 @@ function LotteryModel:getSuitDisplayInfo(drawId, preferredCommodityId, entryConf
 
 	return {
 		commodityId = commodityId,
-		sourceSuitItemId = commodityConfig and commodityConfig.itemId or nil,
+		sourceSuitItemId = sourceSuitItemId,
 		suitItemId = suitItemId,
 		body = body,
 		templatePresetKey = templatePresetKey,
@@ -1143,10 +1347,39 @@ function LotteryModel:getBannerList(entryConfig)
 	return result
 end
 
-function LotteryModel:buildMainViewData(drawId, entryConfig, openInfo)
+function LotteryModel:getPityPreview(entryConfig, gachaBase)
+	local goldenNeed = entryConfig and entryConfig.golden_need
+
+	if not Utils.isTable(goldenNeed) or not Utils.isPositiveInteger(goldenNeed.pityCount) or not Utils.isPositiveInteger(goldenNeed.poolId) then
+		return nil
+	end
+
+	local firstId, firstReward
+
+	for id, reward in pairs(GachaPoolData) do
+		if reward.awardPool == goldenNeed.poolId and (not firstId or id < firstId) then
+			firstId, firstReward = id, reward
+		end
+	end
+
+	if not firstReward or not firstReward.itemId then
+		return nil
+	end
+
+	local progress = gachaBase and gachaBase.pityCount or 0
+
+	return {
+		itemId = firstReward.itemId,
+		num = firstReward.number or 1,
+		remaining = math.max(1, goldenNeed.pityCount - progress)
+	}
+end
+
+function LotteryModel:buildMainViewData(drawId, entryConfig, openInfo, displaySceneRes)
+	local gachaBase = self:getGachaBase(drawId)
 	local drawCount = self:getDrawCount(drawId)
 	local timesRewardList = self:getTimesRewardList(drawId, drawCount)
-	local suitDisplayInfo = self:getSuitDisplayInfo(drawId, Utils.isTable(openInfo) and openInfo.commodityId or nil, entryConfig)
+	local suitDisplayInfo = self:getSuitDisplayInfo(drawId, Utils.isTable(openInfo) and openInfo.commodityId or nil, entryConfig, displaySceneRes)
 	local acquiredCount, totalCount = self:getCollectionProgress(drawId, entryConfig)
 	local rewardViewData = self:getRewardViewData(drawId, acquiredCount, totalCount, suitDisplayInfo.name, entryConfig.bgm)
 
@@ -1154,6 +1387,7 @@ function LotteryModel:buildMainViewData(drawId, entryConfig, openInfo)
 		drawId = drawId,
 		entryConfig = entryConfig,
 		drawCount = drawCount,
+		pityPreview = self:getPityPreview(entryConfig, gachaBase),
 		timesRewardList = timesRewardList,
 		suitDisplayInfo = suitDisplayInfo,
 		acquiredCount = acquiredCount,

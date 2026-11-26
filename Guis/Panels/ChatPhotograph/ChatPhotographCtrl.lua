@@ -9,8 +9,8 @@ local MessageName = require("Const.MessageName")
 local ChatPhotographCtrl = Class.LightClass("ChatPhotographCtrl", UICtrl)
 
 ChatPhotographCtrl.Mode = {
-	Send = 1,
-	Normal = 0
+	Normal = 0,
+	Send = 1
 }
 ChatPhotographCtrl.messages = {
 	[MessageName.CHAT_MESSAGE_UPDATE_ITEM] = {
@@ -232,8 +232,11 @@ function ChatPhotographCtrl:refreshLikeCount()
 end
 
 function ChatPhotographCtrl:refreshLikeButton()
+	local channelType = self.chatLikeInfo and self.chatLikeInfo.channelType
+	local canLike = self.mode == ChatPhotographCtrl.Mode.Normal and self.chatLikeInfo ~= nil and not pg.game.chat:isChatLikeDisabledChannel(channelType)
 	local likedByMe = self.chatLikeInfo and self.chatLikeInfo.likedByMe == true
 
+	self.view.btnLikeUButton:SetActive(canLike)
 	self.view.btnLikeUButton:TryChangePage("Like", likedByMe and 1 or 0)
 end
 
@@ -319,7 +322,10 @@ function ChatPhotographCtrl:onButtonClick()
 		return
 	end
 
-	if not self.chatLikeInfo or self.chatLikeInfo.likedByMe == true then
+	local channelType = self.chatLikeInfo and self.chatLikeInfo.channelType
+	local cannotLike = pg.game.chat:isChatLikeDisabledChannel(channelType) or not self.chatLikeInfo or self.chatLikeInfo.likedByMe == true
+
+	if cannotLike then
 		return
 	end
 

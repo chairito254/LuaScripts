@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PetComponent.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -48,23 +49,23 @@ PetComponent.messages = {
 PetComponent.MAPPING_LENGTH = 200
 
 local ADJUST_OPTION_TYPE = {
+	SNAP_POINT = 3,
 	ALL_POINTS = 2,
-	LOCK_POINT = 1,
-	SNAP_POINT = 3
+	LOCK_POINT = 1
 }
 local ATTACH_POINT_POSITION_EPSILON_SQR = 1e-06
 local PET_ACCESSORY_HIGHLIGHT_DURATION = 3
 local PET_ACCESSORY_HIGHLIGHT_VOLUME_PRIORITY = 7
 local ADJUST_MODE_LIST = {
 	{
+		mode = 1,
 		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_NORMAL",
-		tIndex = 0,
-		mode = 1
+		tIndex = 0
 	},
 	{
+		mode = 2,
 		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_ADVANCED",
-		tIndex = 2,
-		mode = 2
+		tIndex = 2
 	}
 }
 local ADJUST_OPTION_LIST = {
@@ -247,15 +248,15 @@ function PetComponent:getFilterRule()
 
 	lume.sort(res, "order")
 	table.insert(res, 1, {
-		filterBy = -1,
 		order = -1,
+		filterBy = -1,
 		text = pg.getGameString("ALL")
 	})
 
 	return res
 end
 
-function PetComponent:onEnterPage()
+function PetComponent:onEnterPage(instantCamera)
 	self.ctrl:notifyUIPageContext("Pet")
 
 	if self.ctrl.curComponentName == "pet" then
@@ -264,7 +265,7 @@ function PetComponent:onEnterPage()
 
 	if not PetJewelryOssCache.isReady() then
 		PetJewelryOssCache.ensureLoaded(function()
-			self:onEnterPage()
+			self:onEnterPage(instantCamera)
 		end)
 
 		return
@@ -289,7 +290,7 @@ function PetComponent:onEnterPage()
 	end
 
 	self.model:initAccessDataList(self.ctrl.vitalityPhase, self.ctrl.vitalityThemeId)
-	self:showPetModel(self.curPetId)
+	self:showPetModel(self.curPetId, instantCamera and 0 or nil)
 
 	local filterRule = self:getFilterRule()
 
@@ -329,6 +330,128 @@ function PetComponent:refreshPage()
 
 	self:refreshBaseView(data)
 	self:refreshAllList(data)
+end
+
+function PetComponent:onAppearanceOwnershipChanged()
+	if not self.model or not self.model.tabDataList or not self.slotOptionComponent then
+		return
+	end
+
+	local previousSelection = self.model:getSelectAccessData()
+	local selected, changedSlots, expiredSlots = self.model:refreshPetAccessoryOwnershipData(self.ctrl.vitalityPhase, self.ctrl.vitalityThemeId)
+
+	if self.showingAjust and (not selected or not previousSelection or selected.genId ~= previousSelection.genId or selected.genId == 0 or selected.instanceId ~= previousSelection.instanceId or selected.refPetId ~= previousSelection.refPetId) then
+		self.model:setSelectAccessData(previousSelection)
+
+		if previousSelection then
+			self:hideAjust(false)
+		else
+			self:cancelAdjustInit()
+		end
+
+		if self.showingAjust then
+			self.model:clearOperationCache()
+
+			self.showingAjust = false
+
+			self.ctrl:refreshConsoleBarState()
+		end
+
+		self.model:setSelectAccessData(selected)
+	end
+
+	for slot in pairs(expiredSlots) do
+		self.petEquipAccessMap[slot] = nil
+	end
+
+	local entity, modelView = self:getPetEntityAndModelView()
+
+	for slot in pairs(changedSlots) do
+		if modelView then
+			self:detachSlotPetAccess(modelView, slot)
+
+			local tab = self.model:getTabInTabDataList(slot)
+
+			if tab and tab.isPreview then
+				local preview = self.model:getAccessDataInDataListWithInstId(tab.previewInstId)
+
+				if preview then
+					local attachInfo = self:parseServerCacheAccessInfo(preview)
+
+					self:showPartAccessInternal(modelView.modelInfo, attachInfo, slot, not preview.isTry)
+				end
+			elseif tab and tab.genId then
+				local item = self.model:getAccessDataInDataList(tab.genId)
+				local petInfo = pg.me.petJewelryInfos[self.curPetId]
+				local saved = item and PetJewelryOssCache.getSavedTransform(self.curPetId, item.accessoryId, petInfo and petInfo[slot])
+
+				if saved then
+					self:equipServerAccess(modelView, slot, saved, tab.genId)
+				elseif item then
+					self:equipDefaultAccess(modelView, slot, tab.genId)
+				end
+			end
+		else
+			self:clearSlotPetAccessRecord(slot)
+		end
+	end
+
+	if next(changedSlots) and modelView then
+		self:syncPetAccessValidIds(entity)
+		self:removeStalePetAccessAttaches(modelView)
+		ClientModelUtils.refreshModels(entity, modelView)
+		self:afterRefreshModel(modelView)
+	end
+
+	self.slotOptionComponent.slotUList:SetList(self.model.tabDataList)
+
+	if self.selectTabIdx then
+		self.slotOptionComponent.slotUList:SelectItem(self.selectTabIdx - 1, false)
+	end
+
+	self.slotOptionComponent.filterRule = self:getFilterRule()
+
+	local accessories = self.model:filterAccesses(self.filterFunc)
+
+	self.slotOptionComponent.optionUList:SetList(accessories)
+
+	local selectedIndex
+
+	for index, data in ipairs(accessories) do
+		if data == selected then
+			selectedIndex = index - 1
+
+			break
+		end
+	end
+
+	if not self.showingAjust then
+		self:clearSubListSelect()
+	end
+
+	if selectedIndex then
+		self.slotOptionComponent.optionUList:SelectItem(selectedIndex, false)
+
+		local _, button = self.slotOptionComponent.optionUList:TryGetChildAt(selectedIndex)
+
+		if button then
+			button:TryChangePage("GamePadFocus", 1)
+		end
+
+		self:refreshAdjustButtonVisible(true)
+		self:checkRefreshOperationState(selected)
+		self:refreshBaseView(selected)
+
+		if self.inVitality then
+			self:refreshVitalityView(selected)
+		elseif not self.showingAjust then
+			self.rootUComponent:TryChangePage("State", 2)
+		end
+	elseif not self.showingAjust then
+		self.model:setSelectAccessData(nil)
+	end
+
+	self:refreshVitalityScore()
 end
 
 function PetComponent:onLeavePage()
@@ -712,10 +835,11 @@ function PetComponent:addListener()
 
 	function self.petBoxUButton.luaClick()
 		local info = {
+			showHomePets = true,
 			curPetId = self.curPetId,
 			selectCallback = function(petId)
 				PetJewelryOssCache.ensureLoaded(function()
-					self:showPetModel(petId)
+					self:onPetBoxSelected(petId)
 				end)
 			end
 		}
@@ -775,7 +899,7 @@ function PetComponent:openPetAccessoryPreset()
 		petId = self.curPetId,
 		selectCallback = function(petId)
 			PetJewelryOssCache.ensureLoaded(function()
-				self:showPetModel(petId)
+				self:onPetBoxSelected(petId)
 			end)
 		end
 	}, nil, function()
@@ -1312,6 +1436,18 @@ function PetComponent:cancelAdjustInit()
 end
 
 function PetComponent:showAjust()
+	local selected = self.model:getSelectAccessData()
+
+	if not selected then
+		return
+	end
+
+	local isUnownedPreview = selected.isPreview and not selected.owner and not selected.isTry
+
+	if not isUnownedPreview and not AppearanceOwnershipUIUtils.checkCanCustomizePet(pg.me, selected) then
+		return
+	end
+
 	self:cancelAdjustInit()
 	self:stopPetAccessoryHighlight()
 
@@ -1381,7 +1517,10 @@ function PetComponent:hideAjust(restoreChanges)
 	local data = self.model:getSelectAccessData()
 
 	if data.isPreview then
+		self.showingAjust = false
+
 		self:passToRightInfoComponent(self.rootUComponent)
+		self.ctrl:refreshConsoleBarState()
 
 		return
 	end
@@ -1850,7 +1989,7 @@ function PetComponent:refreshPetBoxIcon(petInfo)
 	self.petBoxIconUImage.url = LuaUIUtils.getPetIcon(petData.iconName, LuaUIUtils.PET_ICON, petInfo.label, petInfo.gender)
 end
 
-function PetComponent:showPetModel(showPetId)
+function PetComponent:showPetModel(showPetId, cameraDuration)
 	self:refreshAdjustButtonVisible(false)
 
 	if not string.isNilOrEmpty(self.curPetId) then
@@ -1884,7 +2023,7 @@ function PetComponent:showPetModel(showPetId)
 	self.adjustHeight = petHeight * 1.2
 	self.modelSliderInfo = AvatarUtils.generatePetJewelrySlider(petHeight, baseInfo.scale, 1.5, pInfo.sizeLevel)
 
-	self.avatarScene:showPetTemplate(pInfo, baseInfo.scale, baseInfo.offset)
+	self.avatarScene:showPetTemplate(pInfo, baseInfo.scale, baseInfo.offset, cameraDuration)
 end
 
 function PetComponent:refreshPetJewelrySliderDepthRange()
@@ -2005,6 +2144,9 @@ function PetComponent:refreshBaseView(data)
 			fashion = data.fashion,
 			desc = pg.getLocalizationText(ItemData[data.accessoryId].itemDes or ""),
 			id = data.accessoryId,
+			accessoryId = data.accessoryId,
+			sourceList = sourceList,
+			genId = data.genId,
 			claimed = data.owner,
 			refreshCallback = function()
 				local data1 = self.model:getSelectAccessData()
@@ -3073,7 +3215,7 @@ function PetComponent:parseServerAccess(info, instanceId)
 end
 
 function PetComponent:onPetBoxSelected(petId)
-	self:showPetModel(petId)
+	self:showPetModel(petId, 0)
 end
 
 function PetComponent:afterRefreshModel(modelView)
@@ -3098,6 +3240,16 @@ function PetComponent:afterRefreshModel(modelView)
 end
 
 function PetComponent:passToRightInfoComponent(originCmp, extra)
+	local _, statePage = originCmp:TryGetCurrentPage("State")
+
+	if extra then
+		self.rightInfoAccessoryExtra = extra
+	elseif statePage == self.ctrl.model.RIGHT_INFO_CMP_STATE_PAGE_INDEX.Detail then
+		extra = self.rightInfoAccessoryExtra
+	else
+		self.rightInfoAccessoryExtra = nil
+	end
+
 	return self.ctrl:passToRightInfoComponent(originCmp, extra)
 end
 

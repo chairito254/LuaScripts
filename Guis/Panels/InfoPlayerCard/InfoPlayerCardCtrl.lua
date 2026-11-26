@@ -86,6 +86,8 @@ function InfoPlayerCardCtrl:updatePetHandbookCount()
 		self.playerInfo.caughtNum = math.max(caughtNum, 0)
 		self.playerInfo.shinyCaughtNum = pg.me.petHandbookMap:getFormCountByIdAndStateMask(0, Const.PET_HBMSK_SHINY_CATCHED)
 		self.playerInfo.rainbowCaughtNum = pg.me.petHandbookMap:getFormCountByIdAndStateMask(0, Const.PET_HBMSK_RAINBOW_CATCHED)
+		self.playerInfo.silverCrownPetNum = pg.me.silverCrownPetNum
+		self.playerInfo.goldCrownPetNum = pg.me.goldCrownPetNum
 
 		return
 	end
@@ -95,6 +97,8 @@ function InfoPlayerCardCtrl:updatePetHandbookCount()
 	self.playerInfo.caughtNum = self:getAllCountryPetFormCount(countMap, Const.PET_HBMSK_CATCHED)
 	self.playerInfo.shinyCaughtNum = self:getAllCountryPetFormCount(countMap, Const.PET_HBMSK_SHINY_CATCHED)
 	self.playerInfo.rainbowCaughtNum = self:getAllCountryPetFormCount(countMap, Const.PET_HBMSK_RAINBOW_CATCHED)
+	self.playerInfo.silverCrownPetNum = Utils.getStableAttributesValue(pg.game.chat.playerDatas[self.playerInfo.uid], "silverCrownPetNum") or 0
+	self.playerInfo.goldCrownPetNum = Utils.getStableAttributesValue(pg.game.chat.playerDatas[self.playerInfo.uid], "goldCrownPetNum") or 0
 end
 
 function InfoPlayerCardCtrl:getAllCountryPetFormCount(countMap, stateMask)
@@ -190,20 +194,33 @@ function InfoPlayerCardCtrl:bindCollectionTooltip(button, collectionDataProvider
 		local collectionListUList = objectReference:GetRefValue("collectionListUList")
 
 		function collectionListUList.luaRenderItem(collectionBtn, collectionIndex, collectionData)
-			local collectionObjRef = collectionBtn:GetComponent("ObjectReference")
-			local txtNameUSDFText = collectionObjRef:GetRefValue("txtNameUSDFText")
-			local textValueUSDFText = collectionObjRef:GetRefValue("textValueUSDFText")
-			local iconUImage = collectionObjRef:GetRefValue("iconUImage")
-
-			ClientTextUtils.setText(txtNameUSDFText, pg.getLocalizationText(collectionData.name))
-			ClientTextUtils.setText(textValueUSDFText, collectionData.value)
-
-			iconUImage.url = collectionData.res
-
-			collectionBtn:TryChangePage("Colour", collectionData.isRare)
+			self:renderCollectItem(collectionBtn, collectionIndex, collectionData)
 		end
 
 		collectionListUList:SetList(collectionDataProvider(self))
+	end
+end
+
+function InfoPlayerCardCtrl:renderCollectItem(collectionBtn, collectionIndex, collectionData)
+	local collectionObjRef = collectionBtn:GetComponent("ObjectReference")
+	local txtNameUSDFText = collectionObjRef:GetRefValue("txtNameUSDFText")
+	local textValueUSDFText = collectionObjRef:GetRefValue("textValueUSDFText")
+	local iconUImage = collectionObjRef:GetRefValue("iconUImage")
+
+	ClientTextUtils.setText(txtNameUSDFText, pg.getLocalizationText(collectionData.name))
+	ClientTextUtils.setText(textValueUSDFText, collectionData.value)
+
+	iconUImage.url = collectionData.res
+
+	collectionBtn:TryChangePage("Colour", collectionData.isRare)
+
+	function collectionBtn.luaRenderTooltip(_, popup)
+		local objectReference = popup:GetComponent("ObjectReference")
+		local txtTitle = objectReference:GetRefValue("txtTitle")
+		local txtDesc = objectReference:GetRefValue("txtDesc")
+
+		ClientTextUtils.setText(txtTitle, pg.getLocalizationText(collectionData.name))
+		ClientTextUtils.setText(txtDesc, pg.getLocalizationText(collectionData.desc))
 	end
 end
 
@@ -222,6 +239,7 @@ end
 function InfoPlayerCardCtrl:createCollectionItem(collectData)
 	return {
 		name = collectData.name,
+		desc = collectData.desc,
 		value = self.playerInfo[collectData.variable] or 0,
 		res = collectData.res,
 		isRare = collectData.isRare or 0
@@ -347,10 +365,10 @@ end
 
 function InfoPlayerCardCtrl:setPlayerBaseInfo()
 	local data = {
-		isLock = false,
 		showAvatarFrame = true,
 		showAvatar = true,
 		isEquip = false,
+		isLock = false,
 		avatarIconId = self.playerInfo.headIcon,
 		avatarFrameIconId = self.playerInfo.headFrame
 	}
@@ -514,7 +532,7 @@ end
 
 function InfoPlayerCardCtrl:setPlayerClassInfo()
 	ClientTextUtils.setText(self.view.uidText, string.format("UID: %s", self.playerInfo.uid))
-	ClientTextUtils.setText(self.view.classNumText, pg.getFormatText(pg.getGameString("PLAYER_SESSION_CLASS_INFO"), Utils.getClass(pg.me.uid), 1))
+	ClientTextUtils.setText(self.view.classNumText, pg.getFormatText(pg.getGameString("PLAYER_SESSION_CLASS_INFO"), Utils.getClass(self.playerInfo.uid), 1))
 end
 
 function InfoPlayerCardCtrl:setBottomBtn()

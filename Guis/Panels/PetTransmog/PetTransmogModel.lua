@@ -1,8 +1,9 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\PetTransmogModel.lua
 
 local Class = require("Core.Framework.Class")
-local UIModel = require("Guis.UIModel")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
+local UIModel = require("Guis.UIModel")
+local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local PetTransmogModel = Class.LightClass("PetTransmogModel", UIModel)
 
 PetTransmogModel.SCHEME_SOURCE = {
@@ -14,15 +15,15 @@ PetTransmogModel.PLAN_TAB = {
 	CUSTOM = 1
 }
 PetTransmogModel.UI_STATE = {
-	Scheme = 3,
-	HIDDEN = 2,
 	PLAN = 1,
-	NORMAL = 0
+	NORMAL = 0,
+	Scheme = 3,
+	HIDDEN = 2
 }
 PetTransmogModel.BAPTIZE_STATE = {
+	IDLE = 0,
 	PURPLE_RESULT = 2,
-	RESULT = 1,
-	IDLE = 0
+	RESULT = 1
 }
 
 function PetTransmogModel:ctor()
@@ -157,6 +158,10 @@ end
 
 function PetTransmogModel:getPreviewSchemes()
 	return PetTransmogUtils.getPreviewSchemes(self.petId)
+end
+
+function PetTransmogModel:getCashShopGiftEntryState()
+	return ClientCashShopUtils.getPetTransmogGiftEntryState()
 end
 
 return PetTransmogModel

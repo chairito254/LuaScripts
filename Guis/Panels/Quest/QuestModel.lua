@@ -17,6 +17,7 @@ local MapBlockConfigData = require("Data.map_block_config_data")
 local MapAreaConfigData = require("Data.map_area_config_data")
 local NationConfigData = require("Data.nation_config_data")
 local QuestChapterProgressRewardData = require("Data.quest_chapter_progress_reward_data")
+local QuestManualAreaUtils = require("Utils.QuestManualAreaUtils")
 local json = require("json")
 local Class = require("Core.Framework.Class")
 local QuestModel = Class.LightClass("QuestModel", UIModel)
@@ -43,6 +44,14 @@ QuestModel.VXAniName = {
 
 function QuestModel:getAllChapterTypes(mainType, selectIdQuestId)
 	if selectIdQuestId ~= nil then
+		if mainType == QuestConst.MainType.Clue then
+			local rootQuestId = QuestUtils.getRootQuestId(selectIdQuestId)
+
+			if rootQuestId and rootQuestId > 0 then
+				selectIdQuestId = rootQuestId
+			end
+		end
+
 		local chapterId, sectionId = QuestUtils.getQuestGroupChapterInfo(selectIdQuestId)
 
 		selectIdQuestId = chapterId and chapterId > 0 and sectionId and sectionId > 0 and QuestUtils.getQuestMainGroupId(chapterId, sectionId) or selectIdQuestId
@@ -61,7 +70,7 @@ function QuestModel:getAllChapterTypes(mainType, selectIdQuestId)
 				local quest = v.quests[j]
 				local reveal = QuestUtils.isClueReveal(quest.questId)
 
-				if reveal and QuestUtils.isWorldRumor(quest.questId) then
+				if reveal and QuestUtils.isWorldRumorEntry(quest.questId) then
 					if selectedAreaIds == nil then
 						selectedAreaIds = pg.game.map:getMapAreaSelectedSetting()
 					end
@@ -169,7 +178,7 @@ function QuestModel:getAllChapterTypes(mainType, selectIdQuestId)
 									selectedAreaIds = pg.game.map:getMapAreaSelectedSetting()
 								end
 
-								if selectedAreaIds ~= nil and #selectedAreaIds > 0 then
+								if selectedAreaIds ~= nil and next(selectedAreaIds) then
 									local sectionConfig = self:getSectionInfo(chapterId, sectionId)
 									local location = sectionConfig and sectionConfig.location or nil
 
@@ -224,7 +233,7 @@ function QuestModel:getAllChapterTypes(mainType, selectIdQuestId)
 
 					local allRewardClaimed = self:isChapterProgressRewardAllClaimed(chapterId)
 					local hasAcceptedSection = self:isChapterHasAcceptedSection(chapterId)
-					local isAreaFilterActive = selectedAreaIds ~= nil and #selectedAreaIds > 0
+					local isAreaFilterActive = selectedAreaIds ~= nil and next(selectedAreaIds) ~= nil
 
 					if #allSections > 0 or not hasSectionFilteredByArea and not allRewardClaimed and hasAcceptedSection and not isAreaFilterActive then
 						if #allSections > 0 then
@@ -306,7 +315,7 @@ function QuestModel:checkAreaCanShow(mainType, selectedAreaIds, locationId)
 		return true
 	end
 
-	if selectedAreaIds == nil or #selectedAreaIds == 0 then
+	if selectedAreaIds == nil or next(selectedAreaIds) == nil then
 		return true
 	end
 
@@ -314,7 +323,16 @@ function QuestModel:checkAreaCanShow(mainType, selectedAreaIds, locationId)
 		return false
 	end
 
+	if QuestManualAreaUtils.getSpecialArea(locationId) then
+		return selectedAreaIds[locationId] ~= nil
+	end
+
 	local locationConfig = MapBlockConfigData[locationId]
+
+	if not locationConfig then
+		return false
+	end
+
 	local canShow = false
 
 	for countyId, mapAreaIds in pairs(selectedAreaIds) do
@@ -337,24 +355,31 @@ function QuestModel:getMapAreaFilterIntro()
 	self.countryAreaList = pg.game.map:getMapAreaSelectedSetting()
 
 	if next(self.countryAreaList) then
-		local intro = "%s-%s·%d"
 		local countTryName, mapAreaName, smallMapAreaCount
 
 		for k, v in pairs(self.countryAreaList) do
-			local countryConfig = NationConfigData[k]
+			local specialArea = QuestManualAreaUtils.getSpecialArea(k)
 
-			if countryConfig == nil then
-				return false
-			end
+			if specialArea then
+				countTryName = pg.getGameString(specialArea.gameString)
+				mapAreaName = nil
+				smallMapAreaCount = nil
+			else
+				local countryConfig = NationConfigData[k]
 
-			countTryName = pg.getLocalizationText(countryConfig.name)
-
-			for sk, sv in pairs(v) do
-				if MapAreaConfigData[sk] then
-					mapAreaName = pg.getLocalizationText(MapAreaConfigData[sk].areaName)
+				if countryConfig == nil then
+					return false
 				end
 
-				smallMapAreaCount = table.getCount(sv)
+				countTryName = pg.getLocalizationText(countryConfig.name)
+
+				for sk, sv in pairs(v) do
+					if MapAreaConfigData[sk] then
+						mapAreaName = pg.getLocalizationText(MapAreaConfigData[sk].areaName)
+					end
+
+					smallMapAreaCount = table.getCount(sv)
+				end
 			end
 		end
 
@@ -486,7 +511,7 @@ function QuestModel:getSectionLocation(chapterId, sectionId)
 	local sectionConfig = self:getSectionInfo(chapterId, sectionId)
 
 	if sectionConfig and sectionConfig.location then
-		return MapBlockConfigData[sectionConfig.location]
+		return QuestManualAreaUtils.getSpecialArea(sectionConfig.location) or MapBlockConfigData[sectionConfig.location]
 	end
 end
 
@@ -870,7 +895,7 @@ function QuestModel:redDot_GetClueState()
 		for j = 1, #v.quests do
 			local quest = v.quests[j]
 
-			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumor(quest.questId) and not self.clueSeenSet[quest.questId] then
+			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumorEntry(quest.questId) and not self.clueSeenSet[quest.questId] then
 				return true
 			end
 		end
@@ -890,7 +915,7 @@ function QuestModel:getNewClueCount()
 		for j = 1, #v.quests do
 			local quest = v.quests[j]
 
-			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumor(quest.questId) and not self.clueBubbleBaselineSet[quest.questId] then
+			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumorEntry(quest.questId) and not self.clueBubbleBaselineSet[quest.questId] then
 				cnt = cnt + 1
 			end
 		end
@@ -910,7 +935,7 @@ function QuestModel:markAllRevealedCluesSeen()
 		for j = 1, #v.quests do
 			local quest = v.quests[j]
 
-			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumor(quest.questId) and not self.clueSeenSet[quest.questId] then
+			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumorEntry(quest.questId) and not self.clueSeenSet[quest.questId] then
 				self.clueSeenSet[quest.questId] = true
 				changed = true
 			end
@@ -931,7 +956,7 @@ function QuestModel:saveClueBubbleBaseline()
 		for j = 1, #v.quests do
 			local quest = v.quests[j]
 
-			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumor(quest.questId) then
+			if quest and quest.questId and QuestUtils.isClueReveal(quest.questId) and QuestUtils.isWorldRumorEntry(quest.questId) then
 				self.clueBubbleBaselineSet[quest.questId] = true
 			end
 		end
@@ -1019,10 +1044,18 @@ function QuestModel:getChapterProgressRewardInfo(chapterId)
 	}
 end
 
-function QuestModel:isChapterProgressRewardCanClaim(chapterId)
-	local configId, config = self:getChapterProgressRewardConf(chapterId)
+local function isChapterProgressRewardConfigCanClaim(configId, config)
+	local playerProgress = pg.me.chapterQuestRewardProgress
+	local claimedRewards = playerProgress and playerProgress[configId]
+	local targetProgress
 
-	if not config then
+	for i, progress in ipairs(config.rewardProgress) do
+		if not claimedRewards or not claimedRewards[i] then
+			targetProgress = targetProgress and math.min(targetProgress, progress) or progress
+		end
+	end
+
+	if not targetProgress then
 		return false
 	end
 
@@ -1040,22 +1073,14 @@ function QuestModel:isChapterProgressRewardCanClaim(chapterId)
 	end
 
 	local curProgress = math.floor(curFinishCount / sectionCount * 100 + 0.5)
-	local playerProgress = pg.me.chapterQuestRewardProgress
 
-	for i = 1, #config.rewardProgress do
-		local rewardIndex = i
-		local claimed = false
+	return targetProgress <= curProgress
+end
 
-		if playerProgress and playerProgress[configId] then
-			claimed = playerProgress[configId][rewardIndex] or false
-		end
+function QuestModel:isChapterProgressRewardCanClaim(chapterId)
+	local configId, config = self:getChapterProgressRewardConf(chapterId)
 
-		if curProgress >= config.rewardProgress[i] and not claimed then
-			return true
-		end
-	end
-
-	return false
+	return config ~= nil and isChapterProgressRewardConfigCanClaim(configId, config)
 end
 
 function QuestModel:isChapterProgressRewardAllClaimed(chapterId)
@@ -1095,20 +1120,41 @@ function QuestModel:isChapterHasAcceptedSection(chapterId)
 	return false
 end
 
-function QuestModel:isAnyChapterProgressRewardCanClaimByMainType(mainType)
-	for i, v in pairs(QuestCatalogConfig) do
-		if v.mainType == mainType then
-			for j = 1, #v.chapters do
-				local chapterId = v.chapters[j]
+local chapterRewardMainTypes
 
-				if self:isChapterProgressRewardCanClaim(chapterId) then
-					return true
-				end
+local function getChapterRewardMainTypes()
+	if not chapterRewardMainTypes then
+		chapterRewardMainTypes = {}
+
+		for _, catalog in pairs(QuestCatalogConfig) do
+			for _, chapterId in ipairs(catalog.chapters) do
+				local mainTypes = chapterRewardMainTypes[chapterId] or {}
+
+				mainTypes[catalog.mainType] = true
+				chapterRewardMainTypes[chapterId] = mainTypes
 			end
 		end
 	end
 
+	return chapterRewardMainTypes
+end
+
+function QuestModel:isAnyChapterProgressRewardCanClaim(mainType)
+	local chapterMainTypes = getChapterRewardMainTypes()
+
+	for configId, config in pairs(QuestChapterProgressRewardData) do
+		local mainTypes = chapterMainTypes[tonumber(config.chapter)]
+
+		if mainTypes and (mainType == nil or mainTypes[mainType]) and isChapterProgressRewardConfigCanClaim(configId, config) then
+			return true
+		end
+	end
+
 	return false
+end
+
+function QuestModel:isAnyChapterProgressRewardCanClaimByMainType(mainType)
+	return self:isAnyChapterProgressRewardCanClaim(mainType)
 end
 
 return QuestModel

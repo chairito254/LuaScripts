@@ -1735,9 +1735,9 @@ function QuestHudNewComponent:onQuestTraceChangeStory(data)
 
 	if questData == nil then
 		local emptyData = {
-			questId = 0,
-			isSwitchTrack = true,
 			refreshAll = true,
+			isSwitchTrack = true,
+			questId = 0,
 			func = self.onShowStoryTracingQuest,
 			owner = self
 		}
@@ -1775,8 +1775,8 @@ function QuestHudNewComponent:onQuestTraceChangeStory(data)
 	end
 
 	local data1 = {
-		isSwitchTrack = true,
 		refreshAll = true,
+		isSwitchTrack = true,
 		questId = questId,
 		func = self.onShowStoryTracingQuest,
 		owner = self
@@ -1815,8 +1815,8 @@ function QuestHudNewComponent:onQuestTraceChangeQuest(data)
 	end
 
 	local data1 = {
-		isSwitchTrack = true,
 		refreshAll = true,
+		isSwitchTrack = true,
 		questId = data.questData.configId,
 		func = self.onShowQuestTracingQuest,
 		owner = self
@@ -4367,13 +4367,11 @@ function QuestHudNewComponent:resetInterrupt(isFinishInterrupt)
 
 	self:startTimer(function()
 		local curTrackQuestId = QuestUtils.getPageTraceQuestId(self.showTab)
-		local isEmptyTracing = not curTrackQuestId or curTrackQuestId == 0
 
-		if self:isStoryTab() then
-			isEmptyTracing = QuestUtils.isStoryTracingAllFinished()
-		end
-
-		if isEmptyTracing or QuestUtils.isCurtainQuest(curTrackQuestId) or QuestUtils.isQuestOfQuestType(curTrackQuestId, QuestConst.QUEST_TYPE.SPECIAL_TRAIN) then
+		if self:isStoryTab() and curTrackQuestId == 0 then
+			self:refreshQuestTitleByTab(0)
+			self:onShowStoryTracingQuest()
+		elseif QuestUtils.isCurtainQuest(curTrackQuestId) or QuestUtils.isQuestOfQuestType(curTrackQuestId, QuestConst.QUEST_TYPE.SPECIAL_TRAIN) then
 			self:refreshQuestTitleByTab(curTrackQuestId)
 		end
 

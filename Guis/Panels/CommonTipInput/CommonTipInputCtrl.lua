@@ -128,6 +128,12 @@ function CommonTipInputCtrl:showInputInternal(title, confirmCb, cancelCb, extraC
 		self.view.inputField:SetCharacterLimit(0, true)
 	end
 
+	if extraConfig.placeholder ~= nil then
+		ClientTextUtils.setText(self.view.placeHolderUText, extraConfig.placeholder)
+	end
+
+	self.view.inputField.FocusClearPlaceHolder = extraConfig.placeholder == nil
+
 	ClientTextUtils.setText(self.view.inputField, extraConfig.text or "")
 	self:normalizeInputText()
 	self.view.errorTextUText:SetActive(false)
@@ -135,6 +141,16 @@ function CommonTipInputCtrl:showInputInternal(title, confirmCb, cancelCb, extraC
 
 	function self.view.btnConfirm.luaClick()
 		local inputText = self:normalizeInputText()
+
+		if extraConfig.emptyAsCancel and string.isNilOrEmpty(inputText) then
+			self:close()
+
+			if cancelCb then
+				cancelCb()
+			end
+
+			return
+		end
 
 		if extraConfig.noSensitiveWordsCheck == true then
 			if confirmCb then

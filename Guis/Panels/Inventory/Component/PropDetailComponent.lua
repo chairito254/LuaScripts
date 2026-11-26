@@ -21,6 +21,7 @@ local LuaMsgUtils = require("Utils.LuaMsgUtils")
 local PetConfigData = require("Data.pet_config_data")
 local ItemData = require("Data.item_data")
 local ItemEffectData = require("Data.item_effect_data")
+local PetShinyModel = require("Guis.Panels.PetShiny.PetShinyModel")
 local ItemTTLUtils = require("Common.Utils.ItemTTLUtils")
 local PetFormChangeData = require("Data.pet_form_change_data")
 local LimitData = require("Data.limit_data")
@@ -31,8 +32,8 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local PropDetailComponent = Class.LightClass("PropDetailComponent", UIComponent)
 
 PropDetailComponent.ITEM_SOURCE_TRIGGER_TYPE = {
-	TIPS = 1,
-	MAP_MARK = 2
+	MAP_MARK = 2,
+	TIPS = 1
 }
 PropDetailComponent.ITEM_SOURCE_TRIGGER_FUNC = {
 	[PropDetailComponent.ITEM_SOURCE_TRIGGER_TYPE.TIPS] = "showItemSourceTips",
@@ -52,8 +53,17 @@ end
 
 function PropDetailComponent:onHide()
 	UIComponent.onHide(self)
+	self:stopUseButtonCdTimer()
+
+	self.useButtonCdShowing = false
+
 	self.view.layoutBoxUse:SetActive(false)
 	self.view.btnUse1:SetActive(false)
+end
+
+function PropDetailComponent:onDestroy()
+	self:stopUseButtonCdTimer()
+	UIComponent.onDestroy(self)
 end
 
 function PropDetailComponent:initView()
@@ -136,6 +146,11 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 	if propData == nil or propData.itemId == 0 then
 		self.itemInfoParam = nil
 		self.useButtonTitle = nil
+		self.cdUseButton = nil
+
+		self:stopUseButtonCdTimer()
+
+		self.useButtonCdShowing = false
 
 		self:refreshNumCost(nil)
 		LuaUIUtils.refreshItemInfoContainer(self.container, function(content)
@@ -285,6 +300,16 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 
 	self.view.btnUse1.visualInteractable = visualInteractable
 	self.view.btnUse2.visualInteractable = visualInteractable
+	self.useButtonVisualInteractable = visualInteractable
+
+	local isDirectUse = showBtnUse and not isBall and (not effectData or effectData.sType ~= ItemConst.USEITEM_TYPE_VIEWABLE)
+
+	self.cdUseButton = isDirectUse and (showLayoutBox and self.view.btnUse2 or self.view.btnUse1) or nil
+	self.useButtonCdSecond = nil
+	self.useButtonCdShowing = false
+
+	self:stopUseButtonCdTimer()
+	self:refreshUseButtonCd()
 
 	local isLock = false
 
@@ -293,8 +318,8 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 	end
 
 	self.itemInfoParam = {
-		skipFoldHotkey = true,
 		fromParamCount = true,
+		skipFoldHotkey = true,
 		itemId = itemId,
 		itemCount = propData.count,
 		invId = propData.invId,
@@ -436,7 +461,13 @@ function PropDetailComponent:onClickUseBtn()
 		return
 	end
 
-	if itemId == ItemConst.SHINY_CHANGE_ITEM_ID or itemId == ItemConst.SHINY_REFRESH_ITEM_ID then
+	if self.ctrl:isItemCooling(itemId) then
+		pg.global.showBubbleMessageRaw(self.ctrl:getItemCdToastText())
+
+		return
+	end
+
+	if itemId == ItemConst.SHINY_CHANGE_ITEM_ID or PetShinyModel.getRerollCostIdByItemId(itemId) ~= nil then
 		pg.global.ui:open(UIConst.UI_ID_PET_SHINY, {
 			itemId = itemId
 		})
@@ -815,6 +846,81 @@ function PropDetailComponent:applyCatchBallBtnState()
 
 	self.view.btnUse1.visualInteractable = state.visualInteractable
 	self.view.btnUse2.visualInteractable = state.visualInteractable
+	self.useButtonVisualInteractable = state.visualInteractable
+
+	self:refreshUseButtonCd()
+end
+
+function PropDetailComponent:stopUseButtonCdTimer()
+	local timerId = self.useButtonCdTimer
+
+	if not timerId then
+		return
+	end
+
+	self.useButtonCdTimer = nil
+
+	if self._timerIds and self._timerIds[timerId] ~= nil then
+		self:killTimer(timerId)
+	end
+end
+
+function PropDetailComponent:restoreUseButtonFromCd()
+	local button = self.cdUseButton
+
+	if NotNil(button) then
+		local interactable = self.useButtonVisualInteractable
+
+		if interactable == nil then
+			interactable = true
+		end
+
+		ClientTextUtils.setText(button.title, self.useButtonTitle or pg.getGameString("USE"))
+
+		button.visualInteractable = interactable
+	end
+
+	self.useButtonCdShowing = false
+	self.useButtonCdSecond = nil
+end
+
+function PropDetailComponent:refreshUseButtonCd()
+	local itemId = self.propData and self.propData.itemId
+	local button = self.cdUseButton
+
+	if IsNil(button) or not self.ctrl:isItemCooling(itemId) then
+		if self.useButtonCdShowing then
+			self:restoreUseButtonFromCd()
+		end
+
+		self:stopUseButtonCdTimer()
+
+		return
+	end
+
+	local remain = self.ctrl:getItemCdRemain(itemId)
+	local seconds = math.max(1, math.floor(remain))
+
+	if self.useButtonCdSecond ~= seconds then
+		self.useButtonCdSecond = seconds
+
+		ClientTextUtils.setText(button.title, (self.useButtonTitle or pg.getGameString("USE")) .. "(" .. seconds .. ")")
+	end
+
+	button.visualInteractable = false
+	self.useButtonCdShowing = true
+
+	if not self.useButtonCdTimer then
+		self.useButtonCdTimer = self:startTimer(function()
+			if not self.ctrl or self.ctrl._destroyed then
+				self:stopUseButtonCdTimer()
+
+				return
+			end
+
+			self:refreshUseButtonCd()
+		end, 0.2, true)
+	end
 end
 
 return PropDetailComponent

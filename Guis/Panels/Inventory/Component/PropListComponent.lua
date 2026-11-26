@@ -829,6 +829,24 @@ function PropListComponent:onRenderPropItem(button, index, data)
 			cashShopTradableUContainer:LoadDefaultUrlManually()
 		end
 	end
+
+	self.ctrl:applyItemCd(objectReference, data.itemId)
+end
+
+function PropListComponent:refreshItemCd(itemId)
+	local allData = self.view.listProp.itemData
+
+	if not allData then
+		return
+	end
+
+	itemId = tonumber(itemId)
+
+	for idx, data in pairs(allData) do
+		if data.itemId == itemId then
+			self.view.listProp:RefreshElement(idx)
+		end
+	end
 end
 
 function PropListComponent:onPropSelected(uList)

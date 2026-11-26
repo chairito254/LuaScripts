@@ -27,7 +27,23 @@ function PlayerActivityBase:foreachTask(cb)
 	end
 end
 
+function PlayerActivityBase:isClosedInTimeRange(startTime, endTime)
+	local closeCondCompleteTm = self.closeCondCompleteTm
+
+	if closeCondCompleteTm <= 0 or not startTime or startTime <= 0 or not endTime or endTime <= startTime then
+		return false
+	end
+
+	local now = Time.secondCache
+
+	return startTime <= closeCondCompleteTm and closeCondCompleteTm < endTime and startTime <= now and now < endTime
+end
+
 function PlayerActivityBase:canTabOpen(startTime, endTime)
+	if self:isGoing() and self.closeCondCompleteTm > 0 or self:isClosedInTimeRange(startTime, endTime) then
+		return false
+	end
+
 	local recvedAllRewardTm = self.recvedAllRewardTm
 
 	if recvedAllRewardTm > 0 and startTime and startTime > 0 and endTime and endTime > 0 and startTime <= recvedAllRewardTm and recvedAllRewardTm < endTime then
@@ -42,6 +58,10 @@ function PlayerActivityBase:canTabOpen(startTime, endTime)
 end
 
 function PlayerActivityBase:canOpen(startTime, endTime)
+	if self:isGoing() and self.closeCondCompleteTm > 0 or self:isClosedInTimeRange(startTime, endTime) then
+		return false
+	end
+
 	local recvedAllRewardTm = self.recvedAllRewardTm
 
 	if recvedAllRewardTm > 0 and startTime and startTime > 0 and endTime and endTime > 0 and startTime <= recvedAllRewardTm and recvedAllRewardTm < endTime then

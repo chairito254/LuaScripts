@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AvatarUtils.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local lume = require("Core.Common.lume")
 local GlobalData = require("Core.Client.GlobalData")
@@ -575,6 +576,51 @@ function AvatarUtils.isDyeingEnabled(itemId)
 	return appearanceData.dyeingStatus and appearanceData.dyeingStatus == 1
 end
 
+local function createTemporaryBadgeImage(name, parent, url, size)
+	local object = CS.UnityEngine.GameObject(name)
+
+	object.layer = parent.gameObject.layer
+
+	local rect = object:AddComponent(typeof(CS.UnityEngine.RectTransform))
+
+	rect:SetParent(parent, false)
+
+	local image = object:AddComponent(typeof(CS.XGUI.UImage))
+
+	image:TryInit()
+
+	image.ignoreLayout = true
+	image.url = url
+	rect.anchorMin = CS.UnityEngine.Vector2(0.5, 0.5)
+	rect.anchorMax = rect.anchorMin
+	rect.pivot = CS.UnityEngine.Vector2(0.5, 0.5)
+	rect.anchoredPosition = CS.UnityEngine.Vector2(0, 0)
+	rect.sizeDelta = CS.UnityEngine.Vector2(size, size)
+
+	return image
+end
+
+function AvatarUtils.refreshTemporaryBadge(dyeUImage, isTemporary)
+	local parent = dyeUImage.transform.parent
+	local badge = parent:Find("TemporaryClock")
+
+	if isTemporary and not NotNil(badge) then
+		local background = createTemporaryBadgeImage("TemporaryClock", parent, "$UI_Icon_Common_Round62.png", 72)
+
+		background.color = CS.UnityEngine.Color(0.18, 0.18, 0.24, 1)
+		badge = background.rectTransform
+		badge.anchorMin = CS.UnityEngine.Vector2(1, 0)
+		badge.anchorMax = badge.anchorMin
+		badge.anchoredPosition = CS.UnityEngine.Vector2(-46, 54)
+
+		createTemporaryBadgeImage("Icon", badge, "$UI_Icon_Carrier_CarStateTimeIcon.png", 64)
+	end
+
+	if NotNil(badge) then
+		badge.gameObject:SetActiveEx(isTemporary)
+	end
+end
+
 function AvatarUtils.renderOptionList(button, index, data, options)
 	options = options or {}
 
@@ -595,7 +641,6 @@ function AvatarUtils.renderOptionList(button, index, data, options)
 	local dyeUImage = objectReference:GetRefValue("dyeUImage")
 
 	rootUComponent:TryChangePage("Conflict", 0)
-	dyeUImage.gameObject:SetActiveEx(AvatarUtils.isDyeingEnabled(data.itemId))
 
 	if data.state == LuaUIUtils.SELECT_STATE.PET_WEAR then
 		imgPet.url = data.refPetIcon
@@ -609,7 +654,11 @@ function AvatarUtils.renderOptionList(button, index, data, options)
 		rootUComponent:TryChangePage("state", LuaUIUtils.SELECT_STATE.HAVE)
 	end
 
-	useUWidget.gameObject:SetActiveEx(data.state == LuaUIUtils.SELECT_STATE.TRY)
+	local isTemporary = AppearanceOwnershipUIUtils.isTemporaryOption(pg.me, data)
+
+	useUWidget.gameObject:SetActiveEx(data.state == LuaUIUtils.SELECT_STATE.TRY and not isTemporary)
+	dyeUImage.gameObject:SetActiveEx(AvatarUtils.isDyeingEnabled(data.itemId) and not isTemporary)
+	AvatarUtils.refreshTemporaryBadge(dyeUImage, isTemporary)
 	rootUComponent:TryChangePage("Quality", data.quality or 0)
 	ClientTextUtils.setText(collectUText, data.claimedCount and data.allCount and string.format("%s/%s", data.claimedCount, data.allCount) or "")
 	ClientTextUtils.setText(costUText, data.costNum or "")
@@ -640,7 +689,9 @@ function AvatarUtils.renderOptionList(button, index, data, options)
 	end
 
 	if txtUse then
-		ClientTextUtils.setText(txtUse, pg.getGameString("GLAMOUR_EVENT_TRIAL"))
+		local text = isTemporary and AppearanceOwnershipUIUtils.getText("APPEARANCE_TEMPORARY_TRIAL") or pg.getGameString("GLAMOUR_EVENT_TRIAL")
+
+		ClientTextUtils.setText(txtUse, text)
 	end
 
 	ClientTextUtils.setText(nameUText, pg.getLocalizationText(data.name))
@@ -1447,7 +1498,57 @@ function AvatarUtils.captureDelayRecordHairInfo(avatarContext)
 	}
 end
 
-function AvatarUtils.applyHairPresetOrRuntimeDefault(hairSuitId, callback, avatarContext)
+function AvatarUtils.matchesSuitHairParts(expected, worn, edits)
+	for slot = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
+		local id = edits and edits[slot]
+
+		if id == nil then
+			id = worn[slot]
+		end
+
+		if (id or 0) ~= (expected[slot] or 0) then
+			return false
+		end
+	end
+
+	return true
+end
+
+local function stageSuitHair(context, parts, useSavedPreset)
+	local entity = context:getCurEntity()
+	local manager = AvatarUtils.getAvatarManager(context)
+	local pending = {
+		index = 0,
+		awaitingCommit = true,
+		expectedHairParts = {}
+	}
+	local colors = {}
+
+	for slot = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
+		local id = parts[slot]
+
+		pending.expectedHairParts[slot] = id or 0
+
+		if not useSavedPreset and id and id ~= 0 then
+			local part = AppearanceData[id]
+			local hair = part and AvatarHairSuitData[part.hairId]
+			local raw = hair and manager and manager:GetDefaultHairCustomDataString(slot, hair.assetId)
+
+			if raw and raw ~= "" then
+				colors[slot] = compressToStr(raw)
+			end
+		end
+	end
+
+	if next(colors) then
+		pending.hairCustomData = colors
+	end
+
+	entity.suitHairDraft = pending
+	pg.me.delayRecordHairInfo = pending
+end
+
+function AvatarUtils.applyHairPresetOrRuntimeDefault(hairSuitId, callback, avatarContext, suitParts)
 	if not pg.me or not hairSuitId then
 		return
 	end
@@ -1456,13 +1557,19 @@ function AvatarUtils.applyHairPresetOrRuntimeDefault(hairSuitId, callback, avata
 
 	local hairSuit = pg.me.hairCustom and pg.me.hairCustom[hairSuitId]
 
+	if suitParts then
+		stageSuitHair(avatarContext, suitParts, hairSuit and hairSuit.index ~= 0)
+	end
+
 	if hairSuit and hairSuit.index ~= 0 then
 		pg.me:serverMsg("RPC_CS_SetHairCustom", hairSuitId, hairSuit.index, callback)
 
 		return
 	end
 
-	AvatarUtils.captureDelayRecordHairInfo(avatarContext)
+	if not suitParts then
+		AvatarUtils.captureDelayRecordHairInfo(avatarContext)
+	end
 end
 
 AvatarUtils.hairTie = nil
@@ -1706,10 +1813,10 @@ local function restoreHairFromAutoSave(entity, autoSaveData)
 end
 
 local PART_ASSET_ID_FIELDS = {
+	hair = "hairPartAssetId",
 	body = "bodyPartAssetId",
 	face = "facePartAssetId",
-	makeup = "makeupPartAssetId",
-	hair = "hairPartAssetId"
+	makeup = "makeupPartAssetId"
 }
 local avatarConfigParsedCache = {}
 local appearanceResToConfigIdCache
@@ -2273,6 +2380,7 @@ function AvatarUtils.openFacePresetEditor(info, openCb, closeCb, isCurrent)
 		info.appearancePresetInitialAvatarConfig = baseline
 		request.opening = true
 
+		scene:hideEntityWithId(presetKey)
 		pg.global.ui:open(UIConst.UI_ID_AVATAR, info, function()
 			if pendingFacePresetEditor ~= request then
 				return
@@ -2283,23 +2391,34 @@ function AvatarUtils.openFacePresetEditor(info, openCb, closeCb, isCurrent)
 			local ctrl = pg.global.ui.avatar
 
 			if not entityIsCurrent() or not ctrl or ctrl.openData ~= info or not ctrl:checkUIOpen() then
+				if entityIsCurrent() then
+					scene:showEntityWithId(presetKey)
+				end
+
 				return
 			end
 
 			request.openedCtrl = ctrl
 
+			scene:showEntityWithId(presetKey)
 			scene:setAvatarCameraModeCloseHead()
 
 			if openCb then
 				openCb()
 			end
 		end, function()
+			local openedCtrl = request.openedCtrl
+
 			request.cancel()
 
 			local ctrl = pg.global.ui.avatar
 
-			if entityIsCurrent() and ctrl and ctrl == request.openedCtrl and ctrl._openInfo == info and closeCb then
-				closeCb()
+			if entityIsCurrent() and ctrl and ctrl == openedCtrl and ctrl._openInfo == info then
+				if closeCb then
+					closeCb()
+				end
+			elseif openedCtrl == nil and entityIsCurrent() then
+				scene:showEntityWithId(presetKey)
 			end
 		end)
 	end
@@ -2711,8 +2830,6 @@ function AvatarUtils.refreshNPCModelData(configData)
 end
 
 AvatarUtils.OP_NAME = {
-	scale = 8,
-	rotationZ = 7,
 	rotationY = 6,
 	rotationX = 5,
 	rotation = 4,
@@ -2720,19 +2837,19 @@ AvatarUtils.OP_NAME = {
 	positionY = 2,
 	positionX = 1,
 	position = 0,
-	gradient = 24,
+	pupilZoom = 19,
 	reflectance = 30,
 	opacity = 29,
 	seqRotSpeed = 28,
 	seqSpeed = 27,
 	irisRotSpeed = 26,
 	emission = 25,
-	color = 12,
+	gradient = 24,
 	dye2 = 23,
 	dye1 = 22,
 	baseColor = 21,
 	irisFocus = 20,
-	pupilZoom = 19,
+	color = 12,
 	irisSize = 18,
 	normalStrength = 17,
 	roughness = 16,
@@ -2741,29 +2858,31 @@ AvatarUtils.OP_NAME = {
 	color2 = 13,
 	scaleZ = 11,
 	scaleY = 10,
-	scaleX = 9
+	scaleX = 9,
+	scale = 8,
+	rotationZ = 7
 }
 AvatarUtils.AVATAR_TYPE = {
-	CLOTHES = "clothes",
-	BODY = "body",
 	MAKEUP = "makeup",
+	HAIR = "hair",
 	FACE = "face",
-	HAIR = "hair"
+	CLOTHES = "clothes",
+	BODY = "body"
 }
 AvatarUtils.HAIR_DESIGN_TYPE = {
 	SETTING = "setting",
-	PRESET = "preset",
-	COLOR = "color"
+	COLOR = "color",
+	PRESET = "preset"
 }
 AvatarUtils.DESIGN_TYPE = {
-	COSTUME = 3,
 	FACE = 1,
+	COSTUME = 3,
 	HAIR = 4
 }
 AvatarUtils.PRESET_STATE = {
+	EMPTY = "Empty",
 	LOCKED = "Locked",
-	NORMAL = "Normal",
-	EMPTY = "Empty"
+	NORMAL = "Normal"
 }
 AvatarUtils.PROPERTY = {
 	REFRESH_MODELS = "refreshModels",

@@ -1184,6 +1184,16 @@ end
 function CameraSystem:getCameraBlendTime(fromCam, toCame)
 	local fromKey = fromCam and fromCam.cameraName or ""
 	local toKey = toCame and toCame.cameraName or ""
+	local toOwnerLua = toCame and toCame.ownerLua
+	local nextBlendTime = toOwnerLua and toOwnerLua.nextCameraBlendTime
+
+	if nextBlendTime ~= nil then
+		toOwnerLua.nextCameraBlendTime = nil
+
+		if type(nextBlendTime) == "number" and nextBlendTime >= 0 and nextBlendTime < math.huge then
+			return nextBlendTime
+		end
+	end
 
 	if toKey == "CutsceneCamera" then
 		return toCame.defaultBlendTime

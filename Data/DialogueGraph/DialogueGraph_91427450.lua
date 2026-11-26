@@ -1,9 +1,9 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91427450.lua
 
 return {
+	dialogueId = 91427450,
 	schema = 1,
 	startNodeId = 2,
-	dialogueId = 91427450,
 	nodes = {
 		{
 			kind = 6,
@@ -28,8 +28,13 @@ return {
 		{
 			kind = 11,
 			fields = {
-				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = false,
+					hideTopLogo = false,
+					hideMarkShare = false,
+					hideInteractionSign = true,
+					showHud = false,
+					hideAllUI = false,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
@@ -37,25 +42,13 @@ return {
 					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
-					modeType = 0,
-					blockCameraZoom = false,
-					hideTopLogo = false,
-					hideMarkShare = false,
-					hideInteractionSign = true,
-					showHud = false,
-					hideAllUI = false
+					modeType = 0
 				}
 			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
-				OnSkipStart = {
-					{
-						portId = "In",
-						nodeId = 17
-					}
-				},
 				Out = {
 					{
 						portId = "In",
@@ -116,7 +109,7 @@ return {
 				["2"] = {
 					{
 						portId = "In",
-						nodeId = 16
+						nodeId = 18
 					}
 				}
 			}
@@ -173,7 +166,7 @@ return {
 				["2"] = {
 					{
 						portId = "In",
-						nodeId = 14
+						nodeId = 16
 					}
 				}
 			}
@@ -207,8 +200,8 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 15,
 				portCount = 1,
+				skipTime = 15,
 				npcStaticId = -1,
 				npcId = 400062,
 				matchAudioDuration = true,
@@ -233,7 +226,7 @@ return {
 		{
 			kind = 4,
 			fields = {
-				delayTime = 25
+				delayTime = 15
 			},
 			flowIn = {
 				In = 0
@@ -243,6 +236,29 @@ return {
 					{
 						portId = "In",
 						nodeId = 13
+					}
+				}
+			}
+		},
+		{
+			kind = 2,
+			fields = {
+				portCount = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						portId = "In",
+						nodeId = 14
+					}
+				},
+				["1"] = {
+					{
+						portId = "In",
+						nodeId = 15
 					}
 				}
 			}
@@ -265,11 +281,35 @@ return {
 			}
 		},
 		{
+			kind = 14,
+			inputs = {
+				staticIdVInput = 91427979,
+				targetEulerAngleVInput = {
+					0,
+					184.319,
+					0
+				},
+				targetPositionVInput = {
+					-200.339,
+					107.439,
+					951.219
+				}
+			},
+			fields = {
+				setRotation = true,
+				setPosition = true,
+				reset = false
+			},
+			flowIn = {
+				In = 0
+			}
+		},
+		{
 			kind = 19,
 			inputs = {
-				speedVInput = 1.068,
-				maxLimitTimeVInput = 30,
 				staticIdVInput = 91427979,
+				speedVInput = 1.068,
+				maxLimitTimeVInput = 15,
 				targetEulerAngleVInput = {
 					0,
 					184.319,
@@ -285,26 +325,26 @@ return {
 				finishToSteer = true,
 				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							outWeight = 0,
 							value = 0,
-							time = 0,
+							weightedMode = 0,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
-							weightedMode = 0
+							time = 0
 						},
 						{
-							outWeight = 0,
 							value = 1,
-							time = 1,
+							weightedMode = 0,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
-							weightedMode = 0
+							time = 1
 						}
 					}
 				}
@@ -316,7 +356,7 @@ return {
 				FinishOut = {
 					{
 						portId = "In",
-						nodeId = 15
+						nodeId = 17
 					}
 				}
 			}
@@ -360,38 +400,6 @@ return {
 			},
 			flowIn = {
 				In = 0
-			}
-		},
-		{
-			kind = 14,
-			inputs = {
-				staticIdVInput = 91427979,
-				targetEulerAngleVInput = {
-					0,
-					184.319,
-					0
-				},
-				targetPositionVInput = {
-					-200.339,
-					107.439,
-					951.219
-				}
-			},
-			fields = {
-				setRotation = true,
-				setPosition = true,
-				reset = false
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				Out = {
-					{
-						portId = "In",
-						nodeId = 13
-					}
-				}
 			}
 		}
 	}

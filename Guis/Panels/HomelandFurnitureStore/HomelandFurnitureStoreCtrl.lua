@@ -59,7 +59,9 @@ function HomelandFurnitureStoreCtrl:onCreate(info)
 	self.isCarGroupMode = info and info.isCarGroupMode == true or not not self.carGroup
 	self.curItemId = info and info.curItemId
 
-	if self.curItemId and (not ClientHomelandUtils.isFurnitureAvailableInArea(self.curItemId) or ClientHomelandUtils.isFurnitureHiddenInStore(self.curItemId) or ClientHomelandUtils.getFurnitureReleaseState(self.curItemId).isReleaseTimeOffShelf) then
+	local isReleaseTimeOffShelf = self.curItemId and ClientHomelandUtils.getFurnitureReleaseState(self.curItemId).isReleaseTimeOffShelf
+
+	if self.curItemId and (not ClientHomelandUtils.isFurnitureAvailableInArea(self.curItemId) or ClientHomelandUtils.isFurnitureHiddenInStore(self.curItemId) or isReleaseTimeOffShelf) then
 		self.curItemId = nil
 	end
 
@@ -157,6 +159,10 @@ function HomelandFurnitureStoreCtrl:onCreate(info)
 	self.itemListComponent.selectItemWhenTypeChange = true
 
 	self:refreshItemInfo()
+
+	if isReleaseTimeOffShelf then
+		pg.global.showBubbleMessage(NoticeDef.HOME_FURNITURE_OFF_SHELF)
+	end
 end
 
 function HomelandFurnitureStoreCtrl:addListener()
@@ -622,8 +628,8 @@ function HomelandFurnitureStoreCtrl:onBtnBuyClick()
 
 	if pg.game.home.curLoginShowConfirmHint then
 		pg.global.ui.commonUseConfirm:open({
-			type = 4,
 			showHint = true,
+			type = 4,
 			title = pg.getGameString("CONFIRM_BUY"),
 			tipTop = string.format(pg.getGameString("HOME_BUY_DESC"), costText),
 			data = {
@@ -722,9 +728,9 @@ function HomelandFurnitureStoreCtrl:onButtonRedeemClick()
 		end
 
 		pg.global.ui.commonUseConfirm:open({
-			type = 1,
 			showHint = true,
 			hideCurrency = 1,
+			type = 1,
 			title = pg.getGameString("CONFIRM_BUY"),
 			tipTop = pg.getGameString("HOME_REDEEM_DESC"),
 			data = buyData,

@@ -20,13 +20,14 @@ local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
 local HttpClientProxy = require("Core.Net.Http.HttpClientProxy")
 local HttpRequest = require("Core.Net.Http.HttpRequest")
+local FeedRevisit = require("GameApp.Feed.FeedRevisit")
 local SOCIAL_TYPE_SUPPORT_RETRY_INTERVAL = 1
 local ACCOUNT_INFO_RETRY_INTERVAL = 1
 local DEVICE_DATA_RETRY_INTERVAL = 1
 local HELP_CENTER_DISABLED_PKG_CHANNELS = {
+	["PCBilibili.official.Anur8t"] = true,
 	["bilibili.official.A6skit"] = true,
-	["harmony.official.Ahclx6"] = true,
-	["PCBilibili.official.Anur8t"] = true
+	["harmony.official.Ahclx6"] = true
 }
 local DOUYIN_CLOUD_GAME_PKG_CHANNEL = "douyin-cloud-game.official.Aw6vf9"
 local SCREEN_RECORDING_COMPATIBILITY_KEY = "s_HasBuggyDepthOnlyPassWrongWithScreenRecording"
@@ -270,6 +271,8 @@ function SDKManager:clear()
 	self.fnCallbackLoginFailed = nil
 	self.fnCallbackInit = nil
 	self.fnCallbackWebViewClosed = nil
+	self.fnCheckFeedSubscribeStatusCallback = nil
+	self.fnRequestFeedSubscribeCallback = nil
 	self.fnRefreshTicketCallBack = nil
 	self._refreshTicket = false
 
@@ -350,8 +353,8 @@ function SDKManager:queryPlayerRoles(sessionKey, callback)
 	local region = ClientConfigAppCountry == "cn" and "cn" or "global"
 	local host = SDKManager.ROLE_API_HOSTS[environment][region]
 	local request = HttpRequest(host, nil, HttpRequest.Method.POST, SDKManager.ROLE_API_PATH, {
-		["Content-Type"] = "application/json",
-		Accept = "application/json"
+		Accept = "application/json",
+		["Content-Type"] = "application/json"
 	}, json.encode({
 		refresh_roles = true,
 		session_key = tostring(sessionKey)
@@ -793,10 +796,22 @@ function SDKManager:onSDKInitCallback(result)
 		end
 
 		traceSDKInit("SDKManager:onSDKInitCallback done, waiting for LoginCtrl:onShow to start SDK login")
+
+		if FeedRevisit.hasPending() and loginCtrl and loginCtrl.view and loginCtrl:checkUIVisible() then
+			loginCtrl:tryStartAutoLogin()
+		end
 	elseif result == -1 then
+		if FeedRevisit.hasPending() then
+			FeedRevisit.logStage("sdk_init", "fail", "code=" .. tostring(result))
+		end
+
 		traceSDKInit("SDKManager:onSDKInitCallback init result -1, need reinit")
 	else
 		traceSDKInit("SDKManager:onSDKInitCallback ignored because result ~= 1")
+
+		if FeedRevisit.hasPending() then
+			FeedRevisit.logStage("sdk_init", "fail", "code=" .. tostring(result))
+		end
 	end
 
 	self:invokeInitCallback(result)
@@ -813,6 +828,10 @@ function SDKManager:invokeInitCallback(result)
 end
 
 function SDKManager:invokeLoginFailedCallback()
+	if FeedRevisit.hasPending() then
+		FeedRevisit.logStage("sdk_login", "fail", "reason=SDK_LOGIN_failed")
+	end
+
 	local callback = self.fnCallbackLoginFailed
 
 	self.fnCallbackLoginFailed = nil
@@ -1560,6 +1579,7 @@ function SDKManager:onSidebarFocusIn()
 		logger:info("[Sidebar] focusIn isFromSidebar=%s isLaunch=%s scene=%s feedGameChannel=%s", tostring(data.isFromSidebar), tostring(data.isLaunch), tostring(data.scene), tostring(data.feedGameChannel))
 	end
 
+	FeedRevisit.onFocusIn(self.sidebarFocusData, "focus")
 	self:tryEnterFeedScene("focusInCallback")
 end
 
@@ -1600,6 +1620,46 @@ end
 function SDKManager:onLaunchOptions(code, data)
 	if code == 1 then
 		self.conversationShortId = data and data.conversationShortId or ""
+
+		FeedRevisit.onFocusIn(data, "launch_options")
+	elseif FeedRevisit.hasPending() then
+		FeedRevisit.logStage("launch_options", "fail", "code=" .. tostring(code))
+	end
+end
+
+function SDKManager:checkFeedSubscribeStatus(scene, callback)
+	self.fnCheckFeedSubscribeStatusCallback = callback
+
+	local allScene = scene == nil
+
+	csSDKManager.CheckFeedSubscribeStatus(allScene, tonumber(scene) or 0)
+end
+
+function SDKManager:requestFeedSubscribe(scene, contentIds, callback)
+	self.fnRequestFeedSubscribeCallback = callback
+
+	local allScene = scene == nil
+
+	csSDKManager.RequestFeedSubscribe(allScene, tonumber(scene) or 0, contentIds or EMPTY_TABLE)
+end
+
+function SDKManager:onCheckFeedSubscribeStatus(code, status)
+	local callback = self.fnCheckFeedSubscribeStatusCallback
+
+	self.fnCheckFeedSubscribeStatusCallback = nil
+
+	if callback then
+		callback(code, status)
+	end
+end
+
+function SDKManager:onRequestFeedSubscribe(code)
+	local callback = self.fnRequestFeedSubscribeCallback
+
+	self.fnRequestFeedSubscribeCallback = nil
+
+	if callback then
+		callback(code)
 	end
 end
 
@@ -2270,13 +2330,13 @@ function SDKManager:getSocialBindInfo(socialType)
 				displayText = socialInfo.name
 			end
 
-			local var_162_0 = true
+			local var_166_0 = true
 
 			if string.isNilOrEmpty(displayText) then
 				-- block empty
 			end
 
-			return var_162_0, (tostring(displayText))
+			return var_166_0, (tostring(displayText))
 		end
 	end
 

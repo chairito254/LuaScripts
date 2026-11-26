@@ -14,6 +14,8 @@ local ActivityUtils = require("Common.Utils.ActivityUtils")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local AddressDataConst = require("Const.AddressDataConst")
 local UIScenePreviewController = require("GameApp.Scenes.UIScenes.UIScenePreviewController")
+local AppearanceCameraUtils = require("Utils.AppearanceCameraUtils")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local UIMirrorEntity = CS.FunPlus.WorldX.GUIS.Panels.UIMirrorEntity
 local PetProtoTypeData = require("Data.pet_prototype_data")
 local EventGrowthGiftData = require("Data.event_growth_gitf_data")
@@ -25,12 +27,12 @@ GrowGiftSelectScene.CAMERA = {
 	PET = "pet"
 }
 GrowGiftSelectScene.PET_CONFIG = {
-	minZoom = 2.5,
 	scale = 1,
-	defaultY = 0.5,
+	defaultY = 0.9,
 	defaultZoom = 10,
 	maxZoomOffsetY = 0.9,
 	maxZoom = 10,
+	minZoom = 2.5,
 	minZoomOffsetY = {
 		0.2,
 		1.2
@@ -146,11 +148,23 @@ function GrowGiftSelectScene:getCurEntity()
 	return self.entPoolTable and self.entPoolTable[self.curShowPetTemplateId]
 end
 
+function GrowGiftSelectScene:getPreviewCameraConfig(modeName)
+	if modeName ~= self.CAMERA.PET then
+		return nil
+	end
+
+	return self.PET_CONFIG
+end
+
 function GrowGiftSelectScene:getPreviewDefaultModeName()
 	return self.CAMERA.PET
 end
 
 function GrowGiftSelectScene:getPetLocalPosition()
+	if self.replacePetPos then
+		return Vector3(self.replacePetPos[1] or 0, self.replacePetPos[2] or 0, self.replacePetPos[3] or 0)
+	end
+
 	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.GrowthGift)
 	local phase = actData and actData.activityBase and actData.activityBase.activityPhase
 	local actCfg = phase and EventGrowthGiftData[phase]
@@ -308,7 +322,7 @@ function GrowGiftSelectScene:setSceneDisplayPet(petId)
 	self:setPetTransform()
 end
 
-function GrowGiftSelectScene:setSceneDisplayTemplate(templateId, label, gender)
+function GrowGiftSelectScene:setSceneDisplayTemplate(templateId, label, gender, replacePetPos)
 	if not templateId then
 		return
 	end
@@ -318,6 +332,7 @@ function GrowGiftSelectScene:setSceneDisplayTemplate(templateId, label, gender)
 	self.curShowPetLabel = label or 0
 	self.curShowPetGender = gender or 0
 	self.petId = nil
+	self.replacePetPos = replacePetPos
 
 	self:setPetTransform()
 end

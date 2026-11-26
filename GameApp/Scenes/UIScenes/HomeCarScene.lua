@@ -26,6 +26,10 @@ local fingerGestures = fingerGestures
 HomeCarScene.ROTATE_SPEED = 3
 HomeCarScene.DRAG_ROTATE_SENSITIVITY = 0.15
 
+function HomeCarScene:getResourceLoadPriorities()
+	return ClientConst.InstantiatePriority.High, ClientConst.AsyncLoadPriority.High
+end
+
 function HomeCarScene:onStart(info)
 	local homeCarChild = self.scene.transform:GetChild(0)
 

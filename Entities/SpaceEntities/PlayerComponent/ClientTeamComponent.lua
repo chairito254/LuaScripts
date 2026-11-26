@@ -558,7 +558,7 @@ function ClientTeamComponent:queryTeamMemberCount(teamId)
 	local queryExpireTime = self.teamMemberCountQueries[teamId]
 
 	if queryExpireTime and queryExpireTime > Time.realSecondCache then
-		return false
+		return true
 	end
 
 	self.teamMemberCountQueries[teamId] = Time.realSecondCache + TEAM_MEMBER_COUNT_QUERY_TIMEOUT
@@ -819,8 +819,8 @@ function ClientTeamComponent:getTeamRoomPlayerOrderData(dungeonConfig)
 
 	for i = 1, maxCount do
 		table.insert(data, {
-			empty = true,
-			tIndex = 0
+			tIndex = 0,
+			empty = true
 		})
 	end
 
@@ -969,8 +969,8 @@ function ClientTeamComponent:tryShowLeaderChangePreEquipDungeonTargetNotice(oldT
 	end, function()
 		return
 	end, {
-		overrideYesText = "GO_TO_PREPARE",
 		tIndex = 1,
+		overrideYesText = "GO_TO_PREPARE",
 		type = 0,
 		dungeonSceneId = newDungeonSceneId,
 		hardLv = newHardLv,

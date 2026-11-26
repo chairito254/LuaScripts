@@ -2,6 +2,7 @@
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
 local RedDotConst = require("Const.RedDotConst")
 local HotkeyConst = require("Const.HotkeyConst")
@@ -52,6 +53,16 @@ function HomeSeasonStationBuildCtrl:addListener()
 
 	function self.view.btnBackUButton.luaClick()
 		self:close()
+	end
+
+	self.view.btnGoUButton:SetActive(true)
+
+	function self.view.btnGoUButton.luaClick()
+		pg.global.ui:open(UIConst.UI_ID_HOME_SEASON_STATION_CONSECRATE, {
+			moduleId = self.info.moduleId,
+			seasonId = self.model.seasonId,
+			stationId = self.model.stationId
+		})
 	end
 
 	if self.view.btnGotoUButton then
@@ -126,6 +137,7 @@ function HomeSeasonStationBuildCtrl:onPostOpen()
 end
 
 function HomeSeasonStationBuildCtrl:refreshTexts()
+	ClientTextUtils.setText(self.view.btnGoUButton.title, pg.getGameString("HOME_SEASON_STATION_CONSECRATE_PAGE_TITLE"))
 	LuaUIUtils.bindCommonTipInfo(self.view.btnPersonalInfoUButton, pg.getGameString("HOME_SEASON_STATION_BUILD_PERSONAL_TIP"))
 	ClientTextUtils.setText(self.view.txtTitleUSDFText, pg.getGameString("HOME_SEASON_STATION_BUILD_TITLE"))
 	ClientTextUtils.setText(self.view.txtTotalTitleUSDFText, pg.getGameString("HOME_SEASON_STATION_BUILD_TOTAL_CONSTRUCTION"))
@@ -687,6 +699,7 @@ function HomeSeasonStationBuildCtrl:onDestroy()
 
 	if self.view then
 		self.view.btnBackUButton.luaClick = nil
+		self.view.btnGoUButton.luaClick = nil
 
 		if self.view.btnGotoUButton then
 			self.view.btnGotoUButton.luaClick = nil

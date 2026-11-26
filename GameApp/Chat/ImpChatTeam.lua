@@ -310,6 +310,10 @@ function ChatSystem:recvTeamNotice(playerInfo, noticeId)
 		pg.global.ui.tips:showTextTip(ClientTextUtils.concatByLanguage(displayName, pg.getGameString("TEAM_LEADER_CHANGE")))
 	elseif noticeId == NoticeDef.TEAM_GO_LEADER_WORLD then
 		pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_ENTER_LEADER_WORLD"))
+
+		if pg.global.ui.loadProgress then
+			pg.global.ui.loadProgress:setGoTeamLeaderWorldLoading(true)
+		end
 	elseif noticeId == NoticeDef.TEAM_BACK_SINGLE_WORLD then
 		pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_BACK_SELF_WORLD"))
 	elseif noticeId == NoticeDef.TEAM_MSG_START_DUN_ERROR_PLAYER_NUM then

@@ -3,18 +3,29 @@
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
 local Const = require("Common.Const.Const")
+local ItemConst = require("Common.Const.ItemConst")
 local Utils = require("Common.Utils.Utils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local EventGrowthGiftData = require("Data.event_growth_gitf_data")
+local ActivityConst = require("Common.Const.ActivityConst")
+local ActivityUtils = require("Common.Utils.ActivityUtils")
 local DropData = require("Data.drop_data")
+local DropGroupData = require("Data.drop_group_data")
 local GameEventData = require("Data.game_event_data")
 local PetPrototypeData = require("Data.pet_prototype_data")
+local PetHatchEggData = require("Data.pet_hatch_egg_data")
 local GrowthGiftSelectModel = Class.LightClass("GrowthGiftSelectModel", UIModel)
 
 GrowthGiftSelectModel.FormType = {
 	Prismana = 1,
 	Normal = 0
 }
+
+function GrowthGiftSelectModel:setReplaceInfo(info)
+	self.replaceActCfg = info and info.replaceActCfg
+	self.replaceActData = info and info.replaceActData
+	self.replaceRequest = info and info.replaceRequest
+end
 
 function GrowthGiftSelectModel:getActPhase(eventId)
 	local eventData = eventId and GameEventData[eventId]
@@ -23,9 +34,41 @@ function GrowthGiftSelectModel:getActPhase(eventId)
 end
 
 function GrowthGiftSelectModel:getActCfg(eventId)
+	if self.replaceActCfg then
+		return self.replaceActCfg
+	end
+
 	local phase = self:getActPhase(eventId)
 
 	return phase and EventGrowthGiftData[phase]
+end
+
+function GrowthGiftSelectModel:getActivityData()
+	if self.replaceActData then
+		return self.replaceActData
+	end
+
+	return ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.GrowthGift)
+end
+
+function GrowthGiftSelectModel:requestChooseEgg(eventId, dropId, callback)
+	if self.replaceRequest then
+		return self.replaceRequest(eventId, dropId, callback)
+	end
+
+	return pg.me:reqGrowthGiftChooseEgg(eventId, dropId, callback)
+end
+
+function GrowthGiftSelectModel.getRewardPetIdByDropGroupIds(groupIds)
+	for _, groupId in ipairs(groupIds or {}) do
+		local groupData = DropGroupData[groupId]
+
+		for _, reward in ipairs(groupData or {}) do
+			if reward.petId then
+				return reward.petId
+			end
+		end
+	end
 end
 
 function GrowthGiftSelectModel.getRewardPetIdByDropId(dropId)
@@ -48,11 +91,31 @@ function GrowthGiftSelectModel.getRewardPetIdByDropId(dropId)
 	local dropCfg = DropData[dropId]
 	local petDrop = dropCfg and dropCfg.petDrop and dropCfg.petDrop[1]
 
-	return petDrop and petDrop[1]
+	if petDrop then
+		return petDrop[1]
+	end
+
+	if dropCfg and dropCfg.dropType == ItemConst.DROP_TYPE_GROUP then
+		return GrowthGiftSelectModel.getRewardPetIdByDropGroupIds(dropCfg.dropParam)
+	end
 end
 
 function GrowthGiftSelectModel:getRewardPetId(dropId)
+	if PetHatchEggData[dropId] then
+		return GrowthGiftSelectModel.getRewardPetIdByEgg(dropId)
+	end
+
 	return GrowthGiftSelectModel.getRewardPetIdByDropId(dropId)
+end
+
+function GrowthGiftSelectModel.getRewardPetIdByEgg(eggId)
+	local eggCfg = PetHatchEggData[eggId]
+
+	if not eggCfg then
+		return nil
+	end
+
+	return GrowthGiftSelectModel.getRewardPetIdByDropId(eggCfg.bonusId)
 end
 
 function GrowthGiftSelectModel:buildPrototypeEntry(petPrototypeId)

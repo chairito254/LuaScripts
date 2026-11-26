@@ -61,7 +61,7 @@ function PetWarehouseBatchComponent:isCurrent()
 end
 
 function PetWarehouseBatchComponent:isBusy()
-	return self.request ~= nil or self.operation ~= nil
+	return self.request ~= nil or self.operation ~= nil or self.owner._warehouseBatchSlotMove ~= nil
 end
 
 function PetWarehouseBatchComponent:setLeftControlsHidden(hidden)
@@ -328,6 +328,13 @@ function PetWarehouseBatchComponent:toggleFirst()
 	end
 
 	local ids = self:getFirstIds()
+
+	if #ids == 0 then
+		pg.global.showBubbleMessageRaw(pg.getGameString(PetWarehouseConst.PetWarehouseText.CAN_CHOOSE_NOTHING))
+
+		return
+	end
+
 	local allSelected = #ids > 0
 
 	for _, petId in ipairs(ids) do

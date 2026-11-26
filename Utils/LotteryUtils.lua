@@ -2,7 +2,6 @@
 
 local CommonSwitch = require("Common.CommonSwitch")
 local Utils = require("Common.Utils.Utils")
-local TimeUtils = require("Common.Utils.TimeUtils")
 local GachaEntryData = require("Data.gacha_entry_data")
 local GachaTimesData = require("Data.gacha_times_data")
 local Time = require("Core.Common.Time")
@@ -11,6 +10,133 @@ local SysEventData = require("Data.sys_event_data")
 local PlayerHeadIconData = require("Data.player_head_icon_data")
 local PlayerHeadFrameData = require("Data.player_head_frame_data")
 local LotteryUtils = {}
+
+function LotteryUtils.normalizeScheduleOverrides(data)
+	if not Utils.isTable(data) then
+		return nil, "overrides must be a table"
+	end
+
+	local normalized = {}
+
+	for key, value in pairs(data) do
+		if type(key) ~= "number" and type(key) ~= "string" then
+			return nil, "invalid gachaId key type"
+		end
+
+		local id = tonumber(key)
+
+		if not id or id <= 0 or id % 1 ~= 0 or not Utils.isTable(GachaEntryData[id]) then
+			return nil, "invalid gachaId: " .. tostring(key)
+		end
+
+		if not Utils.isTable(value) or normalized[id] ~= nil then
+			return nil, "invalid or duplicate schedule: " .. tostring(key)
+		end
+
+		local openTime, closeTime = value.openTime, value.closeTime
+
+		if type(openTime) ~= "number" or openTime <= 0 or openTime % 1 ~= 0 or type(closeTime) ~= "number" or closeTime <= 0 or closeTime % 1 ~= 0 or closeTime < openTime then
+			return nil, "invalid schedule times: " .. tostring(key)
+		end
+
+		normalized[id] = {
+			openTime = openTime,
+			closeTime = closeTime
+		}
+	end
+
+	return normalized
+end
+
+function LotteryUtils.applyScheduleSnapshot(player, snapshot)
+	if not player or not Utils.isTable(snapshot) or type(snapshot.scope) ~= "string" or snapshot.scope == "" then
+		return false, "invalid schedule scope"
+	end
+
+	local schedules, err = LotteryUtils.normalizeScheduleOverrides(snapshot.schedules)
+
+	if not schedules then
+		return false, err
+	end
+
+	local previous = player._gachaScheduleOverrides
+	local changed = previous == nil or player._gachaScheduleScope ~= snapshot.scope
+
+	previous = previous or {}
+
+	for drawId, schedule in pairs(schedules) do
+		local old = previous[drawId]
+
+		if not old or old.openTime ~= schedule.openTime or old.closeTime ~= schedule.closeTime then
+			changed = true
+		end
+	end
+
+	for drawId in pairs(previous) do
+		if not schedules[drawId] then
+			changed = true
+		end
+	end
+
+	player._gachaScheduleOverrides = schedules
+	player._gachaScheduleScope = snapshot.scope
+
+	return true, changed
+end
+
+function LotteryUtils.getScheduleOverride(drawId, player)
+	player = player or pg.me
+
+	local schedules = player and player._gachaScheduleOverrides
+
+	drawId = tonumber(drawId)
+
+	return schedules and drawId and schedules[drawId] or nil
+end
+
+function LotteryUtils.getScheduleTimes(drawId, player)
+	drawId = tonumber(drawId)
+
+	local entry = drawId and GachaEntryData[drawId]
+
+	if not Utils.isTable(entry) then
+		return nil, nil
+	end
+
+	local schedule = LotteryUtils.getScheduleOverride(drawId, player)
+
+	if schedule then
+		return schedule.openTime, schedule.closeTime
+	end
+
+	local openTime = Utils.getConfigTimeOfArea(entry, "openTime")
+	local closeTime = Utils.getConfigTimeOfArea(entry, "closeTime")
+
+	if type(openTime) ~= "number" or type(closeTime) ~= "number" or closeTime < openTime then
+		return nil, nil
+	end
+
+	return openTime, closeTime
+end
+
+function LotteryUtils.getNextScheduleChangeTime(player)
+	local now = Time.getSecond()
+	local nextTime
+
+	for drawId in pairs(GachaEntryData) do
+		local openTime, closeTime = LotteryUtils.getScheduleTimes(drawId, player)
+
+		if openTime and closeTime then
+			local changeTime = now < openTime and openTime or closeTime + 1
+
+			if now < changeTime and (not nextTime or changeTime < nextTime) then
+				nextTime = changeTime
+			end
+		end
+	end
+
+	return nextTime
+end
 
 function LotteryUtils.isEnabled()
 	return CommonSwitch.EnableGacha == true
@@ -33,14 +159,37 @@ function LotteryUtils.isOpen(drawId)
 		return false
 	end
 
-	local openTime = Utils.getConfigTimeOfArea(entryConfig, "openTime")
-	local closeTime = Utils.getConfigTimeOfArea(entryConfig, "closeTime")
+	local openTime, closeTime = LotteryUtils.getScheduleTimes(drawId)
 
 	if type(openTime) ~= "number" or type(closeTime) ~= "number" or closeTime < openTime then
 		return false
 	end
 
-	return TimeUtils.isInRangeTimestamp(openTime, closeTime)
+	local now = Time.getSecond()
+
+	return openTime <= now and now <= closeTime
+end
+
+function LotteryUtils.getEntryDrawId(functionParam)
+	if functionParam ~= nil then
+		if not Utils.isTable(functionParam) then
+			return nil
+		end
+
+		if functionParam[1] ~= nil then
+			return tonumber(functionParam[1])
+		end
+	end
+
+	local drawId
+
+	for id in pairs(GachaEntryData) do
+		if (not drawId or id < drawId) and LotteryUtils.isOpen(id) then
+			drawId = id
+		end
+	end
+
+	return drawId
 end
 
 function LotteryUtils.getCurCanShareCount(drawId)
@@ -56,6 +205,31 @@ function LotteryUtils.getCurCanShareCount(drawId)
 	local count = tonumber(gachaBase:getCurCanShareCount()) or 0
 
 	return math.max(math.floor(count), 0)
+end
+
+function LotteryUtils.hasFreeDraw(drawId)
+	drawId = tonumber(drawId)
+
+	if not LotteryUtils.isOpen(drawId) then
+		return false
+	end
+
+	local entry = GachaEntryData[drawId]
+
+	if not Utils.isPositiveInteger(entry.freeNum) then
+		return false
+	end
+
+	local freeType = entry.freeType
+
+	if freeType ~= nil and freeType ~= 1 and freeType ~= 2 and freeType ~= 3 then
+		return false
+	end
+
+	local gachaMap = pg.me and pg.me.gachaMap or nil
+	local gachaBase = Utils.isTable(gachaMap) and gachaMap[drawId] or nil
+
+	return Utils.isTable(gachaBase) and Utils.isPositiveInteger(gachaBase.freeNum)
 end
 
 function LotteryUtils.hasClaimableTimesReward(drawId)

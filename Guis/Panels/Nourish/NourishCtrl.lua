@@ -480,7 +480,29 @@ function NourishCtrl:markAreaListReady(side)
 	end
 
 	self:startTimer(function()
-		self:refreshSelectLine()
+		local button = self:getSelectedAreaButton()
+
+		if not button then
+			return
+		end
+
+		self:aimSelectLine(button)
+
+		local navMgr = pg.global.navMgr
+
+		if not navMgr or not navMgr.HasActiveUnblockedNavigation or self.adapter:getTopFirstPanel() ~= self.uid then
+			return
+		end
+
+		local focused = navMgr.CurrentFocusedUContent
+
+		if focused == button then
+			return
+		end
+
+		if not focused or navMgr:IsFocusInNavGroupOf(self.view.listLeftUList) or navMgr:IsFocusInNavGroupOf(self.view.listRightUList) then
+			navMgr:FocusItem(button, Navigation.FocusEntryMode.Restore)
+		end
 	end, 0)
 end
 
@@ -610,7 +632,7 @@ function NourishCtrl:aimSelectLine(button)
 	line.localRotation = Quaternion.Euler(0, 0, angle)
 end
 
-function NourishCtrl:refreshSelectLine()
+function NourishCtrl:getSelectedAreaButton()
 	if not self.view or not self.selectedBlockId then
 		return
 	end
@@ -627,9 +649,7 @@ function NourishCtrl:refreshSelectLine()
 			local data = btns[i].dataFromUList
 
 			if data and data.blockId == self.selectedBlockId then
-				self:aimSelectLine(btns[i])
-
-				return
+				return btns[i]
 			end
 		end
 	end
@@ -697,10 +717,16 @@ function NourishCtrl:onRainbowStageChanged(info)
 end
 
 function NourishCtrl:autoSelectArea(list)
+	if not self.autoSelectBlockId then
+		return
+	end
+
 	local btns = list:GetAllButtons()
 
 	for i = 0, btns.Length - 1 do
 		if btns[i].dataFromUList.blockId == self.autoSelectBlockId then
+			self.autoSelectBlockId = nil
+
 			self:onSelectArea(btns[i], list)
 
 			return

@@ -38,17 +38,17 @@ local PetInfoCardDisplayUtils = require("Guis.Utils.PetInfoCardDisplayUtils")
 local MessageListScrollEpsilon = 0.1
 local PLAYER_AVATAR_QUERY_DELAY = 0.5
 local WordSizeOptions = {
-	Normal = 1,
-	Big = 2
+	Big = 2,
+	Normal = 1
 }
 local MessageWordType = {
-	Normal = 1,
-	Reply = 2
+	Reply = 2,
+	Normal = 1
 }
 local HomeSeasonMutationGiftState = {
-	CanGift = 1,
 	NoButton = 0,
-	Gifted = 2
+	Gifted = 2,
+	CanGift = 1
 }
 local SubMessageType = ChatSystem.subMessageType
 local playerMessagePageTypeMap = {
@@ -175,6 +175,10 @@ function ChatComponent:initChatMessageList()
 	self:registerMessageListScrollEvent()
 
 	function self.view.messageListUList.luaFinishLayout(uList)
+		if not self.view or self.ctrl.inClosing then
+			return
+		end
+
 		if self.needSetBottom then
 			uList:GoToIndex(-1, true)
 
@@ -403,9 +407,20 @@ function ChatComponent:getMessageTranslationSourceText(msgData)
 end
 
 function ChatComponent:getAudioMessageInfo(msgData)
-	local audioInfo = msgData.extraInfo[Const.CHAT_EXTRA_TYPE.Voice]
+	local extraInfo = msgData and msgData.extraInfo
+	local audioInfo = extraInfo and extraInfo[Const.CHAT_EXTRA_TYPE.Voice]
 
-	return Utils.isTable(audioInfo) and audioInfo or json.decode(audioInfo)
+	if Utils.isTable(audioInfo) then
+		return audioInfo
+	end
+
+	if string.isNilOrEmpty(audioInfo) then
+		return nil
+	end
+
+	local success, decodedInfo = pcall(json.decode, audioInfo)
+
+	return success and Utils.isTable(decodedInfo) and decodedInfo or nil
 end
 
 function ChatComponent:getMessageTranslationLabel(msgData)
@@ -1048,7 +1063,12 @@ function ChatComponent:refreshFriendCardAddButton(cardUComponent, btnAddFriendUB
 end
 
 function ChatComponent:renderHomeSeasonMutationGiftMessageItem(button, data)
-	local cardInfo = data.extraInfo[Const.CHAT_EXTRA_TYPE.HomeSeasonMutationGift]
+	local cardInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.HomeSeasonMutationGift]
+
+	if not cardInfo then
+		return
+	end
+
 	local objectReference = button:GetComponent("ObjectReference")
 	local giftUButton = objectReference:GetRefValue("giftUButton")
 	local giftObjectReference = giftUButton:GetComponent("ObjectReference")
@@ -1485,21 +1505,30 @@ function ChatComponent:renderPictureMessageItem(button, index, data)
 
 	self:renderPicturePhotoUImage(button, data, photoUImage)
 	ClientTextUtils.setText(likeCountUSDFText, data.likeCount or 0)
-	btnLikeUButton:TryChangePage("Like", data.likedByMe == true and 1 or 0)
 
-	function btnLikeUButton.luaClick()
-		local messageData = self:getCurrentChatMessageData(button, index, data)
-		local chatLikeInfo = self:getChatMessageLikeInfo(messageData)
+	local canLike = not pg.game.chat:isChatLikeDisabledChannel(data.channelType)
 
-		if not chatLikeInfo then
-			return
+	btnLikeUButton:SetActive(canLike)
+
+	btnLikeUButton.luaClick = nil
+
+	if canLike then
+		btnLikeUButton:TryChangePage("Like", data.likedByMe == true and 1 or 0)
+
+		function btnLikeUButton.luaClick()
+			local messageData = self:getCurrentChatMessageData(button, index, data)
+			local chatLikeInfo = self:getChatMessageLikeInfo(messageData)
+
+			if not chatLikeInfo then
+				return
+			end
+
+			if chatLikeInfo.likedByMe == true then
+				return
+			end
+
+			pg.me:likeChatMessage(chatLikeInfo)
 		end
-
-		if chatLikeInfo.likedByMe == true then
-			return
-		end
-
-		pg.me:likeChatMessage(chatLikeInfo)
 	end
 
 	local function openPictureDetail()
@@ -1924,7 +1953,7 @@ function ChatComponent:collectPlayerInfoForAvatar(avatarUButton, playerId)
 
 	local playerInfo = pg.game.chat:getPlayerInfo(playerId)
 
-	if playerInfo and playerInfo.newbieBuffLastTriggerTime ~= nil then
+	if playerInfo and playerInfo.newbieBuffLastTriggerTime ~= nil and playerInfo.returnBuffActivityId ~= nil then
 		return false
 	end
 
@@ -2032,10 +2061,12 @@ function ChatComponent:onPlayerAvatarInfoQueried(pendingIds, playerIds, result, 
 	for _, item in ipairs(results) do
 		local attributes = item.AttributesMap
 		local newbieBuffLastTriggerTime = attributes and attributes.newbieBuffLastTriggerTime
+		local returnBuffActivityId = attributes and attributes.returnBuffActivityId
 
 		if item.Uid ~= "" then
 			pg.game.chat:setPlayerData(item.Uid, {
-				newbieBuffLastTriggerTime = newbieBuffLastTriggerTime or 0
+				newbieBuffLastTriggerTime = newbieBuffLastTriggerTime or 0,
+				returnBuffActivityId = tonumber(returnBuffActivityId) or 0
 			})
 		end
 	end
@@ -2404,14 +2435,33 @@ function ChatComponent:renderAudioMessageItem(button, index, data)
 
 	local audioInfo = self:getAudioMessageInfo(data)
 
-	ClientTextUtils.setText(speechTimeUBaseText, (audioInfo.duration or 0) .. "\"")
+	ClientTextUtils.setText(speechTimeUBaseText, (audioInfo and audioInfo.duration or 0) .. "\"")
 
 	local displayText = self:getMessageTranslationDisplayText(data)
 
 	ClientTextUtils.setText(textUSDFText, string.isNilOrEmpty(displayText) and pg.getGameString("CANNOT_RECOGNIZE_WORD") or displayText)
 
+	local fileID = audioInfo and audioInfo.fileID
+
+	if string.isNilOrEmpty(fileID) then
+		voiceUButton.luaClick = nil
+
+		voiceUButton:RemoveLuaGamepadHotkey()
+
+		voiceUButton.enabledLongPress = false
+		voiceUButton.enabledTooltip = false
+		voiceUButton.luaRenderTooltip = nil
+		voiceUButton.interactable = false
+		voiceUButton.visualInteractable = false
+
+		return
+	end
+
+	voiceUButton.interactable = true
+	voiceUButton.visualInteractable = true
+
 	function voiceUButton.luaClick()
-		pg.global.gmeManager:PlayRecordedFile(audioInfo.fileID, function(code, filePath)
+		pg.global.gmeManager:PlayRecordedFile(fileID, function(code, filePath)
 			pg.game.speech:onPlayFileComplete(filePath)
 		end)
 	end
@@ -2422,23 +2472,23 @@ function ChatComponent:renderAudioMessageItem(button, index, data)
 		self.listeningStateListener = {}
 	end
 
-	if self.listeningStateListener[audioInfo.fileID] then
-		pg.game.speech:removeListeningStateListener(self.listeningStateListener[audioInfo.fileID])
+	if self.listeningStateListener[fileID] then
+		pg.game.speech:removeListeningStateListener(self.listeningStateListener[fileID])
 	end
 
-	self.listeningStateListener[audioInfo.fileID] = function(isListening, filePath)
+	self.listeningStateListener[fileID] = function(isListening, filePath)
 		if not self.view then
 			return
 		end
 
-		if filePath == pg.global.gmeManager:getRecordedFilePath(audioInfo.fileID) then
+		if filePath == pg.global.gmeManager:getRecordedFilePath(fileID) then
 			vxVoiceUWidget:InvokeCallback(isListening and CS.XGUI.EInvokeTime.User1 or CS.XGUI.EInvokeTime.User2)
 		else
 			vxVoiceUWidget:InvokeCallback(CS.XGUI.EInvokeTime.User2)
 		end
 	end
 
-	pg.game.speech:addListeningStateListener(self.listeningStateListener[audioInfo.fileID])
+	pg.game.speech:addListeningStateListener(self.listeningStateListener[fileID])
 end
 
 function ChatComponent:bindAudioMessageTooltip(voiceUButton, data)
@@ -2578,6 +2628,12 @@ function ChatComponent:bindPetCardLikeButton(btnLikeUButton, txtLikeUSDFText, me
 
 	self:refreshPetCardLikeInfo(btnLikeUButton, txtLikeUSDFText, messageData)
 
+	btnLikeUButton.luaClick = nil
+
+	if pg.game.chat:isChatLikeDisabledChannel(messageData.channelType) then
+		return
+	end
+
 	function btnLikeUButton.luaClick()
 		if messageData.likedByMe == true then
 			return
@@ -2594,8 +2650,14 @@ function ChatComponent:bindPetCardLikeButton(btnLikeUButton, txtLikeUSDFText, me
 end
 
 function ChatComponent:refreshPetCardLikeInfo(btnLikeUButton, txtLikeUSDFText, messageData)
-	btnLikeUButton:SetActive(true)
-	btnLikeUButton:TryChangePage("Like", messageData.likedByMe == true and 1 or 0)
+	local canLike = not pg.game.chat:isChatLikeDisabledChannel(messageData.channelType)
+
+	btnLikeUButton:SetActive(canLike)
+
+	if canLike then
+		btnLikeUButton:TryChangePage("Like", messageData.likedByMe == true and 1 or 0)
+	end
+
 	ClientTextUtils.setText(txtLikeUSDFText, messageData.likeCount or 0)
 end
 
@@ -2744,6 +2806,7 @@ function ChatComponent:getChatMessageLikeInfo(data)
 		SourceMsgId = data.messageId,
 		SourceSender = data.playerId,
 		SourceEnum = sourceEnum,
+		channelType = channelType,
 		likeCount = data.likeCount or 0,
 		likedByMe = data.likedByMe == true
 	}

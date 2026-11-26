@@ -57,6 +57,10 @@ function EventView:findObjects()
 	self.totalloginsUContainer = self.objectReference:GetRefValue("totalloginsUContainer")
 	self.leftTabUWidget = self.objectReference:GetRefValue("leftTabUWidget")
 	self.titleUWidget = self.objectReference:GetRefValue("titleUWidget")
+	self.collaborateUContainer = self.objectReference:GetRefValue("collaborateUContainer")
+	self.returnUContainer = self.objectReference:GetRefValue("returnUContainer")
+	self.rechargeUContainer = self.objectReference:GetRefValue("rechargeUContainer")
+	self.blackFridayUContainer = self.objectReference:GetRefValue("blackFridayUContainer")
 end
 
 function EventView:registerObjects()

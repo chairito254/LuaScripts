@@ -80,6 +80,14 @@ PetTrainingNewCtrl.messages = {
 		"event_ItemGenCountChange",
 		true
 	},
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"event_ItemGenCountChange",
+		true
+	},
+	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"event_ItemGenCountChange",
+		true
+	},
 	[MessageName.PET_NEW_PROP_CHANGE] = {
 		"onPetNewPropChange",
 		true

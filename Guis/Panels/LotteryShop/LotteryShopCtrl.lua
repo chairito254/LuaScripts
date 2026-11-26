@@ -11,11 +11,23 @@ local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIConst = require("Const.UIConst")
+local MessageName = require("Const.MessageName")
 local Time = require("Core.Common.Time")
+local ClientUtils = require("Utils.ClientUtils")
+local NoticeDef = require("Common.NoticeDef")
 local LotteryShopCtrl = Class.LightClass("LotteryShopCtrl", ShopCtrl)
 
 LotteryShopCtrl.modelClz = LotteryShopModel
-LotteryShopCtrl.messages = ShopCtrl.messages
+LotteryShopCtrl.messages = {}
+
+for messageName, messageInfo in pairs(ShopCtrl.messages) do
+	LotteryShopCtrl.messages[messageName] = messageInfo
+end
+
+LotteryShopCtrl.messages[MessageName.GACHA_SCHEDULE_CHANGED] = {
+	"onGachaScheduleChanged",
+	true
+}
 
 function LotteryShopCtrl:checkOpenExtra(info)
 	return LotteryUtils.isOpen(Utils.isTable(info) and info.drawId or nil)
@@ -80,12 +92,15 @@ function LotteryShopCtrl:_rebuildShopContext(info)
 end
 
 function LotteryShopCtrl:onOpen(info)
+	self._scheduleClosed = false
+
 	local previousSpecialShopTagId = self.specialShopTagId
 
 	self.specialShopTagId = Utils.isTable(info) and tonumber(info.specialShopTagId) or nil
+	self.drawId = Utils.isTable(info) and tonumber(info.drawId) or nil
+	self.entryConfig = self.drawId and GachaEntryData[self.drawId] or nil
 
 	LotteryShopCtrl.super.onOpen(self, info)
-	self.view.uIPrefabShopPanelUComponent:TryChangePage("HaveTab", 2)
 
 	if previousSpecialShopTagId ~= self.specialShopTagId then
 		self:refreshVisibleShopList()
@@ -129,6 +144,50 @@ function LotteryShopCtrl:refreshLotteryShopList()
 	end
 end
 
+function LotteryShopCtrl:onGachaScheduleChanged()
+	if self:checkUIOpen() and not self:checkUIClosing() then
+		if not LotteryUtils.isOpen(self.drawId) then
+			self:closeExpiredShop()
+
+			return
+		end
+
+		self:refreshLotteryShopList()
+	end
+end
+
+function LotteryShopCtrl:closeExpiredShop()
+	self._scheduleClosed = true
+
+	local confirm = pg.global.ui.commonUseConfirm
+	local confirmData = confirm and confirm.iData
+
+	if confirmData and confirmData.shopBuyOwner == self then
+		confirmData.confirmCb = nil
+
+		confirm:close()
+	end
+
+	if self:checkUIOpen() and not self:checkUIClosing() then
+		self:dismiss()
+	end
+end
+
+function LotteryShopCtrl:checkBuyCommodityAvailable()
+	if self._scheduleClosed or not self:checkUIOpen() or self:checkUIClosing() then
+		return false
+	end
+
+	if not LotteryUtils.isOpen(self.drawId) then
+		ClientUtils.showBubbleMessage(NoticeDef.GACHA_NOT_OPEN)
+		self:closeExpiredShop()
+
+		return false
+	end
+
+	return true
+end
+
 function LotteryShopCtrl:onBuyItemsCallback(data)
 	LotteryShopCtrl.super.onBuyItemsCallback(self, data)
 	self:refreshLotteryShopList()
@@ -150,6 +209,11 @@ function LotteryShopCtrl:onRefreshList()
 end
 
 function LotteryShopCtrl:openBuyCommodityConfirm(shopItemId, buyCount, confirmCb)
+	if not self:checkBuyCommodityAvailable() then
+		return
+	end
+
+	local drawId = self.drawId
 	local shopItemConfig = self.model:getShopItemConfig(shopItemId)
 
 	if not Utils.isTable(shopItemConfig) then
@@ -179,7 +243,12 @@ function LotteryShopCtrl:openBuyCommodityConfirm(shopItemId, buyCount, confirmCb
 				ownNum = 1
 			}
 		},
-		confirmCb = confirmCb
+		shopBuyOwner = self,
+		confirmCb = function()
+			if self.drawId == drawId and self:checkBuyCommodityAvailable() then
+				confirmCb()
+			end
+		end
 	}
 
 	if costItemId then
@@ -210,23 +279,10 @@ function LotteryShopCtrl:renderLotteryShopItem(button, index, data)
 	end
 
 	local itemComs = self.view:getLotteryShopItemComs(button)
-	local itemName = pg.getLocalizationText(itemConfig.itemName)
 
-	if (tonumber(shopItemConfig.itemNum) or 1) > 1 then
-		itemName = string.format("%s ×%d", itemName, shopItemConfig.itemNum)
-	end
+	ClientCashShopUtils.refreshItemName(itemComs.txtTitle, pg.getLocalizationText(itemConfig.itemName), shopItemConfig.itemNum)
 
-	ClientTextUtils.setText(itemComs.txtTitle, itemName)
-
-	local hasLimit, limitTitle, limitHadBuyCount, limitTotalCount = self.model:getShopItemLimitInfo(shopItemConfig, data.id)
-	local limitText = ""
-
-	if hasLimit then
-		local leftCount = math.max(0, (limitTotalCount or 0) - (limitHadBuyCount or 0))
-		local limitCountText = string.format("%d/%d", leftCount, limitTotalCount or 0)
-
-		limitText = limitTitle ~= "" and string.format("%s%s", limitTitle, limitCountText) or limitCountText
-	end
+	local _, _, limitText = self.shopBuyComponent:refreshItemLimitInfo(button, itemComs, shopItemConfig, data.id)
 
 	ClientTextUtils.setText(itemComs.txtTips, limitText)
 
@@ -277,6 +333,10 @@ function LotteryShopCtrl:renderLotteryShopItem(button, index, data)
 	end
 
 	function button.luaClick()
+		if not self:checkBuyCommodityAvailable() then
+			return
+		end
+
 		button.isSelected = true
 
 		self.shopBuyComponent:onShowBuyShopItemDetail(data.id)
@@ -308,7 +368,7 @@ function LotteryShopCtrl:renderLotteryShopItemSpecial(button, index, data, itemC
 
 	countDownUCountDown:Stop()
 
-	local closeTime = Utils.isTable(self.entryConfig) and Utils.getConfigTimeOfArea(self.entryConfig, "closeTime") or nil
+	local _, closeTime = LotteryUtils.getScheduleTimes(self.drawId)
 	local showCountDown = closeTime ~= nil and closeTime > Time.getSecond()
 
 	discountCountdownUWidget:SetActive(showCountDown)

@@ -476,7 +476,7 @@ function ClientRobSpaceEgg:RPC_SC_RobEggForceSetPosition(posX, posY, posZ)
 		return
 	end
 
-	self:forceSetPosRotEx(posX, posY, posZ, 0, 0, 0, 1, true, true)
+	self:forceSetPosEx(posX, posY, posZ, true)
 end
 
 function ClientRobSpaceEgg:beAttached()
@@ -659,6 +659,13 @@ function ClientRobSpaceEgg:genRobEggCollider()
 
 	if radius and self:hasEModelComponent(Const.COMPONENT_IDX_PHYSX) then
 		self.eModel:GenCapsule(Const.COMPONENT_IDX_PHYSX, radius, height, center, isTrigger, not isTrigger, true)
+
+		local rigidbody = self.eModel.rigidbody
+
+		if rigidbody and rigidbody.isKinematic then
+			rigidbody.isKinematic = false
+			rigidbody.isKinematic = true
+		end
 
 		local randomCfgData = EggRandomModelIdData[self.templateId]
 		local waterDrag = randomCfgData.waterDrag or 5

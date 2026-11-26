@@ -1,6 +1,5 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\PetListUIComponent.lua
 
-local logger = require("Core.Log.LoggerManager").getLogger("PetListUIComponent")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -321,9 +320,9 @@ function PetListUIComponent:initPetListNecessaryTable()
 			id = false
 		}
 		self.petBtnRefList[i] = {
+			imgTryVisible = false,
 			supportSkillSceneValid = true,
 			supportSkillVisible = true,
-			imgTryVisible = false,
 			resistState = UIConst.RESIST_STATE.NONE,
 			petState = UIConst.PET_LIST_PET_STATE.NORMAL
 		}
@@ -461,13 +460,6 @@ function PetListUIComponent:refreshHudPetList(isInit)
 	end
 end
 
-function PetListUIComponent:_logPetIconDiagnostic(reason, icon, petIdx, data, loadUrl)
-	local player = pg.me
-	local petInfo = player and data and data.id and player:getPetInfo(data.id) or nil
-
-	logger:error("[PetIconDiagnostic] reason, petIdx, petId, templateId, label, gender, dataUrl, loadUrl, imageUrl, battleMode: ", reason, petIdx, data and data.id, petInfo and petInfo.templateId, petInfo and petInfo.label, petInfo and petInfo.gender, data and data.iconUrl, loadUrl, NotNil(icon) and icon.url, player and player.space and player.space.battleMode)
-end
-
 function PetListUIComponent:_loadPetIcon(petIdx, icon, iconUrl)
 	local btnRefInfo = self.petBtnRefList[petIdx]
 
@@ -491,8 +483,6 @@ function PetListUIComponent:_loadPetIcon(petIdx, icon, iconUrl)
 		end
 
 		curBtnRefInfo.iconLoadingUrl = nil
-
-		self:_logPetIconDiagnostic("primary_load_failed", icon, petIdx, curData, iconUrl)
 	end)
 end
 
@@ -503,8 +493,6 @@ function PetListUIComponent:_refreshPetIcon(petIdx, data)
 	local iconIsNil = IsNil(icon)
 
 	if iconIsNil or iconUrl == nil or iconUrl == "" then
-		self:_logPetIconDiagnostic(iconIsNil and "icon_ref_nil" or "data_url_empty", icon, petIdx, data, iconUrl)
-
 		return
 	end
 
@@ -512,8 +500,6 @@ function PetListUIComponent:_refreshPetIcon(petIdx, data)
 		btnRefInfo.displayedPetIconUrl = iconUrl
 
 		self:_loadPetIcon(petIdx, icon, iconUrl)
-	elseif btnRefInfo.iconLoadingUrl == nil and IsNil(icon.sprite) then
-		self:_logPetIconDiagnostic("sprite_missing", icon, petIdx, data, iconUrl)
 	end
 end
 
@@ -673,14 +659,6 @@ function PetListUIComponent:refreshSupportPet(petButton, petIdx)
 	local petEntity = Utils.getPlayerPetByTeamIndex(player, petIdx)
 
 	if not petEntity then
-		local diagnosticPetId = data and data.id or preparePetId or false
-
-		if btnRefInfo.supportEntityMissingLoggedPetId ~= diagnosticPetId then
-			logger:warn("[SupportPetDiagnostic] entity_missing_at_refresh, petIdx, preparePetId: ", petIdx, preparePetId)
-
-			btnRefInfo.supportEntityMissingLoggedPetId = diagnosticPetId
-		end
-
 		btnRefInfo.iconLoadingUrl = nil
 		btnRefInfo.displayedPetIconUrl = nil
 		petIcon.url = nil
@@ -690,46 +668,18 @@ function PetListUIComponent:refreshSupportPet(petButton, petIdx)
 		return
 	end
 
-	btnRefInfo.supportEntityMissingLoggedPetId = nil
-	btnRefInfo.supportEntityMissingAfterEnterLoggedPetId = nil
-
 	local supportSkillBtn = btnRefInfo.supportSkillBtn
-
-	if data.iconUrl == nil or data.iconUrl == "" then
-		if btnRefInfo.supportIconUrlMissingLoggedPetId ~= data.id then
-			local petInfo = player and data.id and player:getPetInfo(data.id)
-			local space = player and player.space
-
-			logger:error("[SupportPetDiagnostic] reason, petIdx, preparePetId, dataId, dataIndex, dataType, templateId, battleMode, supportPetMode, spaceId, sceneId: ", "data_url_empty", petIdx, preparePetId, data.id, data.index, data.tIndex, petInfo and petInfo.templateId, space and space.battleMode, space and space.supportPetMode, space and space.id, space and space.sceneId)
-
-			btnRefInfo.supportIconUrlMissingLoggedPetId = data.id
-		end
-	else
-		btnRefInfo.supportIconUrlMissingLoggedPetId = nil
-	end
 
 	btnRefInfo.iconLoadingUrl = nil
 	btnRefInfo.displayedPetIconUrl = data.iconUrl
 	petIcon.url = data.iconUrl
 
-	local entityCoreAbilityId = petEntity.coreAbilityId
-	local petCoreAbilityId = entityCoreAbilityId
+	local petCoreAbilityId = petEntity.coreAbilityId
 
-	if not ToBool(entityCoreAbilityId) then
+	if not ToBool(petCoreAbilityId) then
 		local petInfo = player and preparePetId and player:getPetInfo(preparePetId)
-		local expectedCoreAbilityId = petInfo and petEntity.id == preparePetId and petInfo.templateId == petEntity.templateId and AbilityUtils.getCoreAbilityIdByPetInfo(petInfo)
 
-		if ToBool(expectedCoreAbilityId) and btnRefInfo.supportCoreAbilityMissingLoggedPetId ~= preparePetId then
-			local space = player and player.space
-
-			logger:error("[SupportPetDiagnostic] reason, petIdx, preparePetId, dataId, entityId, partnerIndex, expectedCoreAbilityId, coreAbilityId, battleMode, supportPetMode, spaceId, sceneId: ", "core_ability_missing", petIdx, preparePetId, data.id, petEntity.id, petEntity.partnerIndex, expectedCoreAbilityId, entityCoreAbilityId, space and space.battleMode, space and space.supportPetMode, space and space.id, space and space.sceneId)
-
-			btnRefInfo.supportCoreAbilityMissingLoggedPetId = preparePetId
-		end
-
-		petCoreAbilityId = expectedCoreAbilityId
-	else
-		btnRefInfo.supportCoreAbilityMissingLoggedPetId = nil
+		petCoreAbilityId = petInfo and petEntity.id == preparePetId and petInfo.templateId == petEntity.templateId and AbilityUtils.getCoreAbilityIdByPetInfo(petInfo)
 	end
 
 	if not ToBool(petCoreAbilityId) then
@@ -2699,35 +2649,13 @@ function PetListUIComponent:refreshHudPetListByEnt(ent)
 		return
 	end
 
-	local space = pg.me and pg.me.space
 	local petIdx = ent.partnerIndex
 
 	if petIdx == nil or petIdx <= 0 then
-		if space and space.supportPetMode > 0 then
-			logger:error("[SupportPetDiagnostic] reason, entityId, masterId, isMainPet, partnerIndex, battleMode, supportPetMode, spaceId, sceneId: ", "enter_event_invalid_partner_index", ent.id, ent.masterId, ent.isMainPet, petIdx, space.battleMode, space.supportPetMode, space.id, space.sceneId)
-		end
-
 		return
 	end
 
-	local isSupportPetSlot = space and space.supportPetMode > 0 and petIdx > space.battleMode
-	local preparePetId = pg.me and pg.me.petPrepareList and pg.me.petPrepareList[petIdx]
-
-	if isSupportPetSlot and preparePetId ~= ent.id then
-		logger:error("[SupportPetDiagnostic] reason, entityId, masterId, isMainPet, partnerIndex, preparePetId, battleMode, supportPetMode, spaceId, sceneId: ", "enter_event_pet_id_mismatch", ent.id, ent.masterId, ent.isMainPet, petIdx, preparePetId, space.battleMode, space.supportPetMode, space.id, space.sceneId)
-	end
-
 	local petData = self.petInfoList[petIdx]
-	local btnRefInfo = self.petBtnRefList and self.petBtnRefList[petIdx]
-
-	if preparePetId == ent.id and petData and petData.tIndex == 1 and not Utils.getPlayerPetByTeamIndex(pg.me, petIdx) and (not btnRefInfo or btnRefInfo.supportEntityMissingAfterEnterLoggedPetId ~= ent.id) then
-		logger:error("[SupportPetDiagnostic] entity_missing_after_enter_event, petIdx, preparePetId: ", petIdx, preparePetId)
-
-		if btnRefInfo then
-			btnRefInfo.supportEntityMissingAfterEnterLoggedPetId = ent.id
-		end
-	end
-
 	local button = self:getButtonByIdx(petIdx)
 
 	if not button then
@@ -2735,10 +2663,6 @@ function PetListUIComponent:refreshHudPetListByEnt(ent)
 	end
 
 	if not petData then
-		if isSupportPetSlot then
-			logger:error("[SupportPetDiagnostic] reason, entityId, masterId, isMainPet, partnerIndex, preparePetId, battleMode, supportPetMode, spaceId, sceneId: ", "enter_event_pet_data_missing", ent.id, ent.masterId, ent.isMainPet, petIdx, preparePetId, space.battleMode, space.supportPetMode, space.id, space.sceneId)
-		end
-
 		return
 	end
 

@@ -1,19 +1,10 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91248213.lua
 
 return {
-	schema = 1,
 	startNodeId = 2,
 	dialogueId = 91248213,
+	schema = 1,
 	nodes = {
-		[0] = {
-			kind = 6,
-			fields = {
-				retFlag = 0
-			},
-			flowIn = {
-				End = 0
-			}
-		},
 		{
 			kind = 6,
 			fields = {
@@ -39,6 +30,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
@@ -52,8 +44,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						alert = true,
+						battleRoom = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -67,9 +60,7 @@ return {
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true
+						bubble = true
 					}
 				}
 			},
@@ -79,8 +70,8 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						nodeId = 0,
-						portId = "End"
+						nodeId = 15,
+						portId = "In"
 					}
 				},
 				Out = {
@@ -97,12 +88,12 @@ return {
 				staticIdVInput = 91252744
 			},
 			fields = {
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true,
 				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
-				nodeMode = 0,
-				enableGroupLookAt = true,
-				enableDefaultLookAt = true
+				nodeMode = 0
 			},
 			flowIn = {
 				In = 0
@@ -127,6 +118,8 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
@@ -134,9 +127,7 @@ return {
 				matchAudioDuration = true,
 				duration = 0,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				chatType = 3
 			},
 			flowIn = {
 				In = 0
@@ -161,6 +152,8 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
@@ -168,9 +161,7 @@ return {
 				matchAudioDuration = true,
 				duration = 0,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				chatType = 3
 			},
 			flowIn = {
 				In = 0
@@ -234,8 +225,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 6206076,
 				disablePresetLookAtVInput = true,
+				dialogueIdVInput = 6206076,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -243,6 +234,8 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
@@ -250,9 +243,7 @@ return {
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
-				chatType = 5,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				chatType = 5
 			},
 			flowIn = {
 				In = 0
@@ -299,9 +290,9 @@ return {
 				}
 			},
 			fields = {
-				setRotation = false,
 				setPosition = true,
-				reset = false
+				reset = false,
+				setRotation = false
 			},
 			flowIn = {
 				In = 0
@@ -318,9 +309,9 @@ return {
 				}
 			},
 			fields = {
-				setRotation = false,
 				setPosition = true,
-				reset = false
+				reset = false,
+				setRotation = false
 			},
 			flowIn = {
 				In = 0
@@ -337,9 +328,9 @@ return {
 				}
 			},
 			fields = {
-				setRotation = false,
 				setPosition = true,
-				reset = false
+				reset = false,
+				setRotation = false
 			},
 			flowIn = {
 				In = 0
@@ -361,9 +352,9 @@ return {
 				}
 			},
 			fields = {
-				setRotation = false,
 				setPosition = true,
-				reset = false
+				reset = false,
+				setRotation = false
 			},
 			flowIn = {
 				In = 0
@@ -385,12 +376,44 @@ return {
 				}
 			},
 			fields = {
-				setRotation = false,
 				setPosition = true,
-				reset = false
+				reset = false,
+				setRotation = false
 			},
 			flowIn = {
 				In = 0
+			}
+		},
+		{
+			kind = 14,
+			inputs = {
+				staticIdVInput = 91252744,
+				targetEulerAngleVInput = {
+					0,
+					112.492,
+					0
+				},
+				targetPositionVInput = {
+					-218.615,
+					99.859,
+					976.154
+				}
+			},
+			fields = {
+				setPosition = true,
+				reset = false,
+				setRotation = false
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				Out = {
+					{
+						nodeId = 9,
+						portId = "In"
+					}
+				}
 			}
 		}
 	}

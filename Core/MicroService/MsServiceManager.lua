@@ -176,16 +176,38 @@ function MsServiceManager:delRequestCallback(rid)
 	self.rid2request[rid] = nil
 end
 
-function MsServiceManager:addPushEndpoint(id, entity)
+function MsServiceManager:addPushEndpoint(id, entity, dbTerm)
 	assert(type(id) == "string")
+
+	local current = self.pushEndpoints[id]
+
+	dbTerm = dbTerm or entity._pushEndpointDBTerm or entity.dbterm or 0
+
+	if current ~= nil and current ~= entity then
+		local currentTerm = current._pushEndpointDBTerm or current.dbterm or 0
+
+		if dbTerm < currentTerm then
+			logger:warn("addPushEndpoint rejected stale dbterm, id=%s dbterm=%s current=%s", id, dbTerm, currentTerm)
+
+			return false
+		end
+	end
 
 	self.pushEndpoints[id] = entity
+
+	return true
 end
 
-function MsServiceManager:delPushEndpoint(id)
+function MsServiceManager:delPushEndpoint(id, expectedEntity)
 	assert(type(id) == "string")
 
+	if expectedEntity ~= nil and self.pushEndpoints[id] ~= expectedEntity then
+		return false
+	end
+
 	self.pushEndpoints[id] = nil
+
+	return true
 end
 
 function MsServiceManager:getPushEndpoint(id)
@@ -261,6 +283,12 @@ function MsServiceManager:onPush(orgType, epIds, msgId, serviceName, methodName,
 
 	local function handler(epId)
 		local target = self:getPushEndpoint(epId)
+
+		if target ~= nil and (target._pushStopped or target.destroyed or target._startDestroy or target.offlineDoing) then
+			self:delPushEndpoint(epId, target)
+
+			return
+		end
 
 		if target ~= nil then
 			if Const.MicroServiceName[serviceName] then

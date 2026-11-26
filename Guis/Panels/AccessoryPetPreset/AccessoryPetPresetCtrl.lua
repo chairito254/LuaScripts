@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetPreset\\AccessoryPetPresetCtrl.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -17,7 +18,29 @@ local AppearanceJewelryPetData = require("Data.appearance_jewelry_pet_data")
 local AttachPointData = require("Data.pet_appearance_point_data")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
 
-AccessoryPetPresetCtrl.messages = {}
+AccessoryPetPresetCtrl.messages = {
+	[AppearanceOwnershipUIUtils.CHANGED] = {
+		"onAppearanceOwnershipChanged",
+		true
+	}
+}
+
+function AccessoryPetPresetCtrl:onAppearanceOwnershipChanged()
+	if self:checkUIClosing() or not self.view or not self.model or not self.selectTabBtn or not self.selectTabBtn.dataFromUList then
+		return
+	end
+
+	self:onFocusTab(self.selectTabBtn)
+
+	if self.curOperation ~= nil then
+		local preset = self.model:getOutfitAccesses(self.selectTabBtn.dataFromUList)
+		local current = self.model:getCurrentEquipAccess()
+		local applying = self.curOperation == self.model.OP_TYPE.USE_FROM_OUTFIT
+
+		self.view.previousUList:SetList(applying and current or preset)
+		self.view.nextUList:SetList(applying and preset or current)
+	end
+end
 
 function AccessoryPetPresetCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)

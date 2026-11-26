@@ -7,6 +7,7 @@ local logger = LoggerManager.getLogger("DialogueSystem")
 local UIConst = require("Const.UIConst")
 local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
+local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
 local EventConst = require("Const.EventConst")
 local ClientConst = require("Const.ClientConst")
@@ -396,7 +397,7 @@ function DialogueSystem:onDialogueCmdStart(dialogueCmd)
 		return
 	end
 
-	dialogueCmd.startTime = pg.me:getGameTime()
+	dialogueCmd.startTime = Time.realtimeSinceStartup
 
 	if dialogueCmd.config.registMsg == true then
 		self:registAllMessage()
@@ -581,7 +582,7 @@ function DialogueSystem:onDialogueCmdFinished(retFlag, cmd, reason)
 	end
 
 	if cmd.startTime ~= nil then
-		DialogueGraphUtils.sendDialogueGraphReport(cmd.id, pg.me:getGameTime() - cmd.startTime)
+		DialogueGraphUtils.sendDialogueGraphReport(cmd.id, Time.realtimeSinceStartup - cmd.startTime)
 	end
 
 	facade:sendMsgToUI(MessageName.DIALOGUE_GRAPH_ON_END)

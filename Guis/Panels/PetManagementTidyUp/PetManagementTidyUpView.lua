@@ -12,6 +12,7 @@ function PetManagementTidyUpView:findObjects()
 	self.root = self.objectReference:GetRefValue("root")
 	self.btnCurrentUButton = self.objectReference:GetRefValue("btnCurrentUButton")
 	self.btnAllUButton = self.objectReference:GetRefValue("btnAllUButton")
+	self.expiredBoxTipUSDFText = self.objectReference:GetRefValue("expiredBoxTipUSDFText")
 end
 
 return PetManagementTidyUpView

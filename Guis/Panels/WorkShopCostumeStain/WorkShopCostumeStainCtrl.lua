@@ -1,5 +1,7 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\WorkShopCostumeStainCtrl.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -23,14 +25,29 @@ local Utils = require("Common.Utils.Utils")
 local AvatarShareService = require("Guis.Utils.AvatarShareService")
 local GameConst = CS.FunPlus.WorldX.Const.GameConst
 
-WorkShopCostumeStainCtrl.messages = {}
-WorkShopCostumeStainCtrl.TAB_MENU = {
-	{
-		isOpen = true,
-		name = "AVATAR_DYE",
-		idx = 1
+WorkShopCostumeStainCtrl.messages = {
+	[AppearanceOwnershipUIUtils.CHANGED] = {
+		"onAppearanceOwnershipChanged",
+		true
 	}
 }
+WorkShopCostumeStainCtrl.TAB_MENU = {
+	{
+		idx = 1,
+		isOpen = true,
+		name = "AVATAR_DYE"
+	}
+}
+
+function WorkShopCostumeStainCtrl:onAppearanceOwnershipChanged()
+	if self:checkUIClosing() or not self.view or not self.model then
+		return
+	end
+
+	if self.model.clothId and not AppearanceOwnershipUtils.canCustomize(pg.me, self.model.clothId) then
+		self:closePanel()
+	end
+end
 
 function WorkShopCostumeStainCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -387,6 +404,10 @@ function WorkShopCostumeStainCtrl:onRenderConsume(button, data)
 end
 
 function WorkShopCostumeStainCtrl:onBtnConfirmSubmit()
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, self.model.clothId) then
+		return
+	end
+
 	local matchingIndex = self.model:getMatchingPresetIndex()
 
 	if matchingIndex then

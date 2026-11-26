@@ -79,6 +79,10 @@ function CommonBuffInfoTipCtrl:refreshBuffInfo()
 		return self:refreshNewbieBuffInfo(data)
 	end
 
+	if data.isReturnBuff then
+		return self:refreshReturnBuffInfo(data)
+	end
+
 	self.view.rootCmp:TryChangePage("Info", 0)
 	self.view.countDownUCountDown:Stop()
 
@@ -228,6 +232,36 @@ function CommonBuffInfoTipCtrl:refreshNewbieBuffInfo(data)
 	LuaUIUtils.setCountDownTime(countDownUCountDown, data.expiredTime, UIConst.TimeType.Full)
 end
 
+function CommonBuffInfoTipCtrl:refreshReturnBuffInfo(data)
+	self.view.rootCmp:TryChangePage("InfoState", 1)
+	self.view.rootCmp:TryChangePage("BuffType", "None")
+	self.view.rootCmp:TryChangePage("Info", 1)
+	self.view.rootCmp:TryChangePage("source", data.sourceType)
+	ClientTextUtils.setText(self.view.buffNameUText, pg.getGameString("RETURN_BUFF_TITLE"))
+	ClientTextUtils.setText(self.view.buffNumUText, "")
+
+	local returnBuffAdd = SysConfigData.return_buff_add
+	local buffDesc = pg.getFormatText(pg.getGameString("RETURN_BUFF_DESC"), string.format("%s%%", math.floor(returnBuffAdd[1] * 100)), string.format("%s%%", math.floor(returnBuffAdd[2] * 100)), string.format("%s%%", math.floor(returnBuffAdd[3] * 100)))
+
+	ClientTextUtils.setText(self.view.buffDetailUText, buffDesc)
+
+	local sourceText = pg.getGameString("ITEM_SOURCE") .. "：" .. data.sourceName
+
+	ClientTextUtils.setText(self.view.textNameUSDFText, sourceText)
+
+	self.view.iconUImage.url = data.icon
+
+	local countDownUCountDown = self.view.countDownUCountDown
+
+	countDownUCountDown.luaFinished = nil
+
+	countDownUCountDown:Stop()
+
+	if (data.expiredTime or 0) > 0 then
+		LuaUIUtils.setCountDownTime(countDownUCountDown, data.expiredTime, UIConst.TimeType.Full)
+	end
+end
+
 function CommonBuffInfoTipCtrl:onBuffLayerChange(info)
 	local data = self.iData
 
@@ -235,7 +269,7 @@ function CommonBuffInfoTipCtrl:onBuffLayerChange(info)
 		return
 	end
 
-	if data.isNewbieBuff or data.isHomeSeasonBuff then
+	if data.isNewbieBuff or data.isHomeSeasonBuff or data.isReturnBuff then
 		return
 	end
 

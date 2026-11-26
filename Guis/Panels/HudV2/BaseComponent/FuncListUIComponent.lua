@@ -86,6 +86,10 @@ FuncListUIComponent.messages = {
 		"onCashShopRewardChanged",
 		true
 	},
+	[MessageName.GACHA_SCHEDULE_CHANGED] = {
+		"onGachaScheduleChanged",
+		true
+	},
 	[MessageName.CURRENCY_CHANGE] = {
 		"onCurrencyChanged",
 		true
@@ -1347,6 +1351,29 @@ function FuncListUIComponent:refreshFuncListBtn(resetToSpecial)
 	self:scheduleLotteryCashTooltipCheck()
 end
 
+function FuncListUIComponent:onGachaScheduleChanged()
+	CashShopRedDotUtils.refreshLotteryRedDots()
+
+	if self._lotteryTooltipOpenTimer then
+		self:killTimer(self._lotteryTooltipOpenTimer)
+
+		self._lotteryTooltipOpenTimer = nil
+	end
+
+	local entry = self._lotteryTooltipEntry
+
+	if entry then
+		local openTime, closeTime = LotteryUtils.getScheduleTimes(entry.drawId)
+		local now = Time.getSecond()
+
+		if not LotteryUtils.isEnabled() or not openTime or not closeTime or openTime ~= entry.openTime or now < openTime or closeTime < now then
+			self:closeLotteryCashTooltip()
+		end
+	end
+
+	self:scheduleLotteryCashTooltipCheck()
+end
+
 function FuncListUIComponent:getNextLotteryCashTooltip()
 	if not LotteryUtils.isEnabled() then
 		return nil, nil
@@ -1357,8 +1384,7 @@ function FuncListUIComponent:getNextLotteryCashTooltip()
 
 	for drawId, entry in pairs(GachaEntryData) do
 		if Utils.isTable(entry) and entry.tipsIcon and entry.tipsIcon ~= "" and (tonumber(entry.tipsTime) or 0) > 0 then
-			local openTime = Utils.getConfigTimeOfArea(entry, "openTime")
-			local closeTime = Utils.getConfigTimeOfArea(entry, "closeTime")
+			local openTime, closeTime = LotteryUtils.getScheduleTimes(drawId)
 
 			if openTime and closeTime and openTime <= closeTime and now < openTime then
 				if not nextOpenTime or openTime < nextOpenTime then

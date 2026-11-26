@@ -133,7 +133,7 @@ function ItemUseChecker.checkPetExpUseMax(petId, itemId)
 	return math.min(ownNum, useNum)
 end
 
-function ItemUseChecker.checkUsePropMaxLevel(petId, propIds, toLevel)
+function ItemUseChecker.checkUsePropMaxLevel(petId, propIds, toLevel, includeLocked)
 	if #propIds == 0 then
 		return 0, "error"
 	end
@@ -152,7 +152,7 @@ function ItemUseChecker.checkUsePropMaxLevel(petId, propIds, toLevel)
 		local eData = ItemEffectData[v]
 
 		if eData then
-			local ownNum = ItemUtils.getItemCountById(me, v)
+			local ownNum = ItemUtils.getItemCountById(me, v, includeLocked)
 
 			canAddMaxExp = canAddMaxExp + math.round(ownNum * (eData.petExp or 0) * (1 + petExpAddRatio))
 		end

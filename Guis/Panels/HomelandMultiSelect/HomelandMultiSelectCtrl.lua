@@ -36,8 +36,8 @@ HomelandMultiSelectCtrl.messages = {
 	}
 }
 HomelandMultiSelectCtrl.SelectType = {
-	DeSelect = 1,
-	Select = 0
+	Select = 0,
+	DeSelect = 1
 }
 HomelandMultiSelectCtrl.PRE_MULTI_SELECT_MAX_COUNT_RATIO = 2
 
@@ -703,11 +703,11 @@ function HomelandMultiSelectCtrl:onEditBtnClick()
 	end
 
 	GlobalData.BILogger:customeLog("home_build_mode", {
-		is_multiple_edit = 0,
 		is_multiple_choice = 1,
 		action_type = "edit_confirm",
 		is_continuous_buy = 0,
-		is_continuous_place = 0
+		is_continuous_place = 0,
+		is_multiple_edit = 0
 	})
 end
 
@@ -1148,6 +1148,7 @@ end
 
 function HomelandMultiSelectCtrl:closePanel()
 	pg.global.showBubbleMessage(NoticeDef.HOMELAND_MULTI_SELECT_QUIT)
+	self.view.widget:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 	self:close()
 end
 

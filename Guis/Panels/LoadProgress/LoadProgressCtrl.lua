@@ -16,6 +16,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local SysConfigData = require("Data.sys_config_data")
 local ClientConst = require("Const.ClientConst")
+local CdnCacheConst = require("Const.CdnCacheConst")
 local logger = require("Core.Log.LoggerManager").getLogger("LoadProgressCtrl")
 
 LoadProgressCtrl.messages = {
@@ -206,7 +207,7 @@ function LoadProgressCtrl:updateBgUrl(url, isCdn, callback)
 	self.bgLoadCallback = callback
 
 	if isCdn and not string.isNilOrEmpty(url) then
-		UIUtils.SetTextureByUrl(url, function(sprite)
+		UIUtils.SetTextureByUrlWithDiskCache(url, CdnCacheConst.GROUP.UI, function(sprite)
 			if requestId ~= self.bgRequestId or not self.view or IsNil(self.view.background) or not sprite or IsNil(sprite) or IsNil(sprite.texture) then
 				self:releaseBgSprite(sprite)
 
@@ -226,7 +227,7 @@ function LoadProgressCtrl:updateBgUrl(url, isCdn, callback)
 			if loadCallback then
 				loadCallback()
 			end
-		end)
+		end, CdnCacheConst.UI_ROOT)
 	else
 		self.view.background.url = url
 
@@ -324,7 +325,7 @@ function LoadProgressCtrl:onInputDeviceChanged()
 end
 
 function LoadProgressCtrl:refreshTeamLoadingInfo()
-	if not self.view then
+	if not self.view or not self:getUIVisible() then
 		return
 	end
 
@@ -353,6 +354,30 @@ function LoadProgressCtrl:checkShowTeamLoadingInfo()
 
 		return levelConfig and levelConfig.playerNumMax and levelConfig.playerNumMax > 1
 	end
+end
+
+function LoadProgressCtrl:setGoTeamLeaderWorldLoading(isGoTeamLeaderWorld)
+	self.isGoTeamLeaderWorld = isGoTeamLeaderWorld
+end
+
+function LoadProgressCtrl:getTeamLeaderWorldLoadingList()
+	local loadList = {}
+
+	for id, tipInfo in pairs(TipsData) do
+		if tipInfo.isTeamLeaderWorld == 1 then
+			local tipData = self:getShowData(tipInfo, id)
+
+			if tipData then
+				loadList[#loadList + 1] = tipData
+			end
+		end
+	end
+
+	if #loadList == 0 then
+		return nil
+	end
+
+	return self:shuffle(loadList)
 end
 
 function LoadProgressCtrl:getTeamLoadingMemberData()
@@ -604,6 +629,10 @@ function LoadProgressCtrl:refreshLoadingList()
 
 	self.worldRaceLoadingTrackConfig = nil
 
+	local isGoTeamLeaderWorld = self.isGoTeamLeaderWorld or pg.me and pg.me.inLeaderWorld
+
+	self:setGoTeamLeaderWorldLoading(false)
+
 	if sceneId and Utils.isWorldRacingDungeonScene(sceneId) then
 		self.worldRaceLoadingTrackConfig = self:getWorldRaceLoadingTrackConfig(sceneId)
 
@@ -626,6 +655,16 @@ function LoadProgressCtrl:refreshLoadingList()
 		return
 	end
 
+	if isGoTeamLeaderWorld then
+		local teamLeaderWorldList = self:getTeamLeaderWorldLoadingList()
+
+		if teamLeaderWorldList then
+			self.loadList = teamLeaderWorldList
+
+			return
+		end
+	end
+
 	local fallbackList = {}
 
 	for kid, tipInfo in pairs(TipsData) do
@@ -636,7 +675,7 @@ function LoadProgressCtrl:refreshLoadingList()
 			levelIsSatisfy = false
 		end
 
-		if levelIsSatisfy then
+		if levelIsSatisfy and tipInfo.isTeamLeaderWorld ~= 1 then
 			if #tipInfo.map == 0 then
 				local tipData = self:getShowData(tipInfo, kid)
 

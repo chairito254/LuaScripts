@@ -254,6 +254,7 @@ function PvpTeamRankUIComponent:refreshTeamRank()
 	self.lastTreasureCount = treasureCount
 
 	if playTreasureEffect then
+		pg.game.audio:playEvent("SFX_UI_Grabegg_PVP_Chest_Increase")
 		self.treasureLayoutBox:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 	end
 

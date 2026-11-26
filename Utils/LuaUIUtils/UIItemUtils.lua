@@ -1366,6 +1366,192 @@ return function(LuaUIUtils)
 		end
 	end
 
+	function LuaUIUtils.refreshGrabEggDragEffect(button, container, contextOwner, contextId, needPlay)
+		if IsNil(button) then
+			return
+		end
+
+		if IsNil(container) then
+			if needPlay then
+				local objectReference = button:GetComponent("ObjectReference")
+				local animation = objectReference and objectReference:GetRefValue("dragDropAnimation")
+
+				if NotNil(animation) and button.bActive and not button.bDestroy then
+					animation:Stop()
+					animation:Play()
+				end
+			end
+
+			return
+		end
+
+		local state = container.customData
+
+		if not state then
+			container:SetActive(false)
+
+			if not needPlay then
+				return
+			end
+
+			state = {
+				button = button,
+				container = container
+			}
+			container.customData = state
+		end
+
+		if state.contextOwner ~= contextOwner or state.contextId ~= contextId then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+
+			state.contextOwner = contextOwner
+			state.contextId = contextId
+		end
+
+		if not needPlay then
+			return
+		end
+
+		state.requested = true
+
+		container:SetActive(true)
+
+		if not LuaUIUtils.isGrabEggDragEffectVisible(state) then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+
+			return
+		end
+
+		if not state.frameId then
+			state.frameId = TimerManager.addRepeatNextFrameCb(function()
+				LuaUIUtils.updateGrabEggDragEffect(state)
+			end)
+		end
+
+		if container:CheckURLLoaded() then
+			LuaUIUtils.onGrabEggDragEffectLoaded(state, container.content)
+		elseif not state.loading then
+			state.loading = true
+
+			local success = pcall(container.LoadDefaultUrlManually, container, function(content)
+				LuaUIUtils.onGrabEggDragEffectLoaded(state, content)
+			end)
+
+			if not success then
+				state.loading = false
+
+				LuaUIUtils.stopGrabEggDragEffect(state)
+			end
+		end
+	end
+
+	function LuaUIUtils.onGrabEggDragEffectLoaded(state, content)
+		state.loading = false
+
+		if IsNil(content) then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+
+			return
+		end
+
+		local objectReference = content:GetComponent("ObjectReference")
+
+		state.animation = objectReference and objectReference:GetRefValue("playAnimation") or content:GetComponent("Animation")
+
+		if IsNil(state.animation) or IsNil(state.animation.clip) then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+
+			return
+		end
+
+		if not state.requested or not LuaUIUtils.isGrabEggDragEffectVisible(state) then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+
+			return
+		end
+
+		state.animation:Stop()
+
+		if not state.animation:Play() then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+
+			return
+		end
+
+		state.playFrame = CS.UnityEngine.Time.frameCount
+	end
+
+	function LuaUIUtils.isGrabEggDragEffectVisible(state)
+		return NotNil(state.button) and not state.button.bDestroy and state.button.bActive and NotNil(state.container) and not state.container.bDestroy and state.container.bActive
+	end
+
+	function LuaUIUtils.updateGrabEggDragEffect(state)
+		if not LuaUIUtils.isGrabEggDragEffectVisible(state) then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+		elseif not state.loading and (IsNil(state.animation) or CS.UnityEngine.Time.frameCount > state.playFrame and not state.animation.isPlaying) then
+			LuaUIUtils.stopGrabEggDragEffect(state)
+		end
+	end
+
+	function LuaUIUtils.stopGrabEggDragEffect(state)
+		if not state then
+			return
+		end
+
+		state.requested = false
+
+		if state.frameId then
+			TimerManager.delFrameCb(state.frameId)
+
+			state.frameId = nil
+		end
+
+		if NotNil(state.animation) then
+			state.animation:Stop()
+		end
+
+		if NotNil(state.container) and not state.container.bDestroy then
+			state.container:SetActive(false)
+		end
+	end
+
+	function LuaUIUtils.stopGrabEggButtonDragEffect(button)
+		if IsNil(button) then
+			return
+		end
+
+		local objectReference = button:GetComponent("ObjectReference")
+		local animation = objectReference and objectReference:GetRefValue("dragDropAnimation")
+
+		if NotNil(animation) then
+			animation:Stop()
+		end
+
+		local container = objectReference and (objectReference:GetRefValue("buttonDragDropUContainer") or objectReference:GetRefValue("vXComItemButtonDragDropUContainer"))
+
+		if NotNil(container) then
+			LuaUIUtils.stopGrabEggDragEffect(container.customData)
+		end
+
+		local unlockContainer = objectReference and objectReference:GetRefValue("widget01UContainer")
+
+		if NotNil(unlockContainer) then
+			LuaUIUtils.stopGrabEggDragEffect(unlockContainer.customData)
+		end
+	end
+
+	function LuaUIUtils.stopGrabEggListDragEffects(list)
+		if IsNil(list) then
+			return
+		end
+
+		local buttons = list:GetAllButtons()
+
+		for i = 0, buttons.Length - 1 do
+			LuaUIUtils.stopGrabEggButtonDragEffect(buttons[i])
+		end
+	end
+
 	function LuaUIUtils.refreshGrabEggDurable(durableUContainer, data)
 		if not durableUContainer then
 			return
@@ -2173,10 +2359,6 @@ return function(LuaUIUtils)
 	function LuaUIUtils.refreshItemInfoTitleNormal(button, param, itemId, propData, displayCount)
 		local objectReference = button:GetComponent("ObjectReference")
 		local textUWidget = objectReference:GetRefValue("textUWidget")
-		local countText = objectReference:GetRefValue("countText")
-
-		LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(countText, false)
-		ClientTextUtils.setText(countText, "")
 
 		itemId = itemId or param.id or param.itemId
 		propData = propData or LuaUIUtils.getItemClientInfoById(itemId, param.invId)
@@ -2201,23 +2383,21 @@ return function(LuaUIUtils)
 	function LuaUIUtils.refreshItemInfoTitleHome(button, countItemId)
 		local objectReference = button:GetComponent("ObjectReference")
 		local txtTitleBagUSDFText = objectReference:GetRefValue("txtTitleBagUSDFText")
-		local txtBagNumHomeUSDFText = objectReference:GetRefValue("txtBagNumHomeUSDFText")
 		local txtTitleHomeUSDFText = objectReference:GetRefValue("txtTitleHomeUSDFText")
-		local txtTitleNumHomeUSDFText = objectReference:GetRefValue("txtTitleNumHomeUSDFText")
 
-		ClientTextUtils.setText(txtTitleBagUSDFText, pg.getGameString("BAG") .. ":")
-		ClientTextUtils.setText(txtTitleHomeUSDFText, pg.getGameString("FILTER_HOMELAND") .. ":")
+		txtTitleBagUSDFText.supportRichText = true
+		txtTitleHomeUSDFText.supportRichText = true
 
 		local bagCount = ClientUtils.getItemCountById(countItemId, true)
 
-		ClientTextUtils.setText(txtBagNumHomeUSDFText, tostring(bagCount))
+		ClientTextUtils.setText(txtTitleBagUSDFText, pg.getFormatText(pg.getGameString("ITEM_INFO_BAG_COUNT"), tostring(bagCount)))
 
 		if pg.me and pg.me.space and pg.me.space:isHomeland() and pg.me.space:isSelfHomeland(pg.me) then
 			local homeCount = ClientUtils.getHomelandItemCountById(countItemId)
 
-			ClientTextUtils.setText(txtTitleNumHomeUSDFText, tostring(homeCount))
+			ClientTextUtils.setText(txtTitleHomeUSDFText, pg.getFormatText(pg.getGameString("ITEM_INFO_HOME_COUNT"), tostring(homeCount)))
 		else
-			ClientTextUtils.setText(txtTitleNumHomeUSDFText, "--")
+			ClientTextUtils.setText(txtTitleHomeUSDFText, pg.getFormatText(pg.getGameString("ITEM_INFO_HOME_COUNT"), "--"))
 		end
 	end
 
@@ -2720,11 +2900,20 @@ return function(LuaUIUtils)
 		end
 	end
 
+	function LuaUIUtils.refreshItemName(textComponent, itemName, itemNum)
+		local count = tonumber(itemNum) or 1
+
+		if count > 1 then
+			itemName = string.format("%s ×%d", itemName, count)
+		end
+
+		ClientTextUtils.setText(textComponent, itemName)
+	end
+
 	function LuaUIUtils.refreshItemInfoTitle2(button, param, itemId, countItemId, propData, titleTypeText, displayCount, uWidget, bookUnCollect)
 		local objectReference = button:GetComponent("ObjectReference")
 		local propName = objectReference:GetRefValue("propName")
 		local typeName = objectReference:GetRefValue("typeName")
-		local countText = objectReference:GetRefValue("countText")
 		local textUBaseText = objectReference:GetRefValue("textUBaseText")
 		local subText = objectReference:GetRefValue("subText")
 		local guideUnlockUWidget = objectReference:GetRefValue("guideUnlockUWidget")
@@ -2745,6 +2934,10 @@ return function(LuaUIUtils)
 			ClientTextUtils.setText(propName, pg.getLocalizationText(propData.name), "+", tostring(carryAttr.lv))
 		end
 
+		if (tonumber(param.shopItemNum) or 1) > 1 then
+			LuaUIUtils.refreshItemName(propName, propName.text, param.shopItemNum)
+		end
+
 		ClientTextUtils.setText(typeName, titleTypeText or param.originData and param.originData.typeText or pg.getLocalizationText(propData.typeName))
 		typeName:SetActive(not param.showGrabEgg or param.showGrabEggItemType == true)
 
@@ -2754,11 +2947,6 @@ return function(LuaUIUtils)
 
 		if itemConfig and itemConfig.hideOwnCount == 1 or itemEffectConfig and itemEffectConfig.autoUse == 1 then
 			showNumber = false
-		end
-
-		if showNumber then
-			ClientTextUtils.setText(textUBaseText, pg.getGameString("ROGUE_BUFF_OWN"))
-			ClientTextUtils.setText(countText, displayCount or propData.count)
 		end
 
 		local countItemConfig = ItemData[countItemId]
@@ -2771,21 +2959,24 @@ return function(LuaUIUtils)
 		end
 
 		if isHome then
-			ClientTextUtils.setText(textUBaseText, pg.getGameString("BAG"))
+			textUBaseText.supportRichText = true
+			subText.supportRichText = true
 
 			local bagCount = ClientUtils.getItemCountById(countItemId, true)
 
-			ClientTextUtils.setText(countText, bagCount)
-
-			local homeTitle = pg.getGameString("FILTER_HOMELAND")
+			ClientTextUtils.setText(textUBaseText, pg.getFormatText(pg.getGameString("ITEM_INFO_BAG_COUNT"), tostring(bagCount)))
 
 			if pg.me and pg.me.space and pg.me.space:isHomeland() and pg.me.space:isSelfHomeland(pg.me) then
 				local homeCount = ClientUtils.getHomelandItemCountById(countItemId)
 
-				ClientTextUtils.setText(subText, homeTitle .. homeCount)
+				ClientTextUtils.setText(subText, pg.getFormatText(pg.getGameString("ITEM_INFO_HOME_COUNT"), tostring(homeCount)))
 			else
-				ClientTextUtils.setText(subText, homeTitle .. "--")
+				ClientTextUtils.setText(subText, pg.getFormatText(pg.getGameString("ITEM_INFO_HOME_COUNT"), "--"))
 			end
+		else
+			local ownText = showNumber and ClientTextUtils.getFormatText(pg.getGameString("ITEM_OWN_TXT"), tostring(displayCount or propData.count)) or ""
+
+			ClientTextUtils.setText(textUBaseText, ownText)
 		end
 
 		if guideUnlockUWidget then
@@ -3855,7 +4046,7 @@ return function(LuaUIUtils)
 		return nil
 	end
 
-	function LuaUIUtils.clueSeek(data, cb, button, sourceId)
+	function LuaUIUtils.clueSeek(data, cb, button, sourceId, eventContext)
 		if not data then
 			return
 		end
@@ -3929,16 +4120,17 @@ return function(LuaUIUtils)
 				pg.game.map:openMapAndLocateMark(data.sourceScene, sceneMarkPointData[data.sourceMarkPoint[1]].markType, data.sourceMarkPoint[1], trace, data.sourceMarkPoint[2], cb, data.showTrace and data.showTrace == 1, true)
 			end
 		elseif data.type == LuaUIUtils.ITEM_SOURCE_TYPE_EVENT then
+			local context = {
+				uiOpenCb = cb,
+				commercialPopSource = eventContext and eventContext.commercialPopSource
+			}
+
 			if data.confirmTitle and data.confirmTxt then
 				ClientUtils.showConfirmRaw(pg.getGameString(data.confirmTitle), pg.getGameString(data.confirmTxt), function()
-					LuaUIUtils.doItemSourceEvents(data.param, {
-						uiOpenCb = cb
-					})
+					LuaUIUtils.doItemSourceEvents(data.param, context)
 				end)
 			else
-				LuaUIUtils.doItemSourceEvents(data.param, {
-					uiOpenCb = cb
-				})
+				LuaUIUtils.doItemSourceEvents(data.param, context)
 			end
 		elseif data.type == LuaUIUtils.ITEM_SOURCE_TYPE_MAP_FILTER and data.sourceMarkPoint and data.sourceMarkPoint[3] then
 			pg.game.map:openMapWithFilter({
@@ -4014,6 +4206,104 @@ return function(LuaUIUtils)
 		end
 	end
 
+	function LuaUIUtils.refreshConsumeItemLock(button, itemId, needNum, ownNum)
+		if not button then
+			return
+		end
+
+		local showLock = ClientUtils.shouldShowConsumeLock(itemId, needNum, ownNum)
+
+		if button.HasController and button:HasController("Locked") then
+			button:TryChangePage("Locked", showLock and 2 or 0)
+		end
+
+		if button.HasController and button:HasController("Added") then
+			if showLock then
+				button:TryChangePage("Added", 2)
+			else
+				local found, page = button:TryGetCurrentPage("Added")
+
+				if found and page == 2 then
+					button:TryChangePage("Added", 0)
+				end
+			end
+		end
+
+		local objectReference = button.GetComponent and button:GetComponent("ObjectReference")
+		local lockWidget = LuaUIUtils.safeGetRefValue(objectReference, "imgMaskLockUWidget")
+
+		if lockWidget and lockWidget.gameObject then
+			lockWidget.gameObject:SetActiveEx(false)
+		end
+	end
+
+	function LuaUIUtils.openConsumeItemTip(button, itemId, tipNum, onChanged, closeOnJumpToSource, hideSource)
+		if itemId == nil then
+			return
+		end
+
+		local totalCount = ClientUtils.getItemCountById(itemId, true)
+		local unlockedCount = ClientUtils.getItemCountById(itemId)
+		local itemConfig = ItemData[itemId]
+		local canLock = itemConfig and itemConfig.forbidLock ~= 1
+		local showLock = canLock and totalCount >= 1
+		local isLocked = unlockedCount < totalCount
+
+		pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+			sortingOrder = 30001,
+			hierarchyMode = 0,
+			skipConditionConvert = true,
+			id = itemId,
+			num = tipNum,
+			targetRect = button,
+			showLock = showLock,
+			isLocked = isLocked,
+			hideSource = hideSource,
+			closeOnJumpToSource = closeOnJumpToSource,
+			btnLockFunc = function(param, itemInfoWidget)
+				local function onLockChanged(retCode, locked)
+					if not retCode then
+						return
+					end
+
+					if itemInfoWidget and itemInfoWidget.TryChangePage then
+						itemInfoWidget:TryChangePage("Lock", locked and 1 or 0)
+					end
+
+					if param then
+						param.isLocked = locked
+					end
+
+					pg.global.ui:close(UIConst.UI_ID_COMMON_ITEM_TIP)
+
+					if onChanged then
+						onChanged()
+					end
+				end
+
+				if isLocked then
+					ClientUtils.unlockAllLockedItemStacks(itemId, function(retCode)
+						onLockChanged(retCode, false)
+					end)
+				else
+					ClientUtils.lockAllUnlockedItemStacks(itemId, function(retCode)
+						onLockChanged(retCode, true)
+					end)
+				end
+			end
+		})
+	end
+
+	function LuaUIUtils.toggleConsumeItemTip(button, itemId, tipNum, onChanged, closeOnJumpToSource, hideSource)
+		if pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_ITEM_TIP) then
+			pg.global.ui:close(UIConst.UI_ID_COMMON_ITEM_TIP)
+
+			return
+		end
+
+		LuaUIUtils.openConsumeItemTip(button, itemId, tipNum, onChanged, closeOnJumpToSource, hideSource)
+	end
+
 	function LuaUIUtils.renderItemWithCountCheck(rewardBtn, data, numTextCustomFunc, isForbidDraggable)
 		data = LuaUIUtils.getItemDisplayData(data)
 
@@ -4036,11 +4326,11 @@ return function(LuaUIUtils)
 			end
 		end
 
+		local itemCount = player and ItemUtils.getItemCountById(player, data.id) or 0
+
 		if numTextCustomFunc then
 			numTextCustomFunc(numTxt)
 		else
-			local itemCount = ItemUtils.getItemCountById(player, data.id)
-
 			LuaUIUtils.renderConsumeText(numTxt, itemCount, data.num, 1)
 		end
 
@@ -4054,13 +4344,29 @@ return function(LuaUIUtils)
 
 		rewardBtn:TryChangePage("State", 0)
 
-		function rewardBtn.luaClick()
-			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				skipConditionConvert = true,
-				id = data.id,
-				num = data.num,
-				targetRect = rewardBtn
-			})
+		if data.consumeLock then
+			local shownOwn = data.consumeOwnNum
+
+			if shownOwn == nil then
+				shownOwn = itemCount
+			end
+
+			LuaUIUtils.refreshConsumeItemLock(rewardBtn, data.id, data.num, shownOwn)
+
+			function rewardBtn.luaClick()
+				LuaUIUtils.toggleConsumeItemTip(rewardBtn, data.id, data.num, data.onConsumeLockChanged)
+			end
+		else
+			LuaUIUtils.refreshConsumeItemLock(rewardBtn, data.id, 0, itemCount)
+
+			function rewardBtn.luaClick()
+				pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+					skipConditionConvert = true,
+					id = data.id,
+					num = data.num,
+					targetRect = rewardBtn
+				})
+			end
 		end
 
 		rewardBtn.draggable = not isForbidDraggable
@@ -5275,10 +5581,10 @@ return function(LuaUIUtils)
 				pg.global.ui:close(UIConst.UI_ID_COMMON_PET_TIP)
 			else
 				pg.global.ui:open(UIConst.UI_ID_COMMON_PET_TIP, {
-					checkTouchBegin = false,
-					addSibling = 1,
 					autoVer = true,
 					autoHor = true,
+					addSibling = 1,
+					checkTouchBegin = false,
 					templateId = data.petId,
 					targetRect = rewardBtn
 				})

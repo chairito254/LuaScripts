@@ -23,12 +23,12 @@ local OrnamentComp = require("Guis.Panels.PhotographyStudioEdit.Component.Studio
 local SceneComp = require("Guis.Panels.PhotographyStudioEdit.Component.StudioFuncSceneUIComponent")
 
 StudioFuncMenuUIComponent.Funcs = {
+	DIY = 5,
+	Scene = 4,
 	CameraMode = 9,
 	Gaze = 8,
 	PetPose = 7,
 	PlayerPose = 6,
-	DIY = 5,
-	Scene = 4,
 	Ornament = 3,
 	Filter = 2,
 	Lighting = 1,
@@ -127,10 +127,14 @@ function StudioFuncMenuUIComponent:initView()
 	self.curSelectTab = nil
 	self.selectedFuncTabIndex = nil
 	self.inputStateEnabled = false
+	self.placePetUIInFront = self.petPoseRootRectTransform:GetSiblingIndex() ~= 0
 
 	self:refreshStudioMode()
 	self:initFuncComps()
 	self:initFuncTabListeners()
+	self:startTimer(function()
+		self:checkMenuPointerDown()
+	end, 0, true)
 	self.ctrl:bindHotKeyPerform("Photo/OpenPhotoFuncMenu", function()
 		if self.ctrl.inLuaHoldPress or self.ctrl:isInGamepadModalGroup() or self.ctrl:isOrnamentEditing() then
 			return true
@@ -188,6 +192,69 @@ function StudioFuncMenuUIComponent:initView()
 	end
 end
 
+function StudioFuncMenuUIComponent:setPlacePetUIInFront(inFront)
+	if inFront then
+		self.petPoseRootRectTransform:SetAsLastSibling()
+	else
+		self.petPoseRootRectTransform:SetAsFirstSibling()
+	end
+
+	self.placePetUIInFront = inFront
+end
+
+function StudioFuncMenuUIComponent:checkMenuPointerDown()
+	if not self.placePetUIInFront or not self:checkUIShow() then
+		return
+	end
+
+	local inputMgr = pg.global.inputMgr
+	local touchCount = inputMgr:GetTouchCount()
+
+	if touchCount > 0 then
+		for i = 0, touchCount - 1 do
+			if inputMgr:GetTouchPhase(i) == 0 then
+				local pos = inputMgr:GetTouchPosition(i)
+
+				self:onMenuPointerDown(Vector3(pos.x, pos.y, 0))
+			end
+		end
+	elseif inputMgr:GetMouseButtonDown(0) then
+		self:onMenuPointerDown(UnityInput.mousePosition)
+	end
+end
+
+function StudioFuncMenuUIComponent:onMenuPointerDown(screenPosition)
+	if not self.gameObject.activeInHierarchy then
+		return
+	end
+
+	local target = pg.global.uiMgr:GetOverUI(screenPosition, 0)
+
+	if IsNil(target) then
+		return
+	end
+
+	local targetTransform = target.transform
+
+	while NotNil(targetTransform) do
+		if targetTransform == self.petPoseRootRectTransform or targetTransform == self.dIYRootRectTransform then
+			return
+		end
+
+		if self.entitySelectListTransforms[targetTransform] then
+			return
+		end
+
+		if targetTransform == self.transform then
+			self:setPlacePetUIInFront(false)
+
+			return
+		end
+
+		targetTransform = targetTransform.parent
+	end
+end
+
 function StudioFuncMenuUIComponent:refreshStudioMode()
 	local studioUid = self.ctrl and self.ctrl.studioUid
 	local studioInfo = studioUid and pg.me:getStudioInfo(studioUid)
@@ -221,6 +288,21 @@ function StudioFuncMenuUIComponent:initFuncComps()
 	self:tryNewFuncComp(F.Gaze, GazeComp, self.gazeUComponent, {
 		hideNpcGaze = true
 	})
+
+	self.entitySelectListTransforms = {}
+
+	local playerPose = self.funcComps[F.PlayerPose]
+
+	if playerPose then
+		self.entitySelectListTransforms[playerPose.listPlayerUList.transform] = true
+	end
+
+	local petPose = self.funcComps[F.PetPose]
+
+	if petPose then
+		self.entitySelectListTransforms[petPose.listPetUList.transform] = true
+		self.entitySelectListTransforms[petPose.listPetMiniUList.transform] = true
+	end
 end
 
 function StudioFuncMenuUIComponent:tryNewFuncComp(funcId, compClass, container, extInfo)
@@ -515,6 +597,8 @@ function StudioFuncMenuUIComponent:refreshFunc(data)
 	if data and not self:checkFuncLock(data) then
 		return
 	end
+
+	self:setPlacePetUIInFront(false)
 
 	local newSelectTab = data and data.funcId or nil
 	local isSwitchingTab = self.curSelectTab ~= nil and newSelectTab ~= self.curSelectTab

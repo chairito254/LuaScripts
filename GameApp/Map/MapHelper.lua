@@ -1341,6 +1341,8 @@ function MapHelper.serializeMapAreaSetting(setting)
 
 		if next(mapAreaResult) then
 			table.insert(result, string.format("%d-%s", countryId, table.concat(mapAreaResult, "|")))
+		else
+			table.insert(result, string.format("%d-", countryId))
 		end
 	end
 
@@ -1394,9 +1396,9 @@ function MapHelper.HasEntityPosSource(entityId)
 	return entityId ~= nil and (pg.getEntity(entityId) ~= nil or pg.me:hasMovingEntityPosData(entityId)) or false
 end
 
-function MapHelper.GetEntityPos(entityId)
+function MapHelper.GetEntityPos(entityId, entity)
 	if entityId then
-		local ent = pg.getEntity(entityId)
+		local ent = entity or pg.getEntity(entityId)
 		local entPos
 
 		if ent then
@@ -1776,9 +1778,9 @@ function MapHelper.IsShowTeam(sceneId)
 end
 
 MapHelper.PLAYER_MARK_STYLE = {
+	TEAM = 1,
 	GREEN = 3,
-	RED = 2,
-	TEAM = 1
+	RED = 2
 }
 
 function MapHelper.IsPlayerDotStyle(style)
@@ -2132,11 +2134,11 @@ end
 function MapHelper.createMapMarkTitleData(titleKey, prefixText, separatorText, withTitleType)
 	if titleKey == nil or titleKey == "" then
 		return {
-			withTitleType = false,
 			separatorText = "",
 			prefixText = "",
 			fullText = "",
-			titleText = ""
+			titleText = "",
+			withTitleType = false
 		}
 	end
 
@@ -2144,9 +2146,9 @@ function MapHelper.createMapMarkTitleData(titleKey, prefixText, separatorText, w
 
 	if not withTitleType then
 		return {
-			withTitleType = false,
 			separatorText = "",
 			prefixText = "",
+			withTitleType = false,
 			titleText = titleText,
 			fullText = titleText
 		}

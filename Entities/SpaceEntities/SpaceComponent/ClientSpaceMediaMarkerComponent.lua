@@ -6,14 +6,58 @@ local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
 local InfoStampPresetContentData = require("Data.info_stamp_preset_content_data")
-local PuppetName = require("Data.puppet_data")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local getMarkerTileKey = Utils.getMarkerTileKey
+
+local function cloneTable(value)
+	if type(value) ~= "table" then
+		return value
+	end
+
+	local result = {}
+
+	for key, item in pairs(value) do
+		result[cloneTable(key)] = cloneTable(item)
+	end
+
+	return result
+end
+
+local function tableEquals(left, right)
+	if left == right then
+		return true
+	end
+
+	if type(left) ~= type(right) then
+		return false
+	end
+
+	if type(left) ~= "table" then
+		return false
+	end
+
+	for key, value in pairs(left) do
+		if not tableEquals(value, right[key]) then
+			return false
+		end
+	end
+
+	for key, _ in pairs(right) do
+		if left[key] == nil then
+			return false
+		end
+	end
+
+	return true
+end
+
 local ClientSpaceMediaMarkerComponent = Class.Component("ClientSpaceMediaMarkerComponent")
 
 function ClientSpaceMediaMarkerComponent:ctor()
 	self.mediaMarkers = {}
+	self.rawMediaMarkersSnapshot = {}
+	self.rawMediaMarkersSnapshotReady = false
 	self.loadMarkerIndexs = {}
 	self.mainPlayerLastTile = nil
 	self.mainPlayerTile = nil
@@ -28,9 +72,60 @@ function ClientSpaceMediaMarkerComponent:start()
 end
 
 function ClientSpaceMediaMarkerComponent:notifyMediaMarker(mediaMarkers)
-	self.mediaMarkers = mediaMarkers
+	local forceUpdate = not self.rawMediaMarkersSnapshotReady
+	local oldSnapshot = self.rawMediaMarkersSnapshot or {}
+
+	if not forceUpdate and tableEquals(oldSnapshot, mediaMarkers) then
+		return false
+	end
+
+	for posIndex, oldMarkers in pairs(self.mediaMarkers) do
+		local newMarkers = mediaMarkers[posIndex]
+
+		if newMarkers == nil then
+			self.mediaMarkers[posIndex] = nil
+		else
+			for markerId, _ in pairs(oldMarkers) do
+				if newMarkers[markerId] == nil then
+					oldMarkers[markerId] = nil
+				end
+			end
+		end
+	end
+
+	local newSnapshot = {}
+
+	for posIndex, newMarkers in pairs(mediaMarkers) do
+		local currentMarkers = self.mediaMarkers[posIndex]
+
+		if currentMarkers == nil then
+			currentMarkers = {}
+			self.mediaMarkers[posIndex] = currentMarkers
+		end
+
+		local oldMarkers = oldSnapshot[posIndex]
+		local snapshotMarkers = {}
+
+		newSnapshot[posIndex] = snapshotMarkers
+
+		for markerId, marker in pairs(newMarkers) do
+			local markerChanged = forceUpdate or oldMarkers == nil or not tableEquals(oldMarkers[markerId], marker)
+
+			if markerChanged then
+				currentMarkers[markerId] = marker
+				snapshotMarkers[markerId] = cloneTable(marker)
+			else
+				snapshotMarkers[markerId] = oldMarkers[markerId]
+			end
+		end
+	end
+
+	self.rawMediaMarkersSnapshot = newSnapshot
+	self.rawMediaMarkersSnapshotReady = true
 
 	self:refreshMediaMarkerUI()
+
+	return true
 end
 
 function ClientSpaceMediaMarkerComponent:refreshMediaMarkerUI()
@@ -61,13 +156,7 @@ function ClientSpaceMediaMarkerComponent:presetContent()
 				if not markData then
 					self.mediaMarkers[posIndex][infoStampId] = nil
 				else
-					local playerName = pg.getGameString("MYSTERIOUS_ADVENTURER")
-
-					if presetData.playerName then
-						playerName = pg.getLocalizationText(presetData.playerName)
-					elseif presetData.npcId ~= nil then
-						playerName = pg.getLocalizationText(PuppetName[presetData.npcId].name)
-					end
+					local playerName = pg.game.markShare:getPresetPlayerName(presetData)
 
 					infoStampValue.content = {
 						pos = {
@@ -87,6 +176,8 @@ end
 
 function ClientSpaceMediaMarkerComponent:destroyMarks()
 	self.mediaMarkers = {}
+	self.rawMediaMarkersSnapshot = {}
+	self.rawMediaMarkersSnapshotReady = false
 
 	pg.game.markShare:closeViewUI()
 	pg.game.markShare:refreshAroundInfoStamp()
@@ -232,15 +323,82 @@ function ClientSpaceMediaMarkerComponent:startPullMediaMarkerTimer()
 	end)
 end
 
+function ClientSpaceMediaMarkerComponent:updateRawMediaMarkerSnapshot(posIndex, markerId, likes, dislikes, encourageDays, isPermanent, isSystem)
+	if not self.rawMediaMarkersSnapshotReady then
+		return
+	end
+
+	local snapshotMarkers = self.rawMediaMarkersSnapshot[posIndex]
+
+	if snapshotMarkers == nil then
+		if not isSystem then
+			return
+		end
+
+		snapshotMarkers = {}
+		self.rawMediaMarkersSnapshot[posIndex] = snapshotMarkers
+	end
+
+	local marker = snapshotMarkers[markerId]
+
+	if marker == nil then
+		if not isSystem then
+			return
+		end
+
+		marker = {}
+		snapshotMarkers[markerId] = marker
+	end
+
+	if isSystem then
+		marker.type = Const.MediaMarkerType.SystemText
+	end
+
+	marker.likes = likes
+	marker.dislikes = dislikes
+
+	if encourageDays ~= nil then
+		marker.encourageDays = encourageDays
+	end
+
+	if isPermanent ~= nil then
+		marker.isPermanent = isPermanent
+	end
+end
+
 function ClientSpaceMediaMarkerComponent:RPC_SC_RemoveMediaMarker(posIndex, markerId)
+	if self.rawMediaMarkersSnapshotReady then
+		local snapshotMarkers = self.rawMediaMarkersSnapshot[posIndex]
+
+		if snapshotMarkers then
+			snapshotMarkers[markerId] = nil
+
+			if next(snapshotMarkers) == nil then
+				self.rawMediaMarkersSnapshot[posIndex] = nil
+			end
+		end
+	end
+
 	if self.mediaMarkers[posIndex] and self.mediaMarkers[posIndex][markerId] then
 		self.mediaMarkers[posIndex][markerId] = nil
+
+		if next(self.mediaMarkers[posIndex]) == nil then
+			self.mediaMarkers[posIndex] = nil
+		end
 
 		self:refreshMediaMarkerUI()
 	end
 end
 
 function ClientSpaceMediaMarkerComponent:RPC_SC_AddMediaMarker(posIndex, markerId, marker)
+	if self.rawMediaMarkersSnapshotReady then
+		if self.rawMediaMarkersSnapshot[posIndex] == nil then
+			self.rawMediaMarkersSnapshot[posIndex] = {}
+		end
+
+		self.rawMediaMarkersSnapshot[posIndex][markerId] = cloneTable(marker)
+	end
+
 	if self.mediaMarkers[posIndex] == nil then
 		self.mediaMarkers[posIndex] = {}
 	end
@@ -272,6 +430,7 @@ function ClientSpaceMediaMarkerComponent:RPC_SC_UpdateMediaMarker(posIndex, mark
 			self.mediaMarkers[posIndex][markerId].isPermanent = isPermanent
 		end
 
+		self:updateRawMediaMarkerSnapshot(posIndex, markerId, likes, dislikes, encourageDays, isPermanent, true)
 		self:refreshMediaMarkerUI()
 	elseif self.mediaMarkers[posIndex] and self.mediaMarkers[posIndex][markerId] then
 		self.mediaMarkers[posIndex][markerId].likes = likes
@@ -285,6 +444,7 @@ function ClientSpaceMediaMarkerComponent:RPC_SC_UpdateMediaMarker(posIndex, mark
 			self.mediaMarkers[posIndex][markerId].isPermanent = isPermanent
 		end
 
+		self:updateRawMediaMarkerSnapshot(posIndex, markerId, likes, dislikes, encourageDays, isPermanent, false)
 		self:refreshMediaMarkerUI()
 	end
 end

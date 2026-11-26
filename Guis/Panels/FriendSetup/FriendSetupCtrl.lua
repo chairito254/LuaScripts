@@ -154,8 +154,8 @@ function FriendSetupCtrl:renderFriendItem(button, index, data)
 	local intimacyUButton = objectReference:GetRefValue("intimacyUButton")
 
 	LuaUIUtils.renderPlayerAvatarButton(avatarUButton, {
-		hideLevel = true,
 		showOnlineState = true,
+		hideLevel = true,
 		playerId = data.playerId,
 		playerInfo = data.playerInfo,
 		showNewbie = self.setupType == self.model.FriendSetupType.EditGroup or self.setupType == self.model.FriendSetupType.CreateChatGroup,
@@ -266,8 +266,9 @@ function FriendSetupCtrl:renderGroupItem(button, index, data)
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local btnSelectUButton = objectReference:GetRefValue("btnSelectUButton")
 	local textNowUSDFText = objectReference:GetRefValue("textNowUSDFText")
+	local groupLabel = data.isGameString and pg.getGameString(data.groupLabel) or data.groupLabel
 
-	ClientTextUtils.setText(txtNameUSDFText, data.groupLabel)
+	ClientTextUtils.setText(txtNameUSDFText, groupLabel)
 	button:TryChangePage("Now", self.originGroupId == data.id and 1 or 0)
 	ClientTextUtils.setText(textNowUSDFText, pg.getGameString("CHAT_NOW_SELECT"))
 
@@ -362,6 +363,7 @@ function FriendSetupCtrl:openFriendSetupPanel()
 					tIndex = 1,
 					id = group.id,
 					groupLabel = group.groupLabel,
+					isGameString = group.id == Const.CHAT.CHAT_DEFAULT_LIST_GROUP_ID or group.id == Const.CHAT.CHAT_BLACK_LIST_GROUP_ID or group.isPlatformGroup == true or group.isDiscordGroup == true,
 					isSelected = isSelected
 				}
 			end

@@ -19,7 +19,7 @@ local STATE_PAGE_NOT_SELECTED = 0
 local STATE_PAGE_SELECTED = 1
 local PET_DETAIL_HYPERLINK_ACTION = "pet_detail"
 local PET_DETAIL_HYPERLINK_FORMAT = "<link=\"pet_detail\"><u>{0}</u></link>"
-local PET_INFO_TIP_SCENE_POSITION_Y = 500
+local PET_INFO_TIP_SCENE_POSITION_Y = 10000
 
 PetExchangeVariantComponent.messages = {
 	[MessageName.PET_VARIANT_INTERACT_SYNC_INFO] = {

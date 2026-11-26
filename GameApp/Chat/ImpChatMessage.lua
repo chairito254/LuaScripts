@@ -24,10 +24,10 @@ local HomeSeasonMutationCollectionData = require("Data.home_season_mutation_coll
 local demoChatLogger = require("Core.Log.LoggerManager").getLogger("ImpChatMessage")
 
 ChatSystem.SHARE_REWARD_BLOCK_REASON = {
+	FINISHED = 2,
 	EXPIRED = 1,
 	DAILY_LIMIT = 4,
-	CLAIMED = 3,
-	FINISHED = 2
+	CLAIMED = 3
 }
 
 function ChatSystem:getShareRewardBlockReason(shareData, gachaId)
@@ -277,8 +277,8 @@ function ChatSystem:sendGachaShareMessage(channelType, channelId, extraInfo, blo
 				initTab = pg.game.chat.tabType.Notice,
 				initChannelType = channelType
 			}, nil, nil, {
-				openAdditive = true,
-				ignoreDisableMainCamera = true
+				ignoreDisableMainCamera = true,
+				openAdditive = true
 			})
 		end
 	end
@@ -1250,11 +1250,18 @@ function ChatSystem:syncDungeonInvitePlayerStateFromMessage(sender, messageType,
 		return
 	end
 
+	local teamId = tostring(inviteInfo.teamId or "")
+
+	if string.isNilOrEmpty(teamId) then
+		return
+	end
+
 	self:setPlayerData(sender, {
 		uid = sender,
-		teamId = inviteInfo.teamId,
+		teamId = teamId,
 		teamDungeonSceneId = inviteInfo.dungeonId
 	})
+	self:markDungeonInvitePlayerStateSnapshot(sender)
 end
 
 function ChatSystem:_recvPrivateChatPushImpl(sender, senderInfo, target, message, extraInfo, msgId)
@@ -1263,8 +1270,10 @@ function ChatSystem:_recvPrivateChatPushImpl(sender, senderInfo, target, message
 	end
 
 	local messageData = self:buildReceivedPlayerMessageData(sender, senderInfo, message, extraInfo, msgId, sender, pg.game.chat.channelType.Player)
+	local messageType = self:getMessageTypeAndOriginText(message)
 
 	pg.me:queryPlayerInfo(sender, nil, true, function(playerData)
+		self:syncDungeonInvitePlayerStateFromMessage(sender, messageType, extraInfo)
 		self:tryCreatePrivateChat(sender)
 		self:addNewMessage(messageData)
 		facade:SendMessageCommand(MessageName.CHAT_RED_DOT_UPDATE)

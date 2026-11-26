@@ -226,7 +226,7 @@ function LoginAgent:recordLoginFailure(reason, connType, extra)
 
 	self:logLoginDiagnostics("failure", fields)
 
-	if self._loginFailureCount < 2 or self._loginFailureReported then
+	if self._loginFailureCount < 1 or self._loginFailureReported then
 		return
 	end
 
@@ -741,15 +741,15 @@ function LoginAgent:_sendVerifyRequest(methodName, args)
 	local startedAt = Time.getTickSecond()
 
 	self:updateLoginDiagnostics("verify_wait", {
+		verify_error = "",
+		verify_success = false,
+		verify_request_id = 0,
+		verify_callback_received = false,
+		verify_request_sent = false,
+		verify_response_has_role_info = false,
 		verify_response_has_token = false,
 		verify_elapsed_ms = 0,
 		verify_callback_error = "",
-		verify_error = "",
-		verify_request_sent = false,
-		verify_request_id = 0,
-		verify_success = false,
-		verify_callback_received = false,
-		verify_response_has_role_info = false,
 		verify_method = methodName
 	})
 

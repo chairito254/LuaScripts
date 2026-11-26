@@ -19,17 +19,22 @@ local FriendshipLevelData = require("Data.friendship_level_data")
 local AddressDataConst = require("Const.AddressDataConst")
 local CardBackgroundData = require("Data.card_background_data")
 local MessageName = require("Const.MessageName")
+local CommonSwitch = require("Common.CommonSwitch")
 
 EditComponent.messages = {
+	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
+		"onSocialResourceVisibilityChanged",
+		true
+	},
 	[MessageName.PLAYER_VOICE_SIGNATURE_CHANGE] = {
 		"refreshVoiceSignatureState",
 		true
 	}
 }
 EditComponent.tabIndex = {
+	Title = 3,
 	Circumstances = 7,
-	ChatBubble = 6,
-	Title = 3
+	ChatBubble = 6
 }
 EditComponent.tabIndexToState = {
 	0,
@@ -51,6 +56,7 @@ function EditComponent:ctor(ctrl, trans, extInfo)
 end
 
 function EditComponent:initView()
+	self.socialResourceHideData = CommonSwitch.SOCIAL_RESOURCE_HIDE
 	self.objectReference = self.transform:GetComponent("ObjectReference")
 	self.listTab = self.objectReference:GetRefValue("listTab")
 	self.panelEditRootComponent = self.objectReference:GetRefValue("panelEditRootComponent")
@@ -188,6 +194,42 @@ function EditComponent:selectTab(data)
 
 	self.ctrl:refreshProfileAvatarScene()
 	self.ctrl:refreshConsoleBarState()
+end
+
+function EditComponent:onSocialResourceVisibilityChanged()
+	local hidden = CommonSwitch.SOCIAL_RESOURCE_HIDE
+
+	if self.socialResourceHideData == hidden then
+		return
+	end
+
+	self.socialResourceHideData = hidden
+
+	if self.selectedTabIndex == 2 then
+		local component = self.headBarComponent
+		local tabIndex = component.tabIndex
+
+		component.listHead:DeselectAll()
+		component.listFrame:DeselectAll()
+		component:refreshEditHeadBarPanel()
+
+		local button = tabIndex == 2 and component.btnTab2 or component.btnTab1
+
+		button.luaClick()
+	elseif self.selectedTabIndex == 3 then
+		local component = self.titleBarComponent
+
+		component.curSelectedTitle = nil
+		component.curSelectedTitleData = nil
+
+		component:onShowTitlesChange()
+	elseif self.selectedTabIndex == 4 then
+		local component = self.cardBgBarComponent
+
+		component:clearCardBackgroundPreview()
+		component:refreshEditCardBgBarPanel()
+		component.cardList:DeselectAll()
+	end
 end
 
 function EditComponent:refreshTimeLimit(endTime, onExpired)
@@ -339,10 +381,10 @@ end
 
 function EditComponent:refreshPlayCardHead()
 	local data = {
-		showAvatarFrame = true,
 		showAvatar = true,
 		isEquip = false,
 		isLock = false,
+		showAvatarFrame = true,
 		avatarIconId = self.playerInfo.headIcon,
 		avatarFrameIconId = self.playerInfo.headFrame
 	}

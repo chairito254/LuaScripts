@@ -25,6 +25,28 @@ function PetManagementTidyUpCtrl:onCreate(info)
 
 	self:refreshTitle()
 	self:setOptions()
+	self:refreshExpiredTip()
+end
+
+function PetManagementTidyUpCtrl:expiredTipText()
+	local key = "PET_BOX_EXPIRED_TIDY_TIP"
+	local text = pg.getGameString(key) or key
+
+	return text
+end
+
+function PetManagementTidyUpCtrl:refreshExpiredTip()
+	local expired = self:hasExpiredBox(self.boxId) == true
+
+	if self.view.root and NotNil(self.view.root) then
+		self.view.root:TryChangePage("TipsExpired", expired and 1 or 0)
+	end
+
+	if expired and NotNil(self.view.expiredBoxTipUSDFText) then
+		ClientTextUtils.setText(self.view.expiredBoxTipUSDFText, self:expiredTipText())
+	end
+
+	return expired
 end
 
 function PetManagementTidyUpCtrl:isWarehouseTidy()
@@ -89,11 +111,13 @@ function PetManagementTidyUpCtrl:addListener()
 	end
 
 	function self.view.btnAllUButton.luaClick()
+		local skippedNoticeId
+
 		if self:hasExpiredBox(0) or self:hasManualLockedBox(0) then
-			pg.global.showBubbleMessageById(self:getInvalidTidyNoticeId())
+			skippedNoticeId = self:getInvalidTidyNoticeId()
 		end
 
-		self:tidyUp(0)
+		self:tidyUp(0, skippedNoticeId)
 	end
 end
 
@@ -147,6 +171,8 @@ function PetManagementTidyUpCtrl:deselectAllSortOptions()
 end
 
 function PetManagementTidyUpCtrl:checkBotButtonsStatus()
+	local expired = self:refreshExpiredTip()
+
 	if not self.sortId then
 		self.view.btnCurrentUButton.interactable = false
 		self.view.btnAllUButton.interactable = false
@@ -154,11 +180,11 @@ function PetManagementTidyUpCtrl:checkBotButtonsStatus()
 		return
 	end
 
-	self.view.btnCurrentUButton.interactable = true
+	self.view.btnCurrentUButton.interactable = not expired
 	self.view.btnAllUButton.interactable = true
 end
 
-function PetManagementTidyUpCtrl:tidyUp(index)
+function PetManagementTidyUpCtrl:tidyUp(index, skippedNoticeId)
 	if not self.sortId then
 		return
 	end
@@ -173,11 +199,19 @@ function PetManagementTidyUpCtrl:tidyUp(index)
 		desc = string.format(pg.getGameString("ORGANIZE_BOX"), type, order, self.model:getBoxNameById(index, self.boxType))
 	end
 
+	local function sendAdjust()
+		if pg.me then
+			pg.me._pendingPetBoxTidyNoticeId = skippedNoticeId
+		end
+
+		pg.me:serverMsg("RPC_CS_PetBoxAutoAdjust", index, self.sortId, self.isDescending and 1 or 0, self.boxType)
+	end
+
 	local hintShowTs = pg.global.prefsCacheUtils:getInt("boxTidyUpHintHideFlagTs", 0, ClientConst.CACHE_TYPE_FLAG.USER)
 
 	if hintShowTs + 86400 <= Time.secondCache then
 		pg.global.showConfirmMsgRaw(string.format(pg.getGameString("TIDY_UP_TITLE"), type, order), desc, function()
-			pg.me:serverMsg("RPC_CS_PetBoxAutoAdjust", index, self.sortId, self.isDescending and 1 or 0, self.boxType)
+			sendAdjust()
 
 			if self.hintHideFlag then
 				pg.global.prefsCacheUtils:setInt("boxTidyUpHintHideFlagTs", Time.secondCache, ClientConst.CACHE_TYPE_FLAG.USER)
@@ -199,7 +233,7 @@ function PetManagementTidyUpCtrl:tidyUp(index)
 			end
 		})
 	else
-		pg.me:serverMsg("RPC_CS_PetBoxAutoAdjust", index, self.sortId, self.isDescending and 1 or 0, self.boxType)
+		sendAdjust()
 		self:closePanel()
 	end
 end

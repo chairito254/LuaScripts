@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\AvatarModel.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -22,13 +23,13 @@ local AvatarModel = Class.LightClass("AvatarModel", UIModel)
 local GameConst = CS.FunPlus.WorldX.Const.GameConst
 
 AvatarModel.HAIR_PART = {
-	PART = "part",
-	WHOLE = "whole"
+	WHOLE = "whole",
+	PART = "part"
 }
 AvatarModel.COLOR_TYPE = {
-	GRADIENT_COLOR = "color",
 	GRADIENT_ROOT_COLOR = "rootColor",
-	PURE_COLOR = "pureColor"
+	PURE_COLOR = "pureColor",
+	GRADIENT_COLOR = "color"
 }
 
 function AvatarModel:getHairFirstSortList()
@@ -100,9 +101,9 @@ function AvatarModel:getHairSuitList(presetKey)
 	local body = pg.game.avatar:getAvatarPresetData(presetKey).body
 	local res = {}
 	local empty = {
-		id = -1,
 		state = "Null",
-		tIndex = 0
+		tIndex = 0,
+		id = -1
 	}
 
 	table.insert(res, empty)
@@ -144,10 +145,10 @@ function AvatarModel:getHairPartList(presetKey, assetId, partId)
 	local body = pg.game.avatar:getAvatarPresetData(presetKey).body
 	local res = {}
 	local empty = {
-		id = -1,
 		state = "Null",
 		res = "",
 		tIndex = 1,
+		id = -1,
 		partId = partId
 	}
 
@@ -273,29 +274,11 @@ function AvatarModel:getHairPartColorList(originConfig, groupKey, reactionKey)
 end
 
 local function isPlayerOwnMakeupSuit(suitId)
-	if not suitId or not pg.me then
-		return false
-	end
-
-	if pg.me.avatarSuitUnlockMap and pg.me.avatarSuitUnlockMap[suitId] == true then
-		return true
-	end
-
-	return ItemUtils.getItemCountById(pg.me, suitId, true) > 0
+	return AppearanceOwnershipUtils.isOwned(pg.me, suitId)
 end
 
 local function isPlayerOwnSingleMakeup(makeupId)
-	if not makeupId or not pg.me then
-		return false
-	end
-
-	local appearanceInfo = pg.me.appearanceInfo
-
-	if appearanceInfo and appearanceInfo[makeupId] ~= nil then
-		return true
-	end
-
-	return ItemUtils.getItemCountById(pg.me, makeupId, true) > 0
+	return AppearanceOwnershipUtils.isOwned(pg.me, makeupId)
 end
 
 local function isInAnyMakeupSuit(makeupId)
@@ -454,8 +437,8 @@ function AvatarModel:getMakeupSuitList(body)
 end
 
 AvatarModel.EYE_KIND = {
-	R = "-94715981",
-	L = "-94715488"
+	L = "-94715488",
+	R = "-94715981"
 }
 
 function AvatarModel:isDynamicEyeball(originConfig, groupKey)
@@ -527,6 +510,7 @@ function AvatarModel:getMakeUpList(originConfig, groupKey, body, kindKey)
 				table.insert(res, {
 					state = "Normal",
 					key = reaction.key,
+					configId = id,
 					key_L = reaction.key_L,
 					key_R = reaction.key_R,
 					icon = appearanceData.icon or itemData.icon,

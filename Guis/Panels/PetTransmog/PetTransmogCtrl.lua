@@ -2,8 +2,10 @@
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
+local Time = require("Core.Common.Time")
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
+local CashShopConst = require("Const.CashShopConst")
 local ClientConst = require("Const.ClientConst")
 local MessageName = require("Const.MessageName")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -42,6 +44,22 @@ PetTransmogCtrl.messages = {
 	},
 	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
 		"onCommonSwitchStateChanged",
+		true
+	},
+	[MessageName.CASH_SHOP_ON_BUY_ITEM] = {
+		"refreshCashShopGiftEntry",
+		true
+	},
+	[MessageName.NOTIFY_ACTIVITY_DAY_UPDATED] = {
+		"refreshCashShopGiftEntry",
+		true
+	},
+	[MessageName.PLAYER_LEVEL_CHANGE] = {
+		"refreshCashShopGiftEntry",
+		true
+	},
+	[MessageName.ON_SYSTEM_FUNCTION_UNLOCKED] = {
+		"refreshCashShopGiftEntry",
 		true
 	}
 }
@@ -97,6 +115,12 @@ function PetTransmogCtrl:addListener()
 		end
 	end
 
+	if self.view.btnCashShopGiftUButton then
+		function self.view.btnCashShopGiftUButton.luaClick()
+			self:onBtnCashShopGift()
+		end
+	end
+
 	if self.view.btnPlanChange then
 		function self.view.btnPlanChange.luaClick()
 			self:onBtnPlanChange()
@@ -133,8 +157,8 @@ function PetTransmogCtrl:initUI()
 	if self.view.listTabUList then
 		self.view.listTabUList:SetList({
 			{
-				selected = true,
 				tIndex = 0,
+				selected = true,
 				tab = PetTransmogModel.PLAN_TAB.CUSTOM,
 				name = pg.getGameString("PETTRANSMOGRIFY_CUSTOM")
 			},
@@ -192,6 +216,10 @@ function PetTransmogCtrl:onHide()
 end
 
 function PetTransmogCtrl:onDestroy()
+	self:killTimer(self._cashShopGiftRefreshTimer)
+
+	self._cashShopGiftRefreshTimer = nil
+
 	self.model:clearLockedHoles()
 
 	for _, sprite in ipairs(self.needDestroyDownloadSprite or EMPTY_TABLE) do
@@ -392,6 +420,7 @@ function PetTransmogCtrl:refreshAll()
 	local petId = self.model:getPetId()
 
 	self:previewTransmogScheme(PetTransmogUtils.getCurrentScheme(petId))
+	self:refreshCashShopGiftEntry()
 end
 
 function PetTransmogCtrl:changeUIState(state)
@@ -412,6 +441,27 @@ function PetTransmogCtrl:changeUIState(state)
 	end
 
 	self:refreshRuleTipsConsoleBar()
+	self:refreshCashShopGiftEntry()
+end
+
+function PetTransmogCtrl:refreshCashShopGiftEntry()
+	self:killTimer(self._cashShopGiftRefreshTimer)
+
+	self._cashShopGiftRefreshTimer = nil
+
+	local visible, refreshTime, groupId, commodityId = self.model:getCashShopGiftEntryState()
+
+	self.view:setCashShopGiftVisible(visible)
+
+	if refreshTime then
+		self._cashShopGiftRefreshTimer = self:startTimer(function()
+			self._cashShopGiftRefreshTimer = nil
+
+			self:refreshCashShopGiftEntry()
+		end, math.max(1, refreshTime - Time.secondCache))
+	end
+
+	return visible, groupId, commodityId
 end
 
 function PetTransmogCtrl:refreshBaptizeState()
@@ -446,6 +496,26 @@ function PetTransmogCtrl:onBtnPreview()
 	pg.global.ui.funcMenu:closeUI()
 end
 
+function PetTransmogCtrl:onBtnCashShopGift()
+	local visible, groupId, commodityId = self:refreshCashShopGiftEntry()
+
+	if not visible then
+		return
+	end
+
+	local tabId = CashShopConst.CategoryType.GIFTPACK
+
+	if pg.global.ui:checkUIOpen(UIConst.UI_ID_CASH_SHOP) then
+		pg.global.ui.cashShop:navigateTo(tabId, groupId, commodityId)
+	else
+		pg.global.ui:open(UIConst.UI_ID_CASH_SHOP, {
+			tabId = tabId,
+			groupId = groupId,
+			commodityId = commodityId
+		})
+	end
+end
+
 function PetTransmogCtrl:onBtnVideo()
 	if not CommonSwitch.Pet_Transmog_Video then
 		return
@@ -464,6 +534,8 @@ function PetTransmogCtrl:onBtnVideo()
 end
 
 function PetTransmogCtrl:onCommonSwitchStateChanged()
+	self:refreshCashShopGiftEntry()
+
 	if self.schemeListComponent then
 		self.schemeListComponent:refreshPlanPartInfo()
 	end

@@ -903,13 +903,16 @@ function ClientTextUtils.concatCountDownUnitsByLanguage(...)
 	table.clear(_countDownConcatResult)
 
 	local language = pg.languageType or ClientConst.LANGUAGE_TYPE_MAP.zh_CN
+	local valueUnitSeparator = ClientConst.COUNT_DOWN_VALUE_UNIT_SEPARATOR_BY_LANGUAGE[language] or ""
 
 	for i = 1, select("#", ...), 2 do
 		local value = select(i, ...)
 		local unit = string.trim(select(i + 1, ...) or "")
 
 		if value ~= nil then
-			_countDownConcatResult[#_countDownConcatResult + 1] = tostring(value) .. unit
+			local separator = unit ~= "" and valueUnitSeparator or ""
+
+			_countDownConcatResult[#_countDownConcatResult + 1] = tostring(value) .. separator .. unit
 		end
 	end
 

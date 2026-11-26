@@ -9,6 +9,7 @@ local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
+local AbilityConst = require("Common.Const.AbilityConst")
 local InteractGestureUIComponent = Class.LightClass("InteractGestureUIComponent", HudBaseComponent)
 local SysConfigData = require("Data.sys_config_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -37,8 +38,16 @@ InteractGestureUIComponent.messages = {
 		"onGestureTargetChanged",
 		true
 	},
+	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
+		"onSuitFormSwitchChanged",
+		true
+	},
 	[MessageName.INTERACT_GESTURE_UNLOCK_CHANGED] = {
 		"onInteractGestureUnlockChanged",
+		true
+	},
+	[MessageName.APPEARANCE_SUIT_FORM_CHANGED] = {
+		"onSuitFormChanged",
 		true
 	},
 	[MessageName.APPEARANCE_CUR_SUIT_ID_CHANGED] = {
@@ -595,7 +604,17 @@ function InteractGestureUIComponent:getCurrentSuitId()
 
 	local customization = pg.me.appearanceCustomization
 
-	return customization and not customization.disposed and customization.formModelComponent:getWornFormSuitId(AppearanceData, AppearanceSuitData) or 0
+	if not customization or customization.disposed then
+		return 0
+	end
+
+	return customization.formModelComponent:getWornFormSuitId(AppearanceData, AppearanceSuitData, true)
+end
+
+function InteractGestureUIComponent:onSuitFormSwitchChanged()
+	if self.gestureDatas and self.curInteractAction == Const.APPEARANCE_ACTION_TYPE.Appearance then
+		self:handleTabChanged()
+	end
 end
 
 function InteractGestureUIComponent:getSuitFormCount(suitId)
@@ -609,10 +628,26 @@ function InteractGestureUIComponent:getSuitFormCount(suitId)
 		return 0
 	end
 
-	local count = customization.formModelComponent:getFullSuitFormCount(suitId, AppearanceData, AppearanceSuitData)
+	local count = customization.formModelComponent:getFullSuitFormCount(suitId, AppearanceData, AppearanceSuitData, true)
+
+	if count == 0 then
+		return 0
+	end
+
 	local suit = AppearanceSuitData[suitId]
 
-	if count == 0 or not suit or suit.form == nil then
+	if suit and type(suit.skillId) == "number" and suit.skillId > 0 then
+		local show = pg.me.curShow
+		local equippedId = show and show.customShow and LuaUIUtils.tryGetEquippedSuitId(pg.me)
+
+		return equippedId == suitId and count or 0
+	end
+
+	if not self.appearanceOptions:isSuitFormSwitchEnabled(suitId) then
+		return 0
+	end
+
+	if not suit or suit.form == nil then
 		return count
 	end
 
@@ -645,6 +680,42 @@ function InteractGestureUIComponent:onSuitFormClicked()
 	local customization = pg.me.appearanceCustomization
 
 	if not customization or customization.disposed then
+		return false
+	end
+
+	local suit = AppearanceSuitData[self.suitId]
+	local skillId = suit and suit.skillId
+
+	if type(skillId) == "number" and skillId > 0 then
+		if self:getSuitFormCount(self.suitId) == 0 then
+			return false
+		end
+
+		local pawn = pg.pawn
+
+		if not pawn then
+			return false
+		end
+
+		local realAbilityId = pawn:getRealCastAbilityId(skillId)
+		local ability = pawn:getRawAbility(realAbilityId)
+
+		if ability and ability.cdEndTime and ability.cdEndTime > pawn:getGameTime() then
+			pg.game.controller:showUseSkillFailedMsg(skillId, false, AbilityConst.ABILITY_CAST_FAILED_IN_CD)
+
+			return false
+		end
+
+		local result, reason = pawn:clientCastAbilityOnTarget(skillId, pawn.actorId, AbilityConst.CAST_SOURCE.SKILL)
+
+		if not result then
+			pg.game.controller:showUseSkillFailedMsg(skillId, result, reason)
+		end
+
+		return result
+	end
+
+	if not self.appearanceOptions:isSuitFormSwitchEnabled(self.suitId) then
 		return false
 	end
 
@@ -713,6 +784,28 @@ function InteractGestureUIComponent:onSuitFormClicked()
 	return applied
 end
 
+function InteractGestureUIComponent:onSuitFormChanged(suitId)
+	if self.gestureDatas and self.curInteractAction == Const.APPEARANCE_ACTION_TYPE.Appearance and self.suitId == suitId then
+		self:refreshSuitFormCard(suitId)
+	end
+end
+
+function InteractGestureUIComponent:refreshSuitFormCard(suitId)
+	local customization = pg.me and not pg.me.appearanceCustomizationDisposed and pg.me.appearanceCustomization
+	local selectedForm = customization and not customization.disposed and customization.formModelComponent:getSelectedIndex(suitId, AppearanceData, AppearanceSuitData) or 0
+	local suit = AppearanceSuitData[suitId]
+	local displayId = suit and type(suit.skillId) == "number" and suit.skillId > 0 and suit.formMap and suit.formMap[selectedForm]
+	local suitItem = ItemData[displayId or suitId] or ItemData[suitId] or {}
+
+	self.imageSuitUImage.url = self.appearanceOptions:getFormIcon(suitId, selectedForm, AppearanceData, AppearanceSuitData) or suitItem.icon or ""
+
+	self.textSuitUSDFText.gameObject:SetActiveEx(suitItem.itemName ~= nil)
+
+	if suitItem.itemName then
+		ClientTextUtils.setText(self.textSuitUSDFText, pg.getLocalizationText(suitItem.itemName))
+	end
+end
+
 function InteractGestureUIComponent:handleTabChanged()
 	self.suitId = self:getCurrentSuitId()
 
@@ -729,21 +822,11 @@ function InteractGestureUIComponent:handleTabChanged()
 		self.uWidget:TryChangePage("Module", 0)
 
 		local suitId = self.suitId or 0
-		local suitItem = ItemData[suitId] or {}
 		local suitData = AppearanceSuitData[suitId]
 		local hasActions = suitData and suitData.action and #suitData.action > 0
 		local inSuit = suitId > 0 and (hasActions or formCount > 0)
-		local customization = pg.me and not pg.me.appearanceCustomizationDisposed and pg.me.appearanceCustomization
-		local selectedForm = customization and not customization.disposed and customization.formModelComponent:getSelectedIndex(suitId, AppearanceData, AppearanceSuitData) or 0
 
-		self.imageSuitUImage.url = self.appearanceOptions:getFormIcon(suitId, selectedForm, AppearanceData, AppearanceSuitData) or suitItem.icon or ""
-
-		self.textSuitUSDFText.gameObject:SetActiveEx(suitItem.itemName ~= nil)
-
-		if suitItem.itemName then
-			ClientTextUtils.setText(self.textSuitUSDFText, pg.getLocalizationText(suitItem.itemName))
-		end
-
+		self:refreshSuitFormCard(suitId)
 		self.uWidget:TryChangePage("State", inSuit and 0 or 1)
 	end
 end

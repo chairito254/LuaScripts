@@ -2,6 +2,7 @@
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local UIView = require("Guis.UIView")
 local MessageName = require("Const.MessageName")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -585,22 +586,34 @@ function AvatarFacePresetSavingCtrl:isSlotPhotoTargetCurrent(photoId)
 	return currentId == photoId
 end
 
-function AvatarFacePresetSavingCtrl:clearSlotPhotos()
+function AvatarFacePresetSavingCtrl:clearSlotPhotos(keepDisplayedUntilViewDestroyed)
 	self.slotPhotoGeneration = (self.slotPhotoGeneration or 0) + 1
 	self.slotListToken = nil
 	self.slotPhotoPending = {}
 	self.slotPhotoTargets = {}
 
-	for _, image in ipairs(self.slotPhotoImages or {}) do
-		if NotNil(image) then
-			image.sprite = nil
+	if not keepDisplayedUntilViewDestroyed then
+		for _, image in ipairs(self.slotPhotoImages or {}) do
+			if NotNil(image) then
+				image.sprite = nil
+			end
 		end
 	end
 
-	for _, sprite in pairs(self.slotPhotoCache or {}) do
-		if NotNil(sprite) then
-			pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+	local sprites = self.slotPhotoCache or {}
+
+	local function destroySprites()
+		for _, sprite in pairs(sprites) do
+			if NotNil(sprite) then
+				pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			end
 		end
+	end
+
+	if keepDisplayedUntilViewDestroyed then
+		TimerManager.addSpecificFrameCb(UIView.DESTROY_DELAY_FRAME + 1, false, destroySprites)
+	else
+		destroySprites()
 	end
 
 	self.slotPhotoImages = {}
@@ -818,7 +831,9 @@ function AvatarFacePresetSavingCtrl:onShow()
 end
 
 function AvatarFacePresetSavingCtrl:onHide()
-	self:clearSlotPhotos()
+	if not self.closing then
+		self:clearSlotPhotos()
+	end
 
 	local interruptedReturn = self.cameraRestoreTarget ~= nil
 
@@ -839,7 +854,7 @@ end
 function AvatarFacePresetSavingCtrl:onDestroy()
 	self.pendingAction = nil
 
-	self:clearSlotPhotos()
+	self:clearSlotPhotos(true)
 	self:restoreCamera()
 
 	if self.view then

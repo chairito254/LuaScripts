@@ -14,6 +14,7 @@ local lume = require("Core.Common.lume")
 local ItemQuality = require("Data.item_quality")
 local SysConfigData = require("Data.sys_config_data")
 local ItemConst = require("Common.Const.ItemConst")
+local ClientConst = require("Const.ClientConst")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local Time = require("Core.Common.Time")
 local Utils = require("Common.Utils.Utils")
@@ -31,7 +32,6 @@ local ClientUtils = require("Utils.ClientUtils")
 local HomeSeasonConfigData = require("Data.home_season_config_data")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local ShopBaseModel = Class.LightClass("ShopBaseModel", UIModel)
-local shopCheckNewPropTag = "ShopCheckNewPropTag_%d"
 local REFRESH_LIST_STATUS = {
 	PENDING = 1,
 	FAILED = 4,
@@ -170,6 +170,7 @@ end
 function ShopBaseModel:getSellShopTags(param)
 	local shopClassifyId = 0
 	local temp = {}
+	local classifyOrder = {}
 
 	if param ~= nil and param.shopTags ~= nil and not Utils.isEmptyTable(param.shopTags) then
 		shopClassifyId = param.shopTags[1]
@@ -180,6 +181,8 @@ function ShopBaseModel:getSellShopTags(param)
 			local tag = shopTags[i]
 
 			if self:isShopTagOpen(tag) then
+				classifyOrder[tag] = i
+
 				table.insert(temp, {
 					id = tag
 				})
@@ -232,14 +235,16 @@ function ShopBaseModel:getSellShopTags(param)
 		end
 	end
 
-	local function SortFunc(a, b)
-		local shopConfigA = ShopTagData[a.id]
-		local shopConfigB = ShopTagData[b.id]
+	table.sort(temp, function(a, b)
+		local sortA = ShopTagData[a.id].sort or math.huge
+		local sortB = ShopTagData[b.id].sort or math.huge
 
-		return shopConfigA.sort < shopConfigB.sort
-	end
+		if sortA ~= sortB then
+			return sortA < sortB
+		end
 
-	table.sort(temp, SortFunc)
+		return (classifyOrder[a.id] or a.id) < (classifyOrder[b.id] or b.id)
+	end)
 
 	if temp and #temp > 0 and not self:isLocateShopTagValid(temp, locateShopTag) then
 		locateShopTag = temp[1].id
@@ -380,19 +385,17 @@ function ShopBaseModel:isNewSellProp(shopItemId)
 		return false
 	end
 
-	local flag = pg.global.prefsCacheUtils:getInt(string.format(shopCheckNewPropTag, shopItemId), 0)
+	local flag = pg.global.prefsCacheUtils:getInt(string.format(ClientConst.PrefKey.ShopCheckNewPropTag, shopItemId), 0)
 
 	return flag == 0
 end
 
 function ShopBaseModel:setCheckedNewProp(shopItemId)
-	local shopItemConfig = ShopCommodityData[shopItemId]
-
-	if shopItemConfig.new ~= 1 or not self:isPropUnlock(shopItemId) then
+	if not self:isNewSellProp(shopItemId) then
 		return false
 	end
 
-	pg.global.prefsCacheUtils:setInt(string.format(shopCheckNewPropTag, shopItemId), 1)
+	pg.global.prefsCacheUtils:setInt(string.format(ClientConst.PrefKey.ShopCheckNewPropTag, shopItemId), 1)
 
 	return true
 end
@@ -404,7 +407,7 @@ function ShopBaseModel:deleteCheckedNewProp(shopItemId)
 		return
 	end
 
-	pg.global.prefsCacheUtils:deleteKey(string.format(shopCheckNewPropTag, shopItemId))
+	pg.global.prefsCacheUtils:deleteKey(string.format(ClientConst.PrefKey.ShopCheckNewPropTag, shopItemId))
 end
 
 function ShopBaseModel:getBuyLimit()
@@ -662,7 +665,7 @@ function ShopBaseModel:getLimitIdDesc(limitId)
 		return nil
 	end
 
-	local limitText = string.format("%s%d", LuaUIUtils.getLimitTitleString(limitCfg.type or 0), limitCfg.countLimit)
+	local limitText = LuaUIUtils.formatShopLimitText(LuaUIUtils.getLimitTitleString(limitCfg.type or 0), tostring(limitCfg.countLimit))
 	local itemFormatText = pg.getGameString("SHOP_LIMIT_ID_ITEN_DESC")
 	local lines = {}
 

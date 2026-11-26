@@ -27,14 +27,16 @@ function MonthCardSystem:onInit()
 end
 
 function MonthCardSystem:onClear()
-	return
+	self.dailyClaimInFlight = nil
 end
 
 function MonthCardSystem:onDestroy()
-	return
+	self.dailyClaimInFlight = nil
 end
 
 function MonthCardSystem:onLogin()
+	self.dailyClaimInFlight = nil
+	self.dailyPopupPending = false
 	self._dailyPopupShownThisSession = false
 end
 
@@ -43,9 +45,12 @@ function MonthCardSystem:onPlayerEnterScene()
 end
 
 function MonthCardSystem:activityDayUpdate()
+	self.dailyClaimInFlight = nil
+	self.dailyPopupPending = false
 	self._dailyPopupShownThisSession = false
 
 	self:tryShowDailyRewardPopup()
+	self:refreshDailyPopupQueue()
 end
 
 function MonthCardSystem:onQuestStateChange(data)
@@ -55,11 +60,17 @@ function MonthCardSystem:onQuestStateChange(data)
 end
 
 function MonthCardSystem:requestClaimDailyReward()
-	if MonthCardUtils.getDailyRewardState() ~= MonthCardConst.DAILY_REWARD_STATE.AVAILABLE then
+	if self.dailyClaimInFlight or MonthCardUtils.getDailyRewardState() ~= MonthCardConst.DAILY_REWARD_STATE.AVAILABLE then
 		return
 	end
 
-	pg.me:monthCardReceiveDailyAward()
+	local request = {}
+
+	self.dailyClaimInFlight = request
+
+	if not pg.me:monthCardReceiveDailyAward(request) then
+		self:onDailyRewardClaimed(request, nil)
+	end
 end
 
 function MonthCardSystem:requestClaimStoredReward()
@@ -96,10 +107,35 @@ function MonthCardSystem:openPreorderMonthCard()
 	})
 end
 
-function MonthCardSystem:onDailyRewardClaimed()
-	self._dailyPopupShownThisSession = true
+function MonthCardSystem:onConnected()
+	if self.dailyClaimInFlight then
+		self.dailyClaimInFlight = nil
 
-	pg.global.ui:open(UIConst.UI_ID_MONTHLY_CARD_SELFIE)
+		self:refreshDailyPopupQueue()
+	end
+end
+
+function MonthCardSystem:onDailyRewardClaimed(request, code)
+	if self.dailyClaimInFlight ~= request then
+		return
+	end
+
+	self.dailyClaimInFlight = nil
+
+	if code == 0 then
+		self._dailyPopupShownThisSession = true
+		self.dailyPopupPending = true
+	end
+
+	self:refreshDailyPopupQueue()
+end
+
+function MonthCardSystem:refreshDailyPopupQueue()
+	local tips = pg.global.ui.tips
+
+	if tips and tips.dispatcher then
+		tips.dispatcher:refreshMonthCardPopup()
+	end
 end
 
 function MonthCardSystem:tryShowDailyRewardPopup()
@@ -108,6 +144,12 @@ function MonthCardSystem:tryShowDailyRewardPopup()
 	end
 
 	if MonthCardUtils.getDailyRewardState() ~= MonthCardConst.DAILY_REWARD_STATE.AVAILABLE then
+		return
+	end
+
+	local sceneId = pg.me and pg.me.space and pg.me.space.sceneId
+
+	if MonthCardUtils.isDailyRewardPopupBlockedScene(sceneId) then
 		return
 	end
 

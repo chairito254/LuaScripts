@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerHairComponent.lua
 
+local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -12,6 +13,7 @@ local ClientConst = require("Const.ClientConst")
 local RedDotConst = require("Const.RedDotConst")
 local UIConst = require("Const.UIConst")
 local AppearanceData = require("Data.appearance_data")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local AvatarHairSuitData = require("Data.avatar_hair_suit_data")
 local AvatarPresetData = require("Data.avatar_preset_data")
 local AppearancePointEnum = require("Data.appearance_point_enum")
@@ -69,6 +71,22 @@ function PlayerHairComponent:removeListener()
 	self.view.btnHairTieUButton.gameObject:SetActiveEx(false)
 end
 
+function PlayerHairComponent:focusAppearanceCamera(slotId, appearanceId)
+	if self.refreshingAppearanceCamera then
+		return
+	end
+
+	local presetCameraId
+
+	if slotId == nil then
+		presetCameraId = AppearanceVariableData.HAIR_CAMERA_PRESET_ID
+	end
+
+	if not self.avatarScene:applyAppearanceCamera(slotId or AppearancePointEnum.Body, appearanceId, presetCameraId) then
+		self.avatarScene:setAvatarCameraModeCloseHead()
+	end
+end
+
 function PlayerHairComponent:onEnterPage()
 	AvatarUtils.cancelHairTie()
 	self.view.btnHairTieUButton.gameObject:SetActiveEx(false)
@@ -78,12 +96,25 @@ function PlayerHairComponent:onEnterPage()
 	self.slotOptionComponent:setFilterRule()
 	self.slotOptionComponent:reset()
 	self.slotOptionComponent.slotUList:SelectItem(0)
-	self.avatarScene:setAvatarCameraModeCloseHead()
+
+	local cameraSlot = self.slotOptionComponent.slotUList.selectedItem
+
+	self:focusAppearanceCamera(cameraSlot and cameraSlot.slotId)
 
 	self.workshopUButton.interactable = true
 end
 
-function PlayerHairComponent:refreshPage()
+function PlayerHairComponent:refreshPage(...)
+	local refreshing = self.refreshingAppearanceCamera
+
+	self.refreshingAppearanceCamera = true
+
+	self:refreshPageContent(...)
+
+	self.refreshingAppearanceCamera = refreshing
+end
+
+function PlayerHairComponent:refreshPageContent()
 	self:initSlotList()
 	self:initOptionList(self.slotOptionComponent:getSlotData(0).id)
 	self.slotOptionComponent:setFilterRule()
@@ -92,12 +123,15 @@ function PlayerHairComponent:refreshPage()
 end
 
 function PlayerHairComponent:onSlotSelectedChanged(data)
+	self:focusAppearanceCamera(data.slotId)
+
 	if data.state == LuaUIUtils.SLOT_STATE.HAVE then
 		self:initOptionList(data.id)
-		self:selectWornOptionInList(data)
 	else
 		self:initOptionList()
 	end
+
+	self:selectWornOptionInList(data)
 end
 
 function PlayerHairComponent:onSlotClicked(oldData, data)
@@ -225,7 +259,7 @@ function PlayerHairComponent:onOptionClicked(slotData, oldData, data, button)
 		pg.game.avatar.optionSelectedData = data
 	end
 
-	if oldData == data then
+	if oldData == data and data.state ~= LuaUIUtils.SELECT_STATE.NULL then
 		self:refreshPageEquip(data)
 
 		return
@@ -233,12 +267,10 @@ function PlayerHairComponent:onOptionClicked(slotData, oldData, data, button)
 
 	if data.state == LuaUIUtils.SELECT_STATE.NULL then
 		if self:isSuit(slotData) then
-			local unequipSuitId = data.id or self.selectedHairId
-
 			self.model.cacheHairSuitId = nil
 			self.selectedHairId = nil
 
-			self:unEquipHairSuit(not data.claimed, unequipSuitId)
+			self:unEquipHairSuit()
 		else
 			local entity = self.avatarScene:getCurEntity()
 			local configId = entity:getAppearanceConfigId(slotData.slotId)
@@ -338,10 +370,18 @@ function PlayerHairComponent:selectWornOptionInList(slotData)
 	local targetId
 
 	if self:isSuit(slotData) then
-		targetId = LuaUIUtils.tryGetEntityHairSuitId(entity)
+		local displayedParts = {}
+
+		for slotId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
+			displayedParts[slotId] = entity:getAppearanceConfigId(slotId, true, true)
+		end
+
+		targetId = LuaUIUtils.tryGetHairSuitId(displayedParts)
 	else
-		targetId = entity:getAppearanceConfigId(slotData.slotId)
+		targetId = entity:getAppearanceConfigId(slotData.slotId, true, true)
 	end
+
+	optionUList:DeselectAll()
 
 	if not targetId or targetId == 0 then
 		self:refreshPageUnEquip()
@@ -354,11 +394,14 @@ function PlayerHairComponent:selectWornOptionInList(slotData)
 
 		if optionData and (optionData.id == targetId or optionData.itemId == targetId) then
 			optionUList:SelectItem(index)
+			optionUList:GoToIndex(index, true)
 			self:refreshPageEquip(optionData)
 
-			break
+			return
 		end
 	end
+
+	self:refreshPageUnEquip()
 end
 
 function PlayerHairComponent:refreshImportedHairSelection(hairSuitId)
@@ -461,14 +504,14 @@ function PlayerHairComponent:isSuit(slotItem)
 	return slotItem.part == "Suit"
 end
 
-function PlayerHairComponent:refreshHair(isPreview)
+function PlayerHairComponent:refreshHair(isPreview, keepUnpreviewed)
 	AvatarUtils.cancelHairTie()
 
 	local entity = self.avatarScene:getCurEntity()
 	local modelView = entity.eModel.modelModelView
 
 	for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
-		local configId = entity:getAppearanceConfigId(partId, isPreview)
+		local configId = entity:getAppearanceConfigId(partId, isPreview, keepUnpreviewed)
 		local data = AppearanceData[configId]
 
 		ClientModelUtils.applyAppearancePart(entity, partId, configId, data and data.res)
@@ -480,11 +523,11 @@ end
 function PlayerHairComponent:unEquipHair(configId, slotId, isPreview)
 	local entity = self.avatarScene:getCurEntity()
 
-	entity:cancelCustomShowPreview(slotId)
-	entity:setCustomShow(configId, false, slotId)
-	self:refreshHair(isPreview)
+	entity:cancelCustomShow(slotId, true)
+	self:refreshHair(true, true)
 	self:initSlotList(slotId)
 	self:refreshOptionList()
+	self:focusAppearanceCamera(slotId)
 end
 
 function PlayerHairComponent:equipHair(configId, slotId, isPreview)
@@ -500,75 +543,20 @@ function PlayerHairComponent:equipHair(configId, slotId, isPreview)
 	self:refreshHair(isPreview)
 	self:initSlotList(slotId)
 	self:refreshOptionList()
+	self:focusAppearanceCamera(slotId, configId)
 end
 
-function PlayerHairComponent:unEquipHairSuit(isPreview, hairSuitId)
+function PlayerHairComponent:unEquipHairSuit()
 	local entity = self.avatarScene:getCurEntity()
-	local worldCustomShow = pg.me.curShow and pg.me.curShow.customShow or {}
-	local worldHairSuitId = LuaUIUtils.tryGetHairSuitId(worldCustomShow)
-	local restoreWorldHair = not hairSuitId or not worldHairSuitId or hairSuitId ~= worldHairSuitId
 
-	if restoreWorldHair then
-		local hairSuitInfo = worldHairSuitId and AvatarHairSuitData[worldHairSuitId] or {}
-
-		if hairSuitInfo.assetId then
-			pg.global.avatarMgr.avatarHair:OnHairSuitChanged(nil, hairSuitInfo.assetId)
-		end
-
-		for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
-			entity:cancelCustomShowPreview(partId)
-			entity:cancelCustomShow(partId, true)
-
-			local worldConfigId = worldCustomShow[partId]
-
-			if worldConfigId and worldConfigId ~= 0 then
-				entity:setCustomShow(worldConfigId, true, partId)
-			end
-		end
-
-		if entity.curShow and pg.me.curShow then
-			if not entity.curShow.customShow then
-				entity.curShow.customShow = {}
-			end
-
-			if not entity.curShow.hairInfo then
-				entity.curShow.hairInfo = {}
-			end
-
-			for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
-				entity.curShow.customShow[partId] = worldCustomShow[partId]
-
-				if pg.me.curShow.hairInfo then
-					entity.curShow.hairInfo[partId] = pg.me.curShow.hairInfo[partId]
-				end
-			end
-		end
-
-		function entity.modelPartModelAllLoaded()
-			if entity.applyPlayerHairCustomData then
-				entity:applyPlayerHairCustomData()
-			end
-
-			entity.modelPartModelAllLoaded = nil
-		end
-
-		self:refreshHair(false)
-	else
-		for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
-			entity:cancelCustomShowPreview(partId)
-
-			local configId = entity:getAppearanceConfigId(partId)
-
-			if configId and configId ~= 0 then
-				entity:setCustomShow(configId, false, partId)
-			end
-		end
-
-		self:refreshHair(isPreview)
+	for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
+		entity:cancelCustomShow(partId, true)
 	end
 
+	self:refreshHair(false)
 	self:initSlotList()
 	self:refreshOptionList()
+	self:focusAppearanceCamera()
 end
 
 function PlayerHairComponent:equipHairSuit(suitId, isPreview)
@@ -612,6 +600,7 @@ function PlayerHairComponent:equipHairSuit(suitId, isPreview)
 	self:refreshHair(isPreview)
 	self:initSlotList()
 	self:refreshOptionList()
+	self:focusAppearanceCamera()
 
 	if not isPreview then
 		AvatarUtils.applyHairPresetOrRuntimeDefault(suitId, CallbackHandler(self, "refreshHairByCustom"))
@@ -621,7 +610,11 @@ end
 function PlayerHairComponent:onEnterPreset()
 	self.rootUComponent:TryChangePage("HavePart", "NoPart")
 	self:refreshPresetList()
-	self.avatarScene:setAvatarCameraModeCloseHead()
+
+	local cameraSlot = self.slotOptionComponent.slotUList.selectedItem
+	local option = self.slotOptionComponent.optionUList.selectedItem
+
+	self:focusAppearanceCamera(cameraSlot and cameraSlot.slotId, option and option.id)
 	self.avatarScene:setCameraRotationOffset(1.5)
 	self.view.topbarUWidget:SetActiveFastest(false)
 end
@@ -726,6 +719,10 @@ function PlayerHairComponent:openWorkShop(isFromPreset)
 		if entity then
 			hairId = LuaUIUtils.tryGetEntityHairSuitId(entity)
 		end
+	end
+
+	if not AppearanceOwnershipUIUtils.checkCanCustomize(pg.me, hairId) then
+		return
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_AVATAR, {

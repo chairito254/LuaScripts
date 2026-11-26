@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\WorkShopDesignModel.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local Class = require("Core.Framework.Class")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -18,51 +19,7 @@ local AppearanceJewelryPetData = require("Data.appearance_jewelry_pet_data")
 local ItemQuality = require("Data.item_quality")
 
 local function isPlayerOwnAppearanceItem(itemId)
-	if not itemId or not pg.me then
-		return false
-	end
-
-	if pg.me.itemCountBindMap and ItemUtils.getItemCountById(pg.me, itemId, true) > 0 then
-		return true
-	end
-
-	local appearanceInfo = pg.me.appearanceInfo
-
-	if AppearanceData[itemId] then
-		return appearanceInfo and appearanceInfo[itemId] ~= nil
-	end
-
-	local suitData = AppearanceSuitData[itemId]
-
-	if suitData then
-		if not appearanceInfo then
-			return false
-		end
-
-		local partList = suitData.appearanceList or {}
-
-		if #partList == 0 then
-			return false
-		end
-
-		for _, partId in ipairs(partList) do
-			if not appearanceInfo[partId] then
-				return false
-			end
-		end
-
-		return true
-	end
-
-	if AvatarHairSuitData[itemId] then
-		return LuaUIUtils.isHairSuitClaimed(pg.me, itemId)
-	end
-
-	if AppearanceJewelryPetData[itemId] then
-		return ItemUtils.getItemCountById(pg.me, itemId, true) > 0
-	end
-
-	return false
+	return AppearanceOwnershipUtils.isOwned(pg.me, itemId)
 end
 
 function WorkShopDesignModel:isAppearanceVisible(id)

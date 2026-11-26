@@ -305,6 +305,8 @@ function HomeCurrentStationComponent:refreshPageInfo()
 			self:renderManageItem(i, nil, campInfo)
 		end
 
+		self.ctrl:refreshConsoleBarState()
+
 		return
 	end
 
@@ -360,6 +362,7 @@ function HomeCurrentStationComponent:refreshPageInfo()
 	end
 
 	self:renderCarList(staticId, campInfo)
+	self.ctrl:refreshConsoleBarState()
 
 	local rawUids = campLineInfo.loginUids or {}
 	local uids = {}
@@ -372,8 +375,10 @@ function HomeCurrentStationComponent:refreshPageInfo()
 		return
 	end
 
+	local renderedSlots = self.slotInfos
+
 	pg.me:queryPlayerInfoList(uids, pg.game.chat.queryPlayerInfoType.ShowPlayerInfo, true, nil, function()
-		if not self.view then
+		if not self.view or self.slotInfos ~= renderedSlots then
 			return
 		end
 
@@ -539,7 +544,6 @@ function HomeCurrentStationComponent:renderManageItem(index, playerData, campInf
 		uid = uid,
 		isSelf = isSelf,
 		isManager = isManager,
-		leaveBtn = btnLeaveUButton,
 		cardBtn = btnCardUButton,
 		playerName = playerName
 	}
@@ -584,11 +588,7 @@ function HomeCurrentStationComponent:renderManageItem(index, playerData, campInf
 	end
 
 	function btnLeaveUButton.luaClick()
-		pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), pg.getFormatText(pg.getGameString("HOMECAR_KICK_LINE_MEMBER"), playerName), function()
-			pg.me:kickLineMemberMessage(uid, function()
-				self:selectItemByIndex()
-			end)
-		end)
+		self:showKickMemberConfirm(uid, playerName)
 	end
 end
 
@@ -708,24 +708,12 @@ function HomeCurrentStationComponent:getNavFocusedSlotIndex()
 	return nil
 end
 
-function HomeCurrentStationComponent:triggerFocusedSlotKick()
-	local info = self:getFocusedSlotInfo()
-
-	if not info or info.isEmpty or info.isSelf then
-		return
-	end
-
-	self:selectItemByIndex(info.index)
-
-	if not info.leaveBtn or IsNil(info.leaveBtn) then
-		return
-	end
-
-	if not info.leaveBtn.activeInHierarchy then
-		return
-	end
-
-	info.leaveBtn:OnClickSimulate()
+function HomeCurrentStationComponent:showKickMemberConfirm(uid, playerName)
+	pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), pg.getFormatText(pg.getGameString("HOMECAR_KICK_LINE_MEMBER"), playerName), function()
+		pg.me:kickLineMemberMessage(uid, function()
+			self:selectItemByIndex()
+		end)
+	end)
 end
 
 return HomeCurrentStationComponent

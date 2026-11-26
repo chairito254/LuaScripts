@@ -117,6 +117,10 @@ function EventSeasonItem:renderItem(item, data)
 	if pg.global.ui.tips then
 		pg.global.ui.tips:hideOtherAreasExcept(TipAreaConst.AREAS.A1)
 	end
+
+	if data.popShownCb then
+		data.popShownCb()
+	end
 end
 
 function EventSeasonItem:getSeasonActivityField(seasonStageInfo, fieldName)

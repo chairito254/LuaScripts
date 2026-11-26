@@ -122,10 +122,15 @@ function QuestNpcEventChainCtrl:showPanel()
 end
 
 function QuestNpcEventChainCtrl:PlayVoice()
+	self:ClearTimerDic()
+
 	local audioName = DialogueUtils.getAudioName(self.dialogueId, self.index or 1)
 
-	if audioName then
-		pg.game.audio:playEvent(audioName)
+	if audioName ~= nil and audioName ~= "" then
+		pg.game.communication:stopDialogVoice()
+		pg.game.communication:playDialogVoice(audioName)
+
+		self.curDialogVoice = audioName
 	end
 
 	local duration = DialogueUtils.getAudioDuration(self.dialogueId, self.index or 1) or 0
@@ -145,13 +150,11 @@ function QuestNpcEventChainCtrl:PlayVoice()
 		self:SwitchNextAndWaiting(0)
 	else
 		self.playingVoice = true
-		self.curDialogVoice = audioName
 
 		self:SwitchNextAndWaiting(2)
 
 		timerDic.next = self:startScaleTimer(function()
 			self.playingVoice = false
-			self.curDialogVoice = nil
 			timerDic.next = nil
 
 			local state = isMultiDialogue and 1 or 2
@@ -292,7 +295,11 @@ function QuestNpcEventChainCtrl:setChainInfo(isHide)
 		self.canClick = false
 		self.dialogueId = chainData.dialogue
 
-		self:showDialogueInfo(self.dialogueId, 1)
+		local dialogueData = self.dialogueId and NpcDialogueData[self.dialogueId]
+
+		if dialogueData ~= nil and dialogueData[1] ~= nil then
+			self:showDialogueInfo(self.dialogueId, 1)
+		end
 	end
 end
 
@@ -623,8 +630,6 @@ function QuestNpcEventChainCtrl:showDialogueInfo(dialogueId, index)
 	self.index = index or 1
 
 	if dialogueId == nil then
-		pg.game.communication:finishNpcDialog()
-
 		self.isHide = false
 		self.canClick = false
 
@@ -634,8 +639,6 @@ function QuestNpcEventChainCtrl:showDialogueInfo(dialogueId, index)
 	end
 
 	if NpcDialogueData[dialogueId] == nil or NpcDialogueData[dialogueId][index] == nil then
-		pg.game.communication:finishNpcDialog()
-
 		self.isHide = false
 		self.canClick = false
 
@@ -664,7 +667,6 @@ function QuestNpcEventChainCtrl:showDialogueInfo(dialogueId, index)
 		end
 	end
 
-	pg.game.communication:stopDialogVoice()
 	self:PlayVoice()
 end
 
@@ -693,6 +695,14 @@ function QuestNpcEventChainCtrl:onClose()
 
 	self:ClearTimerDic()
 
+	local communication = pg.game.communication
+
+	if self.curDialogVoice ~= nil and communication:getPlayingVoice() == self.curDialogVoice then
+		communication:stopDialogVoice()
+	end
+
+	self.curDialogVoice = nil
+	self.playingVoice = false
 	self.savedCurrentChainIds = nil
 	self.clickedBtnIndex = nil
 	self.isHide = false
@@ -703,12 +713,6 @@ function QuestNpcEventChainCtrl:onDestroy()
 	self:onClose()
 	UICtrl.onDestroy(self)
 	self.view.rootUComponent:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
-
-	if self.curDialogVoice then
-		pg.game.audio:stopEvent(self.curDialogVoice, nil, 0.2)
-
-		self.curDialogVoice = nil
-	end
 end
 
 function QuestNpcEventChainCtrl:closePanel()

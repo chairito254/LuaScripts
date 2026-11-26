@@ -23,10 +23,10 @@ local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
 local SysConfigData = require("Data.sys_config_data")
 local FriendChannelType = {
-	Friend = 1,
 	AddFriend = 0,
 	Group = 3,
-	Apply = 2
+	Apply = 2,
+	Friend = 1
 }
 local FriendChannelListData = {
 	{
@@ -392,7 +392,10 @@ function FriendTabComponent:addListener()
 			self:renderFriendItem(button1, index1, data1)
 		end
 
-		ClientTextUtils.setText(friendGroupTitleUSDFText, pg.getGameString(data.groupLabel))
+		local isGameString = data.id == Const.CHAT.CHAT_DEFAULT_LIST_GROUP_ID or data.id == Const.CHAT.CHAT_BLACK_LIST_GROUP_ID or data.isPlatformGroup == true or data.isDiscordGroup == true
+		local groupLabel = isGameString and pg.getGameString(data.groupLabel) or data.groupLabel
+
+		ClientTextUtils.setText(friendGroupTitleUSDFText, groupLabel)
 		button:TryChangePage("Empty", #data.groupFriendData == 0 and 1 or 0)
 		button:TryChangePage("IsFriendList", data.id == Const.CHAT.CHAT_DEFAULT_LIST_GROUP_ID and #pg.game.chat:getFriendList() == 0 and 0 or 1)
 		friendGroupListUList:SetList(data.groupFriendData)

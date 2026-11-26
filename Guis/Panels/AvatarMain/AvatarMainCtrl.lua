@@ -33,6 +33,10 @@ function AvatarMainCtrl:onCreate(info)
 end
 
 function AvatarMainCtrl:closePanel()
+	if self:checkUIClosing() then
+		return
+	end
+
 	if self.isOpenAvatarPanel then
 		return
 	end
@@ -43,11 +47,12 @@ function AvatarMainCtrl:closePanel()
 
 	pg.global.avatarMgr:ClearAvatar()
 	pg.game.avatar:setFusionData()
+
+	self._returnToGenderSelection = {
+		forcePresetKey = self.forcePresetKey
+	}
+
 	UICtrl.closePanel(self)
-
-	pg.game.avatar.jumpToCreateRoleTimelineEnd = true
-
-	pg.global.ui.createRoleTimeline:showPreparedTimeline(self.forcePresetKey)
 end
 
 function AvatarMainCtrl:addListener()
@@ -200,6 +205,10 @@ function AvatarMainCtrl:addListener()
 end
 
 function AvatarMainCtrl:onDestroy()
+	local returnToGenderSelection = self._returnToGenderSelection
+
+	self._returnToGenderSelection = nil
+
 	if self.avatarScene then
 		self.avatarScene:setPlayerModelLod0Enabled(self.uid, false)
 	end
@@ -208,9 +217,17 @@ function AvatarMainCtrl:onDestroy()
 	UICtrl.onDestroy(self)
 
 	self.avatarScene = nil
+
+	if returnToGenderSelection then
+		pg.game.avatar.jumpToCreateRoleTimelineEnd = true
+
+		pg.global.ui.createRoleTimeline:showPreparedTimeline(returnToGenderSelection.forcePresetKey)
+	end
 end
 
 function AvatarMainCtrl:onOpen(info)
+	self._returnToGenderSelection = nil
+
 	UICtrl.onOpen(self, info)
 
 	self.isFeedTrial = info and info.isFeedTrial == true

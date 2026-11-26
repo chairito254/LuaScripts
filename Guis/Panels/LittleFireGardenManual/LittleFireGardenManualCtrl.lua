@@ -430,7 +430,7 @@ function LittleFireGardenManualCtrl:_getTaskTypeText(taskType)
 		return pg.getGameString("BATTLEPASS_MISSION_WEEKLY")
 	end
 
-	return pg.getGameString("SHOP_ITEM_LIMIT_FOREVER")
+	return pg.getGameString("SHOP_ITEM_LIMIT_ACT")
 end
 
 function LittleFireGardenManualCtrl:onClickGo(taskInfo)

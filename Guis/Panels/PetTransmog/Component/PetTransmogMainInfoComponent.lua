@@ -33,6 +33,8 @@ function PetTransmogMainInfoComponent:onCtor(extInfo)
 	self.holeQualityChanged = nil
 	self.lastFlashSlotId = nil
 	self.isRefreshingUseSpecialItemFlag = false
+	self.progressCoveredUnlockedSet = nil
+	self.progressCoveredStarPlayed = nil
 end
 
 function PetTransmogMainInfoComponent:initView()
@@ -71,6 +73,12 @@ function PetTransmogMainInfoComponent:initView()
 	if self.view.holeList then
 		function self.view.holeList.luaRenderItem(button, index, data)
 			self:onRenderHoleItem(button, data)
+		end
+	end
+
+	if self.view.slider then
+		function self.view.slider.luaValueChanged()
+			self:onSliderValueChanged()
 		end
 	end
 
@@ -203,6 +211,8 @@ function PetTransmogMainInfoComponent:onHide()
 	self.isRolling = false
 	self.isRollRequesting = false
 	self.isRollFlowLocked = false
+	self.progressCoveredUnlockedSet = nil
+	self.progressCoveredStarPlayed = nil
 end
 
 function PetTransmogMainInfoComponent:onDestroy()
@@ -211,6 +221,12 @@ function PetTransmogMainInfoComponent:onDestroy()
 	self.isRolling = false
 	self.isRollRequesting = false
 	self.isRollFlowLocked = false
+	self.progressCoveredUnlockedSet = nil
+	self.progressCoveredStarPlayed = nil
+
+	if self.view and self.view.slider then
+		self.view.slider.luaValueChanged = nil
+	end
 end
 
 function PetTransmogMainInfoComponent:refreshMainInfo()
@@ -392,6 +408,40 @@ function PetTransmogMainInfoComponent:layoutStars(scheme, petId, changedSet)
 
 			if changedSet and changedSet[i] then
 				startBtn:InvokeCallback(CS.XGUI.EInvokeTime.User2)
+			end
+		end
+	end
+end
+
+function PetTransmogMainInfoComponent:onSliderValueChanged()
+	local unlockedSet = self.progressCoveredUnlockedSet
+	local playedSet = self.progressCoveredStarPlayed
+	local slider = self.view.slider
+	local rotateHandle = slider and slider.rotateHandle
+	local progressFront = rotateHandle and rotateHandle.transform.childCount > 0 and rotateHandle.transform:GetChild(0)
+
+	if not unlockedSet or not playedSet or not progressFront or not self.view.stars then
+		return
+	end
+
+	local handlePosition = progressFront.position
+
+	for i = 1, SLOT_TYPE_MAX do
+		if unlockedSet[i] and not playedSet[i] then
+			local star = self.view.stars[i]
+			local starRef = star and star:GetComponent("ObjectReference")
+			local starUButton = starRef and starRef:GetRefValue("starUButton")
+
+			if starUButton then
+				local starTransform = starUButton.transform
+				local localPosition = starTransform:InverseTransformPoint(handlePosition)
+				local rect = starTransform.rect
+
+				if localPosition.x >= rect.xMin and localPosition.x <= rect.xMax and localPosition.y >= rect.yMin and localPosition.y <= rect.yMax then
+					playedSet[i] = true
+
+					starUButton:InvokeCallback(CS.XGUI.EInvokeTime.User3)
+				end
 			end
 		end
 	end
@@ -675,7 +725,17 @@ function PetTransmogMainInfoComponent:onTransmogRolled()
 	local fromFill = PetTransmogUtils.getTransmogSliderFill(fromProgress)
 	local toFill = PetTransmogUtils.getTransmogSliderFill(progress)
 
+	if fromProgress < progress then
+		self.progressCoveredUnlockedSet = self.lastUnlockedSet or {}
+		self.progressCoveredStarPlayed = {}
+	else
+		self.progressCoveredUnlockedSet = nil
+		self.progressCoveredStarPlayed = nil
+	end
+
 	self:tweenSlider(fromFill, toFill, ROLL_ANIM_DURATION, function()
+		self.progressCoveredUnlockedSet = nil
+		self.progressCoveredStarPlayed = nil
 		self.lastTransmogProgress = progress
 		self.lastTransmogValue = newValue
 

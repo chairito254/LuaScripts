@@ -23,6 +23,34 @@ return function(PetManagementUtils)
 		PetManagementUtils.inFilterMode = false
 		PetManagementDataHelper.filter = nil
 
+		if PetManagementUtils.param then
+			PetManagementUtils.param.homePetMode = false
+		end
+
+		if PetManagementUtils.param and PetManagementUtils.param.showHomePets then
+			PetManagementUtils.selectSlot = nil
+
+			local selectedPetId = PetManagementUtils.param.selectPetId
+			local pet = selectedPetId and pg.me.pets[selectedPetId]
+
+			if pet and (pg.me:isPetPutInHomeland(pet) or HomeLandUtils.isPetInHomeCamp(pet.id)) then
+				PetManagementUtils.param.homePetMode = true
+				PetManagementUtils.inFilterMode = true
+
+				PetManagementDataHelper.setFilter({})
+
+				for index, data in ipairs(PetManagementUtils._getAppearanceHomePetInfos()) do
+					if data.id == pet.id then
+						PetManagementUtils.selectSlot = index - 1
+
+						break
+					end
+				end
+
+				return
+			end
+		end
+
 		if PetManagementUtils.param and PetManagementUtils.param.selectPetId then
 			local slot, box = LuaUIUtils.getPetBelongBoxAndSlotId(PetManagementUtils.param.selectPetId)
 
@@ -55,8 +83,13 @@ return function(PetManagementUtils)
 		PetManagementUtils.btnLeftHotKeyContent = PetManagementUtils.minPanelObjectReference:GetRefValue("btnLeftHotKeyContent")
 		PetManagementUtils.btnRightHotKeyContent = PetManagementUtils.minPanelObjectReference:GetRefValue("btnRightHotKeyContent")
 
+		local boxPbFilter = midPanelTrans:Find("ListControl/PbFilter")
+
+		PetManagementUtils.boxPbFilter = boxPbFilter and boxPbFilter:GetComponent("UWidget") or nil
+
 		local boxPbFilter2 = midPanelTrans:Find("ListControl/PbFilter2")
 
+		PetManagementUtils.boxPbFilter2 = boxPbFilter2 and boxPbFilter2:GetComponent("UWidget") or nil
 		PetManagementUtils.boxPbFilter2Go = boxPbFilter2 and boxPbFilter2.gameObject or nil
 		PetManagementUtils.boxPetNewListContainers = {}
 
@@ -171,6 +204,125 @@ return function(PetManagementUtils)
 		end
 	end
 
+	function PetManagementUtils._getAppearanceHomePetInfos()
+		local ret = {}
+		local filter = PetManagementDataHelper.filter
+
+		if filter then
+			PetManagementDataHelper.filterTempProcess(filter)
+		end
+
+		local copiedFilter = filter and Utils.deepCopyTable(filter)
+		local record = filter and PetManagementDataHelper.recordFilter and PetManagementDataHelper.recordFilter[filter.filterType]
+		local hasRatingFilter = PetManagementDataHelper.checkExposeFilter(record)
+
+		for _, pet in pairs(pg.me.pets) do
+			local excluded = PetManagementDataHelper.excludePetIds and PetManagementDataHelper.excludePetIds[pet.id]
+
+			if not excluded and (pg.me:isPetPutInHomeland(pet) or HomeLandUtils.isPetInHomeCamp(pet.id)) and (not copiedFilter or PetManagementDataHelper.checkPetValidByFilter(pet, copiedFilter)) then
+				local data = PetManagementDataHelper.setUpPetInfo(pet)
+
+				if not data.isCatchReportingStatus or not hasRatingFilter then
+					ret[#ret + 1] = data
+				end
+			end
+		end
+
+		ret = PetManagementDataHelper.sortTableBySortConditions(ret, record)
+
+		local count = #ret
+		local size = math.max(PetManagementDataHelper.FULL_PAGE_SLOT_COUNT, math.ceil(count / PetManagementDataHelper.FULL_ROW_SLOT_COUNT) * PetManagementDataHelper.FULL_ROW_SLOT_COUNT)
+
+		for i = count + 1, size do
+			ret[i] = {
+				isEmpty = true,
+				tIndex = 1
+			}
+		end
+
+		if filter then
+			PetManagementDataHelper.filterTempProcess(filter, true)
+		end
+
+		return ret, count
+	end
+
+	function PetManagementUtils._refreshAppearanceHomeControls()
+		if not PetManagementUtils.param or not PetManagementUtils.param.homePetMode then
+			return
+		end
+
+		local selectorBar = PetManagementUtils.boxPbFilter
+		local filterBar = PetManagementUtils.boxPbFilter2
+
+		if NotNil(selectorBar) then
+			selectorBar:SetActive(true)
+			selectorBar:SetActiveFastest(true)
+		end
+
+		if NotNil(filterBar) then
+			filterBar:SetActive(false)
+			filterBar:SetActiveFastest(true)
+		end
+	end
+
+	function PetManagementUtils._enterAppearanceHomePets()
+		if not PetManagementUtils.param or not PetManagementUtils.param.showHomePets then
+			return
+		end
+
+		PetManagementUtils.param.homePetMode = true
+		PetManagementUtils.selectSlot = 0
+
+		PetManagementDataHelper.setFilter({})
+
+		PetManagementUtils.inFilterMode = true
+
+		local popup = PetManagementUtils.boxSelector:GetPopupInstance()
+
+		if NotNil(popup) then
+			popup.gameObject:SetActiveEx(false)
+		end
+
+		PetManagementUtils.boxSelector:ClosePopup(true)
+		PetManagementUtils.midPanelUComponent:TryChangePage("State", 1)
+		PetManagementUtils._refreshPetList()
+		PetManagementUtils._refreshBoxSelector()
+	end
+
+	function PetManagementUtils._renderAppearanceHomeEntry(popup)
+		local enabled = PetManagementUtils.param and PetManagementUtils.param.showHomePets == true
+
+		popup:TryChangePage("Home", enabled and 1 or 0, true)
+
+		local refs = popup:GetComponent("ObjectReference")
+		local button = refs and refs:GetRefValue("btnHomeUButton")
+
+		if IsNil(button) then
+			return
+		end
+
+		button.luaClick = nil
+
+		if not enabled then
+			return
+		end
+
+		local buttonRefs = button:GetComponent("ObjectReference")
+		local label = buttonRefs and buttonRefs:GetRefValue("txtNameUSDFText")
+
+		if NotNil(label) then
+			ClientTextUtils.setText(label, pg.getGameString("PET_MANAGEMENT_HOME_WAREHOUSE"))
+		end
+
+		local restoreContext = PetManagementUtils._captureContextRestorer()
+
+		function button.luaClick()
+			restoreContext()
+			PetManagementUtils._enterAppearanceHomePets()
+		end
+	end
+
 	function PetManagementUtils._refreshPetList()
 		if not PetManagementUtils._hasPetListContext() then
 			return
@@ -181,7 +333,9 @@ return function(PetManagementUtils)
 		local selectBoxId = PetManagementDataHelper.getSelectBoxId()
 		local petInfos
 
-		if PetManagementUtils.inFilterMode then
+		if PetManagementUtils.param and PetManagementUtils.param.homePetMode then
+			petInfos = PetManagementUtils._getAppearanceHomePetInfos()
+		elseif PetManagementUtils.inFilterMode then
 			petInfos = PetManagementDataHelper.getFilteredPetsInfo()
 		else
 			petInfos = PetManagementDataHelper.getBoxInfoById(selectBoxId)
@@ -414,6 +568,56 @@ return function(PetManagementUtils)
 		end
 	end
 
+	function PetManagementUtils._refreshAppearanceManagementHome(button, data)
+		local param = PetManagementUtils.param
+
+		if not param or not param.showHomePets then
+			return
+		end
+
+		local showHome = param.homePetMode == true and data.id ~= nil and not data.isEmpty
+
+		button:TryChangePage("Home", showHome and 1 or 0)
+
+		local refs = button:GetComponent("ObjectReference")
+		local container = refs and refs:GetRefValue("inHomeUContainer")
+
+		if IsNil(container) then
+			return
+		end
+
+		if not showHome then
+			container:DestroyContent()
+
+			return
+		end
+
+		local function refreshHomeText(widget)
+			if IsNil(button) or IsNil(widget) or PetManagementUtils.param ~= param or not param.homePetMode then
+				return
+			end
+
+			local current = button.dataFromUList
+
+			if not current or not current.id or current.isEmpty then
+				return
+			end
+
+			local contentRefs = widget:GetComponent("ObjectReference")
+			local text = contentRefs and contentRefs:GetRefValue("txtHomeUSDFText")
+
+			if NotNil(text) then
+				text:SetActive(false)
+			end
+		end
+
+		if container:CheckURLLoaded() then
+			refreshHomeText(container.content)
+		else
+			container:LoadDefaultUrlManually(refreshHomeText)
+		end
+	end
+
 	function PetManagementUtils._setBoxPetListData(button, index, data)
 		button.name = index + 1
 		button.dataFromUList = data
@@ -439,6 +643,8 @@ return function(PetManagementUtils)
 		local isShowEmpty = PetManagementUtils._isShowHeadPetEmpty(data.id, data.isEmpty)
 
 		if isShowEmpty then
+			PetManagementUtils._refreshAppearanceManagementHome(button, data)
+
 			button.draggable = false
 
 			return
@@ -484,7 +690,13 @@ return function(PetManagementUtils)
 			end
 		end
 
-		LuaUIUtils.renderPetHead(button, data)
+		local inAppearanceHome = PetManagementUtils.param and PetManagementUtils.param.showHomePets and PetManagementUtils.param.homePetMode == true
+
+		LuaUIUtils.renderPetHead(button, data, {
+			isHomePetMode = inAppearanceHome
+		})
+		listCharUContainer:SetActive(true)
+		PetManagementUtils._refreshAppearanceManagementHome(button, data)
 		button:TryChangePage("isBoss", 0)
 
 		if data.id and data.id == PetManagementUtils.curSelectPetId then
@@ -585,15 +797,17 @@ return function(PetManagementUtils)
 		end
 
 		if battleNum == -1 then
-			if battleNumUContainer:CheckURLLoaded() then
-				battleNumUContainer:DestroyContent()
-			end
-		elseif battleNumUContainer:CheckURLLoaded() then
-			battleNumUContainer.content:TryChangePage("number", battleNum)
+			battleNumUContainer:SetActive(false)
 		else
-			battleNumUContainer:LoadDefaultUrlManually(function(widget)
-				widget:TryChangePage("number", battleNum)
-			end)
+			battleNumUContainer:SetActive(true)
+
+			if battleNumUContainer:CheckURLLoaded() then
+				battleNumUContainer.content:TryChangePage("number", battleNum)
+			else
+				battleNumUContainer:LoadDefaultUrlManually(function(widget)
+					widget:TryChangePage("number", battleNum)
+				end)
+			end
 		end
 
 		if PetManagementUtils.delegateTable and PetManagementUtils.delegateTable.renderExtraLogic then
@@ -779,10 +993,33 @@ return function(PetManagementUtils)
 			boxNameContent = string.format("%s %s %s", pg.getGameString("DEFAULT_PET_BOX_NAME"), selectBoxId, countStr)
 		end
 
+		local isHome = PetManagementUtils.param and PetManagementUtils.param.homePetMode
+
+		if isHome then
+			local _, homeCount = PetManagementUtils._getAppearanceHomePetInfos()
+
+			boxNameContent = string.format("%s (%d)", pg.getGameString("PET_MANAGEMENT_HOME_WAREHOUSE"), homeCount)
+		end
+
+		PetManagementUtils.boxSelector:TryChangePage("Home", isHome and 1 or 0)
 		ClientTextUtils.setText(boxName, boxNameContent)
 		ClientTextUtils.setText(txtNameUText, boxNameContent)
 
-		if isHideLockIcon then
+		local listLock = PetManagementDataHelper.BoxLockState.UNLOCKED
+
+		if not PetManagementUtils.inFilterMode and not isHome then
+			local boxInfo = petBoxMap[selectBoxId]
+
+			if boxInfo then
+				listLock = PetManagementUtils.getBoxLockState(boxInfo)
+			end
+		end
+
+		if PetManagementUtils.midPanelUComponent then
+			PetManagementUtils.midPanelUComponent:TryChangePage("Lock", listLock)
+		end
+
+		if isHideLockIcon or isHome then
 			lockUButton:SetActive(false)
 
 			lockUButton.luaClick = nil
@@ -800,8 +1037,10 @@ return function(PetManagementUtils)
 			boxNameContent = boxNameContent,
 			selectBoxId = selectBoxId,
 			isHideLockIcon = isHideLockIcon and true or false,
-			onRenderPopup = function(_, list)
+			onRenderPopup = function(popup, list)
 				PetManagementUtils.boxSelectorTempList = list
+
+				PetManagementUtils._renderAppearanceHomeEntry(popup)
 			end,
 			renderItemLockState = function(_, lockUButton1, boxIdx)
 				lockUButton1:TryChangePage("Lock", petBoxMap[boxIdx]:isLocked() and 1 or 0)
@@ -818,6 +1057,7 @@ return function(PetManagementUtils)
 			end
 		})
 		PetManagementUtils.boxSelector:SetOptions(boxInfos)
+		PetManagementUtils._refreshAppearanceHomeControls()
 
 		if PetManagementUtils.boxSelector.isPopup then
 			PetManagementUtils._refreshLockStatusWhenPopup()
@@ -902,6 +1142,14 @@ return function(PetManagementUtils)
 		end
 
 		PetManagementUtils.selectSlot = nil
+
+		if PetManagementUtils.param and PetManagementUtils.param.homePetMode then
+			PetManagementUtils.param.homePetMode = false
+			PetManagementUtils.inFilterMode = false
+
+			PetManagementDataHelper.setFilter({})
+			PetManagementUtils.midPanelUComponent:TryChangePage("State", 0)
+		end
 
 		PetManagementDataHelper.setSelectBoxId(index)
 		PetManagementUtils._onBoxMapSequenceChanged()
@@ -1065,7 +1313,13 @@ return function(PetManagementUtils)
 	end
 
 	function PetManagementUtils._startFilter(forceHideNormalFilter)
-		local petInfos = PetManagementDataHelper.getFilteredPetsInfo()
+		local petInfos
+
+		if PetManagementUtils.param and PetManagementUtils.param.homePetMode then
+			petInfos = PetManagementUtils._getAppearanceHomePetInfos()
+		else
+			petInfos = PetManagementDataHelper.getFilteredPetsInfo()
+		end
 
 		if #petInfos <= 0 then
 			pg.global.showBubbleMessageRaw(pg.getGameString("EMPTY_FILTER"))
@@ -1079,6 +1333,7 @@ return function(PetManagementUtils)
 		PetManagementUtils._refreshPetList()
 		PetManagementUtils._refreshBoxSelector()
 		PetManagementUtils.midPanelUComponent:TryChangePage("State", 1)
+		PetManagementUtils._refreshAppearanceHomeControls()
 
 		local timers = PetManagementUtils.m_filterTimers or {}
 
@@ -1090,7 +1345,10 @@ return function(PetManagementUtils)
 
 		timers.endFilterTimer = TimerManager.addTimer(0.05, function()
 			if NotNil(PetManagementUtils.boxPbFilter2Go) then
-				PetManagementUtils.boxPbFilter2Go:SetActiveEx(not forceHideNormalFilter)
+				local isHome = PetManagementUtils.param and PetManagementUtils.param.homePetMode
+
+				PetManagementUtils.boxPbFilter2Go:SetActiveEx(not forceHideNormalFilter and not isHome)
+				PetManagementUtils._refreshAppearanceHomeControls()
 			end
 		end)
 		PetManagementUtils.m_filterTimers = timers
@@ -1101,11 +1359,12 @@ return function(PetManagementUtils)
 
 		PetManagementDataHelper.setFilter({})
 
-		PetManagementUtils.inFilterMode = false
+		PetManagementUtils.inFilterMode = PetManagementUtils.param and PetManagementUtils.param.homePetMode == true or false
 
 		PetManagementUtils._refreshPetList()
 		PetManagementUtils._refreshBoxSelector()
-		PetManagementUtils.midPanelUComponent:TryChangePage("State", 0)
+		PetManagementUtils.midPanelUComponent:TryChangePage("State", PetManagementUtils.inFilterMode and 1 or 0)
+		PetManagementUtils._refreshAppearanceHomeControls()
 	end
 
 	function PetManagementUtils._innerSelectSlot(index)
@@ -1146,6 +1405,7 @@ return function(PetManagementUtils)
 			return
 		end
 
+		petQualityUContainer:SetActive(true)
 		petQualityUContainer:LoadDefaultUrlManually()
 
 		if IsNil(petQualityUContainer.content) then
@@ -1273,10 +1533,12 @@ return function(PetManagementUtils)
 			petQualityUContainer:DestroyContent()
 
 			if data.hasRareFeature == 1 then
+				petRareUContainer:SetActive(true)
 				petRareUContainer:LoadDefaultUrlManually()
 				petRareNmlUContainer:DestroyContent()
 			else
 				petRareUContainer:DestroyContent()
+				petRareNmlUContainer:SetActive(true)
 				petRareNmlUContainer:LoadDefaultUrlManually()
 			end
 		end
@@ -1397,16 +1659,16 @@ return function(PetManagementUtils)
 		if hasTargetBox then
 			if petCount <= targetEmpty then
 				return {
+					needConfirm = false,
 					showTargetOnly = true,
 					allowOverflow = false,
-					needConfirm = false,
 					fitCount = petCount
 				}
 			end
 
 			return {
-				showTargetOnly = true,
 				needConfirm = true,
+				showTargetOnly = true,
 				targetCount = targetEmpty,
 				overflowCount = math.min(petCount, totalEmpty)
 			}
@@ -1414,17 +1676,17 @@ return function(PetManagementUtils)
 
 		if petCount <= totalEmpty then
 			return {
+				needConfirm = false,
 				showTargetOnly = false,
 				allowOverflow = true,
-				needConfirm = false,
 				fitCount = petCount
 			}
 		end
 
 		return {
+			needConfirm = true,
 			showTargetOnly = false,
 			targetCount = 0,
-			needConfirm = true,
 			overflowCount = math.min(petCount, totalEmpty)
 		}
 	end

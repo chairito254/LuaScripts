@@ -102,7 +102,7 @@ function PhotoFuncFilterUIComponent:initFilter()
 
 			local dataList = self.type2FilterData[self.curTab]
 
-			self.listSecondUList:SetList(dataList)
+			self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(dataList, PhotographyAssetRedDotUtils.AssetType.Filter))
 		end
 
 		PhotographyStudioUtils.bindTabEnterFirstItem(button, self.listSecondUList)
@@ -228,6 +228,8 @@ function PhotoFuncFilterUIComponent:refreshUI()
 		self.haveRefreshed = true
 	end
 
+	self:refreshAssetUnlockState()
+
 	if self.filterId then
 		local dataList = self.listSecondUList.itemData
 
@@ -313,7 +315,7 @@ function PhotoFuncFilterUIComponent:refreshAssetUnlockState()
 	self:sortUnlockedAssetsFirst()
 
 	if self.curTab then
-		self.listSecondUList:SetList(self.type2FilterData[self.curTab])
+		self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(self.type2FilterData[self.curTab], PhotographyAssetRedDotUtils.AssetType.Filter))
 	end
 end
 

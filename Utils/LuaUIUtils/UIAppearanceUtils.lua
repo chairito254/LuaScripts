@@ -1,5 +1,6 @@
 ﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIAppearanceUtils.lua
 
+local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local ItemData = require("Data.item_data")
@@ -71,7 +72,7 @@ return function(LuaUIUtils)
 
 	function LuaUIUtils.getAccessoryInfo(entity, accessoryId)
 		local accessoryData = AppearanceData[accessoryId] or {}
-		local claimed = pg.me.appearanceInfo[accessoryId] ~= nil and true or false
+		local claimed = AppearanceOwnershipUtils.isOwned(pg.me, accessoryId)
 		local equipped = LuaUIUtils.isAccessoryEquipped(entity, accessoryId)
 		local state = LuaUIUtils.getAccessorySelectState(claimed, equipped)
 		local itemData = ItemData[accessoryId] or {}
@@ -131,9 +132,9 @@ return function(LuaUIUtils)
 
 	function LuaUIUtils.getClothesInfo(entity, clothesId, customShow)
 		local res = {}
-		local claimed = entity.appearanceInfo[clothesId] ~= nil and true or false
+		local claimed = AppearanceOwnershipUtils.isOwned(entity, clothesId)
 		local equipped = LuaUIUtils.isClothesEquipped(entity, clothesId, customShow)
-		local state = equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
+		local state = claimed and equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
 		local clothesData = AppearanceData[clothesId] or {}
 		local itemData = ItemData[clothesId] or {}
 
@@ -165,7 +166,7 @@ return function(LuaUIUtils)
 		for _, clothesId in ipairs(suitData.appearanceList) do
 			local clothesData = AppearanceData[clothesId] or {}
 
-			if entity.appearanceInfo[clothesId] then
+			if AppearanceOwnershipUtils.isOwned(entity, clothesId) then
 				claimedCount = claimedCount + 1
 			end
 
@@ -173,7 +174,7 @@ return function(LuaUIUtils)
 		end
 
 		local claimed = claimedCount == #suitData.appearanceList
-		local state = equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
+		local state = claimed and equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
 
 		return {
 			suitId = suitId,
@@ -320,6 +321,72 @@ return function(LuaUIUtils)
 		return res
 	end
 
+	function LuaUIUtils.getSkillAppearanceSuitId(player)
+		local suitId = LuaUIUtils.tryGetEquippedSuitId(player)
+		local suit = AppearanceSuitData[suitId]
+		local customization = player.appearanceCustomization
+
+		if suit and suit.formMap and customization and not customization.disposed then
+			local index = customization.formModelComponent:getSelectedIndex(suitId, AppearanceData, AppearanceSuitData)
+			local displayId = index and index > 0 and suit.formMap[index]
+
+			if displayId then
+				return displayId
+			end
+		end
+
+		return suitId
+	end
+
+	function LuaUIUtils.switchSkillAppearanceSuit(player, suitId1, suitId2)
+		local baseId = player.curShow and player.curShow.suitId
+		local suit = AppearanceSuitData[baseId]
+		local customization = player.appearanceCustomization
+
+		if not suit or not suit.form or not suit.formMap or not customization or customization.disposed then
+			return false
+		end
+
+		if not suitId1 or not suitId2 or suitId1 == suitId2 then
+			return false
+		end
+
+		local current = LuaUIUtils.getSkillAppearanceSuitId(player)
+		local target
+
+		if current == suitId1 then
+			target = suitId2
+		elseif current == suitId2 then
+			target = suitId1
+		else
+			return false
+		end
+
+		local index = 0
+
+		if target ~= baseId then
+			for i, mappedSuitId in ipairs(suit.formMap) do
+				if mappedSuitId == target then
+					index = i
+
+					break
+				end
+			end
+
+			if index == 0 then
+				return false
+			end
+		end
+
+		if not customization.suitFormComponent:applySkillForm(baseId, index, AppearanceData, AppearanceSuitData) then
+			return false
+		end
+
+		local selected = customization.formModelComponent:getSelectedIndex(baseId, AppearanceData, AppearanceSuitData)
+
+		return customization.persistence:save(baseId, selected)
+	end
+
 	function LuaUIUtils.isHair(type)
 		return UIConst.AppearanceMask.HAIR == type
 	end
@@ -358,7 +425,7 @@ return function(LuaUIUtils)
 		end
 
 		for hairPartId, hairPartInfo in pairs(AppearanceData) do
-			if LuaUIUtils.isHair(hairPartInfo.type) and hairPartInfo.hairId == id and not entity.appearanceInfo[hairPartId] then
+			if LuaUIUtils.isHair(hairPartInfo.type) and hairPartInfo.hairId == id and not AppearanceOwnershipUtils.isOwned(entity, hairPartId) then
 				return false
 			end
 		end
@@ -370,9 +437,9 @@ return function(LuaUIUtils)
 		local avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
 		local res = {}
 		local hairPartData = AppearanceData[id] or {}
-		local claimed = entity.appearanceInfo[id] ~= nil and true or false
+		local claimed = AppearanceOwnershipUtils.isOwned(entity, id)
 		local equipped = LuaUIUtils.isHairPartEquipped(entity, id, customShow)
-		local state = equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
+		local state = claimed and equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
 		local itemData = ItemData[id] or {}
 
 		res = {
@@ -525,7 +592,7 @@ return function(LuaUIUtils)
 
 		local claimed = LuaUIUtils.isHairSuitClaimed(entity, id)
 		local equipped = suitIdInWear == id
-		local state = equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
+		local state = claimed and equipped and LuaUIUtils.SELECT_STATE.ROLE_WEAR or claimed and LuaUIUtils.SELECT_STATE.HAVE or LuaUIUtils.SELECT_STATE.LOCKED
 
 		return {
 			id = id,

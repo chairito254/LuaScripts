@@ -9,6 +9,9 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local AudioConst = require("Const.AudioConst")
+local LotteryUtils = require("Utils.LotteryUtils")
+local TimerManager = require("Core.Timer.TimerManager")
+local Time = require("Core.Common.Time")
 local ClientShopComponent = class.Component("ClientShopComponent")
 
 function ClientShopComponent:ctor()
@@ -16,7 +19,53 @@ function ClientShopComponent:ctor()
 end
 
 function ClientShopComponent:start()
-	return
+	if self._gachaScheduleOverrides then
+		self:_refreshGachaSchedule()
+	end
+end
+
+function ClientShopComponent:destroy()
+	TimerManager.removeTimer(self._gachaScheduleTimer)
+
+	self._gachaScheduleTimer = nil
+	self._gachaScheduleOverrides = nil
+	self._gachaScheduleScope = nil
+end
+
+function ClientShopComponent:RPC_SC_GachaSchedule(snapshot)
+	local success, changed = LotteryUtils.applyScheduleSnapshot(self, snapshot)
+
+	if not success then
+		logger:error("卡池日程快照无效: %s", tostring(changed))
+
+		return
+	end
+
+	if changed then
+		self:_refreshGachaSchedule()
+	end
+end
+
+function ClientShopComponent:_refreshGachaSchedule()
+	TimerManager.removeTimer(self._gachaScheduleTimer)
+
+	self._gachaScheduleTimer = nil
+
+	local nextTime = LotteryUtils.getNextScheduleChangeTime(self)
+
+	if nextTime then
+		self._gachaScheduleTimer = TimerManager.addTimer(math.max(0.1, nextTime - Time.getSecond()), function()
+			self._gachaScheduleTimer = nil
+
+			if pg.me == self then
+				self:_refreshGachaSchedule()
+			end
+		end)
+	end
+
+	if pg.me == self then
+		facade:sendMsgToUI(MessageName.GACHA_SCHEDULE_CHANGED)
+	end
 end
 
 function ClientShopComponent:on_shopLimitCounts_changed(oldVal, newVal, k)

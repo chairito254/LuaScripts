@@ -48,19 +48,19 @@ MarkShareSystem.CLUE_WEIGHT = {
 }
 MarkShareSystem.SYS_PRESET_MARK_NEAR_DIS = 100
 MarkShareSystem.EXPIRE_STATE = {
-	Active = 1,
 	Permanent = 0,
-	Expired = 2
+	Expired = 2,
+	Active = 1
 }
 MarkShareSystem.FORCE_HIDE_SCOPE = {
-	PlayerMarkers = 1,
 	None = 0,
-	All = 2
+	All = 2,
+	PlayerMarkers = 1
 }
 MarkShareSystem.FORCE_HIDE_SOURCE = {
-	Photo = "Photo",
 	Area = "Area",
-	Dialogue = "Dialogue"
+	Dialogue = "Dialogue",
+	Photo = "Photo"
 }
 
 function MarkShareSystem:onCtor()
@@ -96,6 +96,7 @@ function MarkShareSystem:onCtor()
 	self.mediaMarkerViewSettingDirty = false
 	self.pendingMediaMarkerViewSetting = nil
 	self.infoStampRandomValues = {}
+	self.mysteriousAdventurerNameCache = {}
 	self.infoStampCandidateCache = {
 		systemMarkers = {},
 		selfMarkers = {},
@@ -122,6 +123,7 @@ function MarkShareSystem:onDestroy()
 	self.infoStampInfoTrans = nil
 	self.infoStampInfoKeys = nil
 	self.infoStampRandomValues = nil
+	self.mysteriousAdventurerNameCache = nil
 	self.infoStampCandidateCache = nil
 	self.infoStampCandidateCacheReady = false
 	self.infoStampCandidateCacheSceneId = nil
@@ -570,6 +572,41 @@ function MarkShareSystem:onAroundInfoStampUpdated(oldKeyStores)
 	end
 end
 
+function MarkShareSystem:getMysteriousAdventurerName()
+	local cache = self.mysteriousAdventurerNameCache
+
+	if cache == nil then
+		cache = {}
+		self.mysteriousAdventurerNameCache = cache
+	end
+
+	local language = pg.languageType or 0
+	local playerName = cache[language]
+
+	if playerName == nil then
+		playerName = pg.getGameString("MYSTERIOUS_ADVENTURER")
+		cache[language] = playerName
+	end
+
+	return playerName
+end
+
+function MarkShareSystem:getPresetPlayerName(presetData)
+	if presetData.playerName then
+		return pg.getLocalizationText(presetData.playerName)
+	end
+
+	if presetData.npcId then
+		local puppetData = PuppetName[presetData.npcId]
+
+		if puppetData then
+			return pg.getLocalizationText(puppetData.name)
+		end
+	end
+
+	return self:getMysteriousAdventurerName()
+end
+
 function MarkShareSystem:addPresetMark()
 	if not self.infoStampSystemVisible or not self:shouldShowSystemMediaMarker() then
 		return
@@ -591,14 +628,7 @@ function MarkShareSystem:addPresetMark()
 
 			if self.aroundMarkInfoStampGroup[infoStampMarkId] and type(self.aroundMarkInfoStampGroup[infoStampMarkId].content) ~= "table" then
 				local presetData = InfoStampPresetContentData[markData.informationId]
-				local playerName = pg.getGameString("MYSTERIOUS_ADVENTURER")
-
-				if presetData.playerName then
-					playerName = pg.getLocalizationText(presetData.playerName)
-				else
-					playerName = presetData.npcId and pg.getLocalizationText(PuppetName[presetData.npcId].name) or playerName
-				end
-
+				local playerName = self:getPresetPlayerName(presetData)
 				local content = {
 					pos = {
 						markData.markPosition[1],
@@ -618,14 +648,7 @@ function MarkShareSystem:addPresetMark()
 				end
 			elseif not self.aroundMarkInfoStampGroup[infoStampMarkId] then
 				local presetData = InfoStampPresetContentData[markData.informationId]
-				local playerName = pg.getGameString("MYSTERIOUS_ADVENTURER")
-
-				if presetData.playerName then
-					playerName = pg.getLocalizationText(presetData.playerName)
-				else
-					playerName = presetData.npcId and pg.getLocalizationText(PuppetName[presetData.npcId].name) or playerName
-				end
-
+				local playerName = self:getPresetPlayerName(presetData)
 				local content = {
 					pos = {
 						markData.markPosition[1],
@@ -747,7 +770,7 @@ function MarkShareSystem:enterInfoStampArea(key, info, content)
 			self:openInfoStamp(info.gameObject.name, info.gameObject.transform)
 		end,
 		targetPos = info.gameObject.transform.position,
-		interactName = content.animation == -1 and pg.getGameString("MYSTERIOUS_ADVENTURER") or content.playerName,
+		interactName = content.animation == -1 and self:getMysteriousAdventurerName() or content.playerName,
 		isTip = content.informationType == 2
 	})
 
@@ -1129,7 +1152,7 @@ function MarkShareSystem:parseInfoStamp(isSys, stampInfoId, infoStampData)
 		ret.animation = tonumber(content.animation)
 
 		if content.animation == -1 then
-			ret.playerName = pg.getGameString("MYSTERIOUS_ADVENTURER")
+			ret.playerName = self:getMysteriousAdventurerName()
 		end
 	end
 

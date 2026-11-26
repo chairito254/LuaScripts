@@ -91,6 +91,8 @@ function CommonConfirmCtrl:showConfirm(title, desc, okCb, hideCancel, cancelCb, 
 	self.onSupersededCb = extraInfo and extraInfo.onSupersededCb or nil
 	self.blockNextTip = extraInfo and extraInfo.blockNextTip or false
 
+	self.view.title.gameObject:SetActiveEx(not extraInfo or not extraInfo.hideTitle)
+
 	if extraInfo and extraInfo.textLocalized then
 		self.view.title.text = title or ""
 	else

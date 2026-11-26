@@ -4,6 +4,7 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
+local StringEx = require("Core.Framework.String")
 local MessageName = require("Const.MessageName")
 local RedDotConst = require("Const.RedDotConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -15,7 +16,6 @@ local Utils = require("Common.Utils.Utils")
 local Time = require("Core.Common.Time")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local GlobalData = require("Core.Client.GlobalData")
 
 SurveyCtrl.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
@@ -104,7 +104,10 @@ function SurveyCtrl:renderItemInfo(button, index, itemData)
 		pg.me:finishFirstDisplaySurvey(itemData.surveyId)
 
 		local uid = pg.me.uid or pg.global.sdkManager:getAccountId()
-		local url = string.format("%s?uid=%s", itemData.url, uid)
+		local fpId = pg.global.sdkManager:getFpId() or ""
+		local serverId = pg.me.serverArea or ""
+		local separator = string.find(itemData.url, "?", 1, true) and "&" or "?"
+		local url = string.format("%s%suid=%s&fpid=%s&serverid=%s", itemData.url, separator, StringEx.urlencode(uid), StringEx.urlencode(fpId), StringEx.urlencode(serverId))
 		local isConsole = pg.global.platform ~= nil and pg.global.platform:isConsole()
 
 		if isConsole then
@@ -116,10 +119,6 @@ function SurveyCtrl:renderItemInfo(button, index, itemData)
 			pg.global.sdkManager:openUrl("SurveyCtrl", "renderItemInfo.url", url)
 		end
 
-		self:startTimer(function()
-			pg.me:finishSurvey(itemData.surveyId)
-			facade:sendMsgToUI(MessageName.RED_DOT_SURVEY_TREE)
-		end, 5)
 		LuaUIUtils.sendCustomLog(Const.BILogName.SURVEY, {
 			clickbanner = itemData.surveyId
 		})

@@ -214,20 +214,41 @@ return {
 			}
 		},
 		{
-			kind = 53,
+			kind = 3,
 			inputs = {
-				cameraIdVInput = 91269410,
+				blendFuncVInput = "EaseOut",
+				fovVInput = 27,
 				cameraMovementAxisVInput = {
 					0,
 					1,
 					0
+				},
+				positionVInput = {
+					-79.21,
+					40.79,
+					389.34
+				},
+				rotationVInput = {
+					2.55,
+					46.994,
+					359.863
 				}
+			},
+			fields = {
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 91651123,
+				squeezeFactor = 1,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
-				Out = {
+				Finish = {
 					{
 						portId = "In",
 						nodeId = 9
@@ -312,7 +333,6 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogsetCameraIdVInput = 91269410,
 				dialogueIdVInput = 9106032,
 				dialogsetCameraMovementAxisVInput = {
 					0,
@@ -321,10 +341,10 @@ return {
 				}
 			},
 			fields = {
-				anim = "EnvBehav_Clap",
+				npcStaticId = -1,
 				skipTime = 0,
 				portCount = 1,
-				npcStaticId = -1,
+				anim = "EnvBehav_Clap",
 				npcId = 5000506,
 				matchAudioDuration = true,
 				duration = 2,
@@ -410,7 +430,7 @@ return {
 				npcStaticId = -1,
 				npcId = 5000500,
 				matchAudioDuration = true,
-				duration = 3.12,
+				duration = 5.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
@@ -639,8 +659,8 @@ return {
 			fields = {
 				uid = 193,
 				param = {
-					piecesId = 7000121,
-					openType = 0
+					openType = 0,
+					piecesId = 7000121
 				}
 			},
 			flowIn = {
@@ -706,13 +726,13 @@ return {
 				}
 			},
 			fields = {
-				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91319657,
+				squeezeFactor = 1,
 				visualizeDOF = false
 			},
 			flowIn = {
@@ -826,17 +846,17 @@ return {
 		{
 			kind = 43,
 			inputs = {
+				slotIDVInput = 91269362,
 				sceneIDVinput = 501,
-				dialogsetIDVInput = 91269361,
-				slotIDVInput = 91269362
+				dialogsetIDVInput = 91269361
 			}
 		},
 		{
 			kind = 43,
 			inputs = {
+				slotIDVInput = 91269364,
 				sceneIDVinput = 501,
-				dialogsetIDVInput = 91269361,
-				slotIDVInput = 91269364
+				dialogsetIDVInput = 91269361
 			}
 		}
 	}

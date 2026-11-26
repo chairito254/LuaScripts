@@ -138,10 +138,66 @@ HomeLandUtils.ORNAMENT_TRANSFORM_FIELDS = {
 }
 HomeLandUtils.HOME_VOUCHER_SECONDS_PER_DAY = 86400
 HomeLandUtils.HOME_VOUCHER_APPEARANCE_TYPE = {
-	SHINY = 2,
-	FORM_QUALITY = 1
+	FORM_QUALITY = 1,
+	SHINY = 2
 }
 HomeLandUtils.tempAllocateInfo = {}
+
+function HomeLandUtils.getCurrentHomelandWeatherId(forecast, now)
+	if not forecast then
+		return nil
+	end
+
+	now = now or Time.getSecond()
+
+	for _, weatherInfo in ipairs(forecast) do
+		if weatherInfo.startTime and weatherInfo.endTime and now >= weatherInfo.startTime and now < weatherInfo.endTime then
+			return weatherInfo.weatherId
+		end
+
+		if weatherInfo.startTime and now < weatherInfo.startTime then
+			break
+		end
+	end
+
+	return nil
+end
+
+function HomeLandUtils.getWeatherOperationInfo(operationData, weatherId)
+	return operationData and operationData[weatherId]
+end
+
+function HomeLandUtils.getWeatherOperationWorkload(operationData, weatherId, opId)
+	local operationInfo = HomeLandUtils.getWeatherOperationInfo(operationData, weatherId)
+
+	if operationInfo and operationInfo.workId == opId then
+		return operationInfo.workload
+	end
+
+	return nil
+end
+
+function HomeLandUtils.isWeatherAutoOperation(operationData, weatherId, opId)
+	if not opId or opId == Const.HOMELAND_FACILITY_OP_TYPE.NONE then
+		return false
+	end
+
+	return HomeLandUtils.getWeatherOperationWorkload(operationData, weatherId, opId) ~= nil
+end
+
+function HomeLandUtils.isFacilityOperationActive(facilityInfo, opId)
+	if not facilityInfo then
+		return false
+	end
+
+	local timerStateInfo = facilityInfo.timerStateMap and facilityInfo.timerStateMap[opId]
+
+	if timerStateInfo and timerStateInfo.stateCount and timerStateInfo.stateCount > 0 then
+		return true
+	end
+
+	return facilityInfo.facilityState == opId
+end
 
 function HomeLandUtils.buildOrnamentPositionFields(position)
 	if not position then
@@ -683,12 +739,12 @@ function HomeLandUtils.checkIsOverTransportThreshold(homeTemplateId, facilityInf
 	return false
 end
 
-function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, replaceableOrnamentId)
+function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, replaceableOrnamentId, skipOperation, petInfo, facilityInfo, petOperAbility)
 	if not ornamentId then
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 	end
 
-	if not HomeLandUtils.isHomePetInProduceArea(space, petId) then
+	if not petInfo and not HomeLandUtils.isHomePetInProduceArea(space, petId) then
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 	end
 
@@ -702,7 +758,7 @@ function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, 
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 	end
 
-	local facilityInfo = space.facility[ornamentId]
+	facilityInfo = facilityInfo or space.facility[ornamentId]
 
 	if not facilityInfo then
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
@@ -710,10 +766,12 @@ function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, 
 
 	local allocation = space.allocation
 	local homeTemplateId = ornamentInfo.homeId
-	local petInfo = space.pets[petId]
+
+	petInfo = petInfo or space.pets[petId]
+
 	local petPrototypeId = petInfo.templateId
 
-	if Utils.checkHomePetCanDoOperId(petPrototypeId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT) and HomeLandUtils.checkIsOverTransportThreshold(homeTemplateId, facilityInfo) and Utils.checkHasStoreOrnament(space) then
+	if HomeLandUtils.checkPetOperAbility(petPrototypeId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT, petOperAbility) and HomeLandUtils.checkIsOverTransportThreshold(homeTemplateId, facilityInfo) and Utils.checkHasStoreOrnament(space) then
 		if Utils.checkHasPetInTransport(allocation, ornamentId, petId) then
 			return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 		end
@@ -729,9 +787,9 @@ function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, 
 
 	table.clear(petAllocationDict)
 
-	local targetWorkOperId = HomeLandUtils.innerGetPetWorkOperId(petPrototypeId, facilityInfo)
+	local targetWorkOperId = HomeLandUtils.innerGetPetWorkOperId(petPrototypeId, facilityInfo, petOperAbility)
 
-	if targetWorkOperId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE then
+	if targetWorkOperId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE and (not skipOperation or not skipOperation(space, ornamentId, targetWorkOperId)) then
 		local curWorkCount, curWorkPosIndex = Utils.getHomeFacilityPetAllocationInfo(space, petId, ornamentId, petAllocationDict)
 		local maxWorkCount = Utils.getFacilityMaxPetCount(homeTemplateId)
 
@@ -744,7 +802,7 @@ function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, 
 				return targetWorkOperId, posIndex, false, curWorkCount
 			end
 		else
-			local posIndex = HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, petAllocationDict, targetWorkOperId, ornamentId, facilityInfo, ornamentId == replaceableOrnamentId)
+			local posIndex = HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, petAllocationDict, targetWorkOperId, ornamentId, facilityInfo, ornamentId == replaceableOrnamentId, petInfo)
 
 			if posIndex > 0 then
 				return targetWorkOperId, posIndex, true, curWorkCount
@@ -765,7 +823,7 @@ function HomeLandUtils.getBestFitPosIndex(space, homeTemplateId, petId, petAlloc
 	return 0
 end
 
-function HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, petAllocationDict, targetWorkOperId, ornamentId, facilityInfo, isRoundFinished)
+function HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, petAllocationDict, targetWorkOperId, ornamentId, facilityInfo, isRoundFinished, petInfo)
 	local operateInfo = HomelandOperateData[targetWorkOperId]
 
 	if not isRoundFinished and operateInfo and (operateInfo.allowAutoReplace == 0 or operateInfo.allowAutoReplace == false) then
@@ -773,7 +831,9 @@ function HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, p
 	end
 
 	local replaceIndex, replacePetWorkload
-	local petInfo = space.pets[petId]
+
+	petInfo = petInfo or space.pets[petId]
+
 	local facilityId = Utils.getHomeObjectFacilityId(homeTemplateId)
 	local curWorkload = Utils.calcHomePetTimeWorkload(petInfo, targetWorkOperId, facilityId, space:checkHomePetHasFood())
 	local allocatePets = space.facilityAllocationInfo[ornamentId]
@@ -807,9 +867,24 @@ function HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, p
 	return replaceIndex or 0
 end
 
-function HomeLandUtils.innerGetPetWorkOperId(petPrototypeId, facilityInfo)
+function HomeLandUtils.checkPetOperAbility(petPrototypeId, operId, petOperAbility)
+	if not petOperAbility then
+		return Utils.checkHomePetCanDoOperId(petPrototypeId, operId)
+	end
+
+	local canDoOper = petOperAbility[operId]
+
+	if canDoOper == nil then
+		canDoOper = Utils.checkHomePetCanDoOperId(petPrototypeId, operId)
+		petOperAbility[operId] = canDoOper
+	end
+
+	return canDoOper
+end
+
+function HomeLandUtils.innerGetPetWorkOperId(petPrototypeId, facilityInfo, petOperAbility)
 	for timerStateOp, _ in pairs(facilityInfo.timerStateMap) do
-		if Utils.checkHomePetCanDoOperId(petPrototypeId, timerStateOp) then
+		if HomeLandUtils.checkPetOperAbility(petPrototypeId, timerStateOp, petOperAbility) then
 			return timerStateOp
 		end
 	end
@@ -818,7 +893,7 @@ function HomeLandUtils.innerGetPetWorkOperId(petPrototypeId, facilityInfo)
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 	end
 
-	if (facilityInfo.facilityStateInfo.ptype == Const.HOMELAND_PRODUCE_TYPE.WORKLOAD or facilityInfo.facilityStateInfo.ptype == Const.HOMELAND_PRODUCE_TYPE.ENV) and facilityInfo.facilityState > 0 and Utils.checkHomePetCanDoOperId(petPrototypeId, facilityInfo.facilityState) then
+	if (facilityInfo.facilityStateInfo.ptype == Const.HOMELAND_PRODUCE_TYPE.WORKLOAD or facilityInfo.facilityStateInfo.ptype == Const.HOMELAND_PRODUCE_TYPE.ENV) and facilityInfo.facilityState > 0 and HomeLandUtils.checkPetOperAbility(petPrototypeId, facilityInfo.facilityState, petOperAbility) then
 		return facilityInfo.facilityState
 	end
 
@@ -1561,8 +1636,8 @@ function HomeLandUtils.getHatchEggRecommendEnvInfos(ornamentId)
 		recommendEnvRatio = HomeLandUtils.getHatchEggRecommendEnvRatio(nowTemp, nowLight, recTemp, recLight)
 
 		local recommendInfo = {
-			tIndex = 0,
 			isTemperature = true,
+			tIndex = 0,
 			requireRate = recTemp,
 			tempWorkRatio = recommendEnvRatio
 		}

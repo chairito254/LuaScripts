@@ -45,6 +45,7 @@ local PetBehaviorLevelData = require("Data.pet_behavior_level_data")
 local CTRPool = require("Common.AICt.CTRPool")
 local EffectConst = require("Const.EffectConst")
 local Lume = require("Core.Common.lume")
+local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local ClientPetsComponent = class.Component("ClientPetsComponent")
 
 function ClientPetsComponent:applyPetSelectTransmogScheme(petId, scheme)
@@ -1883,9 +1884,23 @@ function ClientPetsComponent:switchControl(targetEnt, inputEvent, params, skipRe
 		pg.global.eventEmitter:emit(EventConst.ON_PLAYER_SWITCH_CONTROL)
 		self.subject:notify(AbilityConst.COMBAT_EVENT_ON_PLAYER_SWITCH_CONTROL)
 		self:postComponentMethod("EVENT_OnPetControlChanged")
+
+		if self == pg.me then
+			self:sendRazerEventOnControlPetChange(oldPawn, controlEnt)
+		end
 	end
 
 	self:refreshParticularEffectVisible()
+end
+
+function ClientPetsComponent:sendRazerEventOnControlPetChange(oldPawn, newPawn)
+	if Utils.isPet(newPawn) and Utils.isMainPlayer(oldPawn) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Connect_On)
+	elseif Utils.isPet(oldPawn) and Utils.isMainPlayer(newPawn) then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Connect_Off)
+	elseif Utils.isPet(oldPawn) and Utils.isPet(newPawn) and oldPawn.id ~= newPawn.id then
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Switch_Pet)
+	end
 end
 
 function ClientPetsComponent:initPetPos(petEnt)
@@ -2754,6 +2769,13 @@ function ClientPetsComponent:onWarehousePetBoxMapCustomNameChanged(ov, nv, index
 	})
 end
 
+function ClientPetsComponent:onWarehousePetBoxMapTempStatusChanged(ov, nv, index)
+	facade:SendMessageCommand(MessageName.PET_WAREHOUSE_CHANGED, {
+		reason = "warehouseBoxTempStatusChanged",
+		index = index
+	})
+end
+
 function ClientPetsComponent:onWarehouseUnlockCountChanged(ov, nv)
 	facade:SendMessageCommand(MessageName.PET_WAREHOUSE_CHANGED, {
 		reason = "warehouseUnlockCountChanged"
@@ -2861,7 +2883,13 @@ function ClientPetsComponent:on_curSocialId_changed(oldV, newV)
 end
 
 function ClientPetsComponent:RPC_SC_OnPetBoxAutoAdjust(boxIndex)
-	return
+	local noticeId = self._pendingPetBoxTidyNoticeId
+
+	self._pendingPetBoxTidyNoticeId = nil
+
+	if noticeId then
+		pg.global.showBubbleMessageById(noticeId)
+	end
 end
 
 function ClientPetsComponent:getPetBoxSlotIndex(petId)

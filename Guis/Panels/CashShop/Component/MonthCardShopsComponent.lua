@@ -4,6 +4,7 @@ local logger = require("Core.Log.LoggerManager").getLogger("MonthCardShopsCompon
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local CashShopRedDotUtils = require("Utils.CashShopRedDotUtils")
 local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
 local RechargeConst = require("GameApp.Recharge.RechargeConst")
 local CashShopConst = require("Const.CashShopConst")
@@ -91,6 +92,10 @@ function MonthCardShopsComponent:_resolveSceneBg(itemUIBack)
 end
 
 function MonthCardShopsComponent:_showBattlePassPet(appearanceData)
+	if self._groupSwitchEmpty or self.ctrl.curComponent ~= self then
+		return
+	end
+
 	local avatarComponent = self.ctrl.avatarComponent
 
 	if not avatarComponent then
@@ -114,14 +119,48 @@ function MonthCardShopsComponent:_showBattlePassPet(appearanceData)
 	avatarComponent:showPetByModelingId(bpData.passPetModelingId, animKey, posXYZ, rotXYZ, scaleXYZ, nil, nil, appearanceData, 0)
 end
 
+function MonthCardShopsComponent:setGroupContentEmpty(empty)
+	local wasEmpty = self._groupSwitchEmpty
+
+	CashShopContainerComponent.setGroupContentEmpty(self, empty)
+
+	if empty then
+		local cashShopMoneyList = self.ctrl.view.moneyListUButton
+
+		cashShopMoneyList.gameObject:SetActiveEx(true)
+
+		if self._showingBP then
+			RechargeUtils.setupMoneyList(cashShopMoneyList)
+		end
+
+		self._showingBP = false
+
+		self:HideStoreIcon()
+
+		if self.ctrl._refreshBPRotateConsoleBar then
+			self.ctrl:_refreshBPRotateConsoleBar()
+		end
+	elseif wasEmpty and self.entered then
+		self:ShowStoreIcon()
+	end
+end
+
 function MonthCardShopsComponent:refreshPage()
-	if not self:checkContentLoaded() then
+	CashShopRedDotUtils.refreshRedDot(CashShopConst.CategoryType.MONTHLYCARD)
+
+	if self._groupSwitchEmpty or not self:checkContentLoaded() then
 		return
 	end
 
 	local actData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.BattlePass)
 	local phase = actData and actData.activityBase and actData.activityBase.activityPhase or 0
 	local bpActive = phase ~= 0
+
+	if not bpActive and not ClientCashShopUtils.isShopTabGroupEnabled(401) then
+		self:setGroupContentEmpty(true)
+
+		return
+	end
 
 	if bpActive then
 		self:_refreshBattlePassSeasonObjects(phase)
@@ -188,6 +227,10 @@ function MonthCardShopsComponent:refreshPage()
 	self:_syncEnvironment(showBattlePass)
 
 	if showIndex == CashShopConst.CardShopType.MonthCard then
+		if self.entered and self.ctrl.curComponent == self then
+			CashShopRedDotUtils.markMonthCardExpiredRead()
+		end
+
 		self._showingBP = false
 
 		if self.monthlyCard then
@@ -240,7 +283,7 @@ function MonthCardShopsComponent:_getMonthCardInvokeTarget()
 end
 
 function MonthCardShopsComponent:onBattlePassChange()
-	self:refreshPage()
+	self:refreshGroupTabs()
 end
 
 function MonthCardShopsComponent:HideStoreIcon()
@@ -277,7 +320,10 @@ function MonthCardShopsComponent:onEnterPage(tabId)
 	self.entered = true
 
 	CashShopContainerComponent.onEnterPage(self, tabId)
-	self:ShowStoreIcon()
+
+	if not self._groupSwitchEmpty then
+		self:ShowStoreIcon()
+	end
 end
 
 function MonthCardShopsComponent:onDestroy()
@@ -291,7 +337,7 @@ function MonthCardShopsComponent:onVisibleChange(visible)
 	logger:info("MonthCardShopsComponent:onVisibleChange visible:%s, self.entered:%s", tostring(visible), tostring(self.entered))
 	CashShopContainerComponent.onVisibleChange(self, visible)
 
-	if visible and self.entered then
+	if visible and self.entered and not self._groupSwitchEmpty then
 		self:ShowStoreIcon()
 	else
 		self:HideStoreIcon()

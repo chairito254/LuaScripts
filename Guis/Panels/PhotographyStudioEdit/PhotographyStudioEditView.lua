@@ -54,6 +54,7 @@ function PhotographyStudioEditView:findObjects()
 	self.btnOKUButton = objectReference:GetRefValue("btnOKUButton")
 	self.btnMulEditUButton = objectReference:GetRefValue("btnMulEditUButton")
 	self.txtMulEditUBaseText = objectReference:GetRefValue("txtMulEditUBaseText")
+	self.nodePetIconRectTransform = objectReference:GetRefValue("nodePetIconRectTransform")
 end
 
 function PhotographyStudioEditView:registerObjects()

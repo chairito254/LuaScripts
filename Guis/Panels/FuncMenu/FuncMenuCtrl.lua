@@ -27,6 +27,8 @@ local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local RedDotConst = require("Const.RedDotConst")
 local FuncIdConfigData = require("Data.func_index_config_data")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
+local SceneUIPreloadConst = require("Const.SceneUIPreloadConst")
+local AddressDataConst = require("Const.AddressDataConst")
 local AudioConst = require("Const.AudioConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientConst = require("Const.ClientConst")
@@ -44,6 +46,7 @@ local GrabEggsRankUtils = require("Guis.Utils.GrabEggsRankUtils")
 local GameStringConfig = require("Data.gamestring_config_data")
 local CashShopRedDotUtils = require("Utils.CashShopRedDotUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local LotteryUtils = require("Utils.LotteryUtils")
 local BossRushUtils = require("Utils.BossRushUtils")
 local HomelandConfigData = require("Data.homeland_config_data")
 local SceneData = require("Data.scene_data")
@@ -60,19 +63,24 @@ local GrabEggReportUtils = require("Utils.GrabEggReportUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local FuncMenuVipComponent = require("Guis.Panels.FuncMenu.Component.FuncMenuVipComponent")
+local TimeUtils = require("Common.Utils.TimeUtils")
 
 FuncMenuCtrl.ButtonState = {
+	Empty = 0,
 	UnLocking = 4,
 	Forbidden = 3,
 	UnLock = 2,
-	Lock = 1,
-	Empty = 0
+	Lock = 1
 }
 
 local WRIST_WATCH_ANIMATION_RETRY_MAX_SECONDS = 1.5
 local FUNC_MENU_OPEN_ANI = "VX_Pb_FunMenu_New_In"
 
 FuncMenuCtrl.messages = {
+	[MessageName.QUEST_ON_SUBMIT] = {
+		"refreshQuestRewardRedDot",
+		true
+	},
 	[MessageName.LOGIC_TIME_UPDATE] = {
 		"refreshLogicTime",
 		true
@@ -83,6 +91,10 @@ FuncMenuCtrl.messages = {
 	},
 	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
 		"refreshFixedFuncList",
+		true
+	},
+	[MessageName.GACHA_SCHEDULE_CHANGED] = {
+		"refreshLotteryRedDot",
 		true
 	},
 	[MessageName.PLAYER_NAME_CHANGE] = {
@@ -173,6 +185,9 @@ end
 function FuncMenuCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
+	self.petHeadPrewarmStarted = nil
+	self.petHeadPrewarmTimer = nil
+
 	do
 		local ani = self.view and self.view.uIPbFunMenuAnimation
 
@@ -248,6 +263,7 @@ function FuncMenuCtrl:onCreate(info)
 	self:scheduleMenuOpenAnimation()
 	self.view.btnExitUButton:SetGamepadLongPress("Raw/GamepadButtonWest")
 	self.view.btnExitUButton:SetHotkeyBanRay(true)
+	self:stopDeviceStatusTimer()
 end
 
 function FuncMenuCtrl:initFuncList()
@@ -382,8 +398,29 @@ function FuncMenuCtrl:onInputDeviceChanged()
 	self.keyProgressPress.gameObject:SetActiveEx(pg.game.input:isUsingGamepad())
 end
 
+function FuncMenuCtrl:queuePetHeadPrewarm()
+	if self.petHeadPrewarmStarted or self.petHeadPrewarmTimer then
+		return
+	end
+
+	local preload = SceneUIPreloadConst.PET_MANAGEMENT
+
+	self.petHeadPrewarmTimer = self:startTimer(function()
+		self.petHeadPrewarmTimer = nil
+
+		if self:checkUIClosing() or not self._curVisible or pg.global.ui:checkUIOpen(UIConst.UI_ID_PET_MANAGEMENT) then
+			return
+		end
+
+		self.petHeadPrewarmStarted = true
+
+		pg.global.resMgr:PreLoadInstance(AddressDataConst.PET_NORMAL_SLOT, preload.normalPrewarmCount, CS.FunPlus.WorldX.ResourceManager.Runtime.GOCacheType.UI)
+	end, preload.normalPrewarmDelay)
+end
+
 function FuncMenuCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+	self:queuePetHeadPrewarm()
 
 	local reopenDuringClose = self.isCloseing
 
@@ -433,6 +470,12 @@ function FuncMenuCtrl:onVisibleChange(visible)
 	end
 
 	pg.game.camera:setDofEnable(CameraConst.DofStateKeys.FuncMenu, visible)
+
+	if visible then
+		self:startDeviceStatusTimer()
+	else
+		self:stopDeviceStatusTimer()
+	end
 end
 
 function FuncMenuCtrl:needKeepCamera()
@@ -446,6 +489,10 @@ function FuncMenuCtrl:onPropChangedCallback(data)
 	if data.id == Const.CommonEnergyType_Stamina then
 		self:initBottomFuncList()
 	end
+end
+
+function FuncMenuCtrl:refreshQuestRewardRedDot()
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU_QUEST)
 end
 
 function FuncMenuCtrl:refreshGrabEggModeRedDot()
@@ -515,6 +562,10 @@ function FuncMenuCtrl:resetCameraInfo()
 end
 
 function FuncMenuCtrl:onDestroy()
+	self:killTimer(self.petHeadPrewarmTimer)
+
+	self.petHeadPrewarmTimer = nil
+
 	self:cancelClosePanelTimer()
 	self:cancelIncrementalMenuBuild()
 	self:clearAniTimer()
@@ -523,6 +574,7 @@ function FuncMenuCtrl:onDestroy()
 
 	self:clearWeatherIcon()
 	self:stopWristWatchAnimationRetry()
+	self:stopDeviceStatusTimer()
 	pg.global.ui.tips:hideAIHelperTips(104)
 
 	local ecs = pg.game and pg.game.entityCount
@@ -669,6 +721,7 @@ function FuncMenuCtrl:refreshPlayerInfo()
 	self:setPlayerName()
 	self:setPlayerIcon()
 	self:refreshLogicTime()
+	self:refreshDeviceStatus()
 end
 
 function FuncMenuCtrl:setPlayerName()
@@ -677,10 +730,10 @@ end
 
 function FuncMenuCtrl:setPlayerIcon()
 	local data = {
-		isEquip = false,
 		isLock = false,
 		showAvatarFrame = true,
 		showAvatar = true,
+		isEquip = false,
 		avatarIconId = pg.me.headIcon,
 		avatarFrameIconId = pg.me.headFrame
 	}
@@ -693,18 +746,191 @@ function FuncMenuCtrl:refreshLogicTime()
 		return
 	end
 
-	local hour, minute = pg.me.space:getLogicHourAndMin()
-
-	if hour < 10 then
-		hour = "0" .. hour
-	end
-
-	if minute < 10 then
-		minute = "0" .. minute
-	end
-
-	ClientTextUtils.setText(self.view.timeUText, hour, ":", minute)
 	MapUtils.refreshWeatherIcon(self.weatherIconSlot)
+end
+
+function FuncMenuCtrl:startDeviceStatusTimer()
+	self:refreshDeviceStatus()
+
+	if self.deviceStatusTimer then
+		return
+	end
+
+	self.deviceStatusTimer = self:startTimer(function()
+		self:refreshDeviceStatus()
+	end, 1, true)
+end
+
+function FuncMenuCtrl:stopDeviceStatusTimer()
+	if not self.deviceStatusTimer then
+		return
+	end
+
+	self:killTimer(self.deviceStatusTimer)
+
+	self.deviceStatusTimer = nil
+end
+
+function FuncMenuCtrl:refreshDeviceStatus()
+	if not self.view then
+		return
+	end
+
+	ClientTextUtils.setText(self.view.timeUText, TimeUtils.timeToFormatString3(os.time()))
+	self:refreshNetworkSignal()
+	self:refreshBattery()
+end
+
+function FuncMenuCtrl:refreshNetworkSignal()
+	local page = self:getNetworkSignalPage()
+	local showDataSignal = pg.global.platform and pg.global.platform:isPC() or CS.UnityEngine.Application.internetReachability == CS.UnityEngine.NetworkReachability.ReachableViaCarrierDataNetwork
+	local wifiContainer = self.view.btnWifiUContainer
+	local trafficContainer = self.view.btnTrafficUContainer
+
+	self:applySignalContainer(wifiContainer, not showDataSignal, page, false)
+	self:applySignalContainer(trafficContainer, showDataSignal, page, true)
+end
+
+function FuncMenuCtrl:applySignalContainer(container, show, page, hideTrafficText)
+	if not container then
+		return
+	end
+
+	container:SetActive(show)
+
+	if not show then
+		return
+	end
+
+	local function onLoaded(content)
+		if not content then
+			return
+		end
+
+		content:TryChangePage("SignalIntensity", page)
+
+		local rt = content.rectTransform
+
+		if rt then
+			local center = CS.UnityEngine.Vector2(0.5, 0.5)
+
+			rt.anchorMin = center
+			rt.anchorMax = center
+			rt.pivot = center
+			rt.anchoredPosition = CS.UnityEngine.Vector2.zero
+		end
+
+		if hideTrafficText then
+			local textNode = content:GetChild("TxtTraffic")
+
+			if textNode then
+				textNode.gameObject:SetActiveEx(false)
+			end
+		end
+	end
+
+	if container.content then
+		onLoaded(container.content)
+
+		return
+	end
+
+	self.signalLoading = self.signalLoading or {}
+
+	if self.signalLoading[container] then
+		return
+	end
+
+	self.signalLoading[container] = true
+
+	container:LoadDefaultUrlManually(function(content)
+		self.signalLoading[container] = nil
+
+		onLoaded(content)
+	end)
+end
+
+function FuncMenuCtrl:getNetworkSignalPage()
+	local reachability = CS.UnityEngine.Application.internetReachability
+	local NetworkReachability = CS.UnityEngine.NetworkReachability
+	local reachable = reachability == NetworkReachability.ReachableViaCarrierDataNetwork or reachability == NetworkReachability.ReachableViaLocalAreaNetwork
+	local rtt = pg.me and pg.me._rtt
+
+	if not reachable or type(rtt) ~= "number" then
+		return 0
+	end
+
+	if rtt < 60 then
+		return 3
+	end
+
+	if rtt <= 120 then
+		return 2
+	end
+
+	if rtt <= 240 then
+		return 1
+	end
+
+	return 0
+end
+
+function FuncMenuCtrl:refreshBattery()
+	local container = self.view.batteryProgressUContainer
+
+	if not container then
+		return
+	end
+
+	local showBattery = pg.global.ui:runPlatformByMobile()
+
+	container:SetActive(showBattery)
+
+	if not showBattery then
+		return
+	end
+
+	local batteryLevel = CS.UnityEngine.SystemInfo.batteryLevel
+	local batteryValue = batteryLevel < 0 and 1 or batteryLevel
+
+	local function apply(content)
+		if not content then
+			return
+		end
+
+		local rt = content.rectTransform
+
+		if rt then
+			local center = CS.UnityEngine.Vector2(0.5, 0.5)
+
+			rt.anchorMin = center
+			rt.anchorMax = center
+			rt.pivot = center
+			rt.anchoredPosition = CS.UnityEngine.Vector2.zero
+		end
+
+		content.value = batteryValue
+	end
+
+	if container.content then
+		apply(container.content)
+
+		return
+	end
+
+	self.batteryLoading = self.batteryLoading or {}
+
+	if self.batteryLoading[container] then
+		return
+	end
+
+	self.batteryLoading[container] = true
+
+	container:LoadDefaultUrlManually(function(content)
+		self.batteryLoading[container] = nil
+
+		apply(content)
+	end)
 end
 
 function FuncMenuCtrl:scheduleMenuOpenAnimation()
@@ -1036,7 +1262,13 @@ function FuncMenuCtrl:initFixedFuncList()
 	end
 end
 
+function FuncMenuCtrl:refreshLotteryRedDot()
+	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU_LOTTERY)
+end
+
 function FuncMenuCtrl:refreshFixedFuncList()
+	self:refreshLotteryRedDot()
+
 	if not self.view or not self.view.listBtnUList then
 		return
 	end
@@ -1135,6 +1367,11 @@ function FuncMenuCtrl:bind_RedDotForMenuItem(button, data, useHudStyle)
 			return pg.global.ui.playerEnhance.model:redDot_GetFuncMenuPlayerState()
 		end)
 		pg.global.bindCurvedUI(RedDotConst.RedDotPath.FUNC_MENU_PLAYER)
+	elseif data.id == Const.FUNCTION_IDS.APPEARANCE then
+		pg.global.setPreViewRedDot(RedDotConst.RedDotPath.FUNC_MENU_APPEARANCE, button, function()
+			return pg.global.ui.AvatarAndbook.model:getEntryRedDotStyle()
+		end)
+		pg.global.bindCurvedUI(RedDotConst.RedDotPath.FUNC_MENU_APPEARANCE)
 	elseif data.id == Const.FUNCTION_IDS.SPECIALTRAIN then
 		local redDotPath = useHudStyle and RedDotConst.RedDotPath.SPECIAL_TRAIN_BTN or RedDotConst.RedDotPath.FUNC_MENU_SPECIAL_TRAIN
 
@@ -1162,9 +1399,14 @@ function FuncMenuCtrl:bind_RedDotForMenuItem(button, data, useHudStyle)
 			return pg.game.map:redDot_GetMapState()
 		end)
 		pg.global.bindCurvedUI(RedDotConst.RedDotPath.FUNC_MENU_MAP)
+	elseif data.id == Const.FUNCTION_IDS.QUEST then
+		pg.global.setPreViewRedDot(RedDotConst.RedDotPath.FUNC_MENU_QUEST, button, function()
+			return pg.global.ui.quest.model:isAnyChapterProgressRewardCanClaim() and RedDotConst.RedDotStyle.REWARD or RedDotConst.RedDotStyle.NONE
+		end)
+		pg.global.bindCurvedUI(RedDotConst.RedDotPath.FUNC_MENU_QUEST)
 	elseif data.id == Const.FUNCTION_IDS.COURSE then
 		pg.global.setPreViewRedDot(RedDotConst.RedDotPath.QUEST_COURSE, button, function()
-			return pg.global.ui.questCourseV2.model:redDot_GetState()
+			return pg.global.ui.questCourse.model:redDot_GetState()
 		end)
 		pg.global.bindCurvedUI(RedDotConst.RedDotPath.QUEST_COURSE)
 	elseif data.id == Const.FUNCTION_IDS.FRIEND then
@@ -1191,6 +1433,17 @@ function FuncMenuCtrl:bind_RedDotForMenuItem(button, data, useHudStyle)
 		pg.global.setPreViewRedDot(RedDotConst.RedDotPath.SCHOOL_GUIDE, button, function()
 			return LuaUIUtils.getSchoolGuideRedDotStyle()
 		end)
+	elseif data.functionName == "LOTTERY" then
+		pg.global.setPreViewRedDot(RedDotConst.RedDotPath.FUNC_MENU_LOTTERY, button, function()
+			if not pg.me or not pg.me:checkFunctionUnlock(data.functionName) then
+				return RedDotConst.RedDotStyle.NONE
+			end
+
+			local drawId = LotteryUtils.getEntryDrawId(data.functionParam)
+
+			return CashShopRedDotUtils.getLotteryRecommendationRedDotStyle(drawId)
+		end)
+		pg.global.bindCurvedUI(RedDotConst.RedDotPath.FUNC_MENU_LOTTERY)
 	elseif data.id == Const.FUNCTION_IDS.CASHSHOP then
 		pg.global.setPreViewRedDot(RedDotConst.RedDotPath.FUNC_MENU_CASH_SHOP, button, function()
 			return CashShopRedDotUtils.getCashShopEntryRedDotStyle()
@@ -1803,8 +2056,8 @@ function FuncMenuCtrl:quitNormal()
 	local quitQrCodeUrl, quitQrCodeTip = pg.global.ui.login.model:getQuitQrCodeUrlAndTip()
 
 	pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString("QUIT_GAME_WARNING"), okCb, nil, cancelCb, true, nil, {
-		escSpecial = true,
 		pauseGame = true,
+		escSpecial = true,
 		okBtnDesc = pg.getGameString("EXIT_GAME_IMMEDIATELY"),
 		cancelBtnDesc = pg.getGameString("EXIT_GAME_BACK_TO_LOGIN"),
 		nextBtnDesc = pg.getGameString("EXIT_GAME_CANCEL"),
@@ -1899,6 +2152,20 @@ end
 
 function FuncMenuCtrl:cashShop()
 	pg.global.ui.hudV2:openCashShop()
+end
+
+function FuncMenuCtrl:lottery(data)
+	local drawId = LotteryUtils.getEntryDrawId(data and data.functionParam)
+
+	if not LotteryUtils.isOpen(drawId) then
+		pg.global.ui.tips:showTextTip(pg.getGameString("FUNCTION_NOT_OPEN"))
+
+		return
+	end
+
+	pg.global.ui:open(UIConst.UI_ID_LOTTERY, {
+		drawId = drawId
+	})
 end
 
 function FuncMenuCtrl:paytestonly()
@@ -2725,8 +2992,8 @@ function FuncMenuCtrl:initBottomButtonList()
 			label = pg.getGameString("CONSOLE_BAR_LEAVE")
 		},
 		{
-			path = "Raw/GamepadButtonWest",
 			longPress = true,
+			path = "Raw/GamepadButtonWest",
 			label = pg.getGameString("CONSOLE_BAR_EXIT") or pg.getGameString("EXIT") or "退出",
 			onLongPress = function(ctrl)
 				if ctrl and ctrl.view and ctrl.view.btnExitUButton then

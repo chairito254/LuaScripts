@@ -78,10 +78,10 @@ QuestUtils.TargetPosType = {
 	SPAWNER = 1
 }
 QuestUtils.QUEST_POI_ASSOCIATION_SOURCE = {
+	TARGET_ENTITY = 3,
 	RELATED_SANDBOX = 2,
 	TARGET_SANDBOX = 1,
-	NONE = 0,
-	TARGET_ENTITY = 3
+	NONE = 0
 }
 
 function QuestUtils.getAllAcceptedQuestsData()
@@ -424,12 +424,12 @@ function QuestUtils.getRunCondIndexByTrigger(questId, triggerId)
 	return nil
 end
 
-function QuestUtils.getRunCondAcceptedDayInfo(questId)
+function QuestUtils.getRunCondHaveDaysInfo(questId)
 	if not QuestUtils.isRunCondNotMet(questId) then
 		return nil
 	end
 
-	local idx, condDict = QuestUtils.getRunCondIndexByTrigger(questId, TriggerConst.TRIGGER_QUEST_ACCEPTED_DAY)
+	local idx, condDict = QuestUtils.getRunCondIndexByTrigger(questId, TriggerConst.TRIGGER_TARGET_QUEST_HAVE_DAYS)
 
 	if not idx or not condDict then
 		return nil
@@ -500,7 +500,7 @@ function QuestUtils.getRunCondServerTimeInfo(questId)
 			if cond.triggerId == TriggerConst.TRIGGER_TARGET_TIME_TOKEN then
 				idx, text = QuestUtils.getRunCondTimeTokenInfo(questId)
 			else
-				idx, text = QuestUtils.getRunCondAcceptedDayInfo(questId)
+				idx, text = QuestUtils.getRunCondHaveDaysInfo(questId)
 			end
 
 			if idx and text then
@@ -570,7 +570,25 @@ function QuestUtils.hasCloseCondTimeToken(questId)
 	return tokenId ~= nil
 end
 
-function QuestUtils.canTraceItemSource(questId)
+function QuestUtils.hasUnmetRunCondTrigger(questId, triggerId)
+	if not QuestUtils.isRunCondNotMet(questId) then
+		return false
+	end
+
+	local questData = QuestUtils.getQuestData(questId)
+
+	for _, cond in ipairs(QuestUtils.getRunCondTriggerList(questId) or {}) do
+		local state = questData.runCond and questData.runCond[cond.idx]
+
+		if cond.triggerId == triggerId and state and not state.isComplete then
+			return true
+		end
+	end
+
+	return false
+end
+
+function QuestUtils.canTraceItemSource(questId, homeSourceId)
 	if questId == nil then
 		return false
 	end
@@ -584,13 +602,12 @@ function QuestUtils.canTraceItemSource(questId)
 
 	if questConfig and questConfig.runCond then
 		local runCond = questConfig.runCond
-		local questData = QuestUtils.getQuestData(questId)
 
 		if QuestUtils.getRunCondServerTimeInfo(questId) then
 			return false, 0
 		end
 
-		if questData and questData.state == QuestConst.QUEST_STATE.RECEIVED and not questData.runState or QuestUtils.isArkScene() and runCond then
+		if QuestUtils.hasUnmetRunCondTrigger(questId, TriggerConst.TRIGGER_TARGET_TIME_STATE) then
 			if QuestUtils.isArkScene() and runCond then
 				sourceId = QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID.ARK
 
@@ -613,6 +630,10 @@ function QuestUtils.canTraceItemSource(questId)
 					return true, sourceId
 				end
 			end
+		end
+
+		if QuestUtils.hasUnmetRunCondTrigger(questId, TriggerConst.TRIGGER_TARGET_IS_IN_HOME) then
+			return true, homeSourceId or QuestConst.RUNCOND_HOME_SOURCE_ID.HUD
 		end
 	end
 
@@ -646,16 +667,16 @@ function QuestUtils.isSwitchDayNightSourceId(sourceId)
 	return sourceId == DAY_NIGHT.DAY or sourceId == DAY_NIGHT.NIGHT or sourceId == DAY_NIGHT.ARK
 end
 
-function QuestUtils.canTraceItemSourceForObjcv(objcvData)
+function QuestUtils.canTraceItemSourceForObjcv(objcvData, homeSourceId)
 	if objcvData == nil or objcvData.questId == nil then
 		return false, 0
 	end
 
-	local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(objcvData.questId)
+	local isShowSourceBtn, sourceId = QuestUtils.canTraceItemSource(objcvData.questId, homeSourceId)
 
 	sourceId = sourceId or 0
 
-	if isShowSourceBtn and objcvData.isAfterFirstUnfinished and QuestUtils.isSwitchDayNightSourceId(sourceId) then
+	if isShowSourceBtn and objcvData.isAfterFirstUnfinished and (QuestUtils.isSwitchDayNightSourceId(sourceId) or sourceId == (homeSourceId or QuestConst.RUNCOND_HOME_SOURCE_ID.HUD)) then
 		return false, 0
 	end
 
@@ -1395,10 +1416,10 @@ function QuestUtils.processSingleQuestObjectives(currentQuestId, currentQuestCon
 		end
 
 		local objectiveInfo = {
+			showRecommend = false,
 			isReceiveNpcTarget = true,
 			isOr = false,
 			isFined = false,
-			showRecommend = false,
 			questId = currentQuestId,
 			objId = QuestConst.QUEST_DEFAULT_OBJ_ID,
 			objConfig = {
@@ -1880,6 +1901,12 @@ function QuestUtils.isWorldRumor(questId)
 	return questConfig and questConfig.isWorldRumor
 end
 
+function QuestUtils.isWorldRumorEntry(questId)
+	local config = QuestUtils.getQuestConfig(questId)
+
+	return config ~= nil and config.isWorldRumor and (config.parentQuest == nil or config.parentQuest <= 0)
+end
+
 function QuestUtils.canShowQuestTracking(questId)
 	if questId == nil or questId == 0 then
 		return false
@@ -2177,6 +2204,12 @@ function QuestUtils.getQuestObjConfig(questId, objId)
 	local questConfig = QuestUtils.getQuestConfig(questId)
 
 	return questConfig ~= nil and questConfig.objectives[objId] or nil
+end
+
+function QuestUtils.getObjcvLinkDialogueGraphId(questId, objId)
+	local objConfig = QuestUtils.getQuestObjConfig(questId, objId)
+
+	return tonumber(objConfig and objConfig.linkDialogueGraphId) or 0
 end
 
 function QuestUtils.getQuestName(questId)
@@ -4467,10 +4500,6 @@ function QuestUtils.getBlockCurChapterId(blockId)
 end
 
 function QuestUtils.isBlockOpened(blockId)
-	if QuestCommonUtils.isSpecialTrainBlockConditionComplete(pg.me, blockId) then
-		return true
-	end
-
 	return QuestUtils.getBlockCurChapterId(blockId) > 0
 end
 
@@ -4770,6 +4799,45 @@ function QuestUtils.isBlockVersionCapChapter(chapterId)
 	return QuestUtils.getChapterCappedType(chapterId) == QuestConst.TRAIN_CHAPTER_CAPPED_TYPE.BLOCK_VERSION_DONE
 end
 
+function QuestUtils.isInterludeChapter(chapterId)
+	local chapterConfig = QuestUtils.getChapterConfig(chapterId)
+
+	return chapterConfig and chapterConfig.specialChapterType == 1
+end
+
+function QuestUtils.getChapterAcceptTitleId(chapterId)
+	local chapterConfig = QuestUtils.getChapterConfig(chapterId)
+
+	return chapterConfig and chapterConfig.curreQuiredTitleId or 0
+end
+
+function QuestUtils.isChapterTitleEnough(chapterId)
+	return LuaUIUtils.getPlayerStar() >= QuestUtils.getChapterAcceptTitleId(chapterId)
+end
+
+function QuestUtils.getPromoteBackChapterId()
+	local playerStar = LuaUIUtils.getPlayerStar()
+	local targetChapterId
+
+	for chapterId in pairs(SpecialTrainChapterData) do
+		if QuestUtils.getChapterAcceptTitleId(chapterId) == playerStar and not QuestUtils.isInterludeChapter(chapterId) and (targetChapterId == nil or chapterId < targetChapterId) then
+			targetChapterId = chapterId
+		end
+	end
+
+	return targetChapterId
+end
+
+function QuestUtils.isInterludeChapterFinished(chapterId)
+	if not QuestUtils.isInterludeChapter(chapterId) then
+		return false
+	end
+
+	local chapterStateInfo = QuestUtils.getChapterState(chapterId)
+
+	return chapterStateInfo.canGetChapterReward or chapterStateInfo.isChapterRewarded
+end
+
 function QuestUtils.isBlockVersionCapChapterFinished(chapterId)
 	if not QuestUtils.isBlockVersionCapChapter(chapterId) then
 		return false
@@ -5050,8 +5118,8 @@ function QuestUtils.getChapterMainTaskList(chapterId)
 
 		if revertConfig and curQuestId > 0 then
 			table.insert(chapterMainList, {
-				sortIndex = 1,
 				isMain = true,
+				sortIndex = 1,
 				chapterId = chapterId,
 				pageType = revertConfig.taskType,
 				taskId = totalIds[i],
@@ -5217,11 +5285,11 @@ end
 
 function QuestUtils.getChapterState(chapterId)
 	local chapterStateInfo = {
-		isChapterRewarded = false,
 		isInStarTitleQuest = false,
-		isStarTitleQuestViewed = false,
 		canGetChapterReward = false,
-		isChapterViewed = false
+		isStarTitleQuestViewed = false,
+		isChapterViewed = false,
+		isChapterRewarded = false
 	}
 
 	if pg.me and pg.me.specialTrainMapMap then
@@ -5261,6 +5329,18 @@ function QuestUtils.getChapterIdByIndex(index, blockId)
 	local chapterIdList = QuestUtils.getBlockChapterIdList(blockId)
 
 	return chapterIdList[index] or chapterIdList[1] or QuestConst.TRAIN_PHASE.CHAPTER
+end
+
+function QuestUtils.getChapterIndexById(chapterId, blockId)
+	blockId = blockId or QuestUtils.getBlockIdByChapterId(chapterId)
+
+	for index, id in ipairs(QuestUtils.getBlockChapterIdList(blockId)) do
+		if id == chapterId then
+			return index
+		end
+	end
+
+	return 0
 end
 
 function QuestUtils.getChapterStar(chapterId)
@@ -5564,19 +5644,19 @@ end
 
 local EMPTY_TRACING_TEXT_KEYS = {
 	[QuestConst.QUEST_HUD_PAGE_TYPE.STORY] = {
-		content = "QUEST_TO_BE_CONTINUED_DESC",
 		title = "QUEST_TO_BE_CONTINUED_TITLE",
-		hint = "NOT_IN_TRACE_QUEST_V"
+		hint = "NOT_IN_TRACE_QUEST_V",
+		content = "QUEST_TO_BE_CONTINUED_DESC"
 	},
 	[QuestConst.QUEST_HUD_PAGE_TYPE.GROW] = {
-		content = "QUEST_HUD_SPECIAL_TRACK_TEXT",
 		title = "NOT_IN_TRACE_QUEST_TITLE",
-		hint = "QUEST_HUD_SPECIAL_TRACK_TEXT"
+		hint = "QUEST_HUD_SPECIAL_TRACK_TEXT",
+		content = "QUEST_HUD_SPECIAL_TRACK_TEXT"
 	},
 	[QuestConst.QUEST_HUD_PAGE_TYPE.QUEST] = {
-		content = "NOT_IN_TRACE_QUEST_DESC",
 		title = "NOT_IN_TRACE_QUEST_TITLE",
-		hint = "NOT_IN_TRACE_QUEST_V"
+		hint = "NOT_IN_TRACE_QUEST_V",
+		content = "NOT_IN_TRACE_QUEST_DESC"
 	}
 }
 

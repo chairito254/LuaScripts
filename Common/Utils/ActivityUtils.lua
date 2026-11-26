@@ -53,6 +53,45 @@ function ActivityUtils.getActivityStageInfo()
 	end
 end
 
+function ActivityUtils.isActivityClosedByCond(activityId, player)
+	if pg.component == "client" then
+		player = player or pg.me
+	end
+
+	local actCfg = GameEventData[activityId]
+
+	if not player or not actCfg then
+		return false
+	end
+
+	local activity = ActivityUtils.getActivityData(player, actCfg.eventType)
+	local base = activity and activity.activityBase
+
+	if not base then
+		return false
+	end
+
+	if base.closeCondCompleteTm > 0 then
+		if base.activityId == activityId then
+			return true
+		end
+
+		local timeCfg = Utils.getEventTimeConfig(activityId) or {}
+
+		if base:isClosedInTimeRange(timeCfg.tabStartDayTime or 0, timeCfg.tabEndDayTime or 0) then
+			return true
+		end
+	end
+
+	if base.activityId ~= activityId then
+		return false
+	end
+
+	local conditionId = actCfg.closeCondition or 0
+
+	return conditionId > 0 and player.triggerMap:isCompleteOrMeetCondition(conditionId) or false
+end
+
 function ActivityUtils.getOprActivityUnlockCond(activityId, player)
 	if pg.component == "client" then
 		player = player or pg.me
@@ -68,13 +107,16 @@ function ActivityUtils.getOprActivityUnlockCond(activityId, player)
 		return false
 	end
 
+	local activity = ActivityUtils.getActivityData(player, actData.eventType)
+	local base = activity and activity.activityBase
+
+	if base and base.activityId == activityId and (not actData.phase or base.activityPhase == actData.phase) then
+		return true
+	end
+
 	local customTriggerId = actData.conditions or 0
 
-	if pg.component == "client" then
-		if customTriggerId == 0 then
-			return true
-		end
-	elseif customTriggerId == 0 or actData.eventType == ActivityConst.EventType.FishingCapture then
+	if customTriggerId == 0 or pg.component ~= "client" and actData.eventType == ActivityConst.EventType.FishingCapture then
 		return true
 	end
 
@@ -1184,6 +1226,20 @@ function ActivityUtils.getActivityData(player, actType)
 	end
 
 	return nil
+end
+
+function ActivityUtils.getActivityDataById(player, actId)
+	if not player then
+		return nil
+	end
+
+	local actType = ActivityUtils.getActivityType(actId) or 0
+
+	if actType == 0 then
+		return nil
+	end
+
+	return ActivityUtils.getActivityData(player, actType)
 end
 
 function ActivityUtils.isGuidePreheatActivity(actType)

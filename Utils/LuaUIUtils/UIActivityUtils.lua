@@ -255,7 +255,7 @@ return function(LuaUIUtils)
 			elseif rechargeInfo and rechargeInfo.sdkInfo then
 				local sdkInfo = rechargeInfo.sdkInfo
 				local strState = isActivated and pg.getGameString("MONTH_CARD_RENEW_BUTTON") or pg.getGameString("MONTH_CARD_BUTTON")
-				local strPrice = pg.getFormatText("{0}{1}", RechargeUtils.getProductsPrice(rechargeInfo), strState)
+				local strPrice = pg.getFormatText(strState, RechargeUtils.getProductsPrice(rechargeInfo))
 
 				ClientTextUtils.setText(txtBtnBuy, strPrice)
 			else

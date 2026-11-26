@@ -31,6 +31,7 @@ local FirstTopupComponent = require("Guis.Panels.Event.Component.FirstTopupCompo
 local CrossPlatformComponent = require("Guis.Panels.Event.Component.CrossPlatformComponent")
 local HalloweenComponent = require("Guis.Panels.Event.Component.HalloweenComponent")
 local RainbowPhotoComponent = require("Guis.Panels.Event.Component.RainbowPhotoComponent")
+local CollaborateComponent = require("Guis.Panels.Event.Component.CollaborateComponent")
 local GameEventData = require("Data.game_event_data")
 local GameEventTypeData = require("Data.game_event_type_data")
 local PetSaveManualData = require("Data.event_petsave_manual_data")
@@ -42,6 +43,9 @@ local LittleFireFestivalComponent = require("Guis.Panels.Event.Component.LittleF
 local BindAccountComponent = require("Guis.Panels.Event.Component.BindAccountComponent")
 local FishingCaptureActivityComponent = require("Guis.Panels.Event.Component.FishingCaptureActivityComponent")
 local OpenWorldRacingComponent = require("Guis.Panels.Event.Component.OpenWorldRacingComponent")
+local ReturnComponent = require("Guis.Panels.Event.Component.ReturnComponent")
+local TotalSpentComponent = require("Guis.Panels.Event.Component.TotalSpentComponent")
+local BlackFridayComponent = require("Guis.Panels.Event.Component.BlackFridayComponent")
 local Utils = require("Common.Utils.Utils")
 local EventCtrl = Class.LightClass("EventCtrl", UICtrl)
 
@@ -215,6 +219,22 @@ EventCtrl.EventTypeInfo = {
 	[ActivityConst.EventType.RainbowPhoto] = {
 		container = "petPhotoUContainer",
 		cls = RainbowPhotoComponent
+	},
+	[ActivityConst.EventType.Collaborate] = {
+		container = "collaborateUContainer",
+		cls = CollaborateComponent
+	},
+	[ActivityConst.EventType.Return] = {
+		container = "returnUContainer",
+		cls = ReturnComponent
+	},
+	[ActivityConst.EventType.TotalSpent] = {
+		container = "rechargeUContainer",
+		cls = TotalSpentComponent
+	},
+	[ActivityConst.EventType.BlackFriday] = {
+		container = "blackFridayUContainer",
+		cls = BlackFridayComponent
 	}
 }
 EventCtrl.UI_CLOSE_ID_WHITE_LIST = {
@@ -351,14 +371,19 @@ function EventCtrl:refreshConsoleBarState()
 			isSelectVisible = focusOnReward == true
 		elseif eventType == ActivityConst.EventType.PetDispatch then
 			isSelectVisible = true
+		elseif eventType == ActivityConst.EventType.BlackFriday then
+			isCanGet = self.curComponent:isClaimActionFocused()
+			isSelectVisible = not isCanGet
 		elseif eventType == ActivityConst.EventType.PuppetPhoto then
 			isSelectVisible = true
-		elseif eventType == ActivityConst.EventType.RainbowPhoto then
+		elseif eventType == ActivityConst.EventType.RainbowPhoto or eventType == ActivityConst.EventType.TotalSpent then
 			isSelectVisible = false
 			isCanGet, isCanCheck = self.curComponent:getConsoleBarState()
 		elseif eventType == ActivityConst.EventType.EnergyMatch then
 			isSelectVisible = true
 		elseif eventType == ActivityConst.EventType.Creator then
+			isSelectVisible = true
+		elseif eventType == ActivityConst.EventType.Return then
 			isSelectVisible = true
 		end
 
@@ -454,22 +479,8 @@ function EventCtrl:addListener()
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 		local iconUpUContainer = objectReference:GetRefValue("iconUpUContainer")
 
-		if data.showIconUp then
-			iconUpUContainer:SetActive(true)
-			iconUpUContainer:LoadDefaultUrlManually(function(obj)
-				local txtUWidget = obj:Find("TxtName")
-
-				if txtUWidget then
-					local txtUBaseText = txtUWidget:GetComponent("USDFText")
-
-					ClientTextUtils.setText(txtUBaseText, pg.getGameString("UP_EVENT_TIP"))
-				end
-			end)
-		else
-			iconUpUContainer:SetActive(false)
-		end
-
 		self:setTabImg(iconUImage, contentUBaseText, data)
+		self:setTabTag(iconUpUContainer, data)
 
 		local treePath = string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, data.id)
 
@@ -521,7 +532,7 @@ function EventCtrl:addListener()
 			end
 
 			if self.curComponent then
-				self.curComponent:onExitPage()
+				self.curComponent:onExitPage(data.id)
 			end
 
 			self.curComponent = self[container]
@@ -586,6 +597,48 @@ function EventCtrl:setTabImg(icon, tex, data)
 
 	ClientTextUtils.setText(tex, pg.getLocalizationText(data.text))
 	self:setImage(icon, data.icon)
+end
+
+function EventCtrl:setTabTag(iconUpUContainer, data)
+	if IsNil(iconUpUContainer) then
+		return
+	end
+
+	local eventTypeData = GameEventTypeData[data.eventType]
+	local showTag = eventTypeData.tagText ~= nil
+	local tagName = pg.getLocalizationText(eventTypeData.tagText)
+	local showIconUp = data.showIconUp
+
+	if showIconUp then
+		tagName = pg.getGameString("UP_EVENT_TIP")
+	end
+
+	iconUpUContainer:SetActive(showTag or data.showIconUp)
+
+	if not showTag and not showIconUp then
+		return
+	end
+
+	iconUpUContainer:LoadDefaultUrlManually(function(obj)
+		if self:checkUIClosing() or IsNil(obj) then
+			return
+		end
+
+		local txtNameUWidget = obj:Find("TxtName")
+		local upUWidget = obj:Find("Up")
+
+		if upUWidget then
+			upUWidget:SetActive(showIconUp)
+		end
+
+		if txtNameUWidget then
+			local txtNameUBaseText = txtNameUWidget:GetComponent("USDFText")
+
+			if NotNil(txtNameUBaseText) then
+				ClientTextUtils.setText(txtNameUBaseText, tagName)
+			end
+		end
+	end)
 end
 
 function EventCtrl:onDestroy()
@@ -1100,7 +1153,14 @@ function EventCtrl:onEventRedDotRefresh()
 		self.curComponent:refreshRedDotState()
 	end
 
-	self.model:refreshCommonNodeRedDot(self.curComponent and self.curComponent.eventId)
+	local currentId = self.curComponent and self.curComponent.eventId
+	local blackFridayId = self.model:getEventIdByEventType(ActivityConst.EventType.BlackFriday)
+
+	if blackFridayId and blackFridayId ~= currentId then
+		pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, blackFridayId))
+	end
+
+	self.model:refreshCommonNodeRedDot(currentId)
 end
 
 function EventCtrl:onMoneyChanged()

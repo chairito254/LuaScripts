@@ -9,6 +9,18 @@ local EventConst = require("Const.EventConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local CommonSelectUseCtrl = Class.LightClass("CommonSelectUseCtrl", UICtrl)
 local Utils = require("Common.Utils.Utils")
+local MessageName = require("Const.MessageName")
+
+CommonSelectUseCtrl.messages = {
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"onConsumeItemLockChanged",
+		true
+	},
+	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"onConsumeItemLockChanged",
+		true
+	}
+}
 
 function CommonSelectUseCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -54,6 +66,16 @@ function CommonSelectUseCtrl:switchMode(mode)
 	end
 
 	self.lastMode = mode
+end
+
+function CommonSelectUseCtrl:onConsumeItemLockChanged()
+	if self.levelBreakthroughComponent and self.levelBreakthroughComponent.petDetails then
+		self.levelBreakthroughComponent:refreshItemList()
+	end
+
+	if self.levelUpComponent and self.iData then
+		self.levelUpComponent:overrideOnShow()
+	end
 end
 
 function CommonSelectUseCtrl:addListener()

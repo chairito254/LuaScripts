@@ -274,6 +274,10 @@ function PetSelectPopupCtrl:refreshPetList(index)
 end
 
 function PetSelectPopupCtrl:setBoxPetListData(button, index, data)
+	button.dataFromUList = data
+
+	LuaUIUtils.renderPetHead(button, data)
+
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtBoxUImage = objectReference:GetRefValue("txtBoxUImage")
 
@@ -294,6 +298,8 @@ function PetSelectPopupCtrl:setBoxPetListData(button, index, data)
 		local battleNumUContainer = objectReference:GetRefValue("battleNumUContainer")
 
 		if battleNum > 0 then
+			battleNumUContainer:SetActive(true)
+
 			if battleNumUContainer:CheckURLLoaded() then
 				battleNumUContainer.content:TryChangePage("number", battleNum - 1)
 			else
@@ -302,11 +308,9 @@ function PetSelectPopupCtrl:setBoxPetListData(button, index, data)
 				end)
 			end
 		else
-			battleNumUContainer:DestroyContent()
+			battleNumUContainer:SetActive(false)
 		end
 	end
-
-	LuaUIUtils.renderPetHead(button, data)
 
 	button.isSelected = false
 
@@ -343,8 +347,8 @@ function PetSelectPopupCtrl:showPetInfo()
 		self.view.petDetailsUContainer:LoadDefaultUrlManually(function()
 			self.view.petDetailsUContainer.content:TryChangePage("BgState", 1)
 			PetManagementUtils.initSimpleInfoTemplate(self.view.petDetailsUContainer.content, {
-				defaultSelectTabIndex = 0,
 				useLocalEnv = true,
+				defaultSelectTabIndex = 0,
 				uiScene = self.uiScene,
 				extraLogic = function()
 					if PetManagementUtils.btnRenameUButton then

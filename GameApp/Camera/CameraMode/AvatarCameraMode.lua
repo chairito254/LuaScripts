@@ -24,8 +24,12 @@ function AvatarCameraMode:resetAvatarCamera(followTarget, extraInfo)
 	self.minZoomOffsetYSplit = extraInfo.minZoomOffsetYSplit
 	self.maxZoomOffsetY = extraInfo.maxZoomOffsetY
 	self.maxZoomOffsetYRange = extraInfo.maxZoomOffsetYRange
+	self.pivotXRange = extraInfo.pivotXRange
+	self.constrainPivot = extraInfo.constrainPivot == true
 	self.cameraMode.minZoom = extraInfo.minZoom
 	self.cameraMode.maxZoom = extraInfo.maxZoom
+	self.defaultZoom = extraInfo.defaultZoom
+	self.defaultY = extraInfo.defaultY
 
 	if extraInfo.defaultZoom then
 		self.defaultZoom = extraInfo.defaultZoom
@@ -36,8 +40,10 @@ function AvatarCameraMode:resetAvatarCamera(followTarget, extraInfo)
 	if extraInfo.defaultY then
 		self.defaultY = extraInfo.defaultY
 
-		self:moveCameraInVertical(extraInfo.defaultY)
+		self:setPivotOffsetY(extraInfo.defaultY)
 	end
+
+	self:setSpringArmLen(self.cameraMode.springArm.targetArmLength)
 end
 
 function AvatarCameraMode:getModeClass()
@@ -60,7 +66,7 @@ function AvatarCameraMode:getSpringArmLen()
 	return self.cameraMode.springArm.targetArmLength
 end
 
-function AvatarCameraMode:setSpringArmLen(armLen)
+function AvatarCameraMode:setSpringArmLen(armLen, preservePivot)
 	if not self.cameraMode then
 		return
 	end
@@ -68,6 +74,43 @@ function AvatarCameraMode:setSpringArmLen(armLen)
 	armLen = math.max(self.cameraMode.minZoom, armLen)
 	armLen = math.min(self.cameraMode.maxZoom, armLen)
 	self.cameraMode.springArm.targetArmLength = armLen
+
+	if not preservePivot then
+		self:constrainPivotOffset()
+	end
+end
+
+function AvatarCameraMode:getVerticalBounds()
+	local minZoom = self.cameraMode.minZoom
+	local maxZoom = self.cameraMode.maxZoom
+	local farMin = self.maxZoomOffsetYRange and self.maxZoomOffsetYRange[1] or self.maxZoomOffsetY
+	local farMax = self.maxZoomOffsetYRange and self.maxZoomOffsetYRange[2] or self.maxZoomOffsetY
+
+	if maxZoom <= minZoom then
+		local fixedY = self.defaultY or self.maxZoomOffsetY or 0
+
+		return fixedY, fixedY
+	end
+
+	local ratio = math.clamp((self.cameraMode.springArm.targetArmLength - minZoom) / (maxZoom - minZoom), 0, 1)
+
+	return math.lerp(self.minZoomOffsetY[1], farMin, ratio), math.lerp(self.minZoomOffsetY[2], farMax, ratio)
+end
+
+function AvatarCameraMode:constrainPivotOffset()
+	if not self.cameraMode or not self.constrainPivot then
+		return
+	end
+
+	local pivot = self.cameraMode.pivotOffset
+	local minY, maxY = self:getVerticalBounds()
+	local x = pivot.x
+
+	if self.pivotXRange then
+		x = math.clamp(x, self.pivotXRange[1], self.pivotXRange[2])
+	end
+
+	self.cameraMode.pivotOffset = Vector3(x, math.clamp(pivot.y, minY, maxY), pivot.z)
 end
 
 function AvatarCameraMode:getVerticalMoveScale()
@@ -126,9 +169,13 @@ function AvatarCameraMode:moveCameraInVertical(deltaY)
 	end
 end
 
-function AvatarCameraMode:moveCameraInVector(dtx, dty)
+function AvatarCameraMode:moveCameraInVector(dtx, dty, preservePivot)
 	if self.cameraMode then
 		self.cameraMode.pivotOffset = Vector3(dtx, dty, 0)
+
+		if not preservePivot then
+			self:constrainPivotOffset()
+		end
 	end
 end
 
@@ -156,6 +203,8 @@ function AvatarCameraMode:setPivotOffsetY(offsetY)
 	local old = self.cameraMode.pivotOffset
 
 	self.cameraMode.pivotOffset = Vector3(old.x, offsetY, old.z)
+
+	self:constrainPivotOffset()
 end
 
 function AvatarCameraMode:setPivotOffsetX(offsetX)
@@ -166,6 +215,8 @@ function AvatarCameraMode:setPivotOffsetX(offsetX)
 	local old = self.cameraMode.pivotOffset
 
 	self.cameraMode.pivotOffset = Vector3(offsetX, old.y, old.z)
+
+	self:constrainPivotOffset()
 end
 
 function AvatarCameraMode:getControlDir()
@@ -202,17 +253,17 @@ function AvatarCameraMode:getCameraState()
 	}
 end
 
-function AvatarCameraMode:applyCameraState(state)
+function AvatarCameraMode:applyCameraState(state, constrain)
 	if self.cameraMode == nil or state == nil then
 		return
 	end
 
 	if state.springArmLen ~= nil then
-		self:setSpringArmLen(state.springArmLen)
+		self:setSpringArmLen(state.springArmLen, not constrain)
 	end
 
 	if state.pivotX ~= nil and state.pivotY ~= nil then
-		self:moveCameraInVector(state.pivotX, state.pivotY)
+		self:moveCameraInVector(state.pivotX, state.pivotY, not constrain)
 	end
 
 	self.cameraMode.cameraController:SetControlDir(Vector3(state.dirX or 0, state.dirY or 180, state.dirZ or 0))

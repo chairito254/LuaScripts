@@ -4,6 +4,7 @@ local M = {}
 local NoticeDef = require("Common.NoticeDef")
 local PlatformInviteTokenService = require("SDK.Platform.PlatformInviteTokenService")
 local PlatformShellActivityService = require("SDK.Platform.PlatformShellActivityService")
+local PlatformShellJoinService = require("SDK.Platform.PlatformShellJoinService")
 local PlatformNameMaskService = require("SDK.Platform.PlatformNameMaskService")
 local PlatformCrossPlatformService = require("SDK.Platform.PlatformCrossPlatformService")
 
@@ -21,10 +22,13 @@ function M.onLeaveSpace()
 end
 
 function M.onLoseServer()
+	PlatformShellJoinService.finishPlayStationTeamInvitation(false)
 	M.clearShellInviteTokenCache()
 end
 
 function M:RPC_SC_receiveNotice(noticeId, noticeArgs)
+	PlatformShellJoinService.onTeamInvitationNotice(noticeId)
+
 	local reason = M.CLEAR_ACTIVITY_NOTICE_REASONS[noticeId]
 
 	if not reason then

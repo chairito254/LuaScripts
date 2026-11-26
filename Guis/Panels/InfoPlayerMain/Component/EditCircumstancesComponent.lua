@@ -115,21 +115,21 @@ function EditCircumstancesComponent:refreshPanel()
 		end
 	end
 
-	local selectedStudioUid = self:getEquippedStudioUid()
-	local selectedIndex
+	local equippedStudioUid = self:getEquippedStudioUid()
+	local selectedStudioUid = self.selectedStudioUid or equippedStudioUid
+	local selectedIndex, equippedIndex
 
 	for index, data in ipairs(list) do
-		if selectedStudioUid and tostring(data.studioUid) == selectedStudioUid then
+		if selectedStudioUid and tostring(data.studioUid) == tostring(selectedStudioUid) then
 			selectedIndex = index
+		end
 
-			break
+		if equippedStudioUid and tostring(data.studioUid) == equippedStudioUid then
+			equippedIndex = index
 		end
 	end
 
-	if not selectedIndex and #list > 0 then
-		selectedIndex = 1
-	end
-
+	selectedIndex = selectedIndex or equippedIndex or #list > 0 and 1 or nil
 	self.selectedStudioUid = selectedIndex and list[selectedIndex].studioUid or nil
 
 	self.listUList:SetList(list)

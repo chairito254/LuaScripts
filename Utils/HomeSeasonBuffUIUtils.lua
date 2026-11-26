@@ -3,6 +3,7 @@
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local NewbieBuffUIUtils = require("Utils.NewbieBuffUIUtils")
+local ReturnBuffUIUtils = require("Utils.ReturnBuffUIUtils")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local HomeSeasonBuffData = require("Data.home_season_buff_data")
@@ -77,10 +78,10 @@ function HomeSeasonBuffUIUtils.buildBuffInfo(buffId, state, pendingDuration)
 	local icon = HomeSeasonConfigData.homeSeasonBuffIcon or ""
 
 	return {
-		showOrder = -1,
 		hideCountDown = true,
 		isHomeSeasonBuff = true,
 		templateId = 0,
+		showOrder = -1,
 		isDisplayed = true,
 		instanceId = HomeSeasonBuffUIUtils.getInstanceId(state.buffId or buffId),
 		buffId = tonumber(state.buffId or buffId) or buffId,
@@ -194,7 +195,7 @@ local function makeRoom(buffList, maxCount)
 	for i = #buffList, 1, -1 do
 		local info = buffList[i]
 
-		if not NewbieBuffUIUtils.isNewbieBuffInfo(info) and not HomeSeasonBuffUIUtils.isHomeSeasonBuffInfo(info) then
+		if not NewbieBuffUIUtils.isNewbieBuffInfo(info) and not ReturnBuffUIUtils.isReturnBuffInfo(info) and not HomeSeasonBuffUIUtils.isHomeSeasonBuffInfo(info) then
 			table.remove(buffList, i)
 
 			return true

@@ -93,8 +93,8 @@ function ClientPetsExchangeComponent:onRecvPetExchangeInvite(invitorUid, inviteI
 	end
 
 	local extraParam = {
-		type = 3,
 		tIndex = 1,
+		type = 3,
 		funcName = Const.FUNCTION_NAME.TEAM
 	}
 
@@ -178,6 +178,7 @@ function ClientPetsExchangeComponent:sendPetExchangePetInfoOperation(op, petId, 
 	if op == SocialConst.PE_CS_ConfirmPet then
 		Utils.genBasePropertyPreview(pet, Const.PROP_PREVIEW_EXCHANGE_SEND, nil, function(displayDict)
 			petInfo.basePropertyList = displayDict
+			petInfo.propertyScoreStage = Utils.getBaseIndividualInitStageNew(displayDict, petInfo.templateId, 0)
 			petInfo.isCatchReporting = isCatchReporting
 
 			self:sendPetExchangeOperation(op, {

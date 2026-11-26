@@ -33,10 +33,12 @@ local ClientFriendQueryConfig = {
 		"badgeShowMap",
 		"chatBubble",
 		"stableAttributesStr",
-		"profilePhotographyStudioUid"
+		"profilePhotographyStudioUid",
+		"returnBuffActivityId"
 	},
 	queryPlayerNewbieBuff = {
-		"newbieBuffLastTriggerTime"
+		"newbieBuffLastTriggerTime",
+		"returnBuffActivityId"
 	},
 	queryFriendTillableStateList = {
 		"homelandHasTillableFacility"
@@ -53,7 +55,8 @@ local ClientFriendQueryConfig = {
 		"level",
 		"headIcon",
 		"headFrame",
-		"newbieBuffLastTriggerTime"
+		"newbieBuffLastTriggerTime",
+		"returnBuffActivityId"
 	},
 	queryPersistentTipPlayerInfo = {
 		"uid",
@@ -75,7 +78,8 @@ local ClientFriendQueryConfig = {
 		"headFrame",
 		"newbieBuffLastTriggerTime",
 		"userName",
-		"homelandKey"
+		"homelandKey",
+		"returnBuffActivityId"
 	},
 	queryPlayerInfoByFuzzyName = {
 		"playerName",
@@ -96,7 +100,8 @@ local ClientFriendQueryConfig = {
 		"avatarPresetKey",
 		"avatarConfig",
 		"curShow",
-		"stableAttributesStr"
+		"stableAttributesStr",
+		"returnBuffActivityId"
 	}
 }
 

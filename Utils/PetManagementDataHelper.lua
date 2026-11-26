@@ -48,9 +48,9 @@ local PetManagementDataHelper = {}
 
 PetManagementDataHelper.PetCoreCarryContactHelpId = PetConfigData.PET_CORE_CARRY_CERT or 219
 PetManagementDataHelper.BuffInfoToolTipType = {
+	Cultivate = 3,
 	Quality = 2,
-	Buff = 1,
-	Cultivate = 3
+	Buff = 1
 }
 PetManagementDataHelper.PROP_KEYS = {
 	[Const.BASE_PROPERTY_HP_IDX] = {
@@ -86,16 +86,16 @@ PetManagementDataHelper.FULL_ROW_SLOT_COUNT = 6
 PetManagementDataHelper.FULL_PAGE_SLOT_COUNT = 30
 PetManagementDataHelper.MAX_EXPLORE_PETS_COUNT = 3
 PetManagementDataHelper.SORT_IDX = {
-	RARITY = 3,
-	BOOK_NUM = 2,
-	TIME = 1,
 	FUNCTION_ID = 10,
 	FAMILY = 9,
 	EXPLORE = 8,
 	FEATURE = 7,
 	TALENT = 6,
 	LEVEL = 5,
-	CP = 4
+	CP = 4,
+	RARITY = 3,
+	BOOK_NUM = 2,
+	TIME = 1
 }
 PetManagementDataHelper.RACING_EXPLORE_SCORE_TOP = 10000
 PetManagementDataHelper.RACING_EXPLORE_SCORE_NONE = -10000
@@ -103,22 +103,22 @@ PetManagementDataHelper.RACING_SPEED_BURST_ABILITY_TYPE = 1005
 PetManagementDataHelper.RACING_SPEED_BURST_FINAL_STAGE = 3
 PetManagementDataHelper.RACING_CLIMB_WATERFALL_ABILITY_TYPE = 1027
 PetManagementDataHelper.RACING_RARITY_SCORE = {
-	BOSS = 3,
-	RAINBOW = 4,
 	SHINY = 5,
 	DARK = 1,
-	NORMAL = 2
+	NORMAL = 2,
+	BOSS = 3,
+	RAINBOW = 4
 }
 PetManagementDataHelper.RACING_FORM_SORT_FALLBACK = 999
 PetManagementDataHelper.SORT_TIER_FIELD_MAP = {
-	RARITY = "labelScore",
-	FUNCTION_ID = "functionIdScore",
-	TIME = "reverseTime",
 	BOOK_NUM = "bookNum",
 	FEATURE = "hasRareFeature",
 	TALENT = "rating",
 	LEVEL = "level",
-	CP = "cp"
+	CP = "cp",
+	RARITY = "labelScore",
+	FUNCTION_ID = "functionIdScore",
+	TIME = "reverseTime"
 }
 PetManagementDataHelper.FUNCTION_ID_CP_FILTER_RATE_SAME_SPECIES = {
 	[UIConst.NEW_PET_BATTLE_TYPE.DPS] = SysConfigData.IntelFilterSameSpeciesCpRateBelowHide_DPS,
@@ -148,6 +148,14 @@ PetManagementDataHelper.FILTER_LABEL_TYPE = {
 	[PetManagementDataHelper.SORT_IDX.FUNCTION_ID] = 4
 }
 PetManagementDataHelper.filter = {
+	isNotRareFeature = false,
+	isRareFeature = false,
+	isInHomeland = false,
+	isInExplore = false,
+	isNotInBattle = false,
+	isInBattle = false,
+	isNone = false,
+	isSwim = false,
 	isGlide = false,
 	isClimb = false,
 	isRating4 = false,
@@ -176,14 +184,6 @@ PetManagementDataHelper.filter = {
 	isShiny = false,
 	isNormal = false,
 	keyword = "",
-	isNotRareFeature = false,
-	isRareFeature = false,
-	isInHomeland = false,
-	isInExplore = false,
-	isNotInBattle = false,
-	isInBattle = false,
-	isNone = false,
-	isSwim = false,
 	elements = {}
 }
 PetManagementDataHelper.CUR_PROP = {
@@ -237,9 +237,9 @@ PetManagementDataHelper.SIMULATE_CAL_PROPS = {
 	}
 }
 PetManagementDataHelper.CoreCarryContactState = {
+	Unlocked = 0,
 	Contacted = 2,
-	NotContact = 1,
-	Unlocked = 0
+	NotContact = 1
 }
 PetManagementDataHelper.CoreCarryCertifyActivationState = {
 	Active = 0,
@@ -676,7 +676,7 @@ function PetManagementDataHelper.trySyncRename(newName, renameType, id)
 	elseif renameType == PetManagementDataHelper.RENAME_FOR_GROUP then
 		pg.me:serverMsg("RPC_CS_RenamePrepareFormation", id, newName)
 	elseif renameType == PetManagementDataHelper.RENAME_FOR_BOX then
-		pg.me:serverMsg("RPC_CS_PetBoxRename", id, newName)
+		pg.me:serverMsg("RPC_CS_PetBoxRename", id, newName, Const.PetBoxType.PET_BOX)
 	end
 end
 
@@ -2561,10 +2561,10 @@ function PetManagementDataHelper.containsAtLeastOneRarePet(petIds, fullPetInfos)
 end
 
 PetManagementDataHelper.RESONANCE_STATE = {
-	WAIT_MIN_UP = 1,
-	WAIT_MAX_UP = 2,
 	MAXED = 3,
-	NORMAL = 0
+	NORMAL = 0,
+	WAIT_MAX_UP = 2,
+	WAIT_MIN_UP = 1
 }
 PetManagementDataHelper.TrainingConfig = {
 	UISliderSectionCount = 5
@@ -2609,9 +2609,9 @@ function PetManagementDataHelper.getTempLockPetBoxNoticeId(boxId)
 end
 
 PetManagementDataHelper.BoxLockState = {
+	UNLOCKED = 0,
 	TEMP_LOCKED = 2,
-	LOCKED = 1,
-	UNLOCKED = 0
+	LOCKED = 1
 }
 
 local function getItemTipInstance(invId, genID)

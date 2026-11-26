@@ -20,10 +20,10 @@ local ItemFactory = class.Class("ItemFactory", nil, true)
 ItemFactory.HATCH_ITEM_SNAPSHOT_SCHEMA_VERSION = 2
 ItemFactory.HatchItemSnapshotError = {
 	PROJECTION_MISMATCH = "projection_mismatch",
-	INVALID_INPUT = "invalid_input",
 	DECODE_FAILED = "decode_failed",
 	UNSUPPORTED_VERSION = "unsupported_version",
-	INVALID_ITEM = "invalid_item"
+	INVALID_ITEM = "invalid_item",
+	INVALID_INPUT = "invalid_input"
 }
 
 function ItemFactory:_normalizeItemPropsForCompare(props)
@@ -452,6 +452,17 @@ function ItemFactory:__createItem(itemId, count, extraPropDict, invId)
 		}
 
 		item:init(initParams)
+
+		local startTime, endTime, ttlError = ItemTTLUtils.calculateRange(ItemData[itemId], Time.secondCache)
+
+		if ttlError then
+			logger:error("invalid pet jewelry ttl, itemId=%s, error=%s", tostring(itemId), ttlError)
+
+			return nil
+		end
+
+		item:setValidStartTime(startTime)
+		item:setValidEndTime(endTime)
 		item:postInit(initParams)
 
 		return item
